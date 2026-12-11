@@ -28,7 +28,9 @@ func test_blocks_are_discovered_from_their_folder() -> void:
 		assert_has(names, expected)
 	assert_false(VfxBlocks.has(&"vfx"), "the base class is not a block")
 	for block: StringName in names:
-		assert_true(VfxBlocks.create(block) is VfxBlock, "%s builds a VfxBlock" % block)
+		var built := VfxBlocks.create(block)
+		assert_true(built is VfxBlock, "%s builds a VfxBlock" % block)
+		built.free()
 		assert_gt(VfxBlocks.known_params(block).size(), 0, "%s declares KNOWN_PARAMS" % block)
 
 
