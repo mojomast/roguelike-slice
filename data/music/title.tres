@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://src/audio/music_def.gd" id="1_music"]
+[ext_resource type="AudioStream" path="res://assets/music/title.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_music")
+id = &"title"
+display_name = "Capsule Drive (Title)"
+stream = ExtResource("2_stream")
+kind = &"loop"
+bpm = 132.0
+bars = 32
+art_style = "all"
+hold_queue = false

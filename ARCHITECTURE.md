@@ -64,7 +64,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
 | `src/levels/` | `LevelDef` (stage + art set + protagonist + palette + VFX tint + backgrounds), `LevelPalette`, `BackgroundLayerDef`, `LevelLibrary` (play order, `activate()`) | EventBus `level_changed` |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
-| `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth` | EventBus `sound_requested` |
+| `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth`, `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
 | `src/ui/` | `Hud`, `DraftPicker`, `TitleScreen`, `EndScreen`, theme | EventBus only |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
@@ -521,5 +521,5 @@ Each recipe is data first. Run the named tests afterwards.
    one level per remaining audition style (hard-surface pixel, low-poly flat, toon,
    biomech), all data. After that, boss 2, a branching sector map (RUN-1), and a
    draft shop with reroll.
-3. Music director with intensity layers, a settings and pause menu (reduced motion,
+3. Intensity layers on top of the MusicDirector (AUD-1), a settings and pause menu (reduced motion,
    CRT, volume), and Windows export presets.
