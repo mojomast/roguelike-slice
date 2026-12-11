@@ -235,7 +235,7 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 		_hit_vfx_tick[e.serial] = tick_count
 		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
 		if sprite:
-			sprite.flash()
+			sprite.flash(0.08, float(e.def.get("hit_flash")) if e.def else 1.0)
 		var hit_vfx: StringName = e.def.get("hit_vfx") if e.def else &"hit_spark"
 		VFX.play(hit_vfx, at, {"rotation": PI})
 		EventBus.enemy_damaged.emit(e.entity_id, at)

@@ -23,4 +23,6 @@ extends Resource
 @export var drop: DropTable
 @export var death_vfx: StringName = &"explode_small"
 @export var hit_vfx: StringName = &"hit_spark"
+## How white the sprite flashes on a hit (0..1).
+@export_range(0.0, 1.0) var hit_flash: float = 1.0
 @export var scene: PackedScene

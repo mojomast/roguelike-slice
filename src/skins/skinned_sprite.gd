@@ -28,6 +28,7 @@ var _entry: Dictionary = {}
 var _time := 0.0
 var _flash := 0.0
 var _flash_duration := 0.08
+var _flash_strength := 1.0
 
 
 func _ready() -> void:
@@ -81,10 +82,12 @@ static func frame_at(entry: Dictionary, time: float, pose_index: int, flashing: 
 
 
 ## Brief white flash for hits. Works for textures and placeholders.
-func flash(duration: float = 0.08) -> void:
+## `strength` scales the white-out (large, constantly hit art wants less).
+func flash(duration: float = 0.08, strength: float = 1.0) -> void:
 	_flash_duration = maxf(duration, 0.01)
+	_flash_strength = clampf(strength, 0.0, 1.0)
 	_flash = 1.0
-	set_instance_shader_parameter(&"flash", 1.0)
+	set_instance_shader_parameter(&"flash", _flash_strength)
 
 
 func flash_amount() -> float:
@@ -95,7 +98,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta / _flash_duration)
-		set_instance_shader_parameter(&"flash", _flash)
+		set_instance_shader_parameter(&"flash", _flash * _flash_strength)
 	queue_redraw()
 
 

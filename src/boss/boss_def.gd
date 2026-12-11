@@ -21,3 +21,6 @@ extends Resource
 @export var phase_vfx: StringName = &"boss_phase"
 @export var death_vfx: StringName = &"explode_boss"
 @export var hit_vfx: StringName = &"hit_spark"
+## How white the hull flashes on a hit (0..1). Bosses are hit many times a
+## second, so a full white-out would keep the whole hull blown out.
+@export_range(0.0, 1.0) var hit_flash: float = 0.3
