@@ -1,9 +1,10 @@
-class_name UpgradePicker
+class_name DraftPicker
 extends Control
-## Between-round "pick 1 of 3 mutations" screen. Click a card or press 1/2/3.
+## Between-sector "pick 1 of 3 rule-benders" screen. Click a card or press
+## 1/2/3. Animates the pick for any chooser (mouse, keys or --autoplay).
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
-const CARD_SIZE := Vector2(300, 360)
+const CARD_SIZE := Vector2(300, 380)
 
 @onready var cards_box: HBoxContainer = %Cards
 @onready var title: Label = %Title
@@ -31,9 +32,9 @@ func _on_offered(options: Array) -> void:
 	visible = true
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
-	title.scale = Vector2(0.6, 0.6)
 	title.pivot_offset = title.size * 0.5
-	create_tween().tween_property(title, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(title, "scale", Vector2.ONE, 0.4).from(Vector2(0.6, 0.6)) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in options.size():
 		var card := _make_card(options[i], i)
 		cards_box.add_child(card)
@@ -41,7 +42,8 @@ func _on_offered(options: Array) -> void:
 		card.modulate.a = 0.0
 		var tw := card.create_tween().set_parallel(true)
 		tw.tween_property(card, "modulate:a", 1.0, 0.25).set_delay(0.12 + i * 0.09)
-		tw.tween_property(card, "scale", Vector2.ONE, 0.45).from(Vector2(0.7, 0.7)).set_delay(0.12 + i * 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "scale", Vector2.ONE, 0.45).from(Vector2(0.7, 0.7)).set_delay(0.12 + i * 0.09) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func choose(index: int) -> void:
@@ -50,7 +52,6 @@ func choose(index: int) -> void:
 	EventBus.upgrade_chosen.emit(_offer[index].id)
 
 
-## Plays the pick animation for any chooser (mouse, keys or --autoplay).
 func _on_chosen(id: StringName) -> void:
 	if _locked or not visible:
 		return
@@ -66,7 +67,7 @@ func _on_chosen(id: StringName) -> void:
 		else:
 			tw.tween_property(_cards[i], "modulate:a", 0.0, 0.15)
 	var out := create_tween()
-	out.tween_interval(0.2)
+	out.tween_interval(0.25)
 	out.tween_property(self, "modulate:a", 0.0, 0.15)
 	out.tween_callback(func() -> void: visible = false)
 
@@ -80,14 +81,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-func _make_card(def: ModifierDef, index: int) -> Button:
+func _make_card(def: UpgradeDef, index: int) -> Button:
 	var card := Button.new()
 	card.custom_minimum_size = CARD_SIZE
 	card.pivot_offset = CARD_SIZE * 0.5
 	card.focus_mode = Control.FOCUS_NONE
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.07, 0.08, 0.15, 0.97) if state == "normal" else Color(0.1, 0.12, 0.22, 1)
+		sb.bg_color = Color(0.06, 0.07, 0.14, 0.97) if state == "normal" else Color(0.1, 0.12, 0.22, 1)
 		sb.border_color = def.color if state != "normal" else Color(def.color, 0.6)
 		sb.set_border_width_all(3 if state == "normal" else 5)
 		sb.set_corner_radius_all(16)
@@ -113,11 +114,14 @@ func _make_card(def: ModifierDef, index: int) -> Button:
 	card.add_child(box)
 
 	box.add_child(_label("[%d]" % (index + 1), 16, Palette.TEXT_DIM))
-	var glyph := _label(def.glyph, 64, def.color)
+	var glyph := _label(def.glyph, 60, def.color)
 	glyph.add_theme_font_override("font", DISPLAY_FONT)
 	box.add_child(glyph)
-	box.add_child(_label(def.display_name, 28, Palette.TEXT))
-	box.add_child(_label(def.rarity_name().to_upper(), 15, def.color))
+	box.add_child(_label(def.display_name, 27, Palette.TEXT))
+	var tag := def.rarity_name().to_upper()
+	if "weapon" in def.tags:
+		tag += "  ·  WEAPON"
+	box.add_child(_label(tag, 15, def.color))
 	var desc := _label(def.description, 19, Palette.TEXT_DIM)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL

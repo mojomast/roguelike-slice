@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/upgrade_picker.gd" id="1_picker"]
+[ext_resource type="Script" path="res://src/ui/draft_picker.gd" id="1_picker"]
 [ext_resource type="FontFile" path="res://assets/fonts/Bungee-Regular.ttf" id="2_display"]
 
-[node name="UpgradePicker" type="Control"]
+[node name="DraftPicker" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,18 +34,18 @@ theme_override_constants/separation = 26
 [node name="Title" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.24, 1, 0.69, 1)
+theme_override_colors/font_color = Color(0.35, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("2_display")
 theme_override_font_sizes/font_size = 54
 theme_override_constants/outline_size = 14
-text = "PICK A MUTATION"
+text = "DRAFT A RULE-BENDER"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.6, 0.8, 1)
 theme_override_font_sizes/font_size = 20
-text = "It changes the rules of Snake for the rest of the run.   Click or press 1 / 2 / 3"
+text = "It rewrites the power bar for the rest of the run.   Click or press 1 / 2 / 3"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="VBox"]

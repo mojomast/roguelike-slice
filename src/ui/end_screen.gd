@@ -2,14 +2,6 @@ class_name EndScreen
 extends Control
 ## Win / lose summary with retry (same seed) and new run.
 
-const REASONS := {
-	"time": "The clock ran out.",
-	"wall": "You crashed into a wall.",
-	"edge": "You slammed into the edge.",
-	"self": "You bit your own tail.",
-	"enemy": "A beetle got you.",
-}
-
 @onready var title: Label = %Title
 @onready var subtitle: Label = %Subtitle
 @onready var stats_label: Label = %Stats
@@ -33,14 +25,14 @@ func _ready() -> void:
 
 func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	_seed = stats.get("seed", 0)
-	title.text = "OUROBOROS COMPLETE" if won else "GAME OVER"
+	title.text = "MISSION COMPLETE" if won else "GAME OVER"
 	title.add_theme_color_override("font_color", Palette.GOLD if won else Palette.DANGER)
-	subtitle.text = "You beat all %d rounds." % stats.total_rounds if won else \
-		"Round %d of %d. %s" % [stats.round, stats.total_rounds, REASONS.get(stats.reason, "")]
-	stats_label.text = "Score  %d\nFruit  %d\nBest combo  x%d\nKills  %d\nSeed  %d" % [
-		stats.score, stats.foods, stats.max_combo + 1, stats.kills, stats.seed]
-	var mods: Array = stats.get("modifiers", [])
-	mods_label.text = "Mutations: " + (", ".join(mods) if not mods.is_empty() else "none")
+	subtitle.text = "All %d sectors cleared." % stats.total_sectors if won else \
+		"Shot down in sector %d of %d." % [stats.sector, stats.total_sectors]
+	stats_label.text = "Score  %d\nKills  %d\nBest chain  %d\nGrazes  %d\nCapsules  %d\nSeed  %d" % [
+		stats.score, stats.kills, stats.max_chain, stats.grazes, stats.capsules, stats.seed]
+	var ups: Array = stats.get("upgrades", [])
+	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	visible = true
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
