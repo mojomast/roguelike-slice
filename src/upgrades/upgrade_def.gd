@@ -1,8 +1,8 @@
-class_name ModifierDef
+class_name UpgradeDef
 extends Resource
-## One upgrade/modifier. Lives as a .tres file in res://data/modifiers/.
-## Adding a modifier = adding one .tres file; no code change if it only uses
-## existing rule keys (see RuleSet.DEFAULTS).
+## One draftable rule-bender. Lives as a .tres file in res://data/upgrades/.
+## Adding an upgrade = adding one .tres file, as long as it only uses existing
+## rule keys (see RuleSet.DEFAULTS).
 
 enum Rarity { COMMON, UNCOMMON, RARE }
 
@@ -13,10 +13,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var color: Color = Color(0.4, 1.0, 0.7)
 ## Short text drawn on the card and HUD chip (1-3 characters).
 @export var glyph: String = "?"
-## Whether the same modifier can be picked more than once in a run.
 @export var stackable: bool = false
-## Rule key -> value. Keys must exist in RuleSet.DEFAULTS. Numbers add
-## (or multiply for RuleSet.MULTIPLY_KEYS); booleans OR together.
+## Rule key -> value. Keys must exist in RuleSet.DEFAULTS. Numbers add (or
+## multiply for RuleSet.MULTIPLY_KEYS), booleans OR, strings replace.
 @export var effects: Dictionary = {}
 
 

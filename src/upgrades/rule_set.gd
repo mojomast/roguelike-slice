@@ -1,63 +1,68 @@
 class_name RuleSet
 extends RefCounted
-## The compiled rules of Snake for one round: classic defaults plus every
-## active modifier stacked on top. The simulation only reads rules from here.
+## The compiled shmup rules for one sector: classic defaults plus every
+## drafted upgrade stacked on top. Gameplay systems read rules only from here.
 
 const DEFAULTS := {
-	# Movement and board
-	"wrap_edges": false, # leaving the board re-enters on the far side
-	"speed_scale": 1.0, # multiplies ticks per second
-	"grow_per_food": 1, # segments gained per food
-	# Survival
-	"self_bite_cuts": false, # biting your body cuts the tail off instead of dying
-	"ghost_charges": 0, # fatal crashes survived per round (crashing shatters walls)
-	"venom_tail": false, # enemies that touch your body die
-	# Food
-	"food_count": 1, # food items on the board at once
-	"golden_every": 0, # every Nth food is golden (0 = never)
-	"golden_mult": 3, # golden food multiplies mult by this
-	"magnet_radius": 0, # food within this many cells drifts toward the head
-	"explode_radius": 0, # eating blasts walls and enemies within this radius
-	# Scoring: points = chips * mult
-	"base_chips": 10,
-	"chips_per_food": 0,
-	"chips_per_segment": 0,
-	"base_mult": 1,
-	"mult_per_food": 0,
-	"combo_window": 1.6, # seconds between foods to keep a combo going
-	# Round
-	"bonus_time": 0.0, # extra seconds per round
-	"tail_cut_chips": 4, # chips per segment cut off by self_bite_cuts
-	"kill_points": 40, # points per enemy killed
+	# Power bar
+	"cursor_step": 1, # slots a capsule advances the cursor
+	"cursor_keep": false, # activating a slot leaves the cursor in place
+	"capsule_magnet": 0.0, # px radius at which capsules drift to the ship
+	"capsule_drop_bonus": 0.0, # extra drop chance added to every DropTable
+	"graze_cursor_every": 0, # every N grazes advances the cursor (0 = off)
+	# Options
+	"max_options": 3,
+	"option_mode": "trail", # "trail" (follow the ship's path) or "orbit"
+	"options_block": false, # options erase enemy bullets they touch
+	# Weapons
+	"damage_mult": 1.0,
+	"fire_rate_mult": 1.0,
+	"missile_count": 1,
+	"laser_width_mult": 1.0,
+	# Ship
+	"speed_bonus": 0, # extra speed levels beyond the bar's cap
+	"shield_hits": 3,
+	"extra_lives": 0,
+	"keep_power_on_death": false,
+	"hitbox_mult": 1.0,
+	# Scoring
+	"chain_window": 1.2, # seconds between kills to keep a chain
+	"score_mult": 1.0,
+	"cancel_on_kill_radius": 0.0, # kills turn nearby enemy bullets into points
+	# Difficulty
+	"rank_rate": 1.0,
+	"bullet_speed_mult": 1.0,
 }
 
-const MULTIPLY_KEYS := ["speed_scale"]
+const MULTIPLY_KEYS := ["damage_mult", "fire_rate_mult", "laser_width_mult", "hitbox_mult",
+	"score_mult", "rank_rate", "bullet_speed_mult"]
 
 var values: Dictionary = DEFAULTS.duplicate()
 
 
-static func from_modifiers(mods: Array) -> RuleSet:
+static func from_upgrades(upgrades: Array) -> RuleSet:
 	var rules := RuleSet.new()
-	for m in mods:
-		rules.apply(m)
+	for u in upgrades:
+		rules.apply(u)
 	return rules
 
 
-func apply(mod: ModifierDef) -> void:
-	for key in mod.effects:
+func apply(upgrade: UpgradeDef) -> void:
+	for key in upgrade.effects:
 		if not DEFAULTS.has(key):
-			push_error("Modifier %s uses unknown rule key '%s'" % [mod.id, key])
+			push_error("Upgrade %s uses unknown rule key '%s'" % [upgrade.id, key])
 			continue
 		var current: Variant = values[key]
-		var delta: Variant = mod.effects[key]
-		if typeof(current) == TYPE_BOOL:
-			values[key] = current or bool(delta)
-		elif key in MULTIPLY_KEYS:
-			values[key] = float(current) * float(delta)
-		elif typeof(current) == TYPE_FLOAT:
-			values[key] = float(current) + float(delta)
-		else:
-			values[key] = int(current) + int(delta)
+		var delta: Variant = upgrade.effects[key]
+		match typeof(current):
+			TYPE_BOOL:
+				values[key] = current or bool(delta)
+			TYPE_STRING:
+				values[key] = String(delta)
+			TYPE_FLOAT:
+				values[key] = float(current) * float(delta) if key in MULTIPLY_KEYS else float(current) + float(delta)
+			_:
+				values[key] = int(current) + int(delta)
 
 
 func b(key: String) -> bool:
@@ -70,3 +75,7 @@ func i(key: String) -> int:
 
 func f(key: String) -> float:
 	return float(values[key])
+
+
+func s(key: String) -> String:
+	return String(values[key])
