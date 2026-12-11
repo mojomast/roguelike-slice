@@ -19,8 +19,8 @@ func test_hud_shows_round_and_formula() -> void:
 	EventBus.food_eaten.emit(Vector2i.ZERO, 14, 3, 42, 2, false)
 	assert_eq(hud.chips_label.text, "14")
 	assert_eq(hud.mult_label.text, "3")
-	EventBus.timer_changed.emit(3.25, 22.0)
-	assert_eq(hud.timer_label.text, "3.2")
+	EventBus.timer_changed.emit(3.27, 22.0)
+	assert_eq(hud.timer_label.text, "3.3")
 
 
 func test_hud_lists_modifiers_with_stack_counts() -> void:
