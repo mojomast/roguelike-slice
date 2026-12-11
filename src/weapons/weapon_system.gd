@@ -6,16 +6,41 @@ extends Node
 ## without touching this code. All hits go through the CombatSpace.
 
 const BEAM_PROBE_OFFSETS: Array[float] = [-0.33, 0.0, 0.33]
+const CHARGE_EPSILON := 0.0001
+
+
+## One live ripple ring. `hit` holds the entities this ring already damaged,
+## so a ring hits each enemy exactly once as it expands past it.
+class RippleRing:
+	var origin := Vector2.ZERO
+	var position := Vector2.ZERO
+	var radius := 0.0
+	var start_radius := 0.0
+	var speed := 0.0
+	var growth := 0.0
+	var lifetime := 1.0
+	var age := 0.0
+	var damage := 0.0
+	var impact_vfx: StringName = &""
+	var vfx_handle := 0
+	var hit: Dictionary = {}
+
 
 var missiles: MissileSwarm
 var shots_fired := 0
 var hits_landed := 0
+## Live rings, oldest first. Read by tests and the HUD; gameplay owns them.
+var ripples: Array[RippleRing] = []
 
 var _cooldowns: Dictionary = {}
 var _beam_handles: Array[int] = []
 var _beam_weapon: StringName = &""
 var _impact_timer := 0.0
 var _chain_seed := 0
+var _charging := false
+var _charge := 0.0
+var _charge_weapon: StringName = &""
+var _charge_handle := 0
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -37,17 +62,24 @@ func missile_weapon(bar: PowerBar) -> WeaponDef:
 func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar) -> void:
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
+	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
+	if _charging and (main == null or not _supports_charge(main) or main.id != _charge_weapon):
+		_cancel_charge()
 	var beam_active := false
 	if firing and main != null:
 		if main.kind == WeaponDef.Kind.BEAM:
 			beam_active = true
 			_tick_beam(dt, world, main, _origins_for(main, origins))
+		elif _supports_charge(main):
+			_tick_charge(dt, main, _origins_for(main, origins))
 		elif _ready_to_fire(main, world):
 			_fire(main, world, _origins_for(main, origins))
 		var missile := missile_weapon(bar)
 		if missile and _ready_to_fire(missile, world):
 			_fire(missile, world, [origins[0]])
+	elif _charging:
+		_release_charge(main, world, _origins_for(main, origins))
 	if not beam_active:
 		stop_beams()
 	if missiles:
@@ -74,18 +106,24 @@ func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 	return true
 
 
-func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2]) -> void:
+func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
+		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0) -> void:
 	shots_fired += 1
 	match w.kind:
 		WeaponDef.Kind.PROJECTILE:
 			for o in origins:
-				PatternRunner.fire(w.pattern, world.bullets, BulletField.Team.PLAYER, o, o + Vector2.RIGHT * 100.0)
+				for k in volleys:
+					var spin := (float(k) - float(volleys - 1) * 0.5) * spin_step
+					PatternRunner.fire(w.pattern, world.bullets, BulletField.Team.PLAYER, o, o + Vector2.RIGHT * 100.0, spin)
 		WeaponDef.Kind.RAIL:
 			for o in origins:
-				_fire_rail(w, world, o)
+				_fire_rail(w, world, o, damage_scale)
 		WeaponDef.Kind.CHAIN:
 			for o in origins:
-				_fire_chain(w, world, o)
+				_fire_chain(w, world, o, damage_scale)
+		WeaponDef.Kind.RIPPLE:
+			for o in origins:
+				_spawn_ripple(w, o, damage_scale)
 		WeaponDef.Kind.MISSILE:
 			var n := maxi(1, world.rules.i("missile_count"))
 			for k in n:
@@ -96,6 +134,96 @@ func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2]) -> void:
 	if w.sound != "":
 		EventBus.sound_requested.emit(w.sound, 1.0)
 	EventBus.player_fired.emit(w.id, origins[0])
+
+
+# --- Charge ----------------------------------------------------------------
+
+func _supports_charge(w: WeaponDef) -> bool:
+	return w.charge_time > 0.0 and w.kind != WeaponDef.Kind.BEAM
+
+
+func _tick_charge(dt: float, w: WeaponDef, origins: Array[Vector2]) -> void:
+	if not _charging or _charge_weapon != w.id:
+		_cancel_charge()
+		_charging = true
+		_charge_weapon = w.id
+		if w.charge_vfx != &"":
+			_charge_handle = VFX.play(w.charge_vfx, origins[0])
+	_charge = minf(_charge + dt, w.charge_time)
+	if _charge_handle > 0:
+		VFX.set_param(_charge_handle, &"position", origins[0])
+
+
+func _release_charge(w: WeaponDef, world: WorldContext, origins: Array[Vector2]) -> void:
+	var full := w != null and _charge >= w.charge_time - CHARGE_EPSILON
+	_cancel_charge()
+	if full and w != null:
+		_fire(w, world, origins, w.charge_damage_mult, maxi(1, w.charge_pattern_mult), w.charge_spread_deg)
+
+
+func _cancel_charge() -> void:
+	if _charge_handle > 0:
+		VFX.stop(_charge_handle)
+	_charge_handle = 0
+	_charging = false
+	_charge = 0.0
+	_charge_weapon = &""
+
+
+# --- Ripple ----------------------------------------------------------------
+
+func _spawn_ripple(w: WeaponDef, o: Vector2, damage_scale: float = 1.0) -> void:
+	var ring := RippleRing.new()
+	ring.origin = o
+	ring.position = o
+	ring.start_radius = w.ripple_start_radius
+	ring.radius = ring.start_radius
+	ring.speed = w.ripple_speed
+	ring.growth = w.ripple_growth
+	ring.lifetime = w.ripple_lifetime
+	ring.damage = w.damage * damage_scale
+	ring.impact_vfx = w.impact_vfx
+	ripples.append(ring)
+	if w.beam_vfx != &"":
+		ring.vfx_handle = VFX.play(w.beam_vfx, o)
+
+
+func _tick_ripples(dt: float, world: WorldContext) -> void:
+	if ripples.is_empty():
+		return
+	var alive: Array[RippleRing] = []
+	for ring in ripples:
+		ring.age += dt
+		ring.position += Vector2.RIGHT * ring.speed * dt
+		var travelled := ring.position.distance_to(ring.origin)
+		ring.radius = ring.start_radius + ring.growth * travelled
+		if ring.vfx_handle > 0:
+			VFX.set_param(ring.vfx_handle, &"position", ring.position)
+		_damage_ripple(ring, world)
+		if ring.age < ring.lifetime and world.on_screen(ring.position):
+			alive.append(ring)
+	ripples = alive
+
+
+func _damage_ripple(ring: RippleRing, world: WorldContext) -> void:
+	if world.combat == null:
+		return
+	for hit in world.combat.overlap_circle(ring.position, ring.radius, CombatSpace.Layer.ENEMY_HURT):
+		var hb := instance_from_id(hit.collider_id) as Hitbox
+		if hb == null or not hb.is_damageable():
+			continue
+		var e := hb.entity()
+		if e == null:
+			continue
+		var key := e.serial
+		if ring.hit.has(key):
+			continue
+		ring.hit[key] = true
+		var at := hb.global_position
+		world.damage(hb, ring.damage * world.rules.f("damage_mult") * hb.damage_mult, at)
+		hits_landed += 1
+		if ring.impact_vfx != &"":
+			VFX.play(ring.impact_vfx, at)
 
 
 # --- Beam ------------------------------------------------------------------
@@ -150,7 +278,7 @@ func _beam_probe(world: WorldContext, o: Vector2, reach: float, width: float) ->
 
 # --- Rail ------------------------------------------------------------------
 
-func _fire_rail(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
+func _fire_rail(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: float = 1.0) -> void:
 	var to := o + Vector2(w.max_range, 0)
 	var width := w.width * world.rules.f("laser_width_mult")
 	var hit_entities := {}
@@ -160,7 +288,7 @@ func _fire_rail(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
 			continue
 		hit_entities[hb.entity()] = true
 		var at := Vector2(hb.global_position.x, o.y)
-		world.damage(hb, w.damage * world.rules.f("damage_mult") * hb.damage_mult, at)
+		world.damage(hb, w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at)
 		hits_landed += 1
 		if w.impact_vfx != &"":
 			VFX.play(w.impact_vfx, at)
@@ -169,7 +297,7 @@ func _fire_rail(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
 
 # --- Chain lightning ----------------------------------------------------
 
-func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
+func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: float = 1.0) -> void:
 	var points := PackedVector2Array([o])
 	var visited := {}
 	var from := o
@@ -185,7 +313,7 @@ func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
 			break
 		visited[next.entity()] = true
 		points.append(next.global_position)
-		world.damage(next, w.damage * world.rules.f("damage_mult") * next.damage_mult, next.global_position)
+		world.damage(next, w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult, next.global_position)
 		hits_landed += 1
 		if w.impact_vfx != &"":
 			VFX.play(w.impact_vfx, next.global_position)
@@ -198,4 +326,5 @@ func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2) -> void:
 
 
 func _exit_tree() -> void:
+	_cancel_charge()
 	stop_beams()
