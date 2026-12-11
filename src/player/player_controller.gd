@@ -43,7 +43,7 @@ func _ready() -> void:
 	light.color = Palette.PLAYER_ACCENT
 	light.energy = 0.9
 	light.position = Vector2(-26, 0)
-	body.add_child.call_deferred(light)
+	sprite.add_child(light)
 
 
 func speed() -> float:

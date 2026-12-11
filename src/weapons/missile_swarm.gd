@@ -18,6 +18,7 @@ const POOL := 24
 
 var live: Array = []
 var _idle: Array = []
+var launched := 0
 var explosions := 0
 
 
@@ -49,6 +50,7 @@ func launch(w: WeaponDef, at: Vector2, dir: Vector2) -> void:
 	m.rotation = m.velocity.angle()
 	m.visible = true
 	live.append(m)
+	launched += 1
 	if w.trail_vfx != &"":
 		m.trail = VFX.attach(w.trail_vfx, m)
 
