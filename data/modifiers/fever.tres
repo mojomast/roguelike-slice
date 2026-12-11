@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/modifiers/modifier_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fever"
+display_name = "Fever"
+description = "+1 base mult on everything."
+rarity = 1
+color = Color(1.0, 0.3, 0.75, 1)
+glyph = "xM"
+stackable = true
+effects = {
+"base_mult": 1
+}

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/modifiers/modifier_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wraparound"
+display_name = "Wraparound"
+description = "The edge of the board becomes a portal. Leave one side, enter the other."
+rarity = 0
+color = Color(0.3, 0.9, 1.0, 1)
+glyph = "<>"
+stackable = false
+effects = {
+"wrap_edges": true
+}
