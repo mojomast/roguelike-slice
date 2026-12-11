@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/modifiers/modifier_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"twin_feast"
+display_name = "Twin Feast"
+description = "+1 fruit on the board at the same time."
+rarity = 0
+color = Color(1.0, 0.35, 0.6, 1)
+glyph = "x2"
+stackable = true
+effects = {
+"food_count": 1
+}
