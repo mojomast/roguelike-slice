@@ -1,230 +1,715 @@
-# BACKLOG
+# BACKLOG: Capsule Drive
 
-Small, independent tickets. **No two tickets own the same file**, so any subset
-can run in parallel. Every ticket has a contract (owned files, done when, named
-tests) before code starts (AGENTS.md rule 2). Done means the named tests pass
-under `tools/run_tests.*` and CI is green (rule 8). The author's model never
-reviews its own ticket (rule 7).
+Small, independent tickets. **No two open tickets own the same file**, so any
+subset can run in parallel.
 
-Routing tags (AGENTS.md > Model routing):
-**Opus** (specs, contracts, cross-system review, strong planning) ·
-**Gemini Neon** (multi-file architecture, cloud-GPU feature, strong planning) ·
-**SWE-2.1** (small single-system tickets, fast implementation) ·
-**DeepSeek Flash** (routine edits, tests, retries, fast implementation).
+- **Contracts first.** Every ticket has a contract before code starts (AGENTS.md
+  rule 2): the files it owns, what done looks like, and the named tests.
+- **Done means proof.** The named tests pass under `tools/run_tests.*` and CI is
+  green (rule 8).
+- **No self-review.** The author's model never reviews its own ticket (rule 7).
+- **New content files.** A ticket owns the new data files it names (for example
+  `data/vfx/defs/ripple_*.tres`). The existing files in a data folder stay with the
+  ticket listed as their owner.
+
+**Routing tags** (see AGENTS.md, Model routing):
+
+| Tag | Use for |
+|---|---|
+| **Opus** | Specs, contracts, cross-system review (strong planning) |
+| **Gemini Neon** | Multi-file architecture and the cloud-GPU feature (strong planning) |
+| **SWE-2.1** | Small single-system tickets (fast implementation) |
+| **DeepSeek Flash** | Routine edits, tests, retries (fast implementation) |
+
 Escalate one tier after two failed tries (rule 9).
 
-Status keys: `todo` · `in-progress (<agent>)` · `review` · `done`.
-Progress notes go in `docs/progress/<ID>.md`.
+**Status keys:** `todo`, `in-progress (<agent>)`, `review`, `done`, `partial`
+(landed in the slice with the remaining scope listed). Progress notes go in
+`docs/progress/<ID>.md`.
+
+**Shared contracts.** These are owned by exactly one ticket below. Anyone else who
+needs a change writes a progress note asking that ticket's owner.
+
+| File | Owner |
+|---|---|
+| `src/core/event_bus.gd` | RUN-1 |
+| `src/core/game_world.gd` | STG-2 |
+| `src/components/world_context.gd` | STG-2 |
+| `src/core/main.tscn` | UI-1 |
+| `src/upgrades/rule_set.gd` | UPG-1 |
+
+## Index
 
 | ID | Title | Route | Status |
 |---|---|---|---|
-| CORE-1 | Final-round curses | Opus | todo |
-| CORE-2 | Shareable seed codes | DeepSeek Flash | todo |
-| CORE-3 | Analog stick and input polish | SWE-2.1 | todo |
-| MAP-1 | Hand-authored arena prefabs | SWE-2.1 | todo |
-| MAP-2 | Arena generator fuzz suite | DeepSeek Flash | todo |
-| ENEMY-1 | Dasher enemy | SWE-2.1 | todo |
-| ENEMY-2 | Enemy behaviour fuzz suite | DeepSeek Flash | todo |
-| UI-1 | Pause menu and round pips in HUD | SWE-2.1 | todo |
-| UI-2 | Upgrade picker keyboard navigation and polish | SWE-2.1 | todo |
-| UI-3 | Title screen settings | DeepSeek Flash | todo |
-| UI-4 | End-screen build card for thumbnails | SWE-2.1 | todo |
-| GPU-1 | Neon Overdrive post-FX and GPU particles | Gemini Neon | todo |
-| GPU-2 | Seeded render capture and frame-budget verifier | Gemini Neon | todo |
-| GPU-3 | Cross-system review of the GPU feature | Opus | todo |
-| JUICE-1 | Snake gulp bulge and squash/stretch | SWE-2.1 | todo |
-| JUICE-2 | Pooled popups and particles | DeepSeek Flash | todo |
-| JUICE-3 | Camera punch-zoom rig | SWE-2.1 | todo |
-| AUDIO-1 | Adaptive procedural music | SWE-2.1 | todo |
-| AUDIO-2 | Audio buses and SFX routing | DeepSeek Flash | todo |
+| STG-1 | Stage 2 "Foundry Trench" and a stage catalog | SWE-2.1 | todo |
+| STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | todo |
+| STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | todo |
+| ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | todo |
+| ENM-2 | Ground hatch and walker enemies (bespoke scenes) | SWE-2.1 | todo |
+| BOS-1 | Second boss "Twin Lattice" with destructible parts | Gemini Neon | todo |
+| BOS-2 | Boss entrance, retreat and death choreography | SWE-2.1 | todo |
+| PWR-1 | Alternate power bars as starting decks | SWE-2.1 | todo |
+| PWR-2 | Option formations: fixed, rotate, spread | SWE-2.1 | todo |
+| WPN-1 | Ripple laser and charge shot | SWE-2.1 | todo |
+| WPN-2 | Missile variants: two-way, photon torpedo, spread bomb | SWE-2.1 | todo |
+| UPG-1 | Ten more rule-benders (new rule keys) | Opus | todo |
+| UPG-2 | Draft reroll, skip and banish | SWE-2.1 | todo |
+| RUN-1 | Branching sector map between stages | Opus | todo |
+| UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | todo |
+| UI-2 | Score popups and chain callouts | DeepSeek Flash | todo |
+| AUD-1 | Music director with intensity layers | SWE-2.1 | todo |
+| SKN-1 | Skin validator for art auditions | DeepSeek Flash | todo |
+| BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | todo |
+| REL-1 | Windows export preset and release workflow | DeepSeek Flash | todo |
+| VFX-01 | Pooled spawner and data model | Opus spec, then SWE-2.1 | done |
+| VFX-02 | Shared shader include library | SWE-2.1 | done |
+| VFX-03 | Glow and renderer profiles | DeepSeek Flash | done |
+| VFX-04 | Shake, hit-stop and zoom punch | SWE-2.1 | partial |
+| VFX-05 | Emitter, flipbook, glow sprite and light pop blocks | SWE-2.1 | partial |
+| VFX-06 | Beam core block with beam, orb and plasma shaders | Gemini Neon | partial |
+| VFX-07 | Lightning arc and chain targeting | SWE-2.1 | done |
+| VFX-08 | Ribbon, line and afterimage trails | SWE-2.1 | partial |
+| VFX-09 | BulletField (MultiMesh and PhysicsServer2D) with tracer shader | Gemini Neon | done |
+| VFX-10 | Post stack: distortion, shockwave, heat haze, chroma, CRT | SWE-2.1 | partial |
+| VFX-11 | Hit flash, dissolve and shield ripple | DeepSeek Flash | partial |
+| VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
+| VFX-13 | VFX gallery and performance overlay | SWE-2.1 | todo |
+| VFX-14 | Event binder | SWE-2.1 | done |
+| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | todo |
 
 ---
 
-## Core loop
+## Stages
 
-### CORE-1: Final-round curses (Opus)
-Spans core, modifiers and the sim, so a strong model writes the short spec into
-`docs/progress/CORE-1.md` first, then implements.
-- **Owns:** `src/core/run_state.gd`, `src/core/run_controller.gd`, `src/modifiers/rule_set.gd`,
-  `src/core/round_sim.gd`, `data/curses/*.tres` (new folder), `tests/unit/test_curses.gd` (new)
-- **Done when:** the final round applies one seeded curse: a `ModifierDef` from
-  `data/curses/` with a negative rule bend. Ship at least 3: *Mirror* (left/right
-  swapped, new key `mirror_controls`), *Rush* (`speed_scale` 1.3), *Famine*
-  (`food_count` -1, minimum 1). The curse shows in the HUD modifier strip via the
-  existing `modifiers_changed` signal when the final round starts, and is not kept
-  after the run.
-- **Tests (`test_curses.gd`):** `test_final_round_has_exactly_one_curse`,
-  `test_curse_is_seeded`, `test_mirror_swaps_left_and_right`,
-  `test_famine_never_below_one_fruit`, `test_curses_not_offered_as_upgrades`.
-  Existing suites stay green.
+### STG-1: Stage 2 "Foundry Trench" and a stage catalog (SWE-2.1)
 
-### CORE-2: Shareable seed codes (DeepSeek Flash)
-- **Owns:** `src/core/seed_code.gd` (new), `tests/unit/test_seed_code.gd` (new)
-- **Done when:** `SeedCode.encode(seed) -> String` gives a 7-character code like
-  `K7Q-2XM` (Crockford base32, no I/L/O/U), and `SeedCode.decode(code) -> int`
-  returns -1 on invalid input, is case-insensitive and ignores the dash.
-- **Tests:** `test_round_trip_many_seeds`, `test_decode_is_case_insensitive`,
-  `test_invalid_code_returns_minus_one`, `test_code_has_no_ambiguous_letters`.
+- **Owns:**
+  - `data/stages/stage_2.tres` (new)
+  - `src/stage/stage_catalog.gd` (new)
+  - `tests/stage/test_stage_catalog.gd` (new)
+- **Done when:**
+  - `StageCatalog.for_sector(n: int, rng: SeededRng) -> StageDef` returns stage 1
+    for sector 1 and either stage for later sectors, seeded.
+  - Stage 2 uses only existing enemy ids and patterns, runs at least 14 waves, has
+    its own parallax speeds and tints, and ends with the Core Warden.
+  - RUN-1 wires the catalog into RunController. This ticket must not edit
+    RunController.
+- **Tests:**
+  - `test_sector_one_is_always_stage_one`
+  - `test_catalog_is_seeded`
+  - `test_every_stage_wave_names_a_known_enemy`
+  - `test_stage_two_lasts_longer_than_its_last_wave`
 
-### CORE-3: Analog stick and input polish (SWE-2.1)
-- **Owns:** `src/core/input_setup.gd`, `tests/unit/test_input_setup.gd` (new)
-- **Done when:** the left stick (`InputEventJoypadMotion`, deadzone 0.5) maps to the
-  four move actions, `ensure_actions()` stays idempotent, and `MOVE_ACTIONS` is
-  unchanged.
-- **Tests:** `test_all_actions_registered`, `test_ensure_actions_is_idempotent`,
-  `test_left_stick_bound_to_moves`, `test_keyboard_and_dpad_still_bound`.
+### STG-2: Scrolling cave terrain that kills on contact (Gemini Neon)
 
-## Map generation
+This is Gradius's ceiling and floor caves. It touches the shared world contract,
+so write a short spec in `docs/progress/STG-2.md` first.
 
-### MAP-1: Hand-authored arena prefabs (SWE-2.1)
-- **Owns:** `src/mapgen/arena_generator.gd`, `src/mapgen/arena_prefab.gd` (new Resource),
-  `data/arena_prefabs/*.tres` (new folder), `tests/unit/test_arena_prefabs.gd` (new)
-- **Done when:** from round 2 on, the generator stamps one seeded prefab first (pillars,
-  ring or cross; at least 3 shipped, each an array of cells), then random clusters.
-  All existing invariants hold (spawn row clear, full connectivity, density cap).
-- **Tests:** `test_prefabs_load_and_are_valid`, `test_prefab_used_from_round_two`,
-  `test_prefab_choice_is_seeded`, `test_round_one_has_no_prefab`.
-  `test_arena_generator.gd` stays green, unchanged.
+- **Owns:**
+  - `src/stage/terrain_strip.gd` (new)
+  - `src/stage/stage_def.gd`
+  - `src/core/game_world.gd`
+  - `src/components/world_context.gd`
+  - `tests/stage/test_terrain_strip.gd` (new)
+- **Done when:**
+  - `StageDef.terrain` (an optional `TerrainStrip` resource) describes ceiling and
+    floor heights as a polyline that scrolls with the stage.
+  - The terrain is drawn as two Polygon2D bands and registered as static segments
+    in CombatSpace.
+  - The player dies on contact, and player bullets stop on terrain.
+  - `WorldContext.terrain_height_at(x) -> Vector2` is exposed for the autopilot and
+    ground enemies.
+- **Tests:**
+  - `test_terrain_scrolls_with_stage_time`
+  - `test_player_dies_touching_floor`
+  - `test_player_shots_stop_on_terrain`
+  - `test_height_query_matches_polyline`
+  - `tests/sim/test_run_sim.gd` stays green.
 
-### MAP-2: Arena generator fuzz suite (DeepSeek Flash)
-- **Owns:** `tests/unit/test_arena_fuzz.gd` (new). Read-only on `src/mapgen/`.
-- **Done when:** 500 seeds x 5 rounds are checked for connectivity, a clear spawn row,
-  enemy spawns on free cells at least `MIN_ENEMY_DISTANCE` away, no walls out of
-  bounds, and an average generation time under 5 ms. The suite runs in under 20 s.
-- **Tests:** `test_fuzz_connectivity`, `test_fuzz_spawn_safety`,
-  `test_fuzz_enemy_spawns_valid`, `test_fuzz_walls_in_bounds`, `test_generation_is_fast`.
+### STG-3: New formations: snake line, V and rear pincer (SWE-2.1)
 
-## Enemy AI
+- **Owns:**
+  - `src/stage/wave_def.gd`
+  - `src/stage/stage_director.gd`
+  - `tests/stage/test_formations.gd` (new)
+- **Done when:**
+  - `WaveDef.Formation` gains `SNAKE` (members follow the leader's path with a delay,
+    like Gradius "Fan" squads), `V`, and `PINCER` (half the wave enters from behind
+    the player, from the left edge, with a warning arrow emitted via
+    `EventBus.vfx_requested(&"telegraph", ...)`).
+  - Existing stage data keeps working unchanged.
+- **Tests:**
+  - `test_snake_members_trail_the_leader`
+  - `test_v_formation_is_symmetric`
+  - `test_pincer_spawns_half_from_left`
+  - `test_existing_formations_unchanged`
 
-### ENEMY-1: Dasher enemy (SWE-2.1)
-- **Owns:** `src/enemies/enemy.gd`, `src/enemies/enemy_ai.gd`, `tests/unit/test_enemy_dasher.gd` (new)
-- **Done when:** a new `Kind.DASHER` idles, and when the head lines up on its row or
-  column with a clear line, it telegraphs for 4 ticks and then moves 1 cell per tick
-  in that direction until blocked. It's added to `spawn_wave` from round 3 (every
-  third spawn). The board falls back to the existing non-chaser art, and no sim
-  change is needed.
-- **Tests:** `test_dasher_idles_without_line_of_sight`, `test_dasher_telegraphs_before_dash`,
-  `test_dasher_stops_at_wall`, `test_spawn_wave_includes_dasher_from_round_three`.
-  `test_enemy_ai.gd` stays green, unchanged.
+## Enemies
 
-### ENEMY-2: Enemy behaviour fuzz suite (DeepSeek Flash)
-- **Owns:** `tests/unit/test_enemy_fuzz.gd` (new). Read-only on `src/enemies/` and `src/core/`.
-- **Done when:** over 200 seeded rounds driven by `Autopilot`, enemies never occupy a
-  wall, never overlap each other, never leave bounds, and never stand on fruit.
-- **Tests:** `test_enemies_never_in_walls`, `test_enemies_never_overlap`,
-  `test_enemies_stay_in_bounds`, `test_enemies_never_on_fruit`.
+### ENM-1: Carrier enemy and a Spawner component (SWE-2.1)
 
-## UI
+- **Owns:**
+  - `src/components/spawner.gd` (new)
+  - `src/enemies/enemy_def.gd`
+  - `src/enemies/enemy_factory.gd`
+  - `data/enemies/carrier.tres` (new)
+  - `tests/enemies/test_carrier.gd` (new)
+- **Done when:**
+  - The `Spawner` component releases `count` child enemies (by id) every `interval`
+    through `WorldContext.spawn_requested` (or an existing spawn handler), capped by
+    `max_alive`.
+  - `EnemyDef` gains `spawn_id`, `spawn_interval` and `spawn_max`, and the factory
+    adds a Spawner when `spawn_id` is set.
+  - The carrier is slow and tanky (HP around 30), releases darts, and always drops a
+    capsule.
+- **Tests:**
+  - `test_carrier_releases_darts_on_interval`
+  - `test_spawner_respects_max_alive`
+  - `test_spawner_stops_when_carrier_dies`
+  - `test_factory_skips_spawner_without_spawn_id`
 
-### UI-1: Pause menu and round pips in HUD (SWE-2.1)
-- **Owns:** `src/ui/hud.tscn`, `src/ui/hud.gd`, `tests/unit/test_hud_pause_menu.gd` (new)
-- **Done when:** the pause overlay has Resume, Restart and Quit buttons. Resume sends
-  the `pause` action through `Input.parse_input_event`, so there's no core change;
-  Restart emits `restart_requested`. A row of 5 pips shows cleared, current and
-  upcoming rounds.
-- **Tests:** `test_pause_overlay_has_three_buttons`, `test_restart_button_emits_request`,
-  `test_pips_track_round_index`.
+### ENM-2: Ground hatch and walker enemies (bespoke scenes) (SWE-2.1)
 
-### UI-2: Upgrade picker keyboard navigation and polish (SWE-2.1)
-- **Owns:** `src/ui/upgrade_picker.gd`, `src/ui/upgrade_picker.tscn`, `tests/unit/test_upgrade_picker_nav.gd` (new)
-- **Done when:** left/right moves a highlighted card, Enter picks it, rare cards get an
-  animated border, and a card the player already owns shows "OWNED xN" (from the last
-  `modifiers_changed`).
-- **Tests:** `test_left_right_moves_highlight`, `test_enter_picks_highlighted`,
-  `test_owned_count_shown`. `test_ui.gd` stays green, unchanged.
+- **Owns:**
+  - `src/components/ground_walker.gd` (new)
+  - `src/enemies/scenes/walker.tscn` (new)
+  - `src/enemies/scenes/hatch.tscn` (new)
+  - `data/enemies/walker.tres`, `data/enemies/hatch.tres` (new)
+  - `data/patterns/hatch_*.tres` (new)
+  - `tests/components/test_ground_walker.gd` (new)
+- **Done when:**
+  - Both enemies use the existing `EnemyDef.scene` path (factory line 10) to build a
+    bespoke scene from components.
+  - The walker hugs the floor (y = 640 until STG-2 lands, then
+    `terrain_height_at`) and hops gaps.
+  - The hatch opens, fires an aimed fan, and closes.
+  - Sprite keys `enemy_walker` and `enemy_hatch` are proposed for
+    docs/ASSET_CONTRACT.md in the progress note.
+- **Tests:**
+  - `test_walker_stays_on_floor`
+  - `test_walker_turns_toward_player`
+  - `test_hatch_only_fires_when_open`
+  - `test_scenes_use_shared_components`
 
-### UI-3: Title screen settings (DeepSeek Flash)
-- **Owns:** `src/ui/title_screen.tscn`, `src/ui/title_screen.gd`, `tests/unit/test_title_settings.gd` (new)
-- **Done when:** the title has toggles for Fullscreen and Film mode (emits
-  `film_mode_changed`) and a master volume slider (`AudioServer` bus 0, -30 to 0 dB).
-- **Tests:** `test_volume_slider_sets_master_bus`, `test_film_toggle_emits_signal`,
-  `test_start_still_emits_seed`.
+## Bosses
 
-### UI-4: End-screen build card for thumbnails (SWE-2.1)
-- **Owns:** `src/ui/end_screen.tscn`, `src/ui/end_screen.gd`, `tests/unit/test_end_screen_card.gd` (new)
-- **Done when:** the end screen shows a "build card": a big seed, one coloured glyph
-  chip per mutation (stacks shown as xN), and the final score. It's laid out to
-  read as a video thumbnail at 1080p.
-- **Tests:** `test_card_has_chip_per_unique_mutation`, `test_stack_count_displayed`,
-  `test_seed_displayed_large`.
+### BOS-1: Second boss "Twin Lattice" with destructible parts (Gemini Neon)
 
-## GPU feature (built on the cloud T4 machine)
+- **Owns:**
+  - `src/boss/boss_part.gd` (new)
+  - `src/boss/boss_def.gd`
+  - `src/boss/boss_factory.gd`
+  - `data/bosses/twin_lattice.tres` (new)
+  - `data/patterns/lattice_*.tres` (new)
+  - `tests/boss/test_boss_parts.gd` (new)
+- **Done when:**
+  - `BossDef.parts` lists `BossPartDef`s (offset, hp, hitbox, patterns, an armour
+    flag, and an `exposes_core` flag).
+  - Destroying a part removes its guns, plays its death VFX, and can expose the core.
+  - Twin Lattice has two arms that must fall before its core is hittable.
+  - The Core Warden still works with no parts.
+- **Tests:**
+  - `test_part_takes_damage_independently`
+  - `test_core_armored_until_exposing_parts_die`
+  - `test_destroyed_part_stops_firing`
+  - `test_core_warden_unchanged`
 
-### GPU-1: Neon Overdrive post-FX and GPU particles (Gemini Neon)
-- **Owns:** `src/gpu_fx/neon_overdrive.gd` (new), `src/gpu_fx/overdrive.gdshader` (new),
-  `src/gpu_fx/gpu_fx.tscn`, `tests/unit/test_neon_overdrive.gd` (new). Deletes
-  `tests/unit/test_gpu_fx_stub.gd` (named here, so allowed).
-- **Done when:** ARCHITECTURE.md section 6, items 0 to 2, all hold: `NeonOverdrive extends GpuFx`
-  implements every hook, quality LOW/HIGH/ULTRA works, and `gpu_fx.tscn` uses it at
-  HIGH. Off-GPU it reports `active=false` with a reason and renders nothing.
-- **Tests:** `test_gpu_fx_contract.gd` passes unchanged. New tests:
-  `test_overdrive_reports_implemented`, `test_overdrive_inactive_without_forward_plus`,
-  `test_quality_scales_particle_budget`, `test_shockwave_queue_caps_at_eight`
-  (these four run headless). `test_overdrive_active_on_gpu` calls `pending()` when
-  `renderer_supported()` is false.
+### BOS-2: Boss entrance, retreat and death choreography (SWE-2.1)
 
-### GPU-2: Seeded render capture and frame-budget verifier (Gemini Neon)
-- **Owns:** `tools/gpu_capture.gd` (new), `tools/gpu_verify.sh` (new),
-  `src/gpu_fx/capture_probe.gd` (new), `tests/unit/test_capture_probe.gd` (new)
-- **Done when:** `tools/gpu_verify.sh 5` on the T4 produces `captures/seed5_stats.json`
-  (from `FrameStats.summary()`), `captures/seed5.avi`, and the A/B PNGs, and exits
-  non-zero if any budget in ARCHITECTURE.md section 6 fails. `capture_probe.gd` is
-  testable headless with fake frame times.
-- **Tests:** `test_probe_collects_frames`, `test_probe_writes_summary_json`,
-  `test_probe_fails_over_budget`. Manual on T4: the numbers and artifacts go in the
-  PR description.
+- **Owns:**
+  - `src/boss/boss_brain.gd`
+  - `src/boss/boss_phase_def.gd`
+  - `tests/boss/test_boss_choreo.gd` (new)
+- **Done when:**
+  - Bosses glide in from off-screen and are invulnerable during the entrance.
+  - The time-limit escape (`boss_escaped`) plays a retreat move instead of vanishing.
+  - Death runs a staged chain of explosions over about 1.5 s before
+    `boss_defeated`.
+  - All three steps are data on `BossPhaseDef` or `BossDef`. Entrance and death
+    timings are exported fields on `BossPhaseDef` (field 0 is entrance).
+- **Tests:**
+  - `test_boss_invulnerable_during_entrance`
+  - `test_retreat_moves_offscreen_before_free`
+  - `test_death_chain_emits_multiple_explosions`
+  - `test_defeat_signal_after_chain`
 
-### GPU-3: Cross-system review of the GPU feature (Opus)
-- **Owns:** `docs/reviews/gpu_review.md` (new)
-- **Done when:** the reviewer (not the GPU-1 or GPU-2 author) re-runs
-  `tools/run_tests.sh` and `tools/gpu_verify.sh 5` on the T4, checks every row of the
-  verification table, confirms gameplay never depends on `GpuFx`, and records
-  pass/fail with numbers.
-- **Tests:** the review must cite `test_gpu_fx_contract.gd`,
-  `test_neon_overdrive.gd`, `test_capture_probe.gd` and the `gpu_verify.sh` exit code.
+## Power bar and weapons
 
-## Juice
+### PWR-1: Alternate power bars as starting decks (SWE-2.1)
 
-### JUICE-1: Snake gulp bulge and squash/stretch (SWE-2.1)
-- **Owns:** `src/board/board_view.gd`, `tests/unit/test_board_view.gd` (new)
-- **Done when:** after eating, a bulge travels from head to tail over about 0.4 s, and
-  the head squashes on turns and stretches on straights. The bulge maths lives in a
-  static helper `BoardView.bulge_scale(segment_index, age, length) -> float`, so it
-  can be tested without drawing.
-- **Tests:** `test_bulge_starts_at_head`, `test_bulge_reaches_tail_then_fades`,
-  `test_no_bulge_without_recent_meal`.
+- **Owns:**
+  - `src/weapons/power_bar_def.gd`
+  - `src/weapons/power_slot_def.gd`
+  - `data/power_bar/vanguard.tres`, `data/power_bar/salvo.tres` (new)
+  - `tests/weapons/test_power_bar_decks.gd` (new)
+- **Done when:**
+  - Two more bars ship.
+    - **Vanguard:** SPEED / DOUBLE / LASER / OPTION / FORCE FIELD / !, with no
+      missile slot.
+    - **Salvo:** SPEED / MISSILE / MISSILE+ / SPREAD / OPTION / ?.
+  - `PowerBarDef` gains `display_name`, `description` and `unlock_hint`.
+  - Every bar validates: unique slot ids, known weapon rules, and between 4 and 7
+    slots. RUN-1 decides how a deck is picked.
+- **Tests:**
+  - `test_every_bar_validates`
+  - `test_vanguard_has_no_missile`
+  - `test_salvo_buys_missile_twice`
 
-### JUICE-2: Pooled popups and particles (DeepSeek Flash)
-- **Owns:** `src/effects/effects.gd`, `tests/unit/test_effects_pool.gd` (new)
-- **Done when:** score popups and CPU bursts reuse pooled nodes (32 popups, 24 particle
-  emitters), and eating 100 fruit in a row creates no new nodes after warm-up.
-- **Tests:** `test_popup_pool_reuses_nodes`, `test_burst_pool_reuses_emitters`,
-  `test_child_count_stable_after_warmup`.
+### PWR-2: Option formations: fixed, rotate, spread (SWE-2.1)
 
-### JUICE-3: Camera punch-zoom rig (SWE-2.1)
-- **Owns:** `src/effects/effects.tscn`, `src/effects/camera_rig.gd` (new, attached to the
-  existing `Camera2D` node; keep the node name), `tests/unit/test_camera_rig.gd` (new)
-- **Done when:** golden fruit punches the zoom to 1.06, a round clear to 1.1, and
-  death to 1.15 with a slow return. The rig listens to `EventBus` itself, and shake
-  stays in `effects.gd`.
-- **Tests:** `test_golden_fruit_punches_zoom`, `test_zoom_returns_to_one`,
-  `test_death_punch_is_largest`.
+- **Owns:**
+  - `src/player/option_trail.gd`
+  - `tests/player/test_option_formations.gd` (new)
+- **Done when:**
+  - The `option_formation` rule ("trail" | "orbit" | "fixed" | "spread") is honoured.
+    "trail" and "orbit" already exist; "fixed" holds positions above and below the
+    ship; "spread" fans the options in angle.
+  - Holding the power button for more than 0.5 s with no capsule cycles the
+    formation.
+  - Formation switches tween over 0.25 s.
+- **Tests:**
+  - `test_fixed_formation_keeps_offsets`
+  - `test_spread_options_fire_angled`
+  - `test_hold_power_cycles_formation`
+  - `test_existing_trail_and_orbit_unchanged`
 
-## Audio
+### WPN-1: Ripple laser and charge shot (SWE-2.1)
 
-### AUDIO-1: Adaptive procedural music (SWE-2.1)
-- **Owns:** `src/audio/music_director.gd` (new), `src/audio/audio.tscn`, `tests/unit/test_music_director.gd` (new)
-- **Done when:** a synthesized 4-bar loop (bass + hats, made with `SfxSynth` or an
-  `AudioStreamGenerator`) has a tempo that follows the round's tick rate, adds a
-  lead layer at combo 3 or more, and ducks in the shop. It uses the `Music` bus if
-  present, otherwise Master.
-- **Tests:** `test_tempo_tracks_tick_rate`, `test_combo_layer_toggles`,
-  `test_ducks_during_shop`.
+- **Owns:**
+  - `src/weapons/weapon_system.gd`
+  - `src/weapons/weapon_def.gd`
+  - `data/weapons/ripple.tres` (new)
+  - `data/vfx/defs/ripple_*.tres` (new)
+  - `tests/weapons/test_ripple.gd` (new)
+- **Done when:**
+  - A new `RIPPLE` kind fires expanding rings that widen as they travel (as in
+    Gradius II) and damage everything they overlap once.
+  - A `charge_time` field on WeaponDef lets any projectile weapon fire a charged
+    shot on release, with the charge glow built from VFX blocks.
+  - A rule-bender wiring LASER to ripple is proposed to UPG-1.
+- **Tests:**
+  - `test_ripple_ring_grows_with_distance`
+  - `test_ripple_hits_each_enemy_once`
+  - `test_charge_shot_needs_full_charge`
+  - `test_weapon_library` and `test_weapon_system` stay green.
 
-### AUDIO-2: Audio buses and SFX routing (DeepSeek Flash)
-- **Owns:** `default_bus_layout.tres` (new, project root), `src/audio/audio_director.gd`,
-  `tests/unit/test_audio_buses.gd` (new)
-- **Done when:** Master, SFX and Music buses exist, all SFX players route to SFX,
-  and a light compressor sits on Master.
-- **Tests:** `test_buses_exist`, `test_sfx_players_use_sfx_bus`.
-  `test_audio.gd` stays green, unchanged.
+### WPN-2: Missile variants: two-way, photon torpedo, spread bomb (SWE-2.1)
+
+- **Owns:**
+  - `src/weapons/missile_swarm.gd`
+  - `data/weapons/missile_two_way.tres`, `missile_photon.tres`, `missile_spread.tres`
+    (new)
+  - `data/vfx/defs/missile_photon_*.tres` (new)
+  - `tests/weapons/test_missile_variants.gd` (new)
+- **Done when:**
+  - `missile_swarm` supports `pattern` values `down` (current), `two_way` (up and
+    down), `photon` (heavy, slow, pierces once) and `spread` (bursts into six
+    fragments on impact).
+  - Each variant has a smoke or plasma trail and an impact effect by id.
+- **Tests:**
+  - `test_two_way_launches_up_and_down`
+  - `test_photon_pierces_once`
+  - `test_spread_bomb_fragments_on_impact`
+  - `test_every_missile_variant_names_existing_vfx`
+
+## Roguelike layer
+
+### UPG-1: Ten more rule-benders (new rule keys) (Opus)
+
+New keys cross the power bar, the receiver and the rules, so write the spec first.
+
+- **Owns:**
+  - `src/upgrades/rule_set.gd`
+  - `src/weapons/power_bar.gd`
+  - `src/components/power_up_receiver.gd`
+  - `data/upgrades/*.tres` (new files only)
+  - `tests/upgrades/test_new_rule_keys.gd` (new)
+- **Done when:** ten new cards ship, each using at least one new rule key. For
+  example:
+  - `cursor_wraps_back` (the cursor bounces instead of wrapping)
+  - `slot_merge` (two adjacent slots become one with both effects)
+  - `capsule_overflow_score` (capsules past ? become points)
+  - `option_inherits_weapon_rule`
+  - `missile_on_buy` (every buy fires a missile salvo)
+  - `speed_is_damage`
+
+  Every card has a description that states the bend plainly.
+- **Tests:**
+  - `test_every_new_key_has_a_default`
+  - `test_cursor_wraps_back_bounces`
+  - `test_slot_merge_combines_effects`
+  - `test_overflow_capsules_score`
+  - `test_upgrade_registry` stays green.
+
+### UPG-2: Draft reroll, skip and banish (SWE-2.1)
+
+- **Owns:**
+  - `src/upgrades/upgrade_registry.gd`
+  - `src/ui/draft_picker.gd`
+  - `src/ui/draft_picker.tscn`
+  - `tests/ui/test_draft_reroll.gd` (new)
+- **Done when:**
+  - The draft offers **Reroll** (once per draft, seeded), **Skip** (+1 life shard;
+    three shards make a ship) and **Banish** (the card never appears again this run).
+  - Keyboard: R reroll, S skip, B then 1/2/3 to banish.
+  - The autopilot never skips (its pick logic is unchanged).
+- **Tests:**
+  - `test_reroll_is_seeded_and_once`
+  - `test_banished_card_never_offered`
+  - `test_skip_grants_shard`
+  - `test_picker_buttons_emit_intents`
+
+### RUN-1: Branching sector map between stages (Opus)
+
+- **Owns:**
+  - `src/core/run_controller.gd`
+  - `src/core/run_state.gd`
+  - `src/core/event_bus.gd`
+  - `src/ui/sector_map.gd`, `src/ui/sector_map.tscn` (new; instantiated by
+    RunController, not placed in main.tscn)
+  - `tests/core/test_sector_map.gd` (new)
+- **Done when:**
+  - After each draft, the player chooses between two routes, for example
+    *Hot sector* (rank +1, rarer cards) or *Salvage run* (more capsules, fewer
+    points).
+  - Routes come from a seeded map of 3 columns by 2–3 nodes. Stages come from STG-1's
+    `StageCatalog`, and the starting deck from PWR-1 bars (first run defaults to
+    classic).
+  - New signals are `route_offered` and `route_chosen`.
+  - Autoplay picks the first route.
+- **Tests:**
+  - `test_map_is_seeded`
+  - `test_route_choice_changes_rank`
+  - `test_autoplay_picks_first_route`
+  - `tests/sim/test_run_sim.gd` stays green.
+
+## UI, audio, skins, bot, release
+
+### UI-1: Pause and settings menu with reduced motion (SWE-2.1)
+
+- **Owns:**
+  - `src/ui/pause_menu.gd`, `src/ui/pause_menu.tscn` (new)
+  - `src/core/settings.gd` (new)
+  - `src/core/main.tscn`
+  - `tests/ui/test_pause_menu.gd` (new)
+- **Done when:**
+  - The menu opens on the existing `EventBus.pause_toggled(true)`, which
+    RunController already emits on Esc. It offers Resume / Restart seed / Settings /
+    Quit, and runs with `process_mode = ALWAYS`.
+  - Settings covers master and SFX volume, screen shake (0–100%), reduced motion
+    (no flashes, no zoom punch, no chroma), CRT, and auto-fire.
+  - `Settings` persists to `user://settings.cfg` and emits `changed`.
+  - VFX-04 and VFX-10 read reduced motion from `Settings`.
+- **Tests:**
+  - `test_menu_opens_on_pause_toggled`
+  - `test_resume_unpauses_tree`
+  - `test_settings_round_trip_to_disk`
+  - `test_menu_navigates_with_keyboard`
+
+### UI-2: Score popups and chain callouts (DeepSeek Flash)
+
+- **Owns:**
+  - `src/ui/hud.gd`
+  - `src/ui/score_popups.gd` (new)
+  - `tests/ui/test_score_popups.gd` (new)
+- **Done when:**
+  - `enemy_destroyed(id, position, points)` shows a pooled popup with the points
+    times the chain at that position.
+  - Chain milestones (10, 25, 50) show a centred callout.
+  - Popups are hidden in film mode only if Settings says so.
+  - No allocation per kill after warm-up.
+- **Tests:**
+  - `test_popup_shows_points_at_kill_position`
+  - `test_popups_are_pooled`
+  - `test_chain_callout_at_milestones`
+  - `test_hud` stays green.
+
+### AUD-1: Music director with intensity layers (SWE-2.1)
+
+- **Owns:**
+  - `src/audio/music_director.gd` (new)
+  - `src/audio/audio.tscn`
+  - `tests/audio/test_music_director.gd` (new)
+- **Done when:**
+  - The music is a procedural synthwave loop (same synth approach as `SfxSynth`)
+    with layers: pad, then bass, then drums, then lead.
+  - The layers follow the EventBus: the sector start brings in bass, a boss warning
+    brings in drums, the boss phase brings in the lead, and death ducks everything
+    for 1 s.
+  - Music is on its own bus and respects Settings volume once UI-1 lands.
+- **Tests:**
+  - `test_layers_follow_boss_warning`
+  - `test_death_ducks_music`
+  - `test_loop_is_seamless_length`
+
+### SKN-1: Skin validator for art auditions (DeepSeek Flash)
+
+- **Owns:**
+  - `tools/validate_skin.gd` (new)
+  - `src/skins/skin_library.gd`
+  - `tests/skins/test_skin_validator.gd` (new)
+- **Done when:**
+  - `godot --headless -s res://tools/validate_skin.gd -- --style=<folder>` prints a
+    report against docs/ASSET_CONTRACT.md: missing keys, wrong aspect, wrong strip
+    frame width, missing alpha, and backgrounds that don't tile (left and right
+    columns differ).
+  - It exits non-zero on errors and never writes into `assets/auditions/`.
+  - `SkinLibrary.report(style) -> Dictionary` holds the logic.
+- **Tests:**
+  - `test_missing_keys_reported`
+  - `test_strip_frame_width_checked`
+  - `test_non_tiling_background_flagged`
+  - `test_validator_is_read_only`
+
+### BOT-1: Autopilot v2: every seed clears (SWE-2.1)
+
+- **Owns:**
+  - `src/player/autopilot.gd`
+  - `tests/player/test_autopilot_v2.gd` (new)
+- **Done when:**
+  - The bot reads boss beam telegraphs, avoids terrain (once STG-2 lands), and
+    prefers synergistic draft picks (weapon card first, then option and power
+    cards).
+  - Seeds 0–7 all win the three-sector run (today seeds 1 and 3 lose in sector 3).
+  - It stays deterministic.
+- **Tests:**
+  - `test_bot_dodges_telegraphed_beam`
+  - `test_seeds_zero_to_seven_win`
+  - `test_bot_is_deterministic`
+
+### REL-1: Windows export preset and release workflow (DeepSeek Flash)
+
+- **Owns:**
+  - `export_presets.cfg` (new)
+  - `tools/export.ps1` (new)
+  - `.github/workflows/release.yml` (new)
+- **Done when:**
+  - `tools\export.ps1` builds `build/CapsuleDrive.exe` (Windows Desktop,
+    embedded PCK).
+  - A tag `v*` runs the release workflow on `windows-latest`. It downloads Godot
+    4.8 and its export templates from the public Godot release, exports, smoke-runs
+    `CapsuleDrive.exe --headless --quit-after 120 -- --autoplay --seed=7`, and
+    attaches the zip to the release.
+  - No signing secrets are in the repo.
+- **Tests:** a workflow step asserts that the exe exists and that the smoke run
+  exits 0. `tools/run_tests.*` stays green.
+
+---
+
+## VFX library (folded in from docs/VFX_RESEARCH.md §7)
+
+Rows marked **done** are maintained by their owner files. **Partial** tickets list
+only the remaining scope.
+
+### VFX-01: Pooled spawner and data model (Opus spec, then SWE-2.1): done
+
+- **Owns:**
+  - `src/vfx/vfx_bus.gd`, `vfx_pool.gd`, `vfx_instance.gd`
+  - `src/vfx/defs/*.gd`
+  - `tests/vfx/test_vfx_bus.gd`
+- **Landed:**
+  - Prewarmed pools, generation-tagged handles, stale handles are no-ops.
+  - Steal-oldest at `max_alive`.
+  - `attach` and `set_param`, and stop with linger.
+- **Remaining:** add `test_thousand_plays_allocate_nothing` (a stable
+  `Performance.OBJECT_COUNT` after prewarm).
+
+### VFX-02: Shared shader include library (SWE-2.1): done
+
+- **Owns:**
+  - `assets/vfx/shaders/lib/*.gdshaderinc`
+  - `tests/vfx/test_shader_lib.gd`
+- **Landed:** `vfx_common`, `noise`, `sdf2d`, `palette`, `blend`, `uv_fx` and
+  `distortion`, plus a probe-compile test. The swatch page belongs to VFX-13.
+
+### VFX-03: Glow and renderer profiles (DeepSeek Flash): done
+
+- **Owns:**
+  - `data/vfx/profiles/*.tres`
+  - `src/vfx/glow_setup.gd`, `src/vfx/vfx_profile.gd`
+  - `tests/vfx/test_vfx_profile.gd`
+- **Landed:** Canvas-background WorldEnvironment glow, HDR 2D on Forward+, and a
+  threshold-glow Compatibility profile with caps.
+
+### VFX-04: Shake, hit-stop and zoom punch (SWE-2.1): partial
+
+- **Owns:**
+  - `src/vfx/camera/camera_rig.gd`, `src/vfx/hitstop.gd`
+  - `src/vfx/blocks/shake_event_block.gd`, `hitstop_event_block.gd`,
+    `zoom_punch_block.gd`
+  - `tests/vfx/test_hitstop.gd`, `tests/vfx/test_camera_rig.gd`
+- **Landed:**
+  - Trauma shake with noise.
+  - Zoom punch.
+  - Deterministic tick-skipping hit-stop. This is a deviation: no
+    `Engine.time_scale` (see ARCHITECTURE.md §6.6).
+- **Remaining:**
+  - Scale shake and zoom by `Settings.screen_shake` and `reduced_motion` (from UI-1).
+  - Add `test_reduced_motion_disables_zoom_punch`.
+
+### VFX-05: Emitter, flipbook, glow sprite and light pop blocks (SWE-2.1): partial
+
+- **Owns:**
+  - `src/vfx/blocks/emitter_block.gd`, `glow_sprite_block.gd`, `light_pop_block.gd`,
+    `flipbook_block.gd` (new)
+  - `src/vfx/vfx_textures.gd`
+  - `tests/vfx/test_emitter_block.gd` (new)
+- **Landed:** CPU and GPU particle emitters with `restart()`, the additive HDR glow
+  sprite, and pooled light pops with a global cap.
+- **Remaining:**
+  - A flipbook block (sprite-sheet explosions from `assets/vfx/textures/`).
+  - Tests: `test_emitter_restarts_not_emit_particle`, `test_compat_uses_cpu_path`,
+    `test_light_pop_respects_cap`.
+
+### VFX-06: Beam core block with beam, orb and plasma shaders (Gemini Neon): partial
+
+- **Owns:**
+  - `src/vfx/blocks/beam_core_block.gd`
+  - `assets/vfx/shaders/beam_core.gdshader`, `orb.gdshader`, `plasma.gdshader` (new)
+  - `assets/vfx/materials/beam_*.tres`, `orb_*.tres`
+  - `tests/vfx/test_beam_core.gd` (new)
+- **Landed:**
+  - Continuous laser and instant rail with afterimage.
+  - Enemy beam with a warning beam.
+  - Orb and flare glows.
+- **Remaining:**
+  - Pulse, wavy and charge beam modes.
+  - A plasma shader for the boss beam.
+  - Tests: `test_beam_length_param_updates`, `test_instant_beam_fades_out`.
+
+### VFX-07: Lightning arc and chain targeting (SWE-2.1): done
+
+- **Owns:**
+  - `src/vfx/blocks/lightning_arc_block.gd`
+  - `assets/vfx/shaders/lightning.gdshader`
+  - `assets/vfx/materials/lightning_arc.tres`
+  - `tests/vfx/test_lightning.gd`
+- **Landed:** seeded midpoint displacement with forks. Chain targeting lives in
+  WeaponSystem (no repeat targets, hop cap), tested in `test_weapon_system.gd`.
+
+### VFX-08: Ribbon, line and afterimage trails (SWE-2.1): partial
+
+- **Owns:**
+  - `src/vfx/blocks/line_trail_block.gd`, `ribbon_trail_block.gd` (new),
+    `afterimage_block.gd` (new)
+  - `assets/vfx/shaders/ribbon.gdshader` (new)
+  - `tests/vfx/test_line_trail.gd`, `tests/vfx/test_trails.gd` (new)
+- **Landed:** missile smoke trail with a hot core, and option glow trails.
+- **Remaining:**
+  - A MultiMesh ribbon trail for 200+ missiles.
+  - A ship afterimage at high speed.
+  - Tests: `test_ribbon_ring_buffer_wraps_without_alloc`,
+    `test_afterimage_fades`.
+
+### VFX-09: BulletField with tracer shader (Gemini Neon): done
+
+- **Owns:**
+  - `src/bullets/bullet_field.gd`, `src/bullets/bullet_pool.gd`
+  - `assets/vfx/shaders/bullet_tracer.gdshader`, `bullet_orb.gdshader`
+  - `assets/vfx/materials/bullet_*.tres`
+  - `tests/bullets/test_bullet_field.gd`
+- **Landed:**
+  - One MultiMesh per BulletDef.
+  - One PhysicsServer2D area per team with a shape per bullet.
+  - Sorted hit queries, graze, and cancel. This is a deviation: it lives in
+    `src/bullets/` (ARCHITECTURE.md §6.6).
+- **Remaining:** none.
+
+### VFX-10: Post stack: distortion, shockwave, heat haze, chroma, CRT (SWE-2.1): partial
+
+- **Owns:**
+  - `src/vfx/post/post_stack.gd`
+  - `assets/vfx/shaders/post_*.gdshader`, `heat_haze.gdshader` (new)
+  - `src/vfx/blocks/distortion_event_block.gd`, `post_pulse_block.gd`
+  - `tests/vfx/test_post_stack.gd`
+- **Landed:**
+  - The fixed order distortion, grade, CRT, with two BackBufferCopy nodes.
+  - Ring and line warps through uniform arrays.
+  - Chroma and flash pulses, and the F6 CRT toggle.
+- **Remaining:**
+  - A heat-haze region (behind the boss engines and over beams).
+  - `post_pulse` respects reduced motion.
+  - Tests: `test_heat_haze_region_hidden_when_idle`,
+    `test_reduced_motion_blocks_flash`.
+
+### VFX-11: Hit flash, dissolve and shield ripple (DeepSeek Flash): partial
+
+- **Owns:**
+  - `assets/vfx/shaders/hit_flash.gdshader`, `shield.gdshader`,
+    `dissolve.gdshader` (new)
+  - `assets/vfx/materials/hit_flash.tres`, `shield.tres`
+  - `src/vfx/blocks/flash_event_block.gd` (new)
+  - `tests/vfx/test_flash_event.gd` (new)
+- **Landed:** an instance-uniform hit flash on every SkinnedSprite (one shared
+  material), and the shield bubble shader.
+- **Remaining:**
+  - A dissolve on enemy death.
+  - A `flash_event` block, so VfxDefs can flash a target.
+  - Eight independent shield ripples.
+  - Tests: `test_flash_uses_instance_uniform`, `test_dissolve_completes`.
+
+### VFX-12: Weapon and explosion VfxDef set (DeepSeek Flash): done
+
+- **Owns:**
+  - `data/vfx/defs/*.tres` (the existing 33)
+  - `data/vfx/event_map.tres`
+  - `tests/vfx/test_vfx_defs.gd`
+- **Landed:**
+  - The muzzle, impact, laser, rail, chain, missile trail and explosion (small,
+    medium, missile, boss) sets.
+  - Shockwaves, telegraphs, and power-up and death sets.
+  - A contract test that validates every def and every id named in data or code.
+  - This is a deviation: weapon effects are ids on `WeaponDef`, with no
+    `data/vfx/weapons/`.
+
+### VFX-13: VFX gallery and performance overlay (SWE-2.1): todo
+
+- **Owns:**
+  - `tools/vfx_gallery.tscn`, `tools/vfx_gallery.gd` (new)
+  - `src/vfx/debug/vfx_overlay.gd` (new)
+  - `tests/vfx/test_vfx_overlay.gd` (new)
+- **Done when:**
+  - `godot --path . res://tools/vfx_gallery.tscn` cycles every VfxDef on a grid,
+    and a shader swatch page renders each include.
+  - F9 toggles an overlay with draw calls, frame time p95, live VFX per pool, live
+    bullets and particles against the VFX_RESEARCH §5 budgets.
+  - `film.bat`-style capture works on both renderers.
+- **Tests:**
+  - `test_overlay_reads_pool_counts`
+  - `test_gallery_lists_every_def`
+
+### VFX-14: Event binder (SWE-2.1): done
+
+- **Owns:**
+  - `src/vfx/vfx_event_binder.gd`, `src/vfx/vfx_event_map.gd`
+  - `tests/vfx/test_event_binder.gd`
+- **Landed:** an EventBus signal to VfxDef map in data (`event_map.tres`).
+- **Remaining:** add `test_gameplay_never_instances_vfx_nodes`, a grep test that
+  `src/` outside `src/vfx/` has no `VfxInstance.new` or `GPUParticles2D.new`.
+
+### VFX-15: Cloud GPU: "Neon Storm" compute field with CPU fallback (Gemini Neon): todo
+
+The flagship cloud-GPU feature. Full plan and exact T4 build and verify steps are in
+ARCHITECTURE.md §10. Review by Opus (rule 7).
+
+- **Owns:**
+  - `src/gpu_fx/*`
+  - `assets/vfx/shaders/compute/neon_storm.glsl` (new)
+  - `tools/gpu_bench.tscn`, `tools/gpu_bench.gd` (new)
+  - `tests/gpu_fx/*`
+  - Stretch: `src/bullets/bullet_field_gpu.gd` (new, visual-only enemy bullet
+    rendering through Texture2DRD).
+- **Done when:**
+  - `GpuField` runs 50,000+ motes through a RenderingDevice compute shader drawn via
+    Texture2DRD, with no CPU readback.
+  - Explosion impulses match the CPU backend's semantics.
+  - `gpu_implemented()` returns true.
+  - The CPU fallback is unchanged on Compatibility and headless.
+  - On a T4 at 1080p, p95 frame time is ≤ 16.7 ms (`captures/gpu_bench.json`), and
+    both CPU and GPU captures are attached to the PR.
+- **Tests (headless):**
+  - `test_falls_back_to_cpu_without_rendering_device`
+  - `test_impulse_semantics_match_cpu` (pending without RD)
+  - `test_status_reports_backend`
+  - The existing `tests/gpu_fx/test_gpu_field.gd` stays green.
