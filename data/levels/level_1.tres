@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/levels/level_def.gd" id="5_hp85r"]
 [ext_resource type="Resource" path="res://data/stages/stage_1.tres" id="6_0rw5c"]
 [ext_resource type="Resource" path="res://data/vfx/tints/neon_synthwave.tres" id="7_c86mn"]
+[ext_resource type="Resource" path="res://data/music/stage_neon_synthwave.tres" id="8_music"]
 
 [sub_resource type="Resource" id="Resource_m8l7a"]
 script = ExtResource("2_kln2y")
@@ -43,3 +44,4 @@ protagonist = ExtResource("4_ql8xe")
 palette = ExtResource("3_tntgb")
 vfx_tint = ExtResource("7_c86mn")
 backgrounds = Array[ExtResource("2_kln2y")]([SubResource("Resource_m8l7a"), SubResource("Resource_xx6n1"), SubResource("Resource_bt2ed"), SubResource("Resource_omlle")])
+music = ExtResource("8_music")

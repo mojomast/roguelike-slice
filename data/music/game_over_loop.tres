@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://src/audio/music_def.gd" id="1_music"]
+[ext_resource type="AudioStream" path="res://assets/music/game_over_loop.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_music")
+id = &"game_over_loop"
+display_name = "Game Over"
+stream = ExtResource("2_stream")
+kind = &"loop"
+bpm = 76.0
+bars = 16
+art_style = "all"
+hold_queue = false

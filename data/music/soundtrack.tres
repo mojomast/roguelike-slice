@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SoundtrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/audio/soundtrack_def.gd" id="1_soundtrack"]
+[ext_resource type="Resource" path="res://data/music/boss.tres" id="2_boss"]
+[ext_resource type="Resource" path="res://data/music/boss_warning.tres" id="3_boss_warning"]
+[ext_resource type="Resource" path="res://data/music/card_draft.tres" id="4_card_draft"]
+[ext_resource type="Resource" path="res://data/music/game_over_loop.tres" id="5_game_over_loop"]
+[ext_resource type="Resource" path="res://data/music/game_over_sting.tres" id="6_game_over_sting"]
+[ext_resource type="Resource" path="res://data/music/power_up.tres" id="7_power_up"]
+[ext_resource type="Resource" path="res://data/music/run_victory.tres" id="8_run_victory"]
+[ext_resource type="Resource" path="res://data/music/stage_biomech.tres" id="9_stage_biomech"]
+[ext_resource type="Resource" path="res://data/music/stage_clear.tres" id="10_stage_clear"]
+[ext_resource type="Resource" path="res://data/music/stage_hardsurface_pixel.tres" id="11_stage_hardsurface_pixel"]
+[ext_resource type="Resource" path="res://data/music/stage_lowpoly_flat.tres" id="12_stage_lowpoly_flat"]
+[ext_resource type="Resource" path="res://data/music/stage_neon_synthwave.tres" id="13_stage_neon_synthwave"]
+[ext_resource type="Resource" path="res://data/music/stage_toon_cel.tres" id="14_stage_toon_cel"]
+[ext_resource type="Resource" path="res://data/music/title.tres" id="15_title"]
+
+[resource]
+script = ExtResource("1_soundtrack")
+title = ExtResource("15_title")
+stage = ExtResource("13_stage_neon_synthwave")
+boss = ExtResource("2_boss")
+boss_warning = ExtResource("3_boss_warning")
+draft = ExtResource("4_card_draft")
+stage_clear = ExtResource("10_stage_clear")
+victory = ExtResource("8_run_victory")
+game_over_sting = ExtResource("6_game_over_sting")
+game_over = ExtResource("5_game_over_loop")
+power_up = ExtResource("7_power_up")
+by_style = {"neon_synthwave": ExtResource("13_stage_neon_synthwave"), "hardsurface_pixel": ExtResource("11_stage_hardsurface_pixel"), "lowpoly_flat": ExtResource("12_stage_lowpoly_flat"), "toon_cel": ExtResource("14_stage_toon_cel"), "biomech": ExtResource("9_stage_biomech")}

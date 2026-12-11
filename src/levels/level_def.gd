@@ -19,6 +19,10 @@ extends Resource
 @export var vfx_tint: VfxTintProfile
 ## Parallax layers back to front. Empty = the stage's default four layers.
 @export var backgrounds: Array[BackgroundLayerDef] = []
+## Stage loop for this level (data/music/). Empty = the soundtrack's default.
+@export var music: MusicDef
+## Boss loop for this level. Empty = the soundtrack's shared boss theme.
+@export var boss_music: MusicDef
 
 
 ## Problems with this level's data (empty = valid).

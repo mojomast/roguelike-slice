@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://src/audio/music_def.gd" id="1_music"]
+[ext_resource type="AudioStream" path="res://assets/music/stage_neon_synthwave.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_music")
+id = &"stage_neon_synthwave"
+display_name = "Neon Reef"
+stream = ExtResource("2_stream")
+kind = &"loop"
+bpm = 140.0
+bars = 64
+art_style = "neon_synthwave"
+hold_queue = false

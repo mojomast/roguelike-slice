@@ -62,7 +62,8 @@ needs a change writes a progress note asking that ticket's owner.
 | RUN-1 | Branching sector map between stages | Opus | todo |
 | UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | todo |
 | UI-2 | Score popups and chain callouts | DeepSeek Flash | todo |
-| AUD-1 | Music director with intensity layers | SWE-2.1 | todo |
+| AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | todo |
+| AUD-2 | Chiptune soundtrack and data-driven MusicDirector | Opus | done |
 | SKN-1 | Skin validator for art auditions | DeepSeek Flash | todo |
 | BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | todo |
 | REL-1 | Windows export preset and release workflow | DeepSeek Flash | todo |
@@ -512,7 +513,32 @@ New keys cross the power bar, the receiver and the rules, so write the spec firs
   - `test_chain_callout_at_milestones`
   - `test_hud` stays green.
 
-### AUD-1: Music director with intensity layers (SWE-2.1)
+### AUD-2: Chiptune soundtrack and data-driven MusicDirector (Opus)
+
+- **Owns:**
+  - `src/audio/music_def.gd`, `src/audio/soundtrack_def.gd`, `src/audio/music_director.gd` (new)
+  - `src/audio/audio.tscn` (adds the `Music` node)
+  - `src/levels/level_def.gd` (adds `music` and `boss_music` only), `data/levels/level_1.tres` (`music` only)
+  - `data/music/` (new), `assets/music/` (new), `tools/music/` (new), `docs/MUSIC.md` (new)
+  - `tests/audio/test_music_director.gd` (new)
+- **Done when:**
+  - 14 cues rendered with MorningDAW chip engines: title, one stage loop per art style
+    (neon synthwave, hard-surface pixel, low-poly flat, toon cel, biomech), boss,
+    card draft, game-over sting and loop, stage clear, victory, boss warning, power-up.
+  - Loops are cut to whole bars and loop seamlessly; levels pick their loop through
+    `LevelDef.music`; the MusicDirector follows the EventBus (title, sector start,
+    boss warning and spawn, sector clear, draft, run end) and ducks on death.
+- **Tests:** `tests/audio/test_music_director.gd` (`test_loop_is_seamless_length`,
+  `test_death_ducks_music`, `test_boss_warning_queues_boss_music` and the rest).
+
+### AUD-1: Music intensity layers (SWE-2.1)
+
+AUD-2 landed the MusicDirector and full cues. This ticket adds stems on top:
+split a stage loop into layers (pad, bass, drums, lead) rendered from the same
+score and fade them with the EventBus. Rescoped by AUD-2; the original contract
+follows.
+
+#### Original contract
 
 - **Owns:**
   - `src/audio/music_director.gd` (new)
