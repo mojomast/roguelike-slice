@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_big.tres" id="1_h80gv"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_hyybj"]
+
+[resource]
+script = ExtResource("2_hyybj")
+id = &"boss_fan_big"
+bullet = ExtResource("1_h80gv")
+shape = 1
+count = 5
+spread_deg = 64.0
+speed = 140.0
+aimed = true

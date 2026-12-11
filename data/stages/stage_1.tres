@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bosses/core_warden.tres" id="1_upm34"]
+[ext_resource type="Script" path="res://src/stage/stage_def.gd" id="2_sarqn"]
+[ext_resource type="Script" path="res://src/stage/wave_def.gd" id="3_2gqev"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_m3sfq"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_4fbal"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="6_xsr5x"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="7_ra5rl"]
+
+[sub_resource type="Resource" id="Resource_whijc"]
+script = ExtResource("3_2gqev")
+time = 1.5
+enemy = ExtResource("4_m3sfq")
+interval = 0.22
+y = 0.3
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_321nl"]
+script = ExtResource("3_2gqev")
+time = 4.0
+enemy = ExtResource("4_m3sfq")
+interval = 0.22
+y = 0.7
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_b3fdd"]
+script = ExtResource("3_2gqev")
+time = 7.0
+enemy = ExtResource("5_4fbal")
+count = 4
+interval = 0.5
+formation = 3
+spacing = 60.0
+
+[sub_resource type="Resource" id="Resource_yeuyh"]
+script = ExtResource("3_2gqev")
+time = 10.0
+enemy = ExtResource("6_xsr5x")
+count = 2
+interval = 1.4
+y = 0.97
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_3n45v"]
+script = ExtResource("3_2gqev")
+time = 12.0
+enemy = ExtResource("4_m3sfq")
+formation = 2
+y = 0.4
+spacing = 46.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_nf8g8"]
+script = ExtResource("3_2gqev")
+time = 15.0
+enemy = ExtResource("7_ra5rl")
+count = 1
+
+[sub_resource type="Resource" id="Resource_hhsxp"]
+script = ExtResource("3_2gqev")
+time = 19.0
+enemy = ExtResource("5_4fbal")
+interval = 0.35
+y = 0.25
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_g5i4f"]
+script = ExtResource("3_2gqev")
+time = 21.0
+enemy = ExtResource("5_4fbal")
+interval = 0.35
+y = 0.75
+
+[sub_resource type="Resource" id="Resource_rmkpl"]
+script = ExtResource("3_2gqev")
+time = 24.0
+enemy = ExtResource("6_xsr5x")
+count = 3
+interval = 1.1
+y = 0.97
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_n68bw"]
+script = ExtResource("3_2gqev")
+time = 26.0
+enemy = ExtResource("4_m3sfq")
+formation = 1
+spacing = 64.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_1nfbb"]
+script = ExtResource("3_2gqev")
+time = 29.0
+enemy = ExtResource("7_ra5rl")
+count = 1
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_cpx4s"]
+script = ExtResource("3_2gqev")
+time = 31.5
+enemy = ExtResource("7_ra5rl")
+count = 1
+y = 0.7
+
+[sub_resource type="Resource" id="Resource_pwcpk"]
+script = ExtResource("3_2gqev")
+time = 35.0
+enemy = ExtResource("4_m3sfq")
+count = 6
+interval = 0.2
+y = 0.2
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_wpy4e"]
+script = ExtResource("3_2gqev")
+time = 36.0
+enemy = ExtResource("4_m3sfq")
+count = 6
+interval = 0.2
+y = 0.8
+
+[sub_resource type="Resource" id="Resource_p5dcg"]
+script = ExtResource("3_2gqev")
+time = 39.0
+enemy = ExtResource("5_4fbal")
+formation = 2
+spacing = 52.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_dbgpk"]
+script = ExtResource("3_2gqev")
+time = 42.0
+enemy = ExtResource("6_xsr5x")
+count = 2
+interval = 1.2
+y = 0.97
+mirrorable = false
+
+[resource]
+script = ExtResource("2_sarqn")
+id = &"stage_1"
+display_name = "Neon Reef"
+waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk")])
+duration = 46.0
+boss = ExtResource("1_upm34")
+layer_speeds = PackedFloat32Array(6, 22, 60, 170)
+layer_tints = PackedColorArray(1, 1, 1, 1, 0.9, 0.8, 1.2, 1, 0.8, 0.9, 1.1, 1, 1, 1, 1, 1)

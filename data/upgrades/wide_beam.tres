@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_117t8"]
+
+[resource]
+script = ExtResource("1_117t8")
+id = &"wide_beam"
+display_name = "Wide Beam"
+description = "Beams and rails are 70% wider."
+color = Color(0.45, 0.75, 1, 1)
+glyph = "WB"
+tags = PackedStringArray()
+effects = {
+"laser_width_mult": 1.7
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BulletDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_qdx83"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_w5qo6"]
+
+[resource]
+script = ExtResource("2_w5qo6")
+id = &"enemy_needle"
+radius = 3.5
+visual_size = Vector2(28, 9)
+sprite_key = "bullet_enemy_needle"
+color = Color(1, 0.3, 0.45, 1)
+material = ExtResource("1_qdx83")
+accel = 140.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VfxEventMap" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_event_map.gd" id="1_lt0lk"]
+
+[resource]
+script = ExtResource("1_lt0lk")
+bindings = {
+"bullets_cancelled": "bullet_cancel",
+"formation_cleared": "formation_bonus",
+"grazed": "graze_spark",
+"pickup_collected": "capsule_collect",
+"player_died": "player_death",
+"player_respawned": "respawn",
+"power_activated": "power_up",
+"shield_hit": "shield_hit"
+}

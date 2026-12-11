@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_pyc0b"]
+
+[resource]
+script = ExtResource("1_pyc0b")
+id = &"bullet_time"
+display_name = "Bullet Time"
+description = "Enemy bullets fly 20% slower."
+color = Color(0.7, 0.55, 1, 1)
+glyph = "BT"
+tags = PackedStringArray()
+effects = {
+"bullet_speed_mult": 0.8
+}

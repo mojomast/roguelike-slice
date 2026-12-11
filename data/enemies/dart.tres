@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_uydp6"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_uchph"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_ra71g"]
+
+[sub_resource type="Resource" id="Resource_hwk0x"]
+script = ExtResource("1_uydp6")
+kind = 1
+velocity = Vector2(-290, 0)
+amplitude = 26.0
+frequency = 1.4
+
+[resource]
+script = ExtResource("3_ra71g")
+id = &"dart"
+display_name = "Dart"
+size = Vector2(44, 28)
+move = SubResource("Resource_hwk0x")

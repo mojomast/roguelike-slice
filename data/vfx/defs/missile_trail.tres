@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_xnlc6"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_yml7p"]
+
+[sub_resource type="Resource" id="Resource_8ieqe"]
+script = ExtResource("1_xnlc6")
+block = &"line_trail"
+params = {
+"blend": "mix",
+"colors": [Color(0.78, 0.74, 0.72, 0.55), Color(0.3, 0.3, 0.34, 0)],
+"core_color": Color(2.6, 1.5, 0.5, 1),
+"core_points": 6,
+"core_width": 3.5,
+"points": 24,
+"width": 10.0
+}
+
+[resource]
+script = ExtResource("2_yml7p")
+id = &"missile_trail"
+blocks = Array[ExtResource("1_xnlc6")]([SubResource("Resource_8ieqe")])
+lifetime = 0.7
+pool_size = 12
+tags = PackedStringArray("attached")

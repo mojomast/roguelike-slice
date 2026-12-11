@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_eulq2"]
+
+[resource]
+script = ExtResource("1_eulq2")
+id = &"tractor_beam"
+display_name = "Tractor Beam"
+description = "Capsules fly to you from across the screen."
+color = Color(0.4, 0.95, 1, 1)
+glyph = "TB"
+tags = PackedStringArray("power")
+effects = {
+"capsule_magnet": 260.0
+}

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_upctt"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_cprrx"]
+
+[sub_resource type="Resource" id="Resource_xq4g3"]
+script = ExtResource("1_upctt")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 6,
+"colors": [Color(1.8, 2.2, 2.6, 1), Color(0.4, 0.6, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.22,
+"size_px": 9.0,
+"speed": [160.0, 380.0],
+"spread": 70.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_37n3i"]
+script = ExtResource("1_upctt")
+block = &"sound"
+params = {
+"hook": "armor",
+"pitch_jitter": 0.08
+}
+
+[resource]
+script = ExtResource("2_cprrx")
+id = &"armor_spark"
+blocks = Array[ExtResource("1_upctt")]([SubResource("Resource_xq4g3"), SubResource("Resource_37n3i")])
+lifetime = 0.35
+pool_size = 12
+max_alive = 30
+tags = PackedStringArray()

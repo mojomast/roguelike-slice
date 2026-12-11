@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_rfrp4"]
+
+[resource]
+script = ExtResource("1_rfrp4")
+id = &"hair_trigger"
+display_name = "Hair Trigger"
+description = "Fire 35% faster."
+color = Color(1, 0.45, 0.75, 1)
+glyph = "HT"
+stackable = true
+tags = PackedStringArray()
+effects = {
+"fire_rate_mult": 1.35
+}

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="PowerBarDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/power_bar_def.gd" id="1_hppbj"]
+[ext_resource type="Script" path="res://src/weapons/power_slot_def.gd" id="2_jbbq2"]
+
+[sub_resource type="Resource" id="Resource_8b6dt"]
+script = ExtResource("2_jbbq2")
+id = &"speed"
+label = "SPEED"
+max_level = 5
+color = Color(0.45, 1, 0.7, 1)
+
+[sub_resource type="Resource" id="Resource_pl23l"]
+script = ExtResource("2_jbbq2")
+id = &"missile"
+label = "MISSILE"
+color = Color(1, 0.65, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_rkrwo"]
+script = ExtResource("2_jbbq2")
+id = &"double"
+label = "DOUBLE"
+exclusive_group = &"main"
+weapon_rule = "double_weapon"
+color = Color(0.5, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="Resource_s4bom"]
+script = ExtResource("2_jbbq2")
+id = &"laser"
+label = "LASER"
+exclusive_group = &"main"
+weapon_rule = "laser_weapon"
+color = Color(0.45, 0.75, 1, 1)
+
+[sub_resource type="Resource" id="Resource_ccb22"]
+script = ExtResource("2_jbbq2")
+id = &"option"
+label = "OPTION"
+max_level = 0
+max_rule = "max_options"
+color = Color(1, 0.55, 0.25, 1)
+
+[sub_resource type="Resource" id="Resource_ehyny"]
+script = ExtResource("2_jbbq2")
+id = &"shield"
+label = "?"
+color = Color(0.5, 0.7, 1, 1)
+
+[resource]
+script = ExtResource("1_hppbj")
+slots = Array[ExtResource("2_jbbq2")]([SubResource("Resource_8b6dt"), SubResource("Resource_pl23l"), SubResource("Resource_rkrwo"), SubResource("Resource_s4bom"), SubResource("Resource_ccb22"), SubResource("Resource_ehyny")])

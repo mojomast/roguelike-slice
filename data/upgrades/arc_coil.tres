@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_fallh"]
+
+[resource]
+script = ExtResource("1_fallh")
+id = &"arc_coil"
+display_name = "Arc Coil"
+description = "Your DOUBLE slot becomes chain lightning that hops between enemies."
+rarity = 1
+color = Color(0.4, 0.95, 1, 1)
+glyph = "AC"
+tags = PackedStringArray("weapon")
+effects = {
+"double_weapon": "arc"
+}

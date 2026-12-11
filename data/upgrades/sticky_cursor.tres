@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_vr2ah"]
+
+[resource]
+script = ExtResource("1_vr2ah")
+id = &"sticky_cursor"
+display_name = "Sticky Cursor"
+description = "Buying a power-up keeps the cursor where it is."
+rarity = 1
+color = Color(1, 0.8, 0.3, 1)
+glyph = "||"
+tags = PackedStringArray("power")
+effects = {
+"cursor_keep": true
+}

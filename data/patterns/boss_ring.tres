@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_round.tres" id="1_qmk4b"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_x4qir"]
+
+[resource]
+script = ExtResource("2_x4qir")
+id = &"boss_ring"
+bullet = ExtResource("1_qmk4b")
+shape = 2
+count = 14
+speed = 150.0
+rank_count = 2.0

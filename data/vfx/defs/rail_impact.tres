@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_q1nke"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_n5nu0"]
+
+[sub_resource type="Resource" id="Resource_sim6e"]
+script = ExtResource("1_q1nke")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 10,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(1.6, 0.8, 2.8, 1), Color(0.5, 0.2, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.3,
+"size_px": 11.0,
+"speed": [160.0, 420.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_8d2vi"]
+script = ExtResource("1_q1nke")
+block = &"ring"
+params = {
+"color": Color(1.6, 0.8, 2.8, 1),
+"duration": 0.2,
+"radius_from": 4.0,
+"radius_to": 40.0,
+"width": 3.0
+}
+
+[resource]
+script = ExtResource("2_n5nu0")
+id = &"rail_impact"
+blocks = Array[ExtResource("1_q1nke")]([SubResource("Resource_sim6e"), SubResource("Resource_8d2vi")])
+lifetime = 0.4
+pool_size = 12
+tags = PackedStringArray()

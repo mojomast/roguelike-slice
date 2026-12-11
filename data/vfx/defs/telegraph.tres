@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_dtinf"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_blsoj"]
+
+[sub_resource type="Resource" id="Resource_x24kb"]
+script = ExtResource("1_dtinf")
+block = &"glow_sprite"
+params = {
+"color": Color(2.6, 0.6, 1.5, 1),
+"duration": 0.3,
+"fade": "in_out",
+"scale_from": 1.4,
+"scale_to": 0.6,
+"size": 46.0
+}
+
+[resource]
+script = ExtResource("2_blsoj")
+id = &"telegraph"
+blocks = Array[ExtResource("1_dtinf")]([SubResource("Resource_x24kb")])
+lifetime = 0.35
+max_alive = 16
+tags = PackedStringArray()

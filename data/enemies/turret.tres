@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/drop_table.gd" id="1_bka2i"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_wcw60"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_v7ibq"]
+[ext_resource type="Resource" path="res://data/patterns/turret_fan.tres" id="4_68v6c"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="5_gri2r"]
+
+[sub_resource type="Resource" id="Resource_cxx2v"]
+script = ExtResource("1_bka2i")
+chance = 0.35
+weights = PackedFloat32Array(1)
+
+[sub_resource type="Resource" id="Resource_g0jed"]
+script = ExtResource("2_wcw60")
+kind = 4
+
+[resource]
+script = ExtResource("5_gri2r")
+id = &"turret"
+display_name = "Turret"
+sprite_key = "enemy_turret"
+size = Vector2(44, 40)
+hp = 8.0
+hitbox_radius = 18.0
+points = 300
+move = SubResource("Resource_g0jed")
+patterns = Array[ExtResource("3_v7ibq")]([ExtResource("4_68v6c")])
+fire_interval = 1.9
+fire_delay = 0.9
+telegraph = 0.3
+drop = SubResource("Resource_cxx2v")
+death_vfx = &"explode_medium"

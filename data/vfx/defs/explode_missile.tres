@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_d5n5l"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="2_8gbcm"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_7wp8t"]
+
+[sub_resource type="Resource" id="Resource_3cqag"]
+script = ExtResource("1_d5n5l")
+block = &"glow_sprite"
+params = {
+"color": Color(2.2, 1, 0.35, 1),
+"duration": 0.18,
+"scale_from": 0.5,
+"scale_to": 1.3,
+"size": 90.0
+}
+material = ExtResource("2_8gbcm")
+
+[sub_resource type="Resource" id="Resource_jaoo5"]
+script = ExtResource("1_d5n5l")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 14,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.2, 1, 0.35, 1), Color(1, 0.3, 0.1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.35,
+"size_px": 12.0,
+"speed": [120.0, 360.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_oka0t"]
+script = ExtResource("1_d5n5l")
+block = &"emitter"
+params = {
+"amount": 5,
+"angular_velocity": [-90.0, 90.0],
+"blend": "mix",
+"colors": [Color(0.32, 0.28, 0.3, 0.55), Color(0.08, 0.08, 0.1, 0)],
+"damping": [20.0, 50.0],
+"lifetime": 0.7,
+"shrink": "grow",
+"size_px": 40.0,
+"speed": [20.0, 80.0],
+"spread": 180.0,
+"texture": "smoke"
+}
+
+[sub_resource type="Resource" id="Resource_xxl22"]
+script = ExtResource("1_d5n5l")
+block = &"ring"
+params = {
+"color": Color(2.6, 2.4, 2.1, 1),
+"duration": 0.25,
+"radius_from": 6.0,
+"radius_to": 70.0,
+"width": 4.0
+}
+
+[sub_resource type="Resource" id="Resource_b542v"]
+script = ExtResource("1_d5n5l")
+block = &"distortion_event"
+params = {
+"duration": 0.3,
+"radius": 90.0,
+"shape": "ring",
+"strength": 0.018
+}
+
+[sub_resource type="Resource" id="Resource_tts28"]
+script = ExtResource("1_d5n5l")
+block = &"shake_event"
+params = {
+"trauma": 0.08
+}
+
+[sub_resource type="Resource" id="Resource_ycr2w"]
+script = ExtResource("1_d5n5l")
+block = &"sound"
+params = {
+"hook": "explode_small",
+"pitch": 1.25
+}
+
+[resource]
+script = ExtResource("3_7wp8t")
+id = &"explode_missile"
+blocks = Array[ExtResource("1_d5n5l")]([SubResource("Resource_3cqag"), SubResource("Resource_jaoo5"), SubResource("Resource_oka0t"), SubResource("Resource_xxl22"), SubResource("Resource_b542v"), SubResource("Resource_tts28"), SubResource("Resource_ycr2w")])
+pool_size = 10
+max_alive = 20
+tags = PackedStringArray()

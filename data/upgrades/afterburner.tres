@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_ub1ur"]
+
+[resource]
+script = ExtResource("1_ub1ur")
+id = &"afterburner"
+display_name = "Afterburner"
+description = "Speed can go two levels higher."
+color = Color(0.45, 1, 0.7, 1)
+glyph = "AB"
+tags = PackedStringArray("power")
+effects = {
+"speed_bonus": 2
+}

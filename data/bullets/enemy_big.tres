@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BulletDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_orb.tres" id="1_n1qfu"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_32ixp"]
+
+[resource]
+script = ExtResource("2_32ixp")
+id = &"enemy_big"
+radius = 9.0
+visual_size = Vector2(34, 34)
+sprite_key = "bullet_enemy_big"
+color = Color(1, 0.25, 0.4, 1)
+material = ExtResource("1_n1qfu")
