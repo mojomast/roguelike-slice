@@ -3,15 +3,26 @@ extends Node2D
 ## Draws one asset key from the active skin, or placeholder vector art when
 ## the skin has no PNG for it. Re-skins live on EventBus.skin_changed.
 ## All art faces right; set flip_h for things that fly left. Hit flashes use
-## the shared hit_flash material through an instance shader parameter.
+## the shared hit_flash material through an instance shader parameter, plus
+## the art's own flash frame when its strip has one.
 
 @export var asset_key: String = ""
 ## Logical size (1280x720 space) used by placeholder art and as a size hint.
 @export var size: Vector2 = Vector2(48, 32)
 @export var flip_h: bool = false
 @export var tint: Color = Color.WHITE
+## Which pose of a multi-pose strip to hold (boss phase, bank amount).
+@export var pose: int = 0
 
 const FLASH_MATERIAL := preload("res://assets/vfx/materials/hit_flash.tres")
+
+## Optional key drawn instead of asset_key while the art set has it (a
+## banking ship); placeholders always use asset_key.
+var variant: String = "":
+	set(value):
+		if value != variant:
+			variant = value
+			refresh()
 
 var _entry: Dictionary = {}
 var _time := 0.0
@@ -26,12 +37,20 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	_entry = SkinLibrary.lookup(asset_key) if asset_key != "" else {}
+	_entry = {}
+	if variant != "":
+		_entry = SkinLibrary.lookup(variant)
+	if _entry.is_empty() and asset_key != "":
+		_entry = SkinLibrary.lookup(asset_key)
 	queue_redraw()
 
 
 func has_texture() -> bool:
 	return not _entry.is_empty()
+
+
+func entry() -> Dictionary:
+	return _entry
 
 
 ## On-screen size of one frame: fitted inside the logical size for art sets
@@ -44,6 +63,21 @@ static func draw_size_for(entry: Dictionary, logical: Vector2) -> Vector2:
 		return frame_size * minf(logical.x / frame_size.x, logical.y / frame_size.y) * fit_scale
 	var pixel_scale: float = entry.get("pixel_scale", 0.5)
 	return frame_size * pixel_scale
+
+
+## Frame to draw: the pose's looping frames at the art set's fps, or the
+## strip's flash frame while flashing. Poses past the art clamp to the last.
+static func frame_at(entry: Dictionary, time: float, pose_index: int, flashing: bool) -> int:
+	var frames: int = entry.get("frames", 1)
+	if frames <= 1:
+		return 0
+	var flash_frame: int = entry.get("flash_frame", -1)
+	if flashing and flash_frame >= 0:
+		return flash_frame
+	var loop: int = clampi(entry.get("loop", frames), 1, frames)
+	var fps: float = entry.get("fps", 12.0)
+	var anim := int(time * fps) % loop if loop > 1 else 0
+	return mini(maxi(pose_index, 0) * loop + anim, frames - 1)
 
 
 ## Brief white flash for hits. Works for textures and placeholders.
@@ -69,10 +103,8 @@ func _draw() -> void:
 	if _entry.is_empty():
 		PlaceholderArt.draw(self, asset_key, size, _time, flip_h, tint)
 		return
-	var frames: int = _entry.frames
 	var frame_size: Vector2 = _entry.frame_size
-	var fps: float = _entry.get("fps", 12.0)
-	var frame := int(_time * fps) % frames if frames > 1 else 0
+	var frame := frame_at(_entry, _time, pose, _flash > 0.5)
 	var draw_size := draw_size_for(_entry, size)
 	if flip_h:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
