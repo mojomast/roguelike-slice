@@ -4,7 +4,8 @@ extends Resource
 ## Everything visual is a reference, so a new art style is a new LevelDef
 ## (plus an art set .tres) with no code: the art set says where the PNGs are,
 ## the palette recolours placeholder art and UI, the VFX tint grades effects,
-## and the backgrounds list the parallax layers.
+## the backgrounds list the parallax layers and the HUD layout lines the HUD
+## widgets up with the art set's HUD frame.
 
 @export var id: StringName
 @export var display_name: String
@@ -19,6 +20,11 @@ extends Resource
 @export var vfx_tint: VfxTintProfile
 ## Parallax layers back to front. Empty = the stage's default four layers.
 @export var backgrounds: Array[BackgroundLayerDef] = []
+## Layers crossfaded in from the boss warning until the sector ends (the
+## stage-progression variant). Empty = keep `backgrounds`.
+@export var boss_backgrounds: Array[BackgroundLayerDef] = []
+## HUD widget placement and art keys. Empty = the plain procedural HUD.
+@export var hud: HudLayoutDef
 ## Stage loop for this level (data/music/). Empty = the soundtrack's default.
 @export var music: MusicDef
 ## Boss loop for this level. Empty = the soundtrack's shared boss theme.
@@ -38,7 +44,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: art set '%s' has no folders" % [id, art.id])
 	if protagonist != null and protagonist.only_keys.is_empty():
 		errors.append("%s: protagonist set must list only_keys" % id)
-	for i in backgrounds.size():
-		if backgrounds[i] == null or backgrounds[i].key == "":
-			errors.append("%s: background %d has no key" % [id, i])
+	for list: Array[BackgroundLayerDef] in [backgrounds, boss_backgrounds]:
+		for i in list.size():
+			if list[i] == null or list[i].key == "":
+				errors.append("%s: background %d has no key" % [id, i])
 	return errors

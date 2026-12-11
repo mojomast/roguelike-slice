@@ -1,6 +1,10 @@
 class_name TitleScreen
 extends Control
 ## Title: a ship sweeping past a capsule-bar backdrop, optional seed entry, start.
+## The ship is the protagonist's menu-resolution art when the art set has it.
+
+const HERO_KEY := "player_ship_hero"
+const HERO_SIZE := Vector2(160, 80)
 
 @onready var seed_edit: LineEdit = %SeedEdit
 @onready var start_button: Button = %StartButton
@@ -55,4 +59,9 @@ func _draw() -> void:
 			Palette.TEXT if on else Palette.TEXT_DIM)
 	var ship_x := fmod(_time * 260.0, size.x + 400.0) - 200.0
 	var y := size.y * 0.78 + sin(_time * 2.0) * 14.0
-	PlaceholderArt.draw(self, "player_ship", Vector2(96, 48), _time, false, Color.WHITE, Vector2(ship_x, y))
+	var hero := SkinLibrary.lookup(HERO_KEY)
+	if hero.is_empty():
+		PlaceholderArt.draw(self, "player_ship", Vector2(96, 48), _time, false, Color.WHITE, Vector2(ship_x, y))
+	else:
+		var d := SkinnedSprite.draw_size_for(hero, HERO_SIZE)
+		draw_texture_rect(hero.texture, Rect2(Vector2(ship_x, y) - d * 0.5, d), false)

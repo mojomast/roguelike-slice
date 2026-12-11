@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HudLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_layout_def.gd" id="1_hud"]
+
+[resource]
+script = ExtResource("1_hud")
+frame_key = "hud_frame"
+frame_tint = Color(1, 1, 1, 0.92)
+boss_fill_area = Rect2(0.07, 0.31, 0.89, 0.4)
+score_rect = Rect2(840, 31, 382, 22)
+score_align_right = true
+chain_rect = Rect2(900, 78, 330, 26)
+chain_align_right = true
+lives_rect = Rect2(56, 661, 116, 22)
+lives_align_right = false
+sector_rect = Rect2(50, 29, 240, 14)
+sector_align_right = false
+progress_rect = Rect2(50, 49, 181, 4)
+boss_bar_rect = Rect2(290, 78, 560, 26)
+power_bar_rect = Rect2(340, 650, 600, 50)
+power_bar_plate = Color(0.03, 0.01, 0.07, 0.94)
+upgrades_origin = Vector2(28, 84)
