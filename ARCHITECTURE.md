@@ -1,230 +1,448 @@
-# Ouroboros: Architecture
+# Capsule Drive: Architecture
 
-A roguelike twist on Snake, built in Godot 4.8 (GDScript). This document is
-the design source of truth. Change it in the same PR as any change to module
-boundaries, signals, or the GPU feature contract.
+A Gradius-style horizontal shooter with a Balatro-style roguelike twist, built in
+Godot 4.8 (GDScript). This document is the design source of truth. Change it in the
+same PR as any change to module boundaries, EventBus signals, data formats, or the
+GPU feature contract.
 
-## 1. Engine: why Godot 4 over Unity
+Research behind the decisions:
 
-| Concern | Godot 4.8 | Unity 6 |
+- [docs/SHMUP_RESEARCH.md](docs/SHMUP_RESEARCH.md) covers genre conventions, the
+  power bar, readability and roguelike hooks.
+- [docs/VFX_RESEARCH.md](docs/VFX_RESEARCH.md) covers effects, glow, bullets at
+  scale, renderer limits and the cloud-GPU options.
+- [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md) is the sprite contract for art
+  workers.
+
+## 1. The twist
+
+**The Gradius power bar is your deck.** Capsules still walk a cursor along
+SPEED / MISSILE / DOUBLE / LASER / OPTION / ?, but between sectors you draft
+rule-benders that rewrite the bar itself. Your LASER slot can become a piercing
+rail gun, DOUBLE can become chain lightning, capsules can jump two boxes, buying can
+leave the cursor in place, and Options can orbit and eat bullets.
+
+**What the slice plays like:**
+
+1. Three sectors of the Neon Reef stage remix with rising rank. Each has formations
+   of darts, weaving gunships, floor turrets and spiral-spraying spinners.
+2. Each sector ends with the **Core Warden**: a three-phase boss with an exposed
+   core, armoured hull, bullet spirals, and telegraphed screen-wide beams.
+3. After each sector you pick one of three upgrade cards. The first draft always
+   offers a weapon-rewiring card, so every run shows a visibly different weapon.
+4. Losing a life costs your power-ups, as in Gradius. Wrecks drop salvage capsules
+   so a comeback is possible, and the boss warps out after 75 s, as Big Core does.
+5. `--autoplay` runs a bot that dodges, collects, buys power-ups and drafts, for
+   filming and soak tests.
+
+**Why Godot 4 rather than Unity:**
+
+- Scenes and resources are text, so many AI workers can edit in parallel.
+- Headless GUT tests run on Windows, Linux and CI.
+- Builds are native on Windows with no licence server.
+- Movie Maker (`--write-movie`) records frame-perfect captures.
+
+## 2. Module map
+
+One system per folder. Every folder has its own tests under `tests/<folder>/`.
+
+| Folder | System | Talks to others through |
 |---|---|---|
-| **Iteration** | Editor is a ~70 MB download, opens in seconds, and hot-reloads GDScript while the game runs. No compile or domain-reload wait. | Multi-GB install. Every C# change pays for an assembly reload, often several seconds, and that compounds over hundreds of tweaks. |
-| **Filmability on Windows** | Native Windows build. One `play.bat` fetches a portable engine and launches. Plain window for OBS Window Capture, `--resolution 1920x1080`, F11 fullscreen, and an F2 film mode that hides debug text. `--autoplay --seed=N` gives repeatable B-roll. | Also native, but filming needs a built player or the editor Game view, plus Hub, licence sign-in and editor chrome around the capture. |
-| **Agent-friendliness** | Scenes (`.tscn`), resources (`.tres`), project settings and scripts are short, line-based text. Many AI workers can edit different files in parallel and diffs review cleanly. | YAML scenes and prefabs full of GUIDs/fileIDs, `.meta` churn and serialized blobs. Merges are fragile, and agents can't edit scenes reliably without the editor. |
-| **Testing** | `godot --headless` runs GUT tests with no GPU or display, the same command on Windows, Linux and CI. The game logic is pure GDScript, so it's testable without scenes. | Test Runner needs the editor (batchmode) and a licence activation in CI. It's slower to boot and heavier to containerise. |
-| **Long-term growth** | MIT licence, no runtime fees, no seat licences or sign-in to keep the project alive after the demo. Exports to Windows, Linux, macOS, web and mobile. Engine source is available if we ever need to patch it. | Proprietary, with licence tiers and a history of pricing-policy changes. |
-| **Cloud GPU fit** | The same binary runs headless for tests (dummy renderer) or on a T4 with Vulkan (Forward+) for rendering, capture (Movie Maker mode) and frame timing. No licence server. | Needs licence activation on each cloud machine. GPU builds and captures are possible but heavier. |
+| `src/core/` | `EventBus` (signals only), `GameWorld` (fixed-step orchestrator), `RunController` (state machine), `RunState`, `SeededRng`, `ScoreKeeper`, `CliArgs`, `InputSetup`, `Palette`, `ResourceDirectory`, `main.tscn` | EventBus |
+| `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes | API (owned by GameWorld) |
+| `src/components/` | Composable parts: `Entity`, `Health`, `Hitbox`, `Mover`(+`MoveDef`), `Emitter`, `DropTable`/`DropOnDeath`, `PowerUpReceiver`, `WorldContext` | `WorldContext` passed to `tick()` |
+| `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner` | API through WorldContext |
+| `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs) | VFX ids, EventBus |
+| `src/player/` | `player.tscn`, `PlayerController`, `OptionTrail`, `ShieldView`, `HumanIntent`, `Autopilot` | components + EventBus |
+| `src/enemies/` | `EnemyDef`, `EnemyFactory` (composes components from data) | data |
+| `src/boss/` | `BossDef`, `BossPhaseDef`, `BossFactory`, `BossBrain` (phases, telegraphed beams) | WorldContext, VFX ids |
+| `src/stage/` | `StageDef`, `WaveDef`, `StageDirector` (schedule, then warning, then boss), `ParallaxBackdrop` | signals to GameWorld, EventBus |
+| `src/pickups/` | `PickupField` (capsules, magnet) | EventBus |
+| `src/upgrades/` | `UpgradeDef`, `RuleSet` (rule keys and stacking), `UpgradeRegistry` (draft rolls) | data |
+| `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
+| `src/skins/` | `SkinDef`, `SkinLibrary`, `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
+| `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth` | EventBus `sound_requested` |
+| `src/ui/` | `Hud`, `DraftPicker`, `TitleScreen`, `EndScreen`, theme | EventBus only |
+| `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
+| `data/` | All content as `.tres`: bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, event map | loaded by id |
+| `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
+| `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
 
-Kyle already ships Godot games, so the team has the conventions, export
-templates and muscle memory already.
+There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
+pure `RefCounted`.
 
-**Renderer:** Forward+ (Vulkan / D3D12) is the project default for HDR 2D glow on
-Kyle's Windows machine and for the GPU feature. `rendering_device/fallback_to_opengl3=true`
-means any machine without Vulkan/D3D12, including GPU-less CI and VMs, automatically
-runs the Compatibility (OpenGL 3) renderer. The core look (shapes, particles, tweens)
-is renderer-agnostic, and only bloom intensity differs.
+## 3. Frame and data flow
 
-## 2. Concept options
-
-The brief: take a genre everyone recognises in one second and roguelike it the way
-Balatro did poker. Each run should stack modifiers that visibly bend the familiar
-rules. It must read in a 30 to 60 second vertical clip with no narration.
-
-| | A. **Ouroboros** (Snake) | B. **Brick Heist** (Breakout) | C. **Minefield Gambit** (Minesweeper) |
-|---|---|---|---|
-| Pitch | Snake in short timed rounds. Score is `chips x mult` per fruit, and between rounds you draft a "mutation" that rewrites a rule of Snake. | Breakout where bricks drop relics, and the ball and paddle rules mutate per floor. | Minesweeper boards as rooms. Clues and mines get modifiers (lying numbers, moving mines). |
-| 1-second recognition | Instant: everyone has played Snake. | Instant. | Instant for most viewers. |
-| Rule bends visible on screen | Very: walls become portals, biting yourself cuts your tail, fruit explodes, a magnet field pulls fruit. Each one changes the snake's motion. | Good, but the genre space is crowded (Ball x Pit, many Breakout-likes), so it's harder to stand out. | Weak on video. Changes are numbers and logic, so they're slow to read and cerebral. |
-| Pacing for a clip | Constant motion, near-misses, combos, a 20 s round clock. | Good. | Slow: thinking time dominates. |
-| Scope for a slice | Small: one grid sim, one scoring formula. | Medium: physics tuning. | Small, but juice is hard. |
-
-**Chosen: A, Ouroboros.** It has the strongest one-second read and the most
-*visible* rule bends. Every pick changes how the snake moves on screen, which is
-exactly what a short clip needs. The name is itself a modifier: draft "Ouroboros"
-and biting your own tail stops being death and starts scoring.
-
-## 3. The game (vertical slice)
-
-- **Run:** 5 rounds. A random seed (shown on screen, replayable) drives every
-  layout, fruit spawn and upgrade offer.
-- **Round:** reach the target score before the clock runs out (20 s, +2 s per round).
-  The round clears the instant you hit the target, so pacing stays snappy. Crashing
-  or running out of time ends the run.
-- **Scoring (the Balatro hook):** each fruit scores `chips x mult`, shown live on the
-  HUD as a blue chips box times a red mult box.
-  - chips = `base_chips + chips_per_food + chips_per_segment x length`
-  - mult = `base_mult + mult_per_food + combo`, then x `golden_mult` for golden fruit
-  - combo counts consecutive fruit eaten within `combo_window` seconds.
-- **Between rounds:** pick 1 of 3 mutations (rarity-weighted, seeded). 16 ship in
-  `data/modifiers/`, each a `.tres` that changes rule keys:
-  Wraparound, Ouroboros, Twin Feast, Golden Hour, Adrenaline, Long Body, Shed Skin,
-  Phase Scales, Venom Tail, Magnet Jaw, Combo Clock, Glutton, Time Dilation,
-  Fruit Bomb, Heavy Fruit, Fever. Active rule bends are drawn on the board (portal
-  border, ghost aura, magnet ring, venom tail, fruit fuses...).
-- **Escalation:** targets 60 / 150 / 300 / 520 / 850, tick rate 7.0 to 9.4 per second,
-  more wall clusters, enemies 0 to 4 (Chasers home in on the head, Patrollers sweep
-  lines).
-- **Win/lose:** an end screen with stats and mutations, R to retry the same seed,
-  Enter for a new seed.
-- **Balance check:** a naive bot (`Autopilot`, which always takes the first card)
-  clears round 1 on every seed tested and wins about 20% of runs (`test_autopilot.gd`).
-  A human who drafts deliberately should win more often.
-
-## 4. Module map and ownership
-
-Each folder is one system with one owner per change. Systems never hold
-references to each other's nodes. They talk through `EventBus` signals or pure
-data classes from `src/core` and `src/modifiers`.
-
-| System | Folder | Scene (one per worker) | Key files | Depends on |
-|---|---|---|---|---|
-| Core loop & run state | `src/core/` | `main.tscn` | `run_controller.gd` (state machine, fixed tick), `run_state.gd` (run, difficulty curve), `round_sim.gd` (pure Snake sim), `seeded_rng.gd`, `event_bus.gd` (autoload), `autopilot.gd`, `headless_run.gd`, `input_setup.gd`, `grid_metrics.gd`, `palette.gd` | mapgen, modifiers, enemies (pure classes) |
-| Map generation | `src/mapgen/` | none (pure) | `arena_generator.gd`, `arena_layout.gd` | core (`SeededRng`, `GridMetrics`) |
-| Enemy AI | `src/enemies/` | none (pure) | `enemy.gd`, `enemy_ai.gd` | core (`GridMetrics`, `SeededRng`) |
-| Modifiers & upgrades | `src/modifiers/`, `data/modifiers/` | none (data) | `modifier_def.gd` (Resource), `rule_set.gd` (rule keys + stacking), `modifier_registry.gd` (loads folder, seeded offers) | core (`SeededRng`) |
-| Board rendering | `src/board/` | `board_view.tscn` | `board_view.gd` | EventBus, reads `RoundSim` |
-| UI & HUD | `src/ui/` | `hud.tscn`, `upgrade_picker.tscn`, `title_screen.tscn`, `end_screen.tscn` | matching `.gd`, `theme/ui_theme.tres` | EventBus |
-| Effects (juice) | `src/effects/` | `effects.tscn` (Camera2D, glow WorldEnvironment, flash layer) | `effects.gd`, `shock_ring.gd` | EventBus |
-| Audio | `src/audio/` | `audio.tscn` | `audio_director.gd` (event -> hook), `sfx_synth.gd` (procedural blips) | EventBus |
-| GPU feature | `src/gpu_fx/` | `gpu_fx.tscn` | `gpu_fx.gd` (interface + honest stub), `frame_stats.gd` | EventBus |
-| Tests | `tests/` | none | `unit/test_*.gd`, `helpers/` | everything (read-only) |
-
-**Autoloads:** exactly one, `EventBus` (signals only, no state). Adding another
-needs an ARCHITECTURE.md change.
-
-## 5. Data flow
-
-```mermaid
-flowchart LR
-  subgraph Pure["Pure logic (no nodes, unit-tested)"]
-    RS[RunState] -->|build_round| GEN[ArenaGenerator]
-    RS -->|RuleSet.from_modifiers| RULES[RuleSet]
-    REG[ModifierRegistry<br/>data/modifiers/*.tres] -->|roll_offer| RS
-    GEN --> SIM[RoundSim]
-    RULES --> SIM
-    AI[EnemyAI] --> SIM
-  end
-  RC[RunController<br/>state machine + fixed tick] -->|step / queue_turn| SIM
-  SIM -->|event dicts| RC
-  RC -->|signals| BUS((EventBus))
-  BUS --> BOARD[BoardView]
-  BUS --> HUD[HUD / Picker / Title / End]
-  BUS --> FX[Effects]
-  BUS --> AUD[AudioDirector]
-  BUS --> GPU[GpuFx]
-  HUD -->|start_requested / upgrade_chosen / restart_requested| BUS
-  BUS --> RC
+```
+Input / Autopilot --intent--> PlayerController
+                                   |
+GameWorld._physics_process (60 Hz fixed) -> step(1/60):
+   HitStop.consume()?  -> skip the tick (deterministic freeze)
+   StageDirector.tick  -> spawn_requested / boss_requested -> EnemyFactory / BossFactory
+   player.tick         -> movement, WeaponSystem.update, OptionTrail, power buys
+   enemies.tick        -> Mover, Emitter (PatternRunner -> BulletField), BossBrain
+   BulletField.step    -> integrate, cull, write MultiMesh transforms, sync areas
+   resolve player shots   (BulletField.take_hits per enemy Hitbox, CombatSpace)
+   resolve player hits    (graze, enemy bullets, body contact, boss beams)
+   PickupField.tick       (drift, magnet, collect -> PowerBar.collect)
+   cull, ScoreKeeper.tick, boss time limit
+        |
+        +--> EventBus facts: enemy_destroyed, player_died, power_activated, score_changed ...
+        +--> VFX.play(id) / EventBus.vfx_requested -> VfxBus -> pooled VfxInstance
+                    blocks: particles, glow, light, ring, beam, lightning, trail,
+                            distortion -> PostStack, shake -> CameraRig,
+                            hitstop -> HitStop, post_pulse -> PostStack, sound -> AudioDirector
+RunController listens to GameWorld.sector_finished -> draft (DraftPicker) -> next sector or end screen
+HUD, audio and VFX react to EventBus only. They never call gameplay.
 ```
 
-1. `RunController` owns the `RunState` and the current `RoundSim`. Each frame it
-   accumulates time and calls `sim.step()` once per tick (`tick_dt` comes from round
-   speed x `speed_scale`).
-2. `step()` returns event dictionaries (`food_eaten`, `snake_died`, `tail_cut`, ...).
-   The controller relays each one as a typed `EventBus` signal and emits
-   `sim_stepped(sim)`.
-3. View systems redraw or react. They may read the sim but never write to it.
-4. UI requests (`start_requested`, `upgrade_chosen`, `restart_requested`) flow back
-   through `EventBus` to the controller.
+**Determinism.**
 
-**Determinism:** every random choice comes from a `SeededRng` derived from the run
-seed with a salt (`arena:<round>`, `sim:<round>`, `offers`). Same seed plus same
-inputs gives the same run. `test_headless_run_is_deterministic` guards this. Cosmetic
-randomness (shake noise, sound pitch jitter) may use global RNG because it never
-feeds back into game state.
+- The simulation advances only in `GameWorld.step(dt)` at a fixed 1/60 s.
+- Randomness comes from `SeededRng` streams derived from the run seed with salts
+  (`sector:N`, `director`, `draft`).
+- Physics query results are sorted by `(collider_id, shape)`.
+- Hit-stop skips whole ticks instead of scaling time, and the VFX blocks that
+  request it start synchronously inside `play()`.
+- Cosmetic systems (particles, camera, post, Neon Storm) run in `_process` and never
+  feed back into the simulation.
+- `tests/sim/test_run_sim.gd` replays a sector twice and compares score, kills and
+  ticks.
 
-**States:** `title -> intro -> playing -> cleared -> shop -> intro ... -> ended`,
-or `playing -> dying -> ended`.
+## 4. Composition
 
-## 6. Cloud GPU feature: "Neon Overdrive"
+An `Entity` (Node2D) ticks every child that has `tick(dt, world: WorldContext)`.
+Behaviour is the sum of its children:
 
-**What it is:** a GPU-only presentation layer for the social clip, plus the
-automated proof that it runs well:
-
-1. **Full-screen post-processing** over the 2D canvas: HDR bloom boost, chromatic
-   aberration and scanline vignette driven by combo intensity, plus screen-space
-   **shockwave distortion** rings (up to 8 at once) on explosions and deaths.
-2. **GPU particles at scale:** `GPUParticles2D` bursts of 2k to 20k particles per
-   event (by quality level) with trails, replacing the CPU bursts visually when active.
-3. **Seeded render capture:** a script that plays a full autoplay run at 1080p60 on
-   the T4, records a video for the social clip, and measures frame times against a
-   budget.
-
-**Why it needs the cloud GPU:** none of this can be verified on a GPU-less VM or CI.
-Headless Godot uses a dummy renderer, and the Compatibility fallback has neither
-the HDR 2D pipeline nor the fill rate.
-
-### What exists now (this PR)
-
-- `src/gpu_fx/gpu_fx.gd` (`class_name GpuFx`) is the **module boundary and
-  interface**: `is_implemented()`, `set_quality(Quality)`, `shockwave(pos, strength)`,
-  `burst(pos, color, count)`, `set_intensity(value)`, `is_active()`, `get_status()`,
-  `renderer_supported()`. It already wires EventBus events to those hooks, gated
-  on `is_active()`.
-- **The stub does nothing fake.** `is_implemented()` returns false, the hooks are
-  no-ops, it creates no nodes, and `get_status()` reports the real renderer and
-  adapter plus the reason it is inactive.
-- `gpu_fx.tscn` is instanced in `main.tscn`, so gameplay never depends on it.
-- `src/gpu_fx/frame_stats.gd` (`FrameStats`) is real and tested: p50/p95/p99,
-  plus a `within_budget(p95_ms)` check.
-- `--autoplay --seed=N` (in `RunController`) plays a deterministic run with the
-  `Autopilot`. `HeadlessRun.play(seed)` is the CPU reference for the same run.
-- Tests: `test_gpu_fx_contract.gd` (any implementation must pass it unchanged),
-  `test_gpu_fx_stub.gd` (pins the stub, which the GPU ticket deletes), and `test_frame_stats.gd`.
-
-### What the GPU session must build
-
-Tickets GPU-1 and GPU-2 in BACKLOG.md, implemented on the T4 machine.
-
-0. **Prove the machine first:** start Xvfb (`Xvfb :99 -screen 0 1920x1080x24 &`,
-   `export DISPLAY=:99`), then `vulkaninfo --summary` must list the Tesla T4. Running
-   `godot --path . --rendering-driver vulkan --quit-after 120` must log
-   `Vulkan ... NVIDIA Tesla T4` and **not** "switching to OpenGL 3".
-1. `src/gpu_fx/neon_overdrive.gd` (`extends GpuFx`): override all hooks.
-   Post-FX goes on its own `CanvasLayer` with a full-rect `ColorRect` using
-   `src/gpu_fx/overdrive.gdshader` (`hint_screen_texture`; shockwave centres and
-   ages passed as uniform arrays). Particles come from a pool of `GPUParticles2D`
-   with `ParticleProcessMaterial`. Quality levels: LOW 2k, HIGH 8k, ULTRA 20k
-   particles per burst, and shockwave/aberration off at LOW.
-2. Point `gpu_fx.tscn` at the subclass, default quality HIGH, and delete
-   `tests/unit/test_gpu_fx_stub.gd`.
-3. `tools/gpu_capture.gd` + `tools/gpu_verify.sh`: for seed 5 at 1920x1080,
-   (a) a **realtime pass** records per-frame ms into `FrameStats` and writes
-   `captures/seed5_stats.json`; (b) a **Movie Maker pass**
-   (`--write-movie captures/seed5.avi --fixed-fps 60 -- --autoplay --seed=5 --film`)
-   produces the clip; (c) an **A/B frame diff** renders the same frame index with
-   quality OFF and HIGH and writes PNGs.
-
-### How to verify (all must hold, recorded in the PR)
-
-| Check | Pass condition |
+| Component | Role |
 |---|---|
-| Contract | `tools/run_tests.sh` is green on the T4 machine and in CI. `test_gpu_fx_contract.gd` is unchanged. |
-| Active on GPU | `get_status()` on the T4 gives `implemented=true, active=true, rendering_method=forward_plus`, with `adapter` containing `T4`. |
-| Honest off-GPU | In CI/headless, `active=false` with a non-empty `reason`, and the game still runs. |
-| Frame budget | Realtime pass, 1080p, full seed-5 autoplay run: **HIGH p95 <= 8.3 ms** and **ULTRA p95 <= 16.7 ms** (`FrameStats.within_budget`). |
-| Visibly different | A/B diff around a shockwave frame: mean absolute pixel difference > 4% in the 256 px box around the event. Both PNGs attached to the PR. |
-| Clip | `captures/seed5.avi` (or an mp4 transcode) attached. It plays a full run with bursts and shockwaves visible. |
-| Review | A different model reviews against this section (ticket GPU-3). |
+| `Health` | HP, an invulnerability timer, and the `damaged` and `died` signals |
+| `Hitbox` | A circle in the CombatSpace: team, `armored`, `damage_mult`, `contact_damage` |
+| `Mover` | Runs a `MoveDef`: LINEAR, SINE, HOMING_Y, STOP_AND_GO, SCROLL or HOVER |
+| `Emitter` | Cycles `PatternDef`s on an interval, with telegraph and spin. Rank speeds it up. |
+| `DropOnDeath` | Rolls a `DropTable` when Health dies |
+| `PowerUpReceiver` | Owns the player's `PowerBar` and announces it |
+| `SkinnedSprite` | Draws the skin texture or a placeholder. Hit flash goes through the shared `hit_flash` material. |
 
-## 7. Testing
+- `EnemyFactory` and `BossFactory` compose entities from data.
+- `player.tscn` is the same parts plus `PlayerController`, `WeaponSystem`,
+  `OptionTrail` and `ShieldView`.
+- Components read the world only through `WorldContext`: bullets, combat, rules,
+  rng, rank, player position, hazards, and damage/pickup handlers. They never use
+  node paths.
 
-- GUT 9.7.1 is vendored in `addons/gut`. Tests live in `tests/unit/test_*.gd`.
-- `tools/run_tests.sh` (Linux/macOS), `tools/run_tests.ps1` or `tools/run_tests.bat`
-  (Windows), and `.github/workflows/tests.yml` (Ubuntu + Windows) all run the same
-  headless command.
-- Coverage: RNG, generator invariants (connectivity, spawn safety, symmetry,
-  density), every sim rule, modifier stacking and data validity, enemy AI, run
-  state, the full controller state machine, UI reactions to signals, audio hooks,
-  the GPU contract and stub, and bot-played balance runs.
+## 5. Data-driven content
 
-## 8. Roadmap
+| Resource | Folder | Key fields |
+|---|---|---|
+| `BulletDef` | `data/bullets/` | radius, visual_size, sprite_key, colour, material, damage, accel, turn_rate, hit_vfx |
+| `PatternDef` | `data/patterns/` | shape (SINGLE/FAN/RING/RANDOM_SPREAD), count, spread, speed, aimed, spin, bursts, rank scaling |
+| `WeaponDef` | `data/weapons/` | kind (PROJECTILE/BEAM/RAIL/CHAIN/MISSILE), damage, cooldown, width, hops, missile stats, and **VFX ids** (muzzle/beam/impact/trail) |
+| `PowerBarDef` + `PowerSlotDef` | `data/power_bar/` | slots, max level or max rule, exclusive group, `weapon_rule` (which rule key names the weapon) |
+| `EnemyDef` + `MoveDef` + `DropTable` | `data/enemies/` | hp, hitbox, points, move, patterns, fire interval, telegraph, drop, death/hit VFX |
+| `StageDef` + `WaveDef` | `data/stages/` | waves (time, enemy, count, formation, y, spacing, formation_drop), duration, boss, parallax speeds/tints |
+| `BossDef` + `BossPhaseDef` | `data/bosses/` | hull circles, core offset, guns, phases (thresholds, move, patterns, beams) |
+| `UpgradeDef` | `data/upgrades/` | rarity, tags (`weapon`, `power`), `effects` (rule key to value) |
+| `VfxDef` + `VfxBlockDef` | `data/vfx/defs/` | ordered blocks with params, delays, materials and compat overrides; pool size, max alive, lifetime |
+| `VfxProfile` | `data/vfx/profiles/` | per-renderer glow, HDR, particle backend, light/shockwave caps, beam width |
+| `VfxEventMap` | `data/vfx/event_map.tres` | EventBus signal to VFX id (deaths, power-ups, capsules, cancels...) |
+| `SkinDef` | `assets/skins/<style>/skin.tres` (optional) | display name, pixel scale, anim fps |
 
-1. **Foundation (this PR):** playable slice, tests, CI, docs, GPU boundary.
-2. **Parallel backlog (BACKLOG.md):** 19 independent tickets across core, mapgen,
-   enemies, UI, juice, audio and GPU.
-3. **GPU session:** Neon Overdrive and the capture pipeline on the T4, then
-   produce the social clip from `captures/`.
-4. **Content:** final-round curses, more mutations (aiming for 40), synergies
-   between mutations, more enemy types and arena prefabs, and endless mode.
-5. **Ship-readiness:** Windows export preset and itch.io build, settings
-   persistence, controller UX, accessibility (colour-blind palette, reduced shake).
+**Rules (`RuleSet`).**
+
+- Every upgrade is a dictionary of rule keys. Numbers add, keys in `MULTIPLY_KEYS`
+  multiply, booleans OR, and strings replace.
+- The power bar asks rules for its weapon wiring (`double_weapon`, `laser_weapon`,
+  `missile_weapon`), option cap, cursor step and death penalty.
+- So "Rail Driver" is the single entry `laser_weapon = "rail"`, with no special
+  case in code.
+
+## 6. VFX architecture
+
+This follows docs/VFX_RESEARCH.md section 3, with the deviations listed in
+section 6.6 below.
+
+### 6.1 One pooled spawner
+
+```gdscript
+var h := VFX.play(&"explode_medium", pos, {"rotation": r, "intensity": 1.0})
+var trail := VFX.attach(&"missile_trail", missile)
+VFX.set_param(beam_handle, &"length", hit_distance)
+VFX.stop(trail)   # lingers for def.lifetime so smoke fades out
+```
+
+- Handles are generation-tagged ints: `(slot+1)*65536 + generation`. A stale handle
+  is a no-op.
+- Each `VfxDef` has a `VfxPool`. It prewarms `pool_size` instances, grows to
+  `max_alive`, then steals the oldest instance.
+- Instances build their blocks once and reset them on reuse, so nothing is
+  allocated per play after warm-up.
+- Gameplay only ever names an effect id. `EventBus.vfx_requested(id, pos, rot)`
+  works from anywhere, and `VfxEventBinder` + `event_map.tres` attach effects to
+  world events with no gameplay code at all.
+
+### 6.2 Blocks
+
+Effects are lists of small blocks in `src/vfx/blocks/`. `VfxBlocks` discovers them
+by filename: `<name>_block.gd` registers block `<name>`. So a new block is one new
+file, and parallel tickets never edit a shared registry. Each block declares
+`KNOWN_PARAMS`, and `VfxBlocks.validate` rejects typos.
+
+| Block | Does |
+|---|---|
+| `emitter` | Particles. Built as CPUParticles2D and converted to GPUParticles2D when the profile allows. One-shots replay with `restart()`. |
+| `glow_sprite` | Additive HDR quad using the orb and flare shaders: muzzle flashes, explosion cores |
+| `light_pop` | Pooled PointLight2D with an energy curve, capped by `profile.max_lights` |
+| `ring` | Expanding shockwave ring (drawn) |
+| `beam_core` | Continuous or instant beam quad, using the `beam_core.gdshader` materials for laser, rail and enemy beams |
+| `lightning_arc` | Seeded midpoint-displacement bolts with forks, rerolled every few frames |
+| `line_trail` | Smoke trail plus a hot core (missiles), and option glow |
+| `distortion_event` | Pushes a ring or line warp into the PostStack |
+| `shake_event`, `zoom_punch` | Drive the CameraRig |
+| `hitstop_event` | Deterministic tick freeze (delay must be 0) |
+| `post_pulse` | Chromatic aberration and flash pulse in the grade pass |
+| `sound` | `EventBus.sound_requested(hook, pitch)` |
+
+**Signature weapon looks in the slice:**
+
+| Weapon or event | Blocks it uses |
+|---|---|
+| Laser (beam) | `beam_core`, plus a looping muzzle glow and impact sparks |
+| Rail gun | Instant `beam_core` with an afterimage, line distortion, light pop, shake and a chroma pulse |
+| Chain lightning | `lightning_arc` with forks, plus a light pop and impact zaps |
+| Missile | A `line_trail` of smoke with a hot core, ending in an explosion with a shockwave ring and distortion |
+| Explosions | Flare, sparks, smoke, rings, shockwave distortion, a light, shake. The boss explosion adds hit-stop, zoom punch and a chroma/flash pulse. |
+
+### 6.3 Glow
+
+- `GlowSetup` (a WorldEnvironment) sets Background = Canvas and
+  `background_canvas_max_layer = 1`, with glow on and the threshold and intensity
+  taken from the profile. `use_hdr_2d` comes from the profile too.
+- Everything meant to bloom is drawn over-bright: bullets are tinted by
+  `VfxBus.overbright()`, and VFX colours go above 1.0.
+- The HUD lives on CanvasLayer 10, above the glow layer, so text stays crisp.
+
+### 6.4 Bullets
+
+- `BulletField` keeps one struct-of-arrays pool per team.
+- Each BulletDef gets one MultiMeshInstance2D with 12 floats per instance:
+  Transform2D plus colour.
+- Every live bullet is shape *i* of a single shared PhysicsServer2D area per team.
+  `take_hits`, `graze` and `cancel_in_radius` query the CombatSpace directly and
+  return sorted results.
+- Beams and rails use `raycast` and `overlap_segment` on the same space.
+
+### 6.5 Post stack
+
+`PostStack` is a single CanvasLayer at layer 1, so it sits inside the glow and below
+the HUD. It has one fixed order:
+
+1. **distortion:** up to 4 shockwave rings and 2 line warps, held in uniform arrays,
+   with chromatic edges. Hidden when idle.
+2. BackBufferCopy.
+3. **grade:** chromatic pulse, flash and vignette.
+4. BackBufferCopy.
+5. **crt:** scanlines and curvature. Toggle with F6; off by default.
+
+`tests/vfx/test_post_stack.gd` checks the order and the BackBufferCopy count.
+
+### 6.6 Deviations from the research doc, and why
+
+- **Hit-stop skips simulation ticks instead of setting `Engine.time_scale`.** This
+  keeps the fixed-step simulation deterministic, and the camera and particles keep
+  animating in real time.
+- **The bullet field lives in `src/bullets/`, not `src/vfx/bullets/`.** Bullets are
+  gameplay (collision, damage, graze), and the one-system-per-folder rule puts them
+  in their own folder. The look still comes from VFX materials.
+- **No `WeaponVfxDef` resource.** `WeaponDef` names its VFX ids directly (muzzle,
+  beam, impact, trail). That's one less indirection, and the effect is still swapped
+  in data.
+- **Distortion is a screen-space shader with ring and line uniform arrays**, not a
+  SubViewport offset buffer. It's cheaper, works on both renderers, and there's
+  room to upgrade later (ticket VFX-10).
+
+## 7. Renderer profiles (Forward+ vs Compatibility)
+
+The profile is picked at start from `RenderingServer.get_current_rendering_method()`.
+Machines without Vulkan or D3D12 fall back to OpenGL automatically
+(`rendering_device/fallback_to_opengl3=true`). Run `film.bat -Compat` to see it.
+
+| Thing | Forward+ profile | Compatibility profile |
+|---|---|---|
+| HDR 2D | on, glow threshold 1.0 | off (not supported), threshold 0.8 so bright colours still glow |
+| Particles | GPUParticles2D | CPUParticles2D (no GPU trails or sub-emitters on Compat) |
+| Particle amount ratio | 1.0 | 0.7 |
+| Over-bright multiplier | 1.8 | 1.25 |
+| Lights / shockwaves | 8 / 4 | 4 / 2 |
+| Beam width | x1.0 | x1.25 (glow is weaker) |
+| CRT pass | available | disabled |
+| Neon Storm GPU backend | allowed once implemented | CPU backend |
+
+Any block can carry a `compat_override` VfxBlockDef that replaces it on
+Compatibility.
+
+## 8. Art pipeline and skins
+
+- `SkinnedSprite.asset_key` resolves through `SkinLibrary.lookup(key)` to the active
+  style folder (see docs/ASSET_CONTRACT.md). If the key is missing, it draws a
+  vector placeholder (`PlaceholderArt`).
+- Bullets re-skin their MultiMesh texture, and the parallax backdrop swaps its four
+  layers.
+- `SkinManager` handles F3/F4 and `--skin=<style>`, and emits
+  `EventBus.skin_changed`, so every live sprite re-skins without a restart.
+- Style roots are `assets/skins/` (adopted) and `assets/auditions/` (art workers'
+  branch, read-only for code).
+
+## 9. Extending the game
+
+Each recipe is data first. Run the named tests afterwards.
+
+**A weapon.**
+
+1. Create `data/weapons/<id>.tres` (`WeaponDef`). Pick a `kind` and set damage,
+   cooldown and width.
+2. Point `muzzle_vfx`, `beam_vfx`, `impact_vfx` and `trail_vfx` at VFX ids.
+3. Make it reachable: an upgrade with `"<slot>_weapon": "<id>"` (for example
+   `double_weapon`), or a new slot in `data/power_bar/classic.tres`.
+4. A new firing behaviour needs a new `WeaponDef.Kind` plus a branch in
+   `WeaponSystem`, under a ticket that owns `src/weapons/`.
+5. Tests: `tests/weapons/test_weapon_library.gd` (VFX ids exist, every kind is used)
+   and `test_weapon_system.gd`.
+
+**An enemy.**
+
+1. Create `data/enemies/<id>.tres` (`EnemyDef`) with a `MoveDef`, patterns from
+   `data/patterns/`, a fire interval, a telegraph and a drop table.
+2. Set `sprite_key = "enemy_<id>"`, and add the key to docs/ASSET_CONTRACT.md (the
+   contract test enforces this).
+3. Put it in a stage wave.
+4. For bespoke behaviour, add a component in `src/components/` and set
+   `EnemyDef.scene`, or extend `EnemyFactory`.
+5. Tests: `tests/enemies/test_enemy_factory.gd`.
+
+**A stage.**
+
+1. Create `data/stages/<id>.tres`: waves on a timeline, duration, boss, parallax
+   speeds and tints.
+2. Background art comes from the skin's `bg_layer_0..3`.
+3. Load it from `RunController.STAGE_PATH`, or from a stage list (ticket STG-1).
+4. Tests: `tests/stage/test_stage_director.gd`.
+
+**An upgrade.**
+
+1. Create `data/upgrades/<id>.tres` (`UpgradeDef`) with `effects` built from keys in
+   `RuleSet.DEFAULTS`.
+2. Tag it `weapon` if it rewires a slot, or `power` if it bends the bar.
+3. A brand-new rule key means adding it to `RuleSet.DEFAULTS` and reading it where
+   it matters (one ticket that owns both).
+4. Tests: `tests/upgrades/test_upgrade_registry.gd` (known keys, descriptions).
+
+**An effect.**
+
+1. Reuse a material in `assets/vfx/materials/` or duplicate one. A new `.gdshader`
+   must `#include` from `assets/vfx/shaders/lib/` and expose uniforms.
+2. Compose `data/vfx/defs/<id>.tres` (`VfxDef`) from blocks with params and delays.
+   Set `pool_size` and `max_alive`, and add `compat_override` where needed (§7).
+3. Bind it by id: a weapon field, an enemy `death_vfx`, `event_map.tres`, or
+   `VFX.play(&"<id>", pos)`.
+4. Tests: `tests/vfx/test_vfx_defs.gd`. This checks that every def validates and
+   that every id named in data or code exists.
+
+**A skin.** Render the keys in docs/ASSET_CONTRACT.md into
+`assets/auditions/<style>/` (art branch) or `assets/skins/<style>/`. Then run
+`film.bat -Autoplay -Seed 7 -Skin <style>`. No code or data changes are needed.
+
+## 10. Cloud-GPU feature: "Neon Storm" compute particle field
+
+**What it is.**
+
+- A field of 50,000+ energy motes streaming past at parallax depths, blown outward
+  by every explosion (`EventBus.field_impulse(pos, strength, radius)`), with heat
+  colour from velocity.
+- On a GPU, a RenderingDevice compute shader advances the motes in a storage buffer
+  and writes a `Texture2DRD` that the canvas draws directly, with no CPU readback.
+- It's purely cosmetic, so it never touches the simulation or determinism.
+
+**What exists now (honest status).**
+
+- `src/gpu_fx/gpu_field.gd` defines the interface: `impulse()`, `capacity()`,
+  `live_count()`, `get_status()`, `gpu_supported()`, `gpu_implemented()`.
+- It has a **working CPU backend**: 1,200 motes in packed arrays drawn with one
+  MultiMesh. That's what you see in the slice on every machine.
+- `gpu_implemented()` returns `false`. **The compute path is not written yet.** It
+  must be built and verified on a GPU machine (ticket VFX-15).
+- `FrameStats` provides p50, p95 and average measurement.
+
+**Contract for the GPU backend (VFX-15).**
+
+1. Files to add:
+   - `src/gpu_fx/gpu_field_compute.gd`, which owns the RenderingDevice, buffers,
+     pipeline and Texture2DRD.
+   - `assets/vfx/shaders/compute/neon_storm.glsl` (`#[compute]`, 64 threads per
+     group, buffers for pos/vel/depth plus an impulse uniform array).
+   - `tools/gpu_bench.tscn` and `tools/gpu_bench.gd`.
+   - `tests/gpu_fx/test_gpu_field_compute.gd`.
+2. `GpuField` picks GPU only when `gpu_supported()` (Forward+ or Mobile, a
+   RenderingDevice, not headless) **and** the compute backend initialises.
+   Otherwise it uses the CPU backend unchanged.
+3. Impulse semantics match the CPU backend: radial push with
+   `k = (1 - d²/r²) * strength * 420 * (0.5 + depth)`, damping `1 - 2.5*dt`, the
+   same wrap and drift.
+4. Up to 16 impulses are batched per frame into a uniform array.
+
+**Build and verify on a cloud GPU (for example an NVIDIA T4, Linux).**
+
+1. Confirm the GPU and Vulkan:
+   - `nvidia-smi` shows the T4.
+   - `vulkaninfo --summary` lists it with the NVIDIA driver.
+2. Give Godot a display on the GPU. Vulkan presentation needs an X server driven by
+   the NVIDIA driver; Xvfb can't present Vulkan.
+   - `sudo nvidia-xconfig --use-display-device=None --virtual=1920x1080 --allow-empty-initial-configuration`
+   - `sudo Xorg :0 &`
+   - `export DISPLAY=:0`
+   - Check: `vulkaninfo | grep deviceName` shows the T4.
+3. Get the pinned engine: `tools/run_tests.sh` downloads Godot 4.8 into
+   `.godot-bin/`, or set `$GODOT`.
+4. Import and run the headless suite (CPU fallback parity, which must stay green):
+   `tools/run_tests.sh`.
+5. Check that the GPU path is taken:
+   - Run `$GODOT --path . --rendering-method forward_plus res://tools/gpu_bench.tscn -- --count=50000 --seconds=20`.
+   - It prints `get_status()` and must report `backend: GPU`, `gpu_implemented: true`
+     and `capacity >= 50000`.
+6. Measure performance. The bench writes `captures/gpu_bench.json` (FrameStats
+   summary, plus `RenderingServer.get_frame_setup_time_cpu()` and the GPU frame time
+   from `RenderingServer.viewport_get_measured_render_time_gpu`).
+   - **Pass:** p95 frame time ≤ 16.7 ms at 1920x1080 with 50,000 motes and one
+     impulse per frame.
+   - Run the same bench with `--rendering-method gl_compatibility`. It must fall back
+     to CPU with no errors.
+7. Film it:
+   - `$GODOT --path . --resolution 1920x1080 --write-movie captures/neon_storm.avi --fixed-fps 60 -- --autoplay --seed=7 --film`
+   - Then compare a CPU capture taken with `--rendering-method gl_compatibility`.
+8. Attach both captures and the JSON to the PR. CI stays headless; the compute test
+   `pending()`s when no RenderingDevice is available.
+
+## 11. Testing
+
+- GUT 9.7.1, headless, with the same command locally and in CI on Ubuntu and
+  Windows: `tools/run_tests.sh` or `tools\run_tests.bat`.
+- `tests/<system>/` mirrors `src/<system>/`, and each test file is owned by the
+  ticket that created it.
+- Contract tests catch content mistakes before they reach the camera:
+  - every VfxDef validates;
+  - every VFX id in data or code exists;
+  - every sound hook exists;
+  - every sprite key is in the asset contract;
+  - upgrade effects use known rule keys.
+- `tests/sim/test_run_sim.gd` (with `tests/helpers/run_sim.gd`) plays whole sectors
+  at fixed step with the Autopilot. It checks determinism, that sector 1 gets
+  cleared, and that a full three-sector run is won with a weapon draft.
+
+## 12. Roadmap
+
+1. VFX-15 on a GPU machine: Neon Storm compute backend.
+2. Art adoption: pick a style from the auditions, then move it to `assets/skins/`.
+3. Stage 2 and boss 2, a sector map with branching (RUN-1), and a draft shop with
+   reroll.
+4. Music director with intensity layers, a settings and pause menu (reduced motion,
+   CRT, volume), and Windows export presets.
