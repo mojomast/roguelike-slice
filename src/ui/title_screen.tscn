@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/title_screen.gd" id="1_title"]
+[ext_resource type="FontFile" path="res://assets/fonts/Bungee-Regular.ttf" id="2_display"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 1.5, 1.03, 1)
+theme_override_fonts/font = ExtResource("2_display")
+theme_override_font_sizes/font_size = 112
+theme_override_constants/outline_size = 22
+text = "OUROBOROS"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "It's Snake. Every run breaks the rules."
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Prompt" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.24, 1)
+theme_override_fonts/font = ExtResource("2_display")
+theme_override_font_sizes/font_size = 30
+text = "PRESS ENTER"
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SeedEdit" type="LineEdit" parent="VBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+placeholder_text = "seed (optional)"
+alignment = 1
+max_length = 9
+
+[node name="StartButton" type="Button" parent="VBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "START RUN"
+
+[node name="Controls" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.6, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "Arrows / WASD to steer   Esc pause   F11 fullscreen   F2 film mode"
+horizontal_alignment = 1
