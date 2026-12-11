@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VfxTintProfile" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_tint_profile.gd" id="1_n8vsf"]
+
+[resource]
+script = ExtResource("1_n8vsf")
+id = &"neon_synthwave"
+tint = Color(1, 0.95, 1.08, 1)
+overbright_mult = 1.1
+glow_intensity_mult = 1.1
+glow_bloom_add = 0.02

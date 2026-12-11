@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Resource" path="res://data/art/neon_synthwave.tres" id="1_3dfqs"]
+[ext_resource type="Script" path="res://src/levels/background_layer_def.gd" id="2_kln2y"]
+[ext_resource type="Resource" path="res://data/levels/palettes/neon_synthwave.tres" id="3_tntgb"]
+[ext_resource type="Resource" path="res://data/art/protagonist_neon.tres" id="4_ql8xe"]
+[ext_resource type="Script" path="res://src/levels/level_def.gd" id="5_hp85r"]
+[ext_resource type="Resource" path="res://data/stages/stage_1.tres" id="6_0rw5c"]
+[ext_resource type="Resource" path="res://data/vfx/tints/neon_synthwave.tres" id="7_c86mn"]
+
+[sub_resource type="Resource" id="Resource_m8l7a"]
+script = ExtResource("2_kln2y")
+key = "bg_layer_far"
+
+[sub_resource type="Resource" id="Resource_xx6n1"]
+script = ExtResource("2_kln2y")
+key = "bg_layer_mid"
+tint = Color(0.62, 0.6, 0.72, 0.9)
+placeholder = "bg_layer_1"
+speed = 24.0
+
+[sub_resource type="Resource" id="Resource_bt2ed"]
+script = ExtResource("2_kln2y")
+key = "bg_layer_near"
+tint = Color(0.36, 0.36, 0.46, 0.75)
+placeholder = "bg_layer_2"
+speed = 60.0
+
+[sub_resource type="Resource" id="Resource_omlle"]
+script = ExtResource("2_kln2y")
+key = "bg_layer_front"
+placeholder = "bg_layer_3"
+speed = 150.0
+front = true
+
+[resource]
+script = ExtResource("5_hp85r")
+id = &"level_1"
+display_name = "Neon Reef"
+stage = ExtResource("6_0rw5c")
+art = ExtResource("1_3dfqs")
+protagonist = ExtResource("4_ql8xe")
+palette = ExtResource("3_tntgb")
+vfx_tint = ExtResource("7_c86mn")
+backgrounds = Array[ExtResource("2_kln2y")]([SubResource("Resource_m8l7a"), SubResource("Resource_xx6n1"), SubResource("Resource_bt2ed"), SubResource("Resource_omlle")])

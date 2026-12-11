@@ -65,8 +65,11 @@ signal post_pulse_requested(chroma: float, flash: float, duration: float)
 ## Cosmetic push for the ambient GPU/CPU particle field (explosions).
 signal field_impulse(position: Vector2, strength: float, radius: float)
 
-# --- Skins (skins -> all) ------------------------------------------------------
+# --- Skins and levels (skins/levels -> all) -------------------------------------
 signal skin_changed(skin_id: String, display_name: String)
+## A LevelDef became active: art set, palette, VFX tint and backgrounds
+## changed (LevelLibrary.current()). skin_changed follows so sprites re-skin.
+signal level_changed(level_id: StringName, display_name: String)
 
 # --- Requests (ui -> core) ----------------------------------------------------
 ## run_seed < 0 means "pick a random seed".

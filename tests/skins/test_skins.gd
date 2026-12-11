@@ -50,6 +50,7 @@ func test_missing_asset_falls_back_to_placeholder() -> void:
 
 func test_switching_style_reskins_live_sprites() -> void:
 	SkinLibrary.rescan()
+	SkinLibrary.set_level_art(null, null)
 	SkinLibrary.all().append(_skin())
 	var sprite: SkinnedSprite = add_child_autofree(SkinnedSprite.new())
 	sprite.asset_key = "player_ship"
@@ -57,7 +58,7 @@ func test_switching_style_reskins_live_sprites() -> void:
 	assert_true(SkinLibrary.select("test_style"))
 	EventBus.skin_changed.emit("test_style", "Test Style")
 	assert_true(sprite.has_texture())
-	SkinLibrary.select("placeholder")
+	SkinLibrary.select(SkinLibrary.LEVEL_STYLE)
 
 
 func test_hit_flash_uses_instance_uniform() -> void:

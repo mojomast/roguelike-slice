@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ArtKeyMap" format=3]
+
+[ext_resource type="Script" path="res://src/skins/art_key_map.gd" id="1_6c4vk"]
+
+[resource]
+script = ExtResource("1_6c4vk")
+aliases = {
+"bg_layer_0": PackedStringArray("bg_layer_far"),
+"bg_layer_1": PackedStringArray("bg_layer_mid"),
+"bg_layer_2": PackedStringArray("bg_layer_near"),
+"boss_core_warden": PackedStringArray("boss_core"),
+"bullet_enemy_big": PackedStringArray("bullet_enemy"),
+"bullet_enemy_curve": PackedStringArray("bullet_enemy"),
+"bullet_enemy_round": PackedStringArray("bullet_enemy"),
+"bullet_enemy_violet": PackedStringArray("bullet_enemy"),
+"enemy_dart": PackedStringArray("enemy_drone"),
+"enemy_spinner": PackedStringArray("enemy_drone"),
+"enemy_turret": PackedStringArray("enemy_gunship"),
+"enemy_weaver": PackedStringArray("enemy_gunship")
+}
+frame_counts = {
+"player_ship_thruster": 4
+}

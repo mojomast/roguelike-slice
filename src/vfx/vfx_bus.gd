@@ -11,6 +11,8 @@ extends Node2D
 const DEFS_DIR := "res://data/vfx/defs"
 
 static var profile: VfxProfile
+## The active level's tint (LevelDef.vfx_tint); null = neutral.
+static var tint: VfxTintProfile
 
 var _defs: Dictionary = {}
 var _pools: Dictionary = {}
@@ -20,7 +22,8 @@ var _unknown_warned: Dictionary = {}
 
 
 static func overbright() -> float:
-	return profile.overbright if profile else 1.8
+	var base := profile.overbright if profile else 1.8
+	return base * (tint.overbright_mult if tint else 1.0)
 
 
 func _ready() -> void:
@@ -30,6 +33,14 @@ func _ready() -> void:
 	_defs = ResourceDirectory.index_by_id(DEFS_DIR)
 	EventBus.vfx_requested.connect(func(id: StringName, pos: Vector2, rot: float) -> void:
 		play(id, pos, {"rotation": rot}))
+	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: use_tint(tint))
+	use_tint(tint)
+
+
+## Every pooled instance is a child of this node, so one modulate tints all.
+func use_tint(t: VfxTintProfile) -> void:
+	tint = t
+	modulate = t.tint if t else Color.WHITE
 
 
 func use_profile(p: VfxProfile) -> void:

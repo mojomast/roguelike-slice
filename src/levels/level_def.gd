@@ -1,0 +1,40 @@
+class_name LevelDef
+extends Resource
+## One level: which stage it plays and how it looks. data/levels/<id>.tres.
+## Everything visual is a reference, so a new art style is a new LevelDef
+## (plus an art set .tres) with no code: the art set says where the PNGs are,
+## the palette recolours placeholder art and UI, the VFX tint grades effects,
+## and the backgrounds list the parallax layers.
+
+@export var id: StringName
+@export var display_name: String
+## Play order; LevelLibrary.for_sector() walks levels by this.
+@export var order: int = 1
+@export var stage: StageDef
+## Art set for enemies, bosses, bullets, pickups and backgrounds.
+@export var art: SkinDef
+## Art set answering the hero's keys first (same ship in every level).
+@export var protagonist: SkinDef
+@export var palette: LevelPalette
+@export var vfx_tint: VfxTintProfile
+## Parallax layers back to front. Empty = the stage's default four layers.
+@export var backgrounds: Array[BackgroundLayerDef] = []
+
+
+## Problems with this level's data (empty = valid).
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if id == &"":
+		errors.append("level has no id")
+	if stage == null:
+		errors.append("%s: no stage" % id)
+	if art == null:
+		errors.append("%s: no art set" % id)
+	elif not art.has_folders():
+		errors.append("%s: art set '%s' has no folders" % [id, art.id])
+	if protagonist != null and protagonist.only_keys.is_empty():
+		errors.append("%s: protagonist set must list only_keys" % id)
+	for i in backgrounds.size():
+		if backgrounds[i] == null or backgrounds[i].key == "":
+			errors.append("%s: background %d has no key" % [id, i])
+	return errors

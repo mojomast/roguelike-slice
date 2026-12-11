@@ -21,8 +21,7 @@ func cycle(direction: int) -> void:
 
 
 func _announce() -> void:
-	var skin := SkinLibrary.current()
-	EventBus.skin_changed.emit(skin.id, skin.display_name)
+	EventBus.skin_changed.emit(SkinLibrary.current().id, SkinLibrary.active_name())
 
 
 func _unhandled_input(event: InputEvent) -> void:

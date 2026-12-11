@@ -3,11 +3,12 @@ extends Node
 ## Owns the run state machine: title -> sector -> draft -> sector ... -> end.
 ## Drives the GameWorld and talks to UI, audio and VFX only through EventBus.
 ##
-## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>
+## Levels (data/levels/*.tres) supply each sector's stage and look.
+##
+## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
 
 enum State { TITLE, PLAYING, DRAFT, ENDED }
 
-const STAGE_PATH := "res://data/stages/stage_1.tres"
 const POWER_BAR_PATH := "res://data/power_bar/classic.tres"
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
@@ -18,6 +19,7 @@ const AUTOPLAY_RESTART_DELAY := 5.0
 var state: State = State.TITLE
 var run: RunState
 var registry: UpgradeRegistry
+var level: LevelDef
 var stage: StageDef
 var power_layout: PowerBarDef
 var autoplay := false
@@ -26,18 +28,23 @@ var film_mode := false
 var _offer: Array[UpgradeDef] = []
 var _state_timer := 0.0
 var _cli_seed := -1
+var _start_level: StringName = &""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.ensure_actions()
 	registry = UpgradeRegistry.load_dir()
-	stage = load(STAGE_PATH)
 	power_layout = load(POWER_BAR_PATH)
 	var cli := CliArgs.from_os()
 	_cli_seed = cli.seed
 	autoplay = cli.autoplay
 	film_mode = cli.film
+	_start_level = StringName(cli.level)
+	if _start_level != &"" and LevelLibrary.by_id(_start_level) == null:
+		push_warning("Unknown level '%s'" % _start_level)
+		_start_level = &""
+	_use_level(0)
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
@@ -68,9 +75,23 @@ func _make_intent() -> Variant:
 	return Autopilot.new() if autoplay else HumanIntent.new()
 
 
+## Activates the level for a sector (only when it changes, so re-skins and
+## palette swaps happen at level boundaries).
+func _use_level(sector: int) -> void:
+	var next := LevelLibrary.for_sector(sector, _start_level)
+	if next == null:
+		push_error("No LevelDef in %s" % LevelLibrary.DIR)
+		return
+	stage = next.stage
+	if next != level or LevelLibrary.current() != next:
+		level = next
+		LevelLibrary.activate(level)
+
+
 func _begin_sector() -> void:
+	_use_level(run.sector)
 	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector)
-	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, stage.display_name)
+	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	_set_state(State.PLAYING)
 
 

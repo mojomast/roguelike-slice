@@ -34,6 +34,18 @@ func has_texture() -> bool:
 	return not _entry.is_empty()
 
 
+## On-screen size of one frame: fitted inside the logical size for art sets
+## that ask for it (styles render at different resolutions), else pixel_scale.
+static func draw_size_for(entry: Dictionary, logical: Vector2) -> Vector2:
+	var frame_size: Vector2 = entry.frame_size
+	var fit: bool = entry.get("fit", false)
+	if fit and frame_size.x > 0.0 and frame_size.y > 0.0:
+		var fit_scale: float = entry.get("fit_scale", 1.0)
+		return frame_size * minf(logical.x / frame_size.x, logical.y / frame_size.y) * fit_scale
+	var pixel_scale: float = entry.get("pixel_scale", 0.5)
+	return frame_size * pixel_scale
+
+
 ## Brief white flash for hits. Works for textures and placeholders.
 func flash(duration: float = 0.08) -> void:
 	_flash_duration = maxf(duration, 0.01)
@@ -57,11 +69,11 @@ func _draw() -> void:
 	if _entry.is_empty():
 		PlaceholderArt.draw(self, asset_key, size, _time, flip_h, tint)
 		return
-	var skin := SkinLibrary.current()
 	var frames: int = _entry.frames
 	var frame_size: Vector2 = _entry.frame_size
-	var frame := int(_time * skin.anim_fps) % frames if frames > 1 else 0
-	var draw_size := frame_size * skin.pixel_scale
+	var fps: float = _entry.get("fps", 12.0)
+	var frame := int(_time * fps) % frames if frames > 1 else 0
+	var draw_size := draw_size_for(_entry, size)
 	if flip_h:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	draw_texture_rect_region(_entry.texture, Rect2(-draw_size * 0.5, draw_size),

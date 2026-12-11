@@ -1,28 +1,49 @@
 class_name SkinDef
 extends Resource
-## One art style. Resolves asset keys ("player_ship", "enemy_dart", ...) to
-## textures inside `root_dir`, following docs/ASSET_CONTRACT.md:
+## One art set. Resolves asset keys ("player_ship", "enemy_dart", ...) to
+## textures by searching its folders, following docs/ASSET_CONTRACT.md:
 ##   <key>.png                 static sprite, faces right
 ##   <key>_strip<N>.png        N frames laid out horizontally
 ##   <key>_n.png / <key>_strip<N>_n.png   optional normal map
-## Missing assets return null and callers draw placeholder art instead.
+## Folders are searched recursively and in order, so an art set can point at
+## a level folder that is still being filled (assets/level1/) and fall back to
+## an audition folder; the folder layout inside is up to the art workers.
+## Missing assets return {} and callers draw placeholder art instead.
+
+const MAX_DEPTH := 4
 
 @export var id: String = "placeholder"
 @export var display_name: String = "Placeholder"
-## Folder holding the PNGs. Empty = placeholder art only.
+## Single art folder (style folders found by SkinLibrary). Searched first.
 @export_dir var root_dir: String = ""
+## Further folders searched in order; the first file with a matching name wins.
+@export var search_dirs: PackedStringArray = PackedStringArray()
+## Optional alias table for art sets that use their own file names.
+@export var key_map: ArtKeyMap
+## If non-empty, this set only answers these keys (the protagonist set).
+@export var only_keys: PackedStringArray = PackedStringArray()
+## Draw art fitted inside the sprite's logical size (keeps aspect), so styles
+## rendered at different resolutions all line up with the hitboxes.
+@export var fit_to_size: bool = false
+## Extra scale when fitting; art usually has transparent margins.
+@export var fit_scale: float = 1.0
+## Per-key multiplier on fit_scale (game key -> float), e.g. a boss whose
+## art already fills its frame.
+@export var key_scales: Dictionary = {}
 ## Art is authored at 2x the 1280x720 logical size, so draw at 0.5.
 @export var pixel_scale: float = 0.5
 @export var anim_fps: float = 12.0
 
 var _cache: Dictionary = {}
-var _files: PackedStringArray = PackedStringArray()
+## file name ("player_ship.png") -> res:// path, first folder wins.
+var _files: Dictionary = {}
 var _scanned := false
 
 
-## Returns {texture: Texture2D, frames: int, frame_size: Vector2} or {} if absent.
+## Returns {texture, frames, frame_size, fit, fit_scale, pixel_scale, fps,
+## path} or {} if absent.
 func lookup(key: String) -> Dictionary:
-	if root_dir == "":
+	if not covers(key) or not has_folders():
 		return {}
 	if _cache.has(key):
 		return _cache[key]
@@ -31,62 +52,113 @@ func lookup(key: String) -> Dictionary:
 	return entry
 
 
+func covers(key: String) -> bool:
+	return only_keys.is_empty() or only_keys.has(key)
+
+
+func has_folders() -> bool:
+	return root_dir != "" or not search_dirs.is_empty()
+
+
 func has_asset(key: String) -> bool:
 	return not lookup(key).is_empty()
 
 
+## Folders in search order.
+func folders() -> PackedStringArray:
+	var out := PackedStringArray()
+	if root_dir != "":
+		out.append(root_dir)
+	out.append_array(search_dirs)
+	return out
+
+
+## Number of PNGs visible across all folders (0 = nothing landed yet).
+func file_count() -> int:
+	_scan()
+	return _files.size()
+
+
 func clear_cache() -> void:
 	_cache.clear()
+	_files.clear()
 	_scanned = false
 
 
 func _resolve(key: String) -> Dictionary:
 	_scan()
+	var stems: PackedStringArray = key_map.candidates(key) if key_map else PackedStringArray([key])
+	for stem in stems:
+		var entry := _resolve_stem(stem)
+		if not entry.is_empty():
+			entry.fit_scale = fit_scale * float(key_scales.get(key, 1.0))
+			return entry
+	return {}
+
+
+func _resolve_stem(stem: String) -> Dictionary:
 	var file := ""
 	var frames := 1
-	if _files.has(key + ".png"):
-		file = key + ".png"
+	if _files.has(stem + ".png"):
+		file = stem + ".png"
+		frames = key_map.frames_for(stem) if key_map else 1
 	else:
-		for f in _files:
-			if f.begins_with(key + "_strip") and f.ends_with(".png") and not f.ends_with("_n.png"):
-				var n := f.trim_prefix(key + "_strip").trim_suffix(".png")
+		var names: Array = _files.keys()
+		names.sort()
+		for f: String in names:
+			if f.begins_with(stem + "_strip") and not f.ends_with("_n.png"):
+				var n := f.trim_prefix(stem + "_strip").trim_suffix(".png")
 				if n.is_valid_int() and int(n) > 0:
 					file = f
 					frames = int(n)
 					break
 	if file == "":
 		return {}
-	var diffuse := load_png(root_dir.path_join(file))
+	var path: String = _files[file]
+	var diffuse := load_png(path)
 	if diffuse == null:
 		return {}
 	var texture: Texture2D = diffuse
 	var normal_file := file.trim_suffix(".png") + "_n.png"
 	if _files.has(normal_file):
-		var normal := load_png(root_dir.path_join(normal_file))
+		var normal := load_png(_files[normal_file])
 		if normal != null:
 			var ct := CanvasTexture.new()
 			ct.diffuse_texture = diffuse
 			ct.normal_texture = normal
 			texture = ct
 	var size := Vector2(diffuse.get_width() / float(frames), diffuse.get_height())
-	return {"texture": texture, "frames": frames, "frame_size": size}
+	return {"texture": texture, "frames": frames, "frame_size": size, "fit": fit_to_size,
+		"fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps, "path": path}
 
 
 func _scan() -> void:
 	if _scanned:
 		return
 	_scanned = true
-	_files = PackedStringArray()
-	if not DirAccess.dir_exists_absolute(root_dir):
+	_files.clear()
+	for dir in folders():
+		_scan_dir(dir, 0)
+
+
+func _scan_dir(dir: String, depth: int) -> void:
+	if depth > MAX_DEPTH or not DirAccess.dir_exists_absolute(dir):
 		return
-	for f in DirAccess.get_files_at(root_dir):
+	var files := Array(DirAccess.get_files_at(dir))
+	files.sort()
+	for f: String in files:
 		var name := f.trim_suffix(".import").trim_suffix(".remap")
 		if name.ends_with(".png") and not _files.has(name):
-			_files.append(name)
+			_files[name] = dir.path_join(name)
+	var dirs := Array(DirAccess.get_directories_at(dir))
+	dirs.sort()
+	for d: String in dirs:
+		if not d.begins_with(".") and not d.begins_with("_"):
+			_scan_dir(dir.path_join(d), depth + 1)
 
 
 ## Loads an imported PNG, or reads it straight from disk if it has not been
-## imported yet (fresh audition folders while the game is running).
+## imported (fresh art folders, or folders behind a .gdignore).
 static func load_png(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		var res := load(path)
