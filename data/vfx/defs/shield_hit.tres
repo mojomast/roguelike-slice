@@ -43,10 +43,19 @@ params = {
 "hook": "shield_hit"
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_1pve7")
+block = &"flipbook"
+params = {
+"duration": 0.14,
+"key": "hit_flash",
+"size": 44.0
+}
+
 [resource]
 script = ExtResource("2_16pn3")
 id = &"shield_hit"
-blocks = Array[ExtResource("1_1pve7")]([SubResource("Resource_xochi"), SubResource("Resource_jywfr"), SubResource("Resource_402c1"), SubResource("Resource_0h7hi")])
+blocks = Array[ExtResource("1_1pve7")]([SubResource("Resource_xochi"), SubResource("Resource_jywfr"), SubResource("Resource_402c1"), SubResource("Resource_0h7hi"), SubResource("Resource_l1art0")])
 lifetime = 0.6
 pool_size = 4
 max_alive = 6

@@ -79,10 +79,19 @@ params = {
 "hook": "boss_phase"
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_1kbbj")
+block = &"flipbook"
+params = {
+"duration": 0.7,
+"key": "shockwave_ring",
+"size": 440.0
+}
+
 [resource]
 script = ExtResource("2_ecc4u")
 id = &"boss_phase"
-blocks = Array[ExtResource("1_1kbbj")]([SubResource("Resource_7xutf"), SubResource("Resource_ay72b"), SubResource("Resource_dwy8e"), SubResource("Resource_4h65h"), SubResource("Resource_7bf6x"), SubResource("Resource_t4lsb"), SubResource("Resource_qeaau"), SubResource("Resource_4lh5n")])
+blocks = Array[ExtResource("1_1kbbj")]([SubResource("Resource_7xutf"), SubResource("Resource_ay72b"), SubResource("Resource_dwy8e"), SubResource("Resource_4h65h"), SubResource("Resource_7bf6x"), SubResource("Resource_t4lsb"), SubResource("Resource_qeaau"), SubResource("Resource_4lh5n"), SubResource("Resource_l1art0")])
 lifetime = 1.2
 pool_size = 2
 max_alive = 2

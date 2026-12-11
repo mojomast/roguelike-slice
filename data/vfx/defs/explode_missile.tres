@@ -84,10 +84,19 @@ params = {
 "pitch": 1.25
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_d5n5l")
+block = &"flipbook"
+params = {
+"duration": 0.4,
+"key": "explosion_small",
+"size": 64.0
+}
+
 [resource]
 script = ExtResource("3_7wp8t")
 id = &"explode_missile"
-blocks = Array[ExtResource("1_d5n5l")]([SubResource("Resource_3cqag"), SubResource("Resource_jaoo5"), SubResource("Resource_oka0t"), SubResource("Resource_xxl22"), SubResource("Resource_b542v"), SubResource("Resource_tts28"), SubResource("Resource_ycr2w")])
+blocks = Array[ExtResource("1_d5n5l")]([SubResource("Resource_3cqag"), SubResource("Resource_jaoo5"), SubResource("Resource_oka0t"), SubResource("Resource_xxl22"), SubResource("Resource_b542v"), SubResource("Resource_tts28"), SubResource("Resource_ycr2w"), SubResource("Resource_l1art0")])
 pool_size = 10
 max_alive = 20
 tags = PackedStringArray()

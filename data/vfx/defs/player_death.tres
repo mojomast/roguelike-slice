@@ -109,10 +109,28 @@ params = {
 "hook": "player_die"
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_tyodm")
+block = &"flipbook"
+params = {
+"duration": 0.8,
+"key": "explosion_large",
+"size": 170.0
+}
+
+[sub_resource type="Resource" id="Resource_l1art1"]
+script = ExtResource("1_tyodm")
+block = &"flipbook"
+params = {
+"duration": 0.6,
+"key": "shockwave_ring",
+"size": 300.0
+}
+
 [resource]
 script = ExtResource("3_7oujb")
 id = &"player_death"
-blocks = Array[ExtResource("1_tyodm")]([SubResource("Resource_0itvm"), SubResource("Resource_2xhho"), SubResource("Resource_750bf"), SubResource("Resource_7i4w5"), SubResource("Resource_pxkbc"), SubResource("Resource_kglls"), SubResource("Resource_h5rrl"), SubResource("Resource_12yxf"), SubResource("Resource_sj1hu"), SubResource("Resource_d0hjc")])
+blocks = Array[ExtResource("1_tyodm")]([SubResource("Resource_0itvm"), SubResource("Resource_2xhho"), SubResource("Resource_750bf"), SubResource("Resource_7i4w5"), SubResource("Resource_pxkbc"), SubResource("Resource_kglls"), SubResource("Resource_h5rrl"), SubResource("Resource_12yxf"), SubResource("Resource_sj1hu"), SubResource("Resource_d0hjc"), SubResource("Resource_l1art0"), SubResource("Resource_l1art1")])
 lifetime = 1.8
 pool_size = 1
 max_alive = 2

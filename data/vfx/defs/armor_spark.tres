@@ -26,10 +26,20 @@ params = {
 "pitch_jitter": 0.08
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_upctt")
+block = &"flipbook"
+params = {
+"duration": 0.16,
+"key": "impact_spark",
+"random_rotation": true,
+"size": 48.0
+}
+
 [resource]
 script = ExtResource("2_cprrx")
 id = &"armor_spark"
-blocks = Array[ExtResource("1_upctt")]([SubResource("Resource_xq4g3"), SubResource("Resource_37n3i")])
+blocks = Array[ExtResource("1_upctt")]([SubResource("Resource_xq4g3"), SubResource("Resource_37n3i"), SubResource("Resource_l1art0")])
 lifetime = 0.35
 pool_size = 12
 max_alive = 30
