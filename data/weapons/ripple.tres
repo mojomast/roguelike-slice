@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_wpn1r"]
+
+[resource]
+script = ExtResource("1_wpn1r")
+id = &"ripple"
+display_name = "Ripple"
+kind = 5
+cooldown = 0.32
+damage = 4.0
+ripple_speed = 460.0
+ripple_start_radius = 20.0
+ripple_growth = 0.95
+ripple_lifetime = 1.6
+muzzle_vfx = &"ripple_muzzle"
+beam_vfx = &"ripple_ring"
+impact_vfx = &"ripple_impact"
+charge_vfx = &"ripple_charge"

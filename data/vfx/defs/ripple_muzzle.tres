@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_wpn1m"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_wpn1m"]
+
+[sub_resource type="Resource" id="Resource_mglow1"]
+script = ExtResource("1_wpn1m")
+block = &"glow_sprite"
+params = {
+"color": Color(0.4, 1.5, 2.4, 1),
+"duration": 0.12,
+"scale_from": 1.25,
+"scale_to": 0.5,
+"size": 46.0
+}
+
+[sub_resource type="Resource" id="Resource_mring1"]
+script = ExtResource("1_wpn1m")
+block = &"ring"
+params = {
+"color": Color(0.4, 1.5, 2.4, 1),
+"duration": 0.14,
+"radius_from": 6.0,
+"radius_to": 34.0,
+"width": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_msnd1"]
+script = ExtResource("1_wpn1m")
+block = &"sound"
+params = {
+"hook": "laser"
+}
+
+[resource]
+script = ExtResource("2_wpn1m")
+id = &"ripple_muzzle"
+blocks = Array[ExtResource("1_wpn1m")]([SubResource("Resource_mglow1"), SubResource("Resource_mring1"), SubResource("Resource_msnd1")])
+lifetime = 0.2
+pool_size = 12
+max_alive = 24
+tags = PackedStringArray()
