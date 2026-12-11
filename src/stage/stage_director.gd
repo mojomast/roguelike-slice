@@ -9,11 +9,25 @@ signal boss_requested(boss: BossDef)
 
 enum Phase { WAVES, WARNING, BOSS }
 
+const RIGHT_SPAWN_X := 1340.0
+const LEFT_SPAWN_X := -80.0
+const Y_SPAN := 600.0
+const Y_OFFSET := 60.0
+const MIN_Y := 40.0
+const MAX_Y := 680.0
+const PINCER_TELEGRAPH_LEAD := 0.8
+const PINCER_TELEGRAPH_X := 48.0
+const PINCER_MIN_RIGHT_SPEED := 160.0
+const MIN_SNAKE_PERIOD := 0.05
+const V_DEPTH_RATIO := 0.8
+
 var stage: StageDef
 var time := 0.0
 var phase := Phase.WAVES
 var _schedule: Array[Dictionary] = []
+var _telegraphs: Array[Dictionary] = []
 var _cursor := 0
+var _telegraph_cursor := 0
 var _warning_left := 0.0
 var _formation_seq := 0
 
@@ -23,7 +37,17 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	time = 0.0
 	phase = Phase.WAVES
 	_cursor = 0
+	_telegraph_cursor = 0
+	_telegraphs.clear()
 	_schedule = build_schedule(stage, rng, rank)
+	for s in _schedule:
+		if bool(s.get("telegraph", false)):
+			_telegraphs.append({
+				"time": float(s.get("telegraph_time", s.time)),
+				"pos": s.get("telegraph_pos", s.pos),
+				"rotation": float(s.get("telegraph_rotation", 0.0)),
+			})
+	_telegraphs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
 
 
 ## Expands waves into individual timed spawns. Pure, so tests can check
@@ -40,10 +64,20 @@ static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Ar
 		var extra := int(floor(rank * 0.75)) if w.count > 1 else 0
 		var n := w.count + extra
 		var base_y := 1.0 - w.y if mirror else w.y
+		var snake_enemy := w.enemy
+		var rear_enemy := w.enemy
+		if w.formation == WaveDef.Formation.SNAKE:
+			snake_enemy = _snake_enemy(w.enemy, w)
+		elif w.formation == WaveDef.Formation.PINCER:
+			rear_enemy = _rear_enemy(w.enemy)
+		var rear_count := int(floor(float(n) * 0.5))
 		for k in n:
-			var y := base_y * 600.0 + 60.0
-			var x := 1340.0
+			var y := base_y * Y_SPAN + Y_OFFSET
+			var x := RIGHT_SPAWN_X
 			var t := w.time + jitter
+			var enemy := w.enemy
+			var rear_spawn := false
+			var telegraph := false
 			match w.formation:
 				WaveDef.Formation.LINE:
 					t += k * w.interval
@@ -51,15 +85,64 @@ static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Ar
 					y += (k - (n - 1) * 0.5) * w.spacing
 				WaveDef.Formation.V:
 					y += (k - (n - 1) * 0.5) * w.spacing
-					x += absf(k - (n - 1) * 0.5) * w.spacing * 0.8
+					x += absf(k - (n - 1) * 0.5) * w.spacing * V_DEPTH_RATIO
 				WaveDef.Formation.STAGGER:
 					t += k * w.interval
 					y += (w.spacing if k % 2 == 0 else -w.spacing) * (-1.0 if mirror else 1.0)
-			out.append({"time": maxf(0.0, t), "enemy": w.enemy, "pos": Vector2(x, clampf(y, 40.0, 680.0)),
+				WaveDef.Formation.SNAKE:
+					t += k * w.interval
+					enemy = snake_enemy
+				WaveDef.Formation.PINCER:
+					rear_spawn = k < rear_count
+					var lane := k if rear_spawn else k - rear_count
+					t += lane * w.interval
+					if rear_spawn:
+						x = LEFT_SPAWN_X
+						enemy = rear_enemy
+						telegraph = k == 0
+			var spawn_time := maxf(0.0, t)
+			var pos := Vector2(x, clampf(y, MIN_Y, MAX_Y))
+			var entry := {"time": spawn_time, "enemy": enemy, "pos": pos,
 				"mirror": mirror, "formation": formation if w.formation_drop else -1,
-				"formation_drop": w.formation_drop})
+				"formation_drop": w.formation_drop}
+			if w.formation == WaveDef.Formation.PINCER:
+				entry["rear"] = rear_spawn
+				entry["telegraph"] = telegraph
+			if telegraph:
+				entry["telegraph_time"] = maxf(0.0, spawn_time - PINCER_TELEGRAPH_LEAD)
+				entry["telegraph_pos"] = Vector2(PINCER_TELEGRAPH_X, pos.y)
+				entry["telegraph_rotation"] = 0.0
+			out.append(entry)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
 	return out
+
+
+## Snake squads share one sinusoidal path. The delayed spawn times phase the
+## members along it, so each follower occupies the leader's earlier position.
+static func _snake_enemy(enemy: EnemyDef, w: WaveDef) -> EnemyDef:
+	var copy := enemy.duplicate() as EnemyDef
+	var move := MoveDef.new()
+	if enemy.move:
+		move = enemy.move.duplicate() as MoveDef
+	move.kind = MoveDef.Kind.SINE
+	move.amplitude = w.snake_amplitude
+	move.frequency = 1.0 / maxf(w.snake_period, MIN_SNAKE_PERIOD)
+	copy.move = move
+	return copy
+
+
+## Rear pincer members enter from the left, so their formation movement runs
+## rightwards regardless of the enemy's usual right-to-left entrance.
+static func _rear_enemy(enemy: EnemyDef) -> EnemyDef:
+	var copy := enemy.duplicate() as EnemyDef
+	var move := MoveDef.new()
+	if enemy.move:
+		move = enemy.move.duplicate() as MoveDef
+	move.kind = MoveDef.Kind.LINEAR
+	move.velocity = Vector2(maxf(absf(move.velocity.x), PINCER_MIN_RIGHT_SPEED), move.velocity.y)
+	copy.move = move
+	copy.flip = false
+	return copy
 
 
 func spawn_count() -> int:
@@ -76,6 +159,10 @@ func tick(dt: float, enemies_alive: int) -> void:
 	time += dt
 	match phase:
 		Phase.WAVES:
+			while _telegraph_cursor < _telegraphs.size() and _telegraphs[_telegraph_cursor].time <= time:
+				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
+				EventBus.vfx_requested.emit(&"telegraph", telegraph.pos, telegraph.rotation)
+				_telegraph_cursor += 1
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
 				var s: Dictionary = _schedule[_cursor]
 				spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
