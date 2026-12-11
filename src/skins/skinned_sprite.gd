@@ -2,7 +2,8 @@ class_name SkinnedSprite
 extends Node2D
 ## Draws one asset key from the active skin, or placeholder vector art when
 ## the skin has no PNG for it. Re-skins live on EventBus.skin_changed.
-## All art faces right; set flip_h for things that fly left.
+## All art faces right; set flip_h for things that fly left. Hit flashes use
+## the shared hit_flash material through an instance shader parameter.
 
 @export var asset_key: String = ""
 ## Logical size (1280x720 space) used by placeholder art and as a size hint.
@@ -10,12 +11,16 @@ extends Node2D
 @export var flip_h: bool = false
 @export var tint: Color = Color.WHITE
 
+const FLASH_MATERIAL := preload("res://assets/vfx/materials/hit_flash.tres")
+
 var _entry: Dictionary = {}
 var _time := 0.0
-var _flash_tween: Tween
+var _flash := 0.0
+var _flash_duration := 0.08
 
 
 func _ready() -> void:
+	material = FLASH_MATERIAL
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: refresh())
 	refresh()
 
@@ -29,17 +34,22 @@ func has_texture() -> bool:
 	return not _entry.is_empty()
 
 
-## Brief over-bright flash for hits. Works for textures and placeholders.
+## Brief white flash for hits. Works for textures and placeholders.
 func flash(duration: float = 0.08) -> void:
-	if _flash_tween:
-		_flash_tween.kill()
-	modulate = Color(4, 4, 4, 1)
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(self, "modulate", Color.WHITE, duration)
+	_flash_duration = maxf(duration, 0.01)
+	_flash = 1.0
+	set_instance_shader_parameter(&"flash", 1.0)
+
+
+func flash_amount() -> float:
+	return _flash
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - delta / _flash_duration)
+		set_instance_shader_parameter(&"flash", _flash)
 	queue_redraw()
 
 

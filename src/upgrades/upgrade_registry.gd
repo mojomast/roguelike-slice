@@ -45,8 +45,9 @@ func all() -> Array[UpgradeDef]:
 
 
 ## Up to `count` distinct upgrades, weighted by rarity, skipping non-stackable
-## upgrades the run already owns.
-func roll_offer(rng: SeededRng, owned: Array, count: int = 3) -> Array[UpgradeDef]:
+## upgrades the run already owns. With `require_tag`, the first card is
+## guaranteed to carry that tag (if any eligible card does).
+func roll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "") -> Array[UpgradeDef]:
 	var pool: Array = []
 	var weights: Array = []
 	for def in all():
@@ -55,6 +56,19 @@ func roll_offer(rng: SeededRng, owned: Array, count: int = 3) -> Array[UpgradeDe
 		pool.append(def)
 		weights.append(def.rarity_weight())
 	var out: Array[UpgradeDef] = []
+	if require_tag != "":
+		var tagged: Array = []
+		var tagged_w: Array = []
+		for k in pool.size():
+			if require_tag in pool[k].tags:
+				tagged.append(pool[k])
+				tagged_w.append(weights[k])
+		if not tagged.is_empty():
+			var first: UpgradeDef = rng.weighted_pick(tagged, tagged_w)
+			var idx := pool.find(first)
+			pool.remove_at(idx)
+			weights.remove_at(idx)
+			out.append(first)
 	while out.size() < count and not pool.is_empty():
 		var pick: UpgradeDef = rng.weighted_pick(pool, weights)
 		var idx := pool.find(pick)

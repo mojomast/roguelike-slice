@@ -5,9 +5,9 @@ extends RefCounted
 ## Colours above 1.0 bloom under HDR 2D glow.
 
 
-static func draw(ci: CanvasItem, key: String, size: Vector2, t: float, flip: bool, tint: Color) -> void:
-	if flip:
-		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+static func draw(ci: CanvasItem, key: String, size: Vector2, t: float, flip: bool, tint: Color,
+		origin: Vector2 = Vector2.ZERO) -> void:
+	ci.draw_set_transform(origin, 0.0, Vector2(-1, 1) if flip else Vector2.ONE)
 	var h := size * 0.5
 	if key == "player_ship":
 		_ship(ci, h, t)
@@ -27,6 +27,8 @@ static func draw(ci: CanvasItem, key: String, size: Vector2, t: float, flip: boo
 		_boss(ci, h, t)
 	elif key == "capsule":
 		_capsule(ci, h, t)
+	elif key == "bullet_missile":
+		_missile(ci, h, t)
 	else:
 		_unknown(ci, h, key)
 	ci.draw_set_transform(Vector2.ZERO)
@@ -135,6 +137,12 @@ static func _capsule(ci: CanvasItem, h: Vector2, t: float) -> void:
 	var font := ThemeDB.fallback_font
 	ci.draw_string(font, Vector2(-r * 0.45, r * 0.45), "P", HORIZONTAL_ALIGNMENT_LEFT, -1,
 		int(r * 1.3), Palette.glow(Palette.GOLD, 1.8))
+
+
+static func _missile(ci: CanvasItem, h: Vector2, t: float) -> void:
+	_poly(ci, [Vector2(h.x, 0), Vector2(h.x * 0.3, -h.y), Vector2(-h.x, -h.y * 0.7), Vector2(-h.x, h.y * 0.7),
+		Vector2(h.x * 0.3, h.y)], Palette.MISSILE.darkened(0.3))
+	ci.draw_circle(Vector2(-h.x, 0), h.y * (0.9 + 0.3 * sin(t * 50.0)), Palette.glow(Palette.PLAYER_ACCENT, 2.6))
 
 
 static func _unknown(ci: CanvasItem, h: Vector2, key: String) -> void:

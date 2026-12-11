@@ -1,23 +1,27 @@
 class_name AudioDirector
 extends Node
-## Maps game events to named sound hooks. Each hook is synthesized at startup;
-## drop res://assets/audio/<hook>.ogg (or .wav) to replace one with a real
-## sound, no code change needed.
+## Plays named sound hooks. Most hooks are requested by VfxDef "sound"
+## blocks through EventBus.sound_requested, so an effect and its sound live
+## in one data file; run/UI events are mapped here. Each hook is synthesized
+## at startup; drop res://assets/audio/<hook>.ogg (or .wav) to replace it.
 
-const POOL_SIZE := 12
+const POOL_SIZE := 16
 const OVERRIDE_DIR := "res://assets/audio"
+## Minimum seconds between two plays of the same hook (rapid fire).
+const MIN_GAP := 0.045
 
-var _streams: Dictionary = {} # hook name -> AudioStream
+var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
-var _last_tick_second := -1
+var _last_played: Dictionary = {}
+var plays := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
-		p.volume_db = -6.0
+		p.volume_db = -8.0
 		add_child(p)
 		_pool.append(p)
 	_build_streams()
@@ -25,8 +29,9 @@ func _ready() -> void:
 
 
 static func hook_names() -> Array[String]:
-	return ["eat", "eat_golden", "die", "clear", "offer", "pick", "kill", "explode",
-		"cut", "ghost", "tick", "win", "lose", "start", "shatter"]
+	return ["shot", "laser", "rail", "zap", "missile", "hit", "armor", "explode_small", "explode_big",
+		"capsule", "power_up", "shield_hit", "player_die", "graze", "cancel", "offer", "pick", "win",
+		"lose", "start", "boss_warning", "boss_phase"]
 
 
 func has_hook(hook: String) -> bool:
@@ -35,36 +40,50 @@ func has_hook(hook: String) -> bool:
 
 ## Plays a hook. Unknown hooks are ignored with a warning, never an error.
 func play(hook: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	if hook == "":
+		return
 	var stream: AudioStream = _streams.get(hook)
 	if stream == null:
 		push_warning("Unknown sound hook: %s" % hook)
 		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_last_played.get(hook, -1.0)) < MIN_GAP:
+		return
+	_last_played[hook] = now
 	var p := _pool[_next]
 	_next = (_next + 1) % _pool.size()
 	p.stream = stream
-	p.pitch_scale = pitch
-	p.volume_db = -6.0 + volume_db
+	p.pitch_scale = clampf(pitch, 0.25, 4.0)
+	p.volume_db = -8.0 + volume_db
 	p.play()
+	plays += 1
 
 
 func _build_streams() -> void:
 	var c5 := 523.25
 	_streams = {
-		"eat": SfxSynth.make([[0.0, 520.0, 820.0, 0.09]], "square", 0.25),
-		"eat_golden": SfxSynth.make([[0.0, c5, c5, 0.12], [0.06, c5 * 1.26, c5 * 1.26, 0.12], [0.12, c5 * 1.5, c5 * 1.5, 0.2]], "tri", 0.35),
-		"die": SfxSynth.make([[0.0, 320.0, 50.0, 0.65]], "saw", 0.4, 0.35),
-		"clear": SfxSynth.make([[0.0, c5, c5, 0.12], [0.08, c5 * 1.26, c5 * 1.26, 0.12], [0.16, c5 * 1.5, c5 * 1.5, 0.12], [0.24, c5 * 2.0, c5 * 2.0, 0.3]], "square", 0.22),
+		"shot": SfxSynth.make([[0.0, 1400.0, 700.0, 0.05]], "square", 0.12),
+		"laser": SfxSynth.make([[0.0, 900.0, 1100.0, 0.08]], "saw", 0.08, 0.1),
+		"rail": SfxSynth.make([[0.0, 2400.0, 120.0, 0.35]], "saw", 0.35, 0.4),
+		"zap": SfxSynth.make([[0.0, 1800.0, 400.0, 0.12]], "square", 0.2, 0.6),
+		"missile": SfxSynth.make([[0.0, 300.0, 600.0, 0.18]], "saw", 0.15, 0.5),
+		"hit": SfxSynth.make([[0.0, 900.0, 500.0, 0.04]], "square", 0.12),
+		"armor": SfxSynth.make([[0.0, 2200.0, 1800.0, 0.05]], "tri", 0.12),
+		"explode_small": SfxSynth.make([[0.0, 220.0, 50.0, 0.25]], "square", 0.3, 0.7),
+		"explode_big": SfxSynth.make([[0.0, 140.0, 25.0, 0.7]], "saw", 0.5, 0.9),
+		"capsule": SfxSynth.make([[0.0, c5, c5 * 1.5, 0.1]], "tri", 0.3),
+		"power_up": SfxSynth.make([[0.0, c5, c5, 0.08], [0.07, c5 * 1.26, c5 * 1.26, 0.08], [0.14, c5 * 1.5, c5 * 1.5, 0.08], [0.21, c5 * 2.0, c5 * 2.0, 0.2]], "square", 0.22),
+		"shield_hit": SfxSynth.make([[0.0, 600.0, 1200.0, 0.15]], "sine", 0.35),
+		"player_die": SfxSynth.make([[0.0, 500.0, 40.0, 0.9]], "saw", 0.45, 0.6),
+		"graze": SfxSynth.make([[0.0, 3000.0, 3200.0, 0.02]], "sine", 0.08),
+		"cancel": SfxSynth.make([[0.0, 1200.0, 2400.0, 0.2]], "sine", 0.2),
 		"offer": SfxSynth.make([[0.0, 200.0, 900.0, 0.3]], "sine", 0.25, 0.6),
 		"pick": SfxSynth.make([[0.0, 660.0, 990.0, 0.12]], "sine", 0.4),
-		"kill": SfxSynth.make([[0.0, 240.0, 70.0, 0.18]], "square", 0.35, 0.5),
-		"explode": SfxSynth.make([[0.0, 120.0, 30.0, 0.45]], "saw", 0.5, 0.8),
-		"cut": SfxSynth.make([[0.0, 900.0, 260.0, 0.15]], "saw", 0.3),
-		"ghost": SfxSynth.make([[0.0, 800.0, 1200.0, 0.35], [0.05, 1200.0, 800.0, 0.3]], "sine", 0.25),
-		"tick": SfxSynth.make([[0.0, 1400.0, 1400.0, 0.035]], "square", 0.2),
 		"win": SfxSynth.make([[0.0, c5, c5, 0.15], [0.15, c5 * 1.26, c5 * 1.26, 0.15], [0.3, c5 * 1.5, c5 * 1.5, 0.15], [0.45, c5 * 2.0, c5 * 2.0, 0.5]], "tri", 0.4),
 		"lose": SfxSynth.make([[0.0, 220.0, 110.0, 0.8]], "tri", 0.4),
 		"start": SfxSynth.make([[0.0, 300.0, 900.0, 0.25]], "sine", 0.35),
-		"shatter": SfxSynth.make([[0.0, 600.0, 200.0, 0.12]], "square", 0.2, 0.7),
+		"boss_warning": SfxSynth.make([[0.0, 440.0, 440.0, 0.25], [0.35, 440.0, 440.0, 0.25], [0.7, 440.0, 440.0, 0.25]], "square", 0.25),
+		"boss_phase": SfxSynth.make([[0.0, 160.0, 640.0, 0.5]], "saw", 0.35, 0.3),
 	}
 	for hook in hook_names():
 		for ext in ["ogg", "wav"]:
@@ -75,30 +94,10 @@ func _build_streams() -> void:
 
 
 func _connect_events() -> void:
-	EventBus.food_eaten.connect(func(_c: Vector2i, _ch: int, _m: int, _p: int, combo: int, golden: bool) -> void:
-		play("eat_golden" if golden else "eat", 1.0 + minf(combo, 8) * 0.07))
-	EventBus.snake_died.connect(func(_c: Vector2i, _r: String) -> void: play("die"))
-	EventBus.round_cleared.connect(func(_i: int, _s: int) -> void: play("clear"))
-	EventBus.round_failed.connect(func(_i: int, _s: int, _t: int, reason: String) -> void:
-		if reason == "time":
-			play("lose"))
+	EventBus.sound_requested.connect(func(hook: String, pitch: float) -> void: play(hook, pitch))
 	EventBus.upgrades_offered.connect(func(_o: Array) -> void: play("offer"))
 	EventBus.upgrade_chosen.connect(func(_id: StringName) -> void: play("pick"))
-	EventBus.enemy_killed.connect(func(_c: Vector2i, _p: int) -> void: play("kill"))
-	EventBus.explosion.connect(func(_c: Vector2i, _r: int) -> void: play("explode"))
-	EventBus.tail_cut.connect(func(_c: Vector2i, _s: int, _p: int) -> void: play("cut"))
-	EventBus.ghost_used.connect(func(_c: Vector2i) -> void: play("ghost"))
-	EventBus.wall_shattered.connect(func(_c: Vector2i) -> void: play("shatter", randf_range(0.9, 1.2), -4.0))
 	EventBus.run_started.connect(func(_s: int) -> void: play("start"))
 	EventBus.run_ended.connect(func(won: bool, _st: Dictionary) -> void: play("win" if won else "lose"))
-	EventBus.round_started.connect(func(_i: int, _n: int, _t: int, _l: float) -> void: _last_tick_second = -1)
-	EventBus.timer_changed.connect(_on_timer)
-
-
-func _on_timer(left: float, _limit: float) -> void:
-	if left <= 0.0 or left > 3.0:
-		return
-	var sec := int(ceil(left))
-	if sec != _last_tick_second:
-		_last_tick_second = sec
-		play("tick", 1.0 + (3 - sec) * 0.15)
+	EventBus.boss_warning.connect(func(_n: String) -> void: play("boss_warning"))
+	EventBus.grazed.connect(func(_p: Vector2, total: int) -> void: play("graze", 1.0 + (total % 8) * 0.05, -6.0))

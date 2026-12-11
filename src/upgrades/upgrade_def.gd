@@ -14,6 +14,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 ## Short text drawn on the card and HUD chip (1-3 characters).
 @export var glyph: String = "?"
 @export var stackable: bool = false
+## Free-form tags; "weapon" marks cards that rewire a power-bar weapon.
+@export var tags: PackedStringArray = PackedStringArray()
 ## Rule key -> value. Keys must exist in RuleSet.DEFAULTS. Numbers add (or
 ## multiply for RuleSet.MULTIPLY_KEYS), booleans OR, strings replace.
 @export var effects: Dictionary = {}

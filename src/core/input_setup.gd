@@ -20,6 +20,7 @@ const KEY_BINDINGS := {
 	"toggle_film_mode": [KEY_F2],
 	"skin_next": [KEY_F3],
 	"skin_prev": [KEY_F4],
+	"toggle_crt": [KEY_F6],
 }
 
 const PAD_BUTTONS := {

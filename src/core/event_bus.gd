@@ -18,6 +18,8 @@ signal boss_warning(boss_name: String)
 signal boss_spawned(boss_name: String)
 signal boss_health_changed(fraction: float)
 signal boss_phase_changed(phase_index: int)
+## The boss outlasted the time limit and warped away (sector still clears).
+signal boss_escaped(boss_name: String)
 signal boss_defeated(boss_name: String, position: Vector2)
 signal enemy_destroyed(enemy_id: StringName, position: Vector2, points: int)
 signal enemy_damaged(enemy_id: StringName, position: Vector2)
@@ -25,7 +27,8 @@ signal formation_cleared(position: Vector2)
 
 # --- Player (player/core -> all) -------------------------------------------
 signal player_fired(weapon_id: StringName, position: Vector2)
-signal player_hit(position: Vector2, shield_absorbed: bool)
+## The shield absorbed a hit (deaths use player_died).
+signal shield_hit(position: Vector2)
 signal player_died(position: Vector2, lives_left: int)
 signal player_respawned(position: Vector2)
 signal lives_changed(lives: int)
@@ -33,8 +36,9 @@ signal grazed(position: Vector2, total: int)
 signal bullets_cancelled(position: Vector2, count: int)
 
 # --- Power bar and pickups (weapons/pickups -> all) ------------------------
-## slots: Array[PowerSlotDef], levels: Dictionary id -> int, cursor: -1 = none.
-signal power_bar_changed(slots: Array, levels: Dictionary, cursor: int)
+## slots: Array[PowerSlotDef], levels: id -> int, cursor: -1 = none,
+## labels: display text per slot (weapon slots show the wired weapon's name).
+signal power_bar_changed(slots: Array, levels: Dictionary, cursor: int, labels: PackedStringArray)
 signal power_activated(slot_id: StringName, level: int, position: Vector2)
 signal pickup_collected(pickup_id: StringName, position: Vector2)
 
@@ -48,8 +52,18 @@ signal upgrades_changed(active: Array)
 # --- Presentation requests (any -> vfx/audio) -------------------------------
 ## Any system may request an effect by VfxDef id; VfxSpawner owns the pools.
 signal vfx_requested(vfx_id: StringName, position: Vector2, rotation: float)
-signal shake_requested(trauma: float)
 signal sound_requested(hook: String, pitch: float)
+
+# --- Camera, time and post (vfx blocks -> camera rig / post stack / world)
+signal shake_requested(trauma: float)
+signal zoom_punch_requested(amount: float)
+## Freezes the simulation for `ticks` fixed steps (GameWorld honours it).
+signal hitstop_requested(ticks: int)
+## shape: &"ring" or &"line". data: radius, strength, duration, to.
+signal distortion_requested(shape: StringName, position: Vector2, data: Dictionary)
+signal post_pulse_requested(chroma: float, flash: float, duration: float)
+## Cosmetic push for the ambient GPU/CPU particle field (explosions).
+signal field_impulse(position: Vector2, strength: float, radius: float)
 
 # --- Skins (skins -> all) ------------------------------------------------------
 signal skin_changed(skin_id: String, display_name: String)

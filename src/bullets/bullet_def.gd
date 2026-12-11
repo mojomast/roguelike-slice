@@ -11,6 +11,9 @@ extends Resource
 ## Skin asset key; placeholder glow is used when the skin lacks it.
 @export var sprite_key: String = "bullet_enemy_round"
 @export var color: Color = Color(1.0, 0.3, 0.75)
+## Procedural look (assets/vfx/materials/bullet_*.tres) used when the active
+## skin has no sprite for sprite_key. Drawn on one MultiMesh per BulletDef.
+@export var material: Material
 @export var damage: float = 1.0
 ## Pierce bullets pass through targets, hitting each target once.
 @export var pierce: bool = false

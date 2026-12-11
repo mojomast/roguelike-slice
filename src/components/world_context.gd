@@ -1,0 +1,62 @@
+class_name WorldContext
+extends RefCounted
+## What components may see of the world. GameWorld fills it each tick;
+## tests build one directly. Components never reach for nodes by path.
+
+var bullets: BulletField
+var combat: CombatSpace
+var rules: RuleSet = RuleSet.new()
+var rng: SeededRng = SeededRng.new(1)
+var rank := 0.0
+var tick := 0
+var time := 0.0
+var dt := 1.0 / 60.0
+var bounds := Rect2(0, 0, 1280, 720)
+var scroll_speed := 90.0
+var player_pos := Vector2(200, 360)
+var player_alive := true
+var enemies: Array[Entity] = []
+## Live pickups (Node2D) the player can collect; read by the autopilot.
+var pickups: Array[Node2D] = []
+## Rect2 danger zones (telegraphed and active boss beams).
+var hazards: Array = []
+## Node that owns spawned projectiles (missiles) and pickups.
+var spawn_root: Node2D
+## damage_handler(hitbox: Hitbox, amount: float, at: Vector2) -> void
+var damage_handler: Callable
+## pickup_handler(pickup_id: StringName, at: Vector2) -> void
+var pickup_handler: Callable
+
+
+func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
+	if damage_handler.is_valid():
+		damage_handler.call(hitbox, amount, at)
+	elif hitbox.health():
+		hitbox.health().damage(amount)
+
+
+func spawn_pickup(pickup_id: StringName, at: Vector2) -> void:
+	if pickup_handler.is_valid():
+		pickup_handler.call(pickup_id, at)
+
+
+func on_screen(p: Vector2, margin: float = 0.0) -> bool:
+	return bounds.grow(margin).has_point(p)
+
+
+## Live enemy hitboxes that can take damage, nearest first (ties by serial).
+func targets_near(p: Vector2, radius: float) -> Array[Hitbox]:
+	var out: Array[Hitbox] = []
+	if combat == null:
+		return out
+	for hit in combat.overlap_circle(p, radius, CombatSpace.Layer.ENEMY_HURT, 64):
+		var hb := instance_from_id(hit.collider_id) as Hitbox
+		if hb and hb.is_damageable():
+			out.append(hb)
+	out.sort_custom(func(a: Hitbox, b: Hitbox) -> bool:
+		var da := a.global_position.distance_squared_to(p)
+		var db := b.global_position.distance_squared_to(p)
+		if absf(da - db) > 0.01:
+			return da < db
+		return a.entity().serial < b.entity().serial)
+	return out

@@ -1,0 +1,55 @@
+class_name EnemyFactory
+extends RefCounted
+## Builds enemy Entities from EnemyDefs by composing components:
+## SkinnedSprite + Health + Hitbox + Mover + Emitter + DropOnDeath.
+## New enemies are new .tres files; no code changes.
+
+
+static func build(def: EnemyDef, at: Vector2, mirror: bool = false) -> Entity:
+	var e: Entity
+	if def.scene:
+		e = def.scene.instantiate()
+	else:
+		e = Entity.new()
+		var sprite := SkinnedSprite.new()
+		sprite.name = "Sprite"
+		sprite.asset_key = def.sprite_key
+		sprite.size = def.size
+		sprite.flip_h = def.flip
+		sprite.tint = def.tint
+		e.add_child(sprite)
+		var health := Health.new()
+		health.name = "Health"
+		health.max_hp = def.hp
+		e.add_child(health)
+		var mover := Mover.new()
+		mover.name = "Mover"
+		mover.move = def.move
+		mover.mirror = mirror
+		e.add_child(mover)
+		var hitbox := Hitbox.new()
+		hitbox.name = "Hitbox"
+		hitbox.radius = def.hitbox_radius
+		e.add_child(hitbox)
+		if not def.patterns.is_empty():
+			var emitter := Emitter.new()
+			emitter.name = "Emitter"
+			emitter.patterns = def.patterns
+			emitter.interval = def.fire_interval
+			emitter.initial_delay = def.fire_delay
+			emitter.telegraph = def.telegraph
+			e.add_child(emitter)
+			if def.telegraph > 0.0:
+				emitter.telegraphed.connect(sprite.flash.bind(0.12))
+		if def.drop:
+			var drop := DropOnDeath.new()
+			drop.name = "Drop"
+			drop.table = def.drop
+			e.add_child(drop)
+	e.name = String(def.id)
+	e.entity_id = def.id
+	e.team = Entity.Team.ENEMY
+	e.points = def.points
+	e.def = def
+	e.position = at
+	return e

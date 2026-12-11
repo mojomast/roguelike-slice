@@ -1,0 +1,387 @@
+class_name GameWorld
+extends Node2D
+## The fixed-step playfield orchestrator for one sector. Owns the combat
+## space, bullet field, pickups, enemies and player, and advances them in a
+## fixed order every 1/60 s physics tick (step() is callable from tests):
+##   stage director -> player -> enemies -> bullets -> hits -> pickups -> cleanup
+## Systems never call each other directly; outcomes go out on the EventBus.
+
+signal sector_finished(won: bool)
+
+const DT := 1.0 / 60.0
+const PLAYER_SCENE := preload("res://src/player/player.tscn")
+const GAME_OVER_DELAY := 1.8
+const BOSS_CLEAR_DELAY := 2.6
+## Like Big Core, the boss warps out if it survives this long (no bonus).
+const BOSS_TIME_LIMIT := 75.0
+## The boss sheds a salvage capsule every time it loses this much health.
+const BOSS_SALVAGE_STEP := 0.12
+## Capsules dropped ahead of the respawn point after a death.
+const DEATH_SALVAGE := [Vector2(560, 300), Vector2(620, 420)]
+
+var ctx := WorldContext.new()
+var combat: CombatSpace
+var bullets: BulletField
+var pickups: PickupField
+var backdrop: ParallaxBackdrop
+var enemies_root: Node2D
+var spawn_root: Node2D
+var player: Entity
+var controller: PlayerController
+var director := StageDirector.new()
+var hitstop := HitStop.new()
+var score := ScoreKeeper.new()
+var stage: StageDef
+var power_layout: PowerBarDef
+var lives := 3
+var sector_index := 0
+var boss: Entity
+var running := false
+var finished := false
+var tick_count := 0
+var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "cancels": 0, "shots": 0}
+
+var _serial := 0
+var _formations: Dictionary = {}
+var _finish_timer := -1.0
+var _finish_won := false
+var _hit_vfx_tick: Dictionary = {}
+var _boss_time := 0.0
+var _boss_next_salvage := 1.0
+
+
+func _init() -> void:
+	combat = CombatSpace.new()
+	backdrop = ParallaxBackdrop.new()
+	backdrop.name = "Backdrop"
+	add_child(backdrop)
+	enemies_root = Node2D.new()
+	enemies_root.name = "Enemies"
+	enemies_root.z_index = 10
+	add_child(enemies_root)
+	pickups = PickupField.new()
+	pickups.name = "Pickups"
+	pickups.z_index = 15
+	add_child(pickups)
+	spawn_root = Node2D.new()
+	spawn_root.name = "Projectiles"
+	add_child(spawn_root)
+	bullets = BulletField.new()
+	bullets.name = "Bullets"
+	bullets.setup(combat)
+	add_child(bullets)
+	ctx.bullets = bullets
+	ctx.combat = combat
+	ctx.spawn_root = spawn_root
+	ctx.damage_handler = _on_damage
+	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
+	director.spawn_requested.connect(_spawn_enemy)
+	director.boss_requested.connect(_spawn_boss)
+	pickups.collected.connect(_on_pickup)
+	EventBus.hitstop_requested.connect(hitstop.request)
+
+
+## Creates the player once per run; power and lives persist across sectors.
+func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant) -> void:
+	power_layout = layout
+	lives = start_lives
+	if player:
+		player.queue_free()
+	player = PLAYER_SCENE.instantiate()
+	player.position = PlayerController.SPAWN_POINT
+	add_child(player)
+	move_child(player, enemies_root.get_index() + 1)
+	controller = player.get_component(PlayerController)
+	controller.receiver.setup(layout, rules)
+	controller.weapons.setup(spawn_root)
+	(player.get_component(Hitbox) as Hitbox).attach(combat)
+	set_intent_source(intent_source)
+	EventBus.lives_changed.emit(lives)
+
+
+func set_intent_source(source: Variant) -> void:
+	if source is Autopilot:
+		source.bar = controller.receiver.bar
+		source.speed_fn = controller.speed
+	controller.intent_source = source
+
+
+func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int) -> void:
+	stage = p_stage
+	sector_index = index
+	ctx.rules = rules
+	ctx.rng = rng
+	ctx.scroll_speed = stage.scroll_speed
+	ctx.time = 0.0
+	ctx.hazards.clear()
+	clear_field()
+	finished = false
+	_finish_timer = -1.0
+	boss = null
+	controller.apply_rules(rules)
+	_update_rank()
+	director.start(stage, rng.child("director"), ctx.rank)
+	_formations.clear()
+	for s in StageDirector.build_schedule(stage, rng.child("director"), ctx.rank):
+		if s.formation >= 0:
+			var f: Dictionary = _formations.get(s.formation, {"total": 0, "killed": 0, "broken": false})
+			f.total += 1
+			_formations[s.formation] = f
+	backdrop.setup(stage)
+	running = true
+
+
+func clear_field() -> void:
+	for e in ctx.enemies.duplicate():
+		e.despawn()
+	ctx.enemies.clear()
+	bullets.clear()
+	pickups.clear()
+	if controller and controller.weapons.missiles:
+		controller.weapons.missiles.clear()
+
+
+func _physics_process(_delta: float) -> void:
+	if running:
+		step(DT)
+
+
+func step(dt: float) -> void:
+	if hitstop.consume():
+		return
+	tick_count += 1
+	ctx.tick = tick_count
+	ctx.time += dt
+	ctx.dt = dt
+	ctx.player_alive = controller.alive
+	_update_rank()
+	if not finished:
+		director.tick(dt, ctx.enemies.size())
+	player.tick(dt, ctx)
+	for e in ctx.enemies.duplicate():
+		if not e.dead:
+			e.tick(dt, ctx)
+	bullets.step(dt)
+	_resolve_player_shots()
+	_resolve_player_hits()
+	pickups.tick(dt, ctx)
+	if boss and not boss.dead and not finished:
+		_boss_time += dt
+		if _boss_time >= BOSS_TIME_LIMIT:
+			_boss_escape()
+	_cull()
+	score.tick(dt)
+	if tick_count % 15 == 0:
+		EventBus.stage_progress.emit(director.progress())
+	if _finish_timer >= 0.0:
+		_finish_timer -= dt
+		if _finish_timer < 0.0:
+			running = false
+			sector_finished.emit(_finish_won)
+
+
+func _update_rank() -> void:
+	var power := controller.receiver.bar.total_levels() if controller else 0
+	ctx.rank = (sector_index * 1.0 + power * 0.08) * ctx.rules.f("rank_rate")
+
+
+# --- Spawning ------------------------------------------------------------
+
+func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool) -> void:
+	var e := EnemyFactory.build(def, at, mirror)
+	e.formation_id = formation_id
+	_add_entity(e)
+
+
+func _spawn_boss(def: BossDef) -> void:
+	boss = BossFactory.build(def)
+	_boss_time = 0.0
+	_boss_next_salvage = 1.0 - BOSS_SALVAGE_STEP
+	_add_entity(boss)
+	var brain := boss.get_component(BossBrain) as BossBrain
+	brain.beam_hit_player.connect(_player_hit)
+	EventBus.boss_spawned.emit(def.display_name)
+	EventBus.boss_health_changed.emit(1.0)
+
+
+func _add_entity(e: Entity) -> void:
+	_serial += 1
+	e.serial = _serial
+	enemies_root.add_child(e)
+	for hb in e.get_components(Hitbox):
+		(hb as Hitbox).attach(combat)
+	ctx.enemies.append(e)
+
+
+# --- Damage and death ----------------------------------------------------
+
+func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
+	var e := hb.entity()
+	if e == null or e.dead:
+		return
+	var health := e.health()
+	if health == null:
+		return
+	var killed := health.damage(amount)
+	if e == boss:
+		EventBus.boss_health_changed.emit(health.fraction())
+		while health.fraction() <= _boss_next_salvage and _boss_next_salvage > 0.0:
+			_boss_next_salvage -= BOSS_SALVAGE_STEP
+			pickups.spawn(&"capsule", e.global_position + Vector2(-120, 0))
+	if killed:
+		_kill(e, at)
+		return
+	if int(_hit_vfx_tick.get(e.serial, -99)) + 3 <= tick_count:
+		_hit_vfx_tick[e.serial] = tick_count
+		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
+		if sprite:
+			sprite.flash()
+		var hit_vfx: StringName = e.def.get("hit_vfx") if e.def else &"hit_spark"
+		VFX.play(hit_vfx, at, {"rotation": PI})
+		EventBus.enemy_damaged.emit(e.entity_id, at)
+
+
+func _kill(e: Entity, at: Vector2) -> void:
+	e.dead = true
+	stats.kills += 1
+	var pts := score.add_kill(e.points, ctx.rules)
+	var death_vfx: StringName = e.def.get("death_vfx") if e.def else &"explode_small"
+	VFX.play(death_vfx, e.global_position)
+	EventBus.enemy_destroyed.emit(e.entity_id, e.global_position, pts)
+	EventBus.field_impulse.emit(e.global_position, 1.0 if e != boss else 4.0, 160.0 if e != boss else 520.0)
+	var cancel_r := ctx.rules.f("cancel_on_kill_radius")
+	if cancel_r > 0.0:
+		var cancelled := bullets.cancel_in_radius(BulletField.Team.ENEMY, e.global_position, cancel_r)
+		if not cancelled.is_empty():
+			stats.cancels += cancelled.size()
+			score.add_cancel(cancelled.size(), ctx.rules)
+			EventBus.bullets_cancelled.emit(e.global_position, cancelled.size())
+	if e.formation_id >= 0 and _formations.has(e.formation_id):
+		var f: Dictionary = _formations[e.formation_id]
+		f.killed += 1
+		if f.killed >= f.total and not f.broken:
+			pickups.spawn(&"capsule", e.global_position)
+			EventBus.formation_cleared.emit(e.global_position)
+	if e == boss:
+		var cancelled_all := bullets.cancel_all(BulletField.Team.ENEMY)
+		EventBus.bullets_cancelled.emit(e.global_position, cancelled_all.size())
+		EventBus.boss_defeated.emit(e.def.display_name if e.def else "", e.global_position)
+		_finish(true, BOSS_CLEAR_DELAY)
+	ctx.enemies.erase(e)
+	e.despawn()
+
+
+func _boss_escape() -> void:
+	var at := boss.global_position
+	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
+	EventBus.bullets_cancelled.emit(at, cancelled.size())
+	VFX.play(&"boss_phase", at)
+	EventBus.boss_escaped.emit(boss.def.display_name if boss.def else "")
+	boss.dead = true
+	ctx.enemies.erase(boss)
+	boss.despawn()
+	_finish(true, BOSS_CLEAR_DELAY)
+
+
+func _finish(won: bool, delay: float) -> void:
+	if finished:
+		return
+	finished = true
+	_finish_won = won
+	_finish_timer = delay
+
+
+# --- Collision resolution -----------------------------------------------
+
+func _resolve_player_shots() -> void:
+	var dmg_mult := ctx.rules.f("damage_mult")
+	for e in ctx.enemies.duplicate():
+		if e.dead:
+			continue
+		for node in e.get_components(Hitbox):
+			var hb := node as Hitbox
+			if e.dead:
+				break
+			var hits := bullets.take_hits(BulletField.Team.PLAYER, hb.global_position, hb.radius, hb.get_instance_id())
+			for hit in hits:
+				if hb.armored:
+					if int(_hit_vfx_tick.get(-e.serial, -99)) + 4 <= tick_count:
+						_hit_vfx_tick[-e.serial] = tick_count
+						VFX.play(&"armor_spark", hit.position, {"rotation": PI})
+					continue
+				_on_damage(hb, hit.damage * dmg_mult * hb.damage_mult, hit.position)
+				if e.dead:
+					break
+
+
+func _resolve_player_hits() -> void:
+	if not controller.alive:
+		return
+	var p := player.global_position
+	var hb := player.get_component(Hitbox) as Hitbox
+	var grazes := bullets.graze(BulletField.Team.ENEMY, p, PlayerController.GRAZE_RADIUS)
+	if grazes > 0:
+		stats.grazes += grazes
+		score.add_graze(grazes, ctx.rules)
+		EventBus.grazed.emit(p, stats.grazes)
+		var every := ctx.rules.i("graze_cursor_every")
+		if every > 0 and stats.grazes % every < grazes:
+			controller.receiver.collect(1)
+	if not controller.is_vulnerable():
+		return
+	var hits := bullets.take_hits(BulletField.Team.ENEMY, p, hb.radius, player.get_instance_id())
+	if not hits.is_empty():
+		_player_hit(hits[0].position)
+		return
+	for hit in combat.overlap_circle(p, hb.radius + 6.0, CombatSpace.Layer.ENEMY_HURT, 8):
+		var other := instance_from_id(hit.collider_id) as Hitbox
+		if other and other.contact_damage and not other.entity().dead:
+			_player_hit(p)
+			return
+
+
+func _player_hit(at: Vector2) -> void:
+	if not controller.is_vulnerable():
+		return
+	if controller.hit(at):
+		EventBus.shield_hit.emit(at)
+		return
+	var p := player.global_position
+	stats.deaths += 1
+	lives -= 1
+	controller.die()
+	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
+	EventBus.bullets_cancelled.emit(p, cancelled.size())
+	EventBus.player_died.emit(p, lives)
+	EventBus.lives_changed.emit(lives)
+	if lives <= 0:
+		controller.can_respawn = false
+		_finish(false, GAME_OVER_DELAY)
+		return
+	for spot: Vector2 in DEATH_SALVAGE:
+		pickups.spawn(&"capsule", spot)
+
+
+func _on_pickup(_id: StringName, _at: Vector2) -> void:
+	stats.capsules += 1
+	controller.receiver.collect(ctx.rules.i("cursor_step"))
+
+
+func _cull() -> void:
+	for e: Entity in ctx.enemies.duplicate():
+		var pos: Vector2 = e.global_position
+		if pos.x < -140.0 or pos.y < -200.0 or pos.y > 920.0 or pos.x > 1700.0:
+			if e.formation_id >= 0 and _formations.has(e.formation_id):
+				_formations[e.formation_id].broken = true
+			ctx.enemies.erase(e)
+			e.despawn()
+
+
+func _exit_tree() -> void:
+	running = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and combat:
+		bullets.dispose()
+		combat.dispose()

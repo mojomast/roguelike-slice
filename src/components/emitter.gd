@@ -1,0 +1,80 @@
+class_name Emitter
+extends Node2D
+## Fires bullet patterns on a timer while on screen. Cycles through
+## `patterns` in order; each trigger fires the pattern's bursts. Spin
+## accumulates per volley for spirals. An optional telegraph flashes the
+## owner's sprite (and plays a VFX) shortly before each trigger.
+
+signal telegraphed
+signal fired(pattern: PatternDef)
+
+@export var patterns: Array[PatternDef] = []
+@export var interval: float = 1.5
+@export var initial_delay: float = 0.8
+@export var telegraph: float = 0.0
+@export var telegraph_vfx: StringName = &""
+@export var muzzle_vfx: StringName = &""
+@export var enabled: bool = true
+@export var team: int = BulletField.Team.ENEMY
+
+var spin := 0.0
+var shots_fired := 0
+var _timer := 0.0
+var _pattern_index := 0
+var _bursts_left := 0
+var _burst_timer := 0.0
+var _telegraph_sent := false
+
+
+func _ready() -> void:
+	_timer = initial_delay
+
+
+func configure(p_patterns: Array[PatternDef], p_interval: float, p_delay: float = 0.5) -> void:
+	patterns = p_patterns
+	interval = p_interval
+	_timer = p_delay
+	_pattern_index = 0
+	_bursts_left = 0
+	_telegraph_sent = false
+
+
+func tick(dt: float, world: WorldContext) -> void:
+	if not enabled or patterns.is_empty() or world.bullets == null:
+		return
+	if not world.on_screen(global_position, -8.0):
+		return
+	if _bursts_left > 0:
+		_burst_timer -= dt
+		if _burst_timer <= 0.0:
+			_fire_volley(world)
+		return
+	var effective := interval / (1.0 + world.rank * 0.15)
+	_timer -= dt
+	if telegraph > 0.0 and not _telegraph_sent and _timer <= telegraph:
+		_telegraph_sent = true
+		telegraphed.emit()
+		if telegraph_vfx != &"":
+			EventBus.vfx_requested.emit(telegraph_vfx, global_position, 0.0)
+	if _timer <= 0.0:
+		_timer += effective
+		_telegraph_sent = false
+		var pattern := patterns[_pattern_index]
+		_bursts_left = maxi(1, pattern.bursts)
+		_fire_volley(world)
+
+
+func _fire_volley(world: WorldContext) -> void:
+	var pattern := patterns[_pattern_index]
+	var target := world.player_pos
+	PatternRunner.fire(pattern, world.bullets, team, global_position, target, spin, world.rank,
+		world.rules.f("bullet_speed_mult"), world.rng)
+	spin += pattern.spin_deg
+	shots_fired += 1
+	if muzzle_vfx != &"":
+		EventBus.vfx_requested.emit(muzzle_vfx, global_position, PI)
+	fired.emit(pattern)
+	_bursts_left -= 1
+	_burst_timer = pattern.burst_gap
+	if _bursts_left <= 0:
+		_pattern_index = (_pattern_index + 1) % patterns.size()

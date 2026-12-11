@@ -14,7 +14,11 @@ const DEFAULTS := {
 	"max_options": 3,
 	"option_mode": "trail", # "trail" (follow the ship's path) or "orbit"
 	"options_block": false, # options erase enemy bullets they touch
-	# Weapons
+	# Weapons: which WeaponDef each power slot grants (upgrades rewire these)
+	"shot_weapon": "shot",
+	"double_weapon": "double",
+	"laser_weapon": "laser",
+	"missile_weapon": "missile",
 	"damage_mult": 1.0,
 	"fire_rate_mult": 1.0,
 	"missile_count": 1,
