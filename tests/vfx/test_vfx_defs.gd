@@ -20,6 +20,18 @@ func test_every_def_validates() -> void:
 			assert_eq(VfxBlocks.validate(b), PackedStringArray(), "%s / %s" % [def.id, b.block])
 
 
+func test_blocks_are_discovered_from_their_folder() -> void:
+	var names := VfxBlocks.names()
+	for expected: StringName in [&"emitter", &"glow_sprite", &"light_pop", &"ring", &"beam_core",
+			&"lightning_arc", &"line_trail", &"distortion_event", &"shake_event", &"hitstop_event",
+			&"zoom_punch", &"post_pulse", &"sound"]:
+		assert_has(names, expected)
+	assert_false(VfxBlocks.has(&"vfx"), "the base class is not a block")
+	for block: StringName in names:
+		assert_true(VfxBlocks.create(block) is VfxBlock, "%s builds a VfxBlock" % block)
+		assert_gt(VfxBlocks.known_params(block).size(), 0, "%s declares KNOWN_PARAMS" % block)
+
+
 func test_ids_named_by_data_exist() -> void:
 	var ids: Array[StringName] = []
 	for w: WeaponDef in ResourceDirectory.load_all("res://data/weapons"):

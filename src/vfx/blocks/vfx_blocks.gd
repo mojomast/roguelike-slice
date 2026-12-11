@@ -1,40 +1,54 @@
 class_name VfxBlocks
 extends RefCounted
-## Registry of building blocks by name. Adding a block = one script plus
-## one line here; every VfxDef can then use it by name.
+## Registry of building blocks by name, discovered from this folder:
+## `<name>_block.gd` registers block `<name>`. Adding a block is one new
+## script (extending VfxBlock, declaring KNOWN_PARAMS); no shared file to
+## edit, so parallel tickets never collide here.
 
-const SCRIPTS := {
-	&"emitter": preload("res://src/vfx/blocks/emitter_block.gd"),
-	&"glow_sprite": preload("res://src/vfx/blocks/glow_sprite_block.gd"),
-	&"light_pop": preload("res://src/vfx/blocks/light_pop_block.gd"),
-	&"ring": preload("res://src/vfx/blocks/ring_block.gd"),
-	&"beam_core": preload("res://src/vfx/blocks/beam_core_block.gd"),
-	&"lightning_arc": preload("res://src/vfx/blocks/lightning_arc_block.gd"),
-	&"line_trail": preload("res://src/vfx/blocks/line_trail_block.gd"),
-	&"distortion_event": preload("res://src/vfx/blocks/distortion_event_block.gd"),
-	&"shake_event": preload("res://src/vfx/blocks/shake_event_block.gd"),
-	&"hitstop_event": preload("res://src/vfx/blocks/hitstop_event_block.gd"),
-	&"zoom_punch": preload("res://src/vfx/blocks/zoom_punch_block.gd"),
-	&"post_pulse": preload("res://src/vfx/blocks/post_pulse_block.gd"),
-	&"sound": preload("res://src/vfx/blocks/sound_block.gd"),
-}
+const DIR := "res://src/vfx/blocks"
+const SUFFIX := "_block.gd"
+const BASE := "vfx_block.gd"
+
+static var _scripts: Dictionary = {}
+
+
+static func scripts() -> Dictionary:
+	if _scripts.is_empty():
+		var files := Array(ResourceLoader.list_directory(DIR))
+		files.sort()
+		for file: String in files:
+			if file.ends_with(SUFFIX) and file != BASE:
+				var script: Script = load(DIR.path_join(file))
+				if script != null:
+					_scripts[StringName(file.trim_suffix(SUFFIX))] = script
+	return _scripts
+
+
+static func names() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for key: StringName in scripts():
+		out.append(key)
+	return out
 
 
 static func has(block: StringName) -> bool:
-	return SCRIPTS.has(block)
+	return scripts().has(block)
 
 
 static func create(block: StringName) -> VfxBlock:
-	if not SCRIPTS.has(block):
+	if not has(block):
 		push_error("Unknown VFX block '%s'" % block)
 		return null
-	return SCRIPTS[block].new()
+	var script: Script = scripts()[block]
+	return script.new()
 
 
 static func known_params(block: StringName) -> Array:
-	if not SCRIPTS.has(block):
+	if not has(block):
 		return []
-	return SCRIPTS[block].KNOWN_PARAMS
+	var script: Script = scripts()[block]
+	var consts := script.get_script_constant_map()
+	return consts.get("KNOWN_PARAMS", [])
 
 
 ## Returns human-readable problems with a block def (empty = valid).
