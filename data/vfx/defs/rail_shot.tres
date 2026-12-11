@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_ga6lu"]
+[ext_resource type="Material" path="res://assets/vfx/materials/beam_rail.tres" id="2_khtb0"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="3_ma5y6"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="4_m81io"]
+
+[sub_resource type="Resource" id="Resource_6dhpd"]
+script = ExtResource("1_ga6lu")
+block = &"beam_core"
+params = {
+"afterimage_width": 3.0,
+"fade": 0.4,
+"grow": 0.0,
+"hold": 0.07,
+"instant": true,
+"width": 26.0
+}
+material = ExtResource("2_khtb0")
+
+[sub_resource type="Resource" id="Resource_ssuh6"]
+script = ExtResource("1_ga6lu")
+block = &"glow_sprite"
+params = {
+"color": Color(1.6, 0.8, 2.8, 1),
+"duration": 0.18,
+"scale_from": 1.4,
+"scale_to": 0.3,
+"size": 90.0
+}
+material = ExtResource("3_ma5y6")
+
+[sub_resource type="Resource" id="Resource_2j5pe"]
+script = ExtResource("1_ga6lu")
+block = &"distortion_event"
+params = {
+"duration": 0.28,
+"radius": 40.0,
+"shape": "line",
+"strength": 0.02
+}
+
+[sub_resource type="Resource" id="Resource_4qcbl"]
+script = ExtResource("1_ga6lu")
+block = &"light_pop"
+params = {
+"color": Color(0.7, 0.5, 1, 1),
+"duration": 0.2,
+"energy": 2.4,
+"radius": 230.0
+}
+
+[sub_resource type="Resource" id="Resource_5ndgd"]
+script = ExtResource("1_ga6lu")
+block = &"shake_event"
+params = {
+"trauma": 0.22
+}
+
+[sub_resource type="Resource" id="Resource_ord0l"]
+script = ExtResource("1_ga6lu")
+block = &"post_pulse"
+params = {
+"chroma": 0.006,
+"duration": 0.15
+}
+
+[sub_resource type="Resource" id="Resource_ft847"]
+script = ExtResource("1_ga6lu")
+block = &"sound"
+params = {
+"hook": "rail"
+}
+
+[resource]
+script = ExtResource("4_m81io")
+id = &"rail_shot"
+blocks = Array[ExtResource("1_ga6lu")]([SubResource("Resource_6dhpd"), SubResource("Resource_ssuh6"), SubResource("Resource_2j5pe"), SubResource("Resource_4qcbl"), SubResource("Resource_5ndgd"), SubResource("Resource_ord0l"), SubResource("Resource_ft847")])
+lifetime = 0.6
+pool_size = 6
+max_alive = 10
+tags = PackedStringArray()

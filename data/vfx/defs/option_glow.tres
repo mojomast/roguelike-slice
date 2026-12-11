@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_j74bj"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_glo1n"]
+
+[sub_resource type="Resource" id="Resource_jt8or"]
+script = ExtResource("1_j74bj")
+block = &"line_trail"
+params = {
+"blend": "add",
+"colors": [Color(1.8, 1, 0.3, 0.8), Color(1, 0.4, 0.1, 0)],
+"points": 10,
+"width": 8.0
+}
+
+[resource]
+script = ExtResource("2_glo1n")
+id = &"option_glow"
+blocks = Array[ExtResource("1_j74bj")]([SubResource("Resource_jt8or")])
+lifetime = 0.4
+pool_size = 6
+max_alive = 8
+tags = PackedStringArray("attached")

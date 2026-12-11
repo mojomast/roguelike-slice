@@ -1,175 +1,176 @@
 class_name Hud
 extends Control
-## In-round HUD: round, score vs target, Balatro-style "chips x mult" readout,
-## timer, active modifier chips, round banners, pause overlay, debug line.
+## In-game HUD, built in code and fed only by EventBus signals: score with
+## base x chain, lives, sector, stage progress, segmented boss bar, the
+## Gradius power bar (cursor + levels), banners, upgrade chips, a style
+## toast for skin auditions, and a debug line hidden in film mode.
 
-@onready var round_label: Label = %RoundLabel
-@onready var score_label: Label = %ScoreLabel
-@onready var score_bar: ProgressBar = %ScoreBar
-@onready var score_panel: Control = %ScorePanel
-@onready var chips_label: Label = %ChipsLabel
-@onready var mult_label: Label = %MultLabel
-@onready var formula: Control = %Formula
-@onready var combo_label: Label = %ComboLabel
-@onready var timer_label: Label = %TimerLabel
-@onready var mod_strip: HBoxContainer = %ModStrip
-@onready var banner: Control = %Banner
-@onready var banner_title: Label = %BannerTitle
-@onready var banner_sub: Label = %BannerSub
-@onready var pause_overlay: Control = %PauseOverlay
-@onready var debug_label: Label = %DebugLabel
+const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
+const BAR_BOX := Vector2(118, 34)
 
-var _target := 1
-var _shown_score := 0.0:
-	set(v):
-		_shown_score = v
-		score_label.text = "%d / %d" % [int(v), _target]
-var _seed := 0
+var _score := 0
+var _shown_score := 0.0
+var _mult := 1.0
+var _chain := 0
+var _lives := 3
+var _sector := 0
+var _sectors := 3
+var _progress := 0.0
+var _boss_name := ""
+var _boss_frac := -1.0
+var _boss_breaks: Array[float] = [0.6, 0.25]
+var _slots: Array = []
+var _levels: Dictionary = {}
+var _cursor := -1
+var _labels := PackedStringArray()
+var _upgrades: Array = []
+var _banner := ""
+var _banner_sub := ""
+var _banner_t := 0.0
+var _banner_color := Palette.TEXT
+var _toast := ""
+var _toast_t := 0.0
 var _film := false
-var _banner_tween: Tween
+var _seed := 0
+var _time := 0.0
+var _cursor_pulse := 0.0
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	visible = false
-	banner.modulate.a = 0.0
-	pause_overlay.visible = false
-	combo_label.modulate.a = 0.0
-	for c in [score_panel, formula, timer_label, banner_title]:
-		c.resized.connect(func() -> void: c.pivot_offset = c.size * 0.5)
-	EventBus.state_changed.connect(_on_state_changed)
-	EventBus.run_started.connect(func(s: int) -> void: _seed = s)
-	EventBus.round_started.connect(_on_round_started)
-	EventBus.score_changed.connect(_on_score_changed)
-	EventBus.food_eaten.connect(_on_food_eaten)
-	EventBus.timer_changed.connect(_on_timer_changed)
-	EventBus.modifiers_changed.connect(_on_modifiers_changed)
-	EventBus.round_cleared.connect(func(_i: int, _s: int) -> void: show_banner("CLEAR!", "", Palette.SNAKE_HEAD, 1.0))
-	EventBus.round_failed.connect(_on_round_failed)
-	EventBus.pause_toggled.connect(func(p: bool) -> void: pause_overlay.visible = p)
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
+		_score = s
+		_mult = mult
+		_chain = chain)
+	EventBus.lives_changed.connect(func(l: int) -> void: _lives = l)
+	EventBus.sector_started.connect(func(i: int, n: int, stage_name: String) -> void:
+		_sector = i
+		_sectors = n
+		_boss_frac = -1.0
+		_show_banner("SECTOR %d" % (i + 1), stage_name, Palette.PLAYER))
+	EventBus.stage_progress.connect(func(f: float) -> void: _progress = f)
+	EventBus.boss_warning.connect(func(n: String) -> void:
+		_show_banner("WARNING", n + " approaching", Palette.DANGER, 2.4))
+	EventBus.boss_spawned.connect(func(n: String) -> void:
+		_boss_name = n
+		_boss_frac = 1.0)
+	EventBus.boss_health_changed.connect(func(f: float) -> void: _boss_frac = f)
+	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void:
+		_boss_frac = -1.0
+		_show_banner("SECTOR CLEAR", "", Palette.GOLD))
+	EventBus.boss_escaped.connect(func(n: String) -> void:
+		_boss_frac = -1.0
+		_show_banner("ESCAPED", n + " warped out. No bonus.", Palette.TEXT_DIM))
+	EventBus.power_bar_changed.connect(func(slots: Array, levels: Dictionary, cursor: int, labels: PackedStringArray) -> void:
+		if cursor != _cursor:
+			_cursor_pulse = 1.0
+		_labels = labels
+		_slots = slots
+		_levels = levels
+		_cursor = cursor)
+	EventBus.power_activated.connect(func(slot: StringName, level: int, _p: Vector2) -> void:
+		_show_banner(String(slot).to_upper() + ("" if level <= 1 else " %d" % level), "", Palette.GOLD, 0.9))
+	EventBus.upgrades_changed.connect(func(a: Array) -> void: _upgrades = a)
+	EventBus.skin_changed.connect(func(_id: String, n: String) -> void:
+		_toast = "STYLE: " + n.to_upper()
+		_toast_t = 2.2)
 	EventBus.film_mode_changed.connect(func(on: bool) -> void: _film = on)
+	EventBus.run_started.connect(func(s: int) -> void:
+		_seed = s
+		_score = 0
+		_shown_score = 0.0)
+	EventBus.state_changed.connect(func(s: String) -> void: visible = s != "title")
 
 
-func _process(_delta: float) -> void:
-	debug_label.visible = not _film
-	if debug_label.visible:
-		debug_label.text = "seed %d  |  %d fps  |  F2 film mode  F11 fullscreen" % [_seed, Engine.get_frames_per_second()]
+func _show_banner(text: String, sub: String, color: Color, duration: float = 1.6) -> void:
+	_banner = text
+	_banner_sub = sub
+	_banner_color = color
+	_banner_t = duration
 
 
-func show_banner(title: String, sub: String, color: Color, hold: float = 0.8) -> void:
-	banner_title.text = title
-	banner_title.add_theme_color_override("font_color", color)
-	banner_sub.text = sub
-	banner_sub.visible = sub != ""
-	if _banner_tween:
-		_banner_tween.kill()
-	banner_title.scale = Vector2(1.6, 1.6)
-	banner.modulate.a = 0.0
-	_banner_tween = create_tween()
-	_banner_tween.set_parallel(true)
-	_banner_tween.tween_property(banner, "modulate:a", 1.0, 0.12)
-	_banner_tween.tween_property(banner_title, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_banner_tween.chain().tween_interval(hold)
-	_banner_tween.chain().tween_property(banner, "modulate:a", 0.0, 0.25)
+func _process(delta: float) -> void:
+	_time += delta
+	_banner_t = maxf(0.0, _banner_t - delta)
+	_toast_t = maxf(0.0, _toast_t - delta)
+	_cursor_pulse = maxf(0.0, _cursor_pulse - delta * 3.0)
+	_shown_score = lerpf(_shown_score, float(_score), minf(1.0, delta * 12.0))
+	queue_redraw()
 
 
-func _on_state_changed(s: String) -> void:
-	visible = s in ["intro", "playing", "cleared", "dying", "shop"]
+func _draw() -> void:
+	var font := DISPLAY_FONT
+	var fallback := ThemeDB.fallback_font
+	var w := size.x
+	draw_string(font, Vector2(28, 46), "%08d" % int(round(_shown_score)), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Palette.TEXT)
+	if _chain > 1:
+		draw_string(font, Vector2(28, 74), "CHAIN %d  x%.1f" % [_chain, _mult], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)
+	for i in maxi(_lives, 0):
+		PlaceholderArt.draw(self, "player_ship", Vector2(30, 15), _time, false, Color.WHITE, Vector2(w - 40 - i * 38, 34))
+	draw_set_transform(Vector2.ZERO)
+	draw_string(font, Vector2(w - 260, 74), "SECTOR %d/%d" % [_sector + 1, _sectors], HORIZONTAL_ALIGNMENT_RIGHT, 230, 18, Palette.TEXT_DIM)
+	var pr := Rect2(w * 0.5 - 160, 26, 320, 6)
+	draw_rect(pr, Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(pr.position, Vector2(pr.size.x * _progress, pr.size.y)), Palette.PLAYER)
+	if _boss_frac >= 0.0:
+		_draw_boss_bar(font, w)
+	_draw_power_bar(fallback, w)
+	_draw_upgrades(fallback)
+	if _banner_t > 0.0:
+		var a := minf(1.0, _banner_t * 3.0)
+		draw_string(font, Vector2(0, 300), _banner, HORIZONTAL_ALIGNMENT_CENTER, w, 56, Color(_banner_color, a))
+		if _banner_sub != "":
+			draw_string(fallback, Vector2(0, 340), _banner_sub, HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color(Palette.TEXT_DIM, a))
+	if _toast_t > 0.0:
+		draw_string(font, Vector2(0, size.y - 110), _toast, HORIZONTAL_ALIGNMENT_CENTER, w, 20,
+			Color(Palette.GOLD, minf(1.0, _toast_t * 2.0)))
+	if not _film:
+		draw_string(fallback, Vector2(28, size.y - 14), "seed %d   %d fps   F3 style  F6 crt  F2 film" % [
+			_seed, Engine.get_frames_per_second()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.TEXT_DIM, 0.7))
 
 
-func _on_round_started(i: int, total: int, target: int, time_limit: float) -> void:
-	_target = target
-	round_label.text = "%d / %d" % [i + 1, total]
-	_shown_score = 0.0
-	score_bar.max_value = target
-	score_bar.value = 0
-	chips_label.text = "0"
-	mult_label.text = "0"
-	var title := "FINAL ROUND" if i == total - 1 else "ROUND %d" % (i + 1)
-	show_banner(title, "Score %d in %ds" % [target, int(time_limit)], Palette.TEXT, 0.7)
+func _draw_boss_bar(font: Font, w: float) -> void:
+	var r := Rect2(w * 0.5 - 300, 52, 600, 12)
+	draw_string(font, Vector2(r.position.x, r.position.y - 4), _boss_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.BOSS)
+	draw_rect(r.grow(2), Color(0, 0, 0, 0.5))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * _boss_frac, r.size.y)), Palette.BOSS)
+	for b in _boss_breaks:
+		var x := r.position.x + r.size.x * b
+		draw_line(Vector2(x, r.position.y - 3), Vector2(x, r.end.y + 3), Palette.TEXT, 2.0)
 
 
-func _on_score_changed(score: int, target: int) -> void:
-	_target = target
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(self, "_shown_score", float(score), 0.35).set_ease(Tween.EASE_OUT)
-	tw.tween_property(score_bar, "value", float(mini(score, target)), 0.35).set_ease(Tween.EASE_OUT)
-	if score > 0:
-		_punch(score_panel, 1.08)
-	var fill := score_bar.get_theme_stylebox("fill") as StyleBoxFlat
-	if fill:
-		fill = fill.duplicate()
-		fill.bg_color = Palette.GOLD if score >= target else Palette.SNAKE_HEAD
-		score_bar.add_theme_stylebox_override("fill", fill)
+func _draw_power_bar(font: Font, w: float) -> void:
+	if _slots.is_empty():
+		return
+	var n := _slots.size()
+	var total := n * BAR_BOX.x + (n - 1) * 6.0
+	var origin := Vector2(w * 0.5 - total * 0.5, size.y - 58)
+	for i in n:
+		var slot: PowerSlotDef = _slots[i]
+		var r := Rect2(origin + Vector2(i * (BAR_BOX.x + 6.0), 0), BAR_BOX)
+		var lvl := int(_levels.get(slot.id, 0))
+		var lit := i == _cursor
+		var bg := Color(0.05, 0.07, 0.15, 0.85)
+		if lit:
+			var pulse := 0.75 + 0.25 * sin(_time * 10.0)
+			bg = Color(Palette.CAPSULE.r * pulse, Palette.CAPSULE.g * pulse, Palette.CAPSULE.b * pulse, 0.95)
+			r = r.grow(_cursor_pulse * 4.0)
+		draw_rect(r, bg)
+		draw_rect(r, Color(slot.color, 0.9 if lvl > 0 else 0.45), false, 2.0)
+		var label := _labels[i] if i < _labels.size() else slot.label
+		draw_string(font, r.position + Vector2(0, 23), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15,
+			Palette.TEXT if lit else (slot.color if lvl > 0 else Palette.TEXT_DIM))
+		for k in mini(lvl, 6):
+			draw_rect(Rect2(r.position + Vector2(6 + k * 9, r.size.y - 6), Vector2(6, 3)), slot.color)
 
 
-func _on_food_eaten(_cell: Vector2i, chips: int, mult: int, _points: int, combo: int, golden: bool) -> void:
-	chips_label.text = str(chips)
-	mult_label.text = str(mult)
-	_punch(formula, 1.25 if golden else 1.15)
-	if combo >= 1:
-		combo_label.text = "COMBO x%d" % (combo + 1)
-		combo_label.modulate.a = 1.0
-		var tw := create_tween()
-		tw.tween_interval(0.8)
-		tw.tween_property(combo_label, "modulate:a", 0.0, 0.4)
-
-
-func _on_timer_changed(left: float, _limit: float) -> void:
-	timer_label.text = "%.1f" % left
-	var danger := left < 5.0 and left > 0.0
-	var col := Palette.DANGER if danger else Palette.TEXT
-	timer_label.add_theme_color_override("font_color", col)
-	timer_label.scale = Vector2.ONE * (1.0 + (0.12 * absf(sin(left * PI)) if danger else 0.0))
-
-
-func _on_round_failed(_i: int, _score: int, _target: int, reason: String) -> void:
-	var text := {"time": "TIME!", "wall": "CRASH!", "edge": "CRASH!", "self": "OUCH!", "enemy": "CAUGHT!"}
-	show_banner(text.get(reason, "FAILED"), "", Palette.DANGER, 1.0)
-
-
-func _on_modifiers_changed(active: Array) -> void:
-	var old_count := mod_strip.get_child_count()
-	for c in mod_strip.get_children():
-		c.queue_free()
-	var counts := {}
-	var order: Array[ModifierDef] = []
-	for def: ModifierDef in active:
-		if not counts.has(def.id):
-			order.append(def)
-		counts[def.id] = counts.get(def.id, 0) + 1
-	for k in order.size():
-		var def := order[k]
-		var chip := _make_chip(def, counts[def.id])
-		mod_strip.add_child(chip)
-		if k >= old_count:
-			chip.modulate.a = 0.0
-			var tw := chip.create_tween()
-			tw.tween_property(chip, "modulate:a", 1.0, 0.3).set_delay(0.2)
-
-
-func _make_chip(def: ModifierDef, count: int) -> Control:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(def.color, 0.14)
-	style.border_color = def.color
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
-	panel.add_theme_stylebox_override("panel", style)
-	panel.tooltip_text = "%s: %s" % [def.display_name, def.description]
-	var label := Label.new()
-	label.text = "%s  %s%s" % [def.glyph, def.display_name, (" x%d" % count) if count > 1 else ""]
-	label.add_theme_font_size_override("font_size", 16)
-	label.add_theme_color_override("font_color", def.color.lightened(0.3))
-	panel.add_child(label)
-	return panel
-
-
-func _punch(c: Control, amount: float) -> void:
-	c.scale = Vector2.ONE * amount
-	var tw := c.create_tween()
-	tw.tween_property(c, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+func _draw_upgrades(font: Font) -> void:
+	var x := 28.0
+	for u in _upgrades:
+		var def: UpgradeDef = u
+		var r := Rect2(x, 92, 34, 34)
+		draw_rect(r, Color(0.05, 0.07, 0.15, 0.8))
+		draw_rect(r, def.color, false, 2.0)
+		draw_string(font, r.position + Vector2(0, 23), def.glyph, HORIZONTAL_ALIGNMENT_CENTER, 34, 15, def.color)
+		x += 40.0

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_1pve7"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_16pn3"]
+
+[sub_resource type="Resource" id="Resource_xochi"]
+script = ExtResource("1_1pve7")
+block = &"ring"
+params = {
+"color": Color(1.2, 1.8, 2.8, 1),
+"duration": 0.3,
+"radius_from": 20.0,
+"radius_to": 70.0,
+"width": 5.0
+}
+
+[sub_resource type="Resource" id="Resource_jywfr"]
+script = ExtResource("1_1pve7")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 12,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(1, 1.6, 2.6, 1), Color(0.3, 0.5, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.35,
+"size_px": 12.0,
+"speed": [140.0, 360.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_402c1"]
+script = ExtResource("1_1pve7")
+block = &"shake_event"
+params = {
+"trauma": 0.18
+}
+
+[sub_resource type="Resource" id="Resource_0h7hi"]
+script = ExtResource("1_1pve7")
+block = &"sound"
+params = {
+"hook": "shield_hit"
+}
+
+[resource]
+script = ExtResource("2_16pn3")
+id = &"shield_hit"
+blocks = Array[ExtResource("1_1pve7")]([SubResource("Resource_xochi"), SubResource("Resource_jywfr"), SubResource("Resource_402c1"), SubResource("Resource_0h7hi")])
+lifetime = 0.6
+pool_size = 4
+max_alive = 6
+tags = PackedStringArray()

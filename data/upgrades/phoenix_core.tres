@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_h5f41"]
+
+[resource]
+script = ExtResource("1_h5f41")
+id = &"phoenix_core"
+display_name = "Phoenix Core"
+description = "Keep your power-ups when you die."
+rarity = 2
+color = Color(1, 0.5, 0.2, 1)
+glyph = "PH"
+tags = PackedStringArray()
+effects = {
+"keep_power_on_death": true
+}

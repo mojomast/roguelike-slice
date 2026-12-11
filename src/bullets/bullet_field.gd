@@ -1,0 +1,283 @@
+class_name BulletField
+extends Node2D
+## Every bullet in the game. Simulation is plain packed arrays (BulletPool),
+## hits resolve through PhysicsServer2D (CombatSpace), and drawing is one
+## MultiMeshInstance2D per BulletDef. No node per bullet, ever.
+
+enum Team { PLAYER = 0, ENEMY = 1 }
+
+const PLAYER_CAPACITY := 1024
+const ENEMY_CAPACITY := 3072
+
+## Bullets outside this rect are culled.
+var bounds := Rect2(-80, -80, 1440, 880)
+var combat: CombatSpace
+var pools: Array[BulletPool] = []
+var spawned_total := 0
+
+var _defs: Array[BulletDef] = []
+var _def_lookup: Dictionary = {}
+var _shapes: Array[RID] = []
+var _layers: Array = []
+
+
+func setup(p_combat: CombatSpace) -> void:
+	combat = p_combat
+	pools = [
+		BulletPool.new(Team.PLAYER, PLAYER_CAPACITY, combat, CombatSpace.Layer.PLAYER_SHOT, get_instance_id()),
+		BulletPool.new(Team.ENEMY, ENEMY_CAPACITY, combat, CombatSpace.Layer.ENEMY_SHOT, get_instance_id()),
+	]
+
+
+func _ready() -> void:
+	z_index = 40
+	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _refresh_looks())
+
+
+func _exit_tree() -> void:
+	dispose()
+
+
+func dispose() -> void:
+	for p in pools:
+		p.dispose()
+	pools.clear()
+	for s in _shapes:
+		PhysicsServer2D.free_rid(s)
+	_shapes.clear()
+
+
+func def_count() -> int:
+	return _defs.size()
+
+
+func get_def(index: int) -> BulletDef:
+	return _defs[index]
+
+
+func def_index_of(def: BulletDef) -> int:
+	if _def_lookup.has(def):
+		return _def_lookup[def]
+	var idx := _defs.size()
+	_defs.append(def)
+	_def_lookup[def] = idx
+	var shape := PhysicsServer2D.circle_shape_create()
+	PhysicsServer2D.shape_set_data(shape, def.radius)
+	_shapes.append(shape)
+	_layers.append(null)
+	return idx
+
+
+func spawn(def: BulletDef, p: Vector2, v: Vector2, team: int) -> bool:
+	var idx := def_index_of(def)
+	if pools[team].add(idx, _shapes[idx], p, v) < 0:
+		return false
+	spawned_total += 1
+	return true
+
+
+func count(team: int = -1) -> int:
+	if team >= 0:
+		return pools[team].count
+	return pools[0].count + pools[1].count
+
+
+func clear(team: int = -1) -> void:
+	for p in pools:
+		if team < 0 or p.team == team:
+			p.clear()
+
+
+func step(dt: float) -> void:
+	for pool in pools:
+		var i := 0
+		while i < pool.count:
+			var d := _defs[pool.def_index[i]]
+			var v := pool.vel[i]
+			if d.turn_rate != 0.0:
+				v = v.rotated(deg_to_rad(d.turn_rate) * dt)
+			if d.accel != 0.0:
+				var s := v.length()
+				if s > 0.001:
+					var ns := s + d.accel * dt
+					if d.accel < 0.0:
+						ns = maxf(ns, d.min_speed)
+					v = v * (ns / s)
+			pool.vel[i] = v
+			pool.pos[i] += v * dt
+			pool.age[i] += dt
+			if pool.age[i] >= d.lifetime or not bounds.has_point(pool.pos[i]):
+				pool.remove(i)
+				continue
+			i += 1
+		pool.write_transforms()
+
+
+## Bullets of `team` overlapping a circle, as slot indices (sorted).
+func overlapping(team: int, center: Vector2, radius: float) -> PackedInt32Array:
+	var pool := pools[team]
+	pool.sync()
+	var out := PackedInt32Array()
+	for hit in combat.overlap_circle(center, radius, _layer_of(team), 256):
+		if hit.rid == pool.area and hit.shape < pool.count:
+			out.append(hit.shape)
+	return out
+
+
+## Resolves bullets of `team` hitting a circular target. Non-piercing bullets
+## are consumed; piercing ones hit each target once. Returns hits as
+## [{position, damage, def}] in slot order.
+func take_hits(team: int, center: Vector2, radius: float, target_id: int) -> Array:
+	var pool := pools[team]
+	var slots := overlapping(team, center, radius)
+	var hits: Array = []
+	var consumed := PackedInt32Array()
+	for s in slots:
+		var d := _defs[pool.def_index[s]]
+		if d.pierce:
+			if pool.last_hit[s] == target_id:
+				continue
+			pool.last_hit[s] = target_id
+		else:
+			consumed.append(s)
+		hits.append({"position": pool.pos[s], "damage": d.damage, "def": d})
+	_remove_slots(pool, consumed)
+	return hits
+
+
+## Marks not-yet-grazed bullets inside the ring and returns how many.
+func graze(team: int, center: Vector2, radius: float) -> int:
+	var pool := pools[team]
+	var n := 0
+	for s in overlapping(team, center, radius):
+		if pool.grazed[s] == 0 and _defs[pool.def_index[s]].grazeable:
+			pool.grazed[s] = 1
+			n += 1
+	return n
+
+
+## Removes every bullet of `team` within radius; returns their positions.
+func cancel_in_radius(team: int, center: Vector2, radius: float) -> PackedVector2Array:
+	var pool := pools[team]
+	var slots := overlapping(team, center, radius)
+	var out := PackedVector2Array()
+	for s in slots:
+		out.append(pool.pos[s])
+	_remove_slots(pool, slots)
+	return out
+
+
+func cancel_all(team: int) -> PackedVector2Array:
+	var pool := pools[team]
+	var out := pool.pos.slice(0, pool.count)
+	pool.clear()
+	return out
+
+
+func _remove_slots(pool: BulletPool, slots: PackedInt32Array) -> void:
+	slots.sort()
+	for k in range(slots.size() - 1, -1, -1):
+		pool.remove(slots[k])
+
+
+func _layer_of(team: int) -> int:
+	return CombatSpace.Layer.PLAYER_SHOT if team == Team.PLAYER else CombatSpace.Layer.ENEMY_SHOT
+
+
+# --- Rendering -----------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	sync_render()
+
+
+func sync_render() -> void:
+	var counts := PackedInt32Array()
+	counts.resize(_defs.size())
+	for pool in pools:
+		for i in pool.count:
+			counts[pool.def_index[i]] += 1
+	var buffers: Array[PackedFloat32Array] = []
+	var cursor := PackedInt32Array()
+	cursor.resize(_defs.size())
+	for d in _defs.size():
+		var layer := _layer_for(d, counts[d])
+		var buf := PackedFloat32Array()
+		buf.resize(layer.multimesh.instance_count * 12)
+		buffers.append(buf)
+	var tints: Array[Color] = []
+	for d in _defs.size():
+		tints.append(Color.WHITE if _layers[d].material == null else _defs[d].color)
+	for pool in pools:
+		for i in pool.count:
+			var d := pool.def_index[i]
+			var def := _defs[d]
+			var tint := tints[d]
+			var v := pool.vel[i]
+			var t := Transform2D(v.angle(), def.visual_size, 0.0, pool.pos[i])
+			var o := cursor[d] * 12
+			cursor[d] += 1
+			var buf := buffers[d]
+			buf[o] = t.x.x
+			buf[o + 1] = t.y.x
+			buf[o + 3] = t.origin.x
+			buf[o + 4] = t.x.y
+			buf[o + 5] = t.y.y
+			buf[o + 7] = t.origin.y
+			buf[o + 8] = tint.r
+			buf[o + 9] = tint.g
+			buf[o + 10] = tint.b
+			buf[o + 11] = tint.a
+	for d in _defs.size():
+		var mm: MultiMesh = _layers[d].multimesh
+		if counts[d] > 0:
+			mm.buffer = buffers[d]
+		mm.visible_instance_count = counts[d]
+
+
+func _layer_for(d: int, needed: int) -> MultiMeshInstance2D:
+	var layer: MultiMeshInstance2D = _layers[d]
+	if layer == null:
+		layer = MultiMeshInstance2D.new()
+		layer.name = "Bullets_%s" % _defs[d].id
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_2D
+		mm.use_colors = true
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		mm.mesh = quad
+		mm.instance_count = 64
+		layer.multimesh = mm
+		add_child(layer)
+		_layers[d] = layer
+		_apply_look(d)
+	var mm2 := layer.multimesh
+	if needed > mm2.instance_count:
+		var n := mm2.instance_count
+		while n < needed:
+			n *= 2
+		mm2.instance_count = n
+	return layer
+
+
+## Skin PNG if the active style has one, otherwise the def's procedural
+## material (tracer/orb shader) with an over-bright tint for glow.
+func _apply_look(d: int) -> void:
+	var layer: MultiMeshInstance2D = _layers[d]
+	if layer == null:
+		return
+	var def := _defs[d]
+	var entry := SkinLibrary.lookup(def.sprite_key)
+	if not entry.is_empty():
+		layer.texture = entry.texture
+		layer.material = null
+		layer.modulate = Color(1.3, 1.3, 1.3)
+	else:
+		var k := VfxBus.overbright()
+		layer.texture = null
+		layer.material = def.material if def.material else preload("res://assets/vfx/materials/bullet_orb.tres")
+		layer.modulate = Color(k, k, k)
+
+
+func _refresh_looks() -> void:
+	for d in _layers.size():
+		_apply_look(d)

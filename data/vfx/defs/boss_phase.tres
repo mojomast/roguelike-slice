@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_1kbbj"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_ecc4u"]
+
+[sub_resource type="Resource" id="Resource_7xutf"]
+script = ExtResource("1_1kbbj")
+block = &"ring"
+params = {
+"color": Color(2.6, 0.6, 1.5, 1),
+"duration": 0.5,
+"radius_from": 30.0,
+"radius_to": 340.0,
+"width": 10.0
+}
+
+[sub_resource type="Resource" id="Resource_ay72b"]
+script = ExtResource("1_1kbbj")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 30,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.6, 0.6, 1.5, 1), Color(1, 0.2, 0.5, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.6,
+"size_px": 14.0,
+"speed": [200.0, 600.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_dwy8e"]
+script = ExtResource("1_1kbbj")
+block = &"distortion_event"
+params = {
+"duration": 0.55,
+"radius": 380.0,
+"shape": "ring",
+"strength": 0.04
+}
+
+[sub_resource type="Resource" id="Resource_4h65h"]
+script = ExtResource("1_1kbbj")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.4, 0.7, 1),
+"duration": 0.4,
+"energy": 2.5,
+"radius": 320.0
+}
+
+[sub_resource type="Resource" id="Resource_7bf6x"]
+script = ExtResource("1_1kbbj")
+block = &"shake_event"
+params = {
+"trauma": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_t4lsb"]
+script = ExtResource("1_1kbbj")
+block = &"hitstop_event"
+params = {
+"ticks": 4
+}
+
+[sub_resource type="Resource" id="Resource_qeaau"]
+script = ExtResource("1_1kbbj")
+block = &"post_pulse"
+params = {
+"chroma": 0.01,
+"duration": 0.3,
+"flash": 0.25
+}
+
+[sub_resource type="Resource" id="Resource_4lh5n"]
+script = ExtResource("1_1kbbj")
+block = &"sound"
+params = {
+"hook": "boss_phase"
+}
+
+[resource]
+script = ExtResource("2_ecc4u")
+id = &"boss_phase"
+blocks = Array[ExtResource("1_1kbbj")]([SubResource("Resource_7xutf"), SubResource("Resource_ay72b"), SubResource("Resource_dwy8e"), SubResource("Resource_4h65h"), SubResource("Resource_7bf6x"), SubResource("Resource_t4lsb"), SubResource("Resource_qeaau"), SubResource("Resource_4lh5n")])
+lifetime = 1.2
+pool_size = 2
+max_alive = 2
+tags = PackedStringArray()

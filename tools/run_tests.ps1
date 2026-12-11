@@ -1,6 +1,6 @@
 # Runs the GUT suite headless on Windows. Exit code 0 = all tests passed.
 #   powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1
-# Extra arguments are passed to GUT, e.g. -gselect=test_round_sim.gd
+# Extra arguments are passed to GUT, e.g. -gselect=test_run_sim.gd
 . "$PSScriptRoot\godot_env.ps1"
 $godot = Get-Godot -Console
 

@@ -1,57 +1,58 @@
 class_name RunController
 extends Node
-## Owns the run state machine and the fixed-tick loop. Talks to every other
-## system only through EventBus.
+## Owns the run state machine: title -> sector -> draft -> sector ... -> end.
+## Drives the GameWorld and talks to UI, audio and VFX only through EventBus.
 ##
-## Command line (after `--`): --seed=N  --autoplay  --film
+## Levels (data/levels/*.tres) supply each sector's stage and look.
+##
+## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
 
-enum State { TITLE, INTRO, PLAYING, CLEARED, DYING, SHOP, ENDED }
+enum State { TITLE, PLAYING, DRAFT, ENDED }
 
-const INTRO_TIME := 1.1
-const DYING_TIME := 1.6
-const CLEAR_DELAY := 0.9
-const AUTOPLAY_PICK_DELAY := 2.4
-const AUTOPLAY_RESTART_DELAY := 4.0
+const POWER_BAR_PATH := "res://data/power_bar/classic.tres"
+const AUTOPLAY_TITLE_DELAY := 1.0
+const AUTOPLAY_PICK_DELAY := 2.2
+const AUTOPLAY_RESTART_DELAY := 5.0
+
+@export var world: GameWorld
 
 var state: State = State.TITLE
 var run: RunState
-var sim: RoundSim
-var registry: ModifierRegistry
+var registry: UpgradeRegistry
+var level: LevelDef
+var stage: StageDef
+var power_layout: PowerBarDef
 var autoplay := false
 var film_mode := false
 
-var _offer: Array[ModifierDef] = []
-var _target := 0
-var _time_limit := 0.0
-var _time_left := 0.0
-var _accum := 0.0
+var _offer: Array[UpgradeDef] = []
 var _state_timer := 0.0
 var _cli_seed := -1
+var _start_level: StringName = &""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.ensure_actions()
-	registry = ModifierRegistry.load_dir()
-	_parse_cli()
+	registry = UpgradeRegistry.load_dir()
+	power_layout = load(POWER_BAR_PATH)
+	var cli := CliArgs.from_os()
+	_cli_seed = cli.seed
+	autoplay = cli.autoplay
+	film_mode = cli.film
+	_start_level = StringName(cli.level)
+	if _start_level != &"" and LevelLibrary.by_id(_start_level) == null:
+		push_warning("Unknown level '%s'" % _start_level)
+		_start_level = &""
+	_use_level(0)
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
-	_set_state(State.TITLE)
+	world.sector_finished.connect(_on_sector_finished)
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_set_state(State.TITLE, AUTOPLAY_TITLE_DELAY)
 	if film_mode:
 		EventBus.film_mode_changed.emit.call_deferred(true)
-	if autoplay:
-		_state_timer = 0.8
-
-
-func _parse_cli() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--seed="):
-			_cli_seed = int(arg.get_slice("=", 1))
-		elif arg == "--autoplay":
-			autoplay = true
-		elif arg == "--film":
-			film_mode = true
 
 
 static func random_seed() -> int:
@@ -64,22 +65,99 @@ func start_run(run_seed: int = -1) -> void:
 		_cli_seed = -1
 	get_tree().paused = false
 	run = RunState.new(run_seed)
+	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent())
 	EventBus.run_started.emit(run_seed)
-	EventBus.modifiers_changed.emit([])
-	_start_round()
+	EventBus.upgrades_changed.emit([])
+	_begin_sector()
 
 
-func _start_round() -> void:
-	sim = run.build_round()
-	_target = run.target_for(run.round_index)
-	_time_limit = run.time_limit_for(run.round_index, sim.rules)
-	_time_left = _time_limit
-	_accum = 0.0
-	EventBus.sim_created.emit(sim)
-	EventBus.round_started.emit(run.round_index, RunState.TOTAL_ROUNDS, _target, _time_limit)
-	EventBus.score_changed.emit(0, _target)
-	EventBus.timer_changed.emit(_time_left, _time_limit)
-	_set_state(State.INTRO, INTRO_TIME)
+func _make_intent() -> Variant:
+	return Autopilot.new() if autoplay else HumanIntent.new()
+
+
+## Activates the level for a sector (only when it changes, so re-skins and
+## palette swaps happen at level boundaries).
+func _use_level(sector: int) -> void:
+	var next := LevelLibrary.for_sector(sector, _start_level)
+	if next == null:
+		push_error("No LevelDef in %s" % LevelLibrary.DIR)
+		return
+	stage = next.stage
+	if next != level or LevelLibrary.current() != next:
+		level = next
+		LevelLibrary.activate(level)
+
+
+func _begin_sector() -> void:
+	_use_level(run.sector)
+	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector)
+	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
+	_set_state(State.PLAYING)
+
+
+func _on_sector_finished(won: bool) -> void:
+	run.record_sector(world.stats, world.score.score, world.score.max_chain, won)
+	if not won:
+		_end_run(false)
+		return
+	EventBus.sector_cleared.emit(run.sector)
+	if run.is_final_sector():
+		_end_run(true)
+		return
+	_offer = run.roll_draft(registry)
+	if _offer.is_empty():
+		_next_sector()
+		return
+	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
+	EventBus.upgrades_offered.emit(_offer)
+
+
+func _on_upgrade_chosen(id: StringName) -> void:
+	if state != State.DRAFT:
+		return
+	var before := run.rules().i("extra_lives")
+	for def in _offer:
+		if def.id == id:
+			run.add_upgrade(def)
+			break
+	_offer = []
+	var gained := run.rules().i("extra_lives") - before
+	if gained > 0:
+		world.lives += gained
+		EventBus.lives_changed.emit(world.lives)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_next_sector()
+
+
+func _next_sector() -> void:
+	run.advance()
+	_begin_sector()
+
+
+## The bot's draft taste: weapon rewiring first (it films best), then rare.
+static func autoplay_pick(offer: Array[UpgradeDef]) -> UpgradeDef:
+	var best: UpgradeDef = null
+	var best_score := -INF
+	for def in offer:
+		var s := float(def.rarity) + (10.0 if "weapon" in def.tags else 0.0) + (2.0 if "power" in def.tags else 0.0)
+		if s > best_score:
+			best_score = s
+			best = def
+	return best
+
+
+func _end_run(won: bool) -> void:
+	if state == State.ENDED:
+		return
+	var names: Array[String] = []
+	for def in run.upgrades:
+		names.append(def.display_name)
+	var stats := run.stats.duplicate()
+	stats.merge({"seed": run.run_seed, "score": run.score, "sector": run.sector + 1,
+		"total_sectors": RunState.TOTAL_SECTORS, "upgrades": names})
+	world.running = false
+	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
+	EventBus.run_ended.emit(won, stats)
 
 
 func _process(delta: float) -> void:
@@ -89,95 +167,12 @@ func _process(delta: float) -> void:
 		State.TITLE:
 			if autoplay and _tick_timer(delta):
 				start_run(-1)
-		State.INTRO:
-			if _tick_timer(delta):
-				_set_state(State.PLAYING)
-		State.PLAYING:
-			_process_playing(delta)
-		State.CLEARED:
-			if _tick_timer(delta):
-				if run.is_final_round():
-					_end_run(true)
-				else:
-					_offer_upgrades()
-		State.DYING:
-			if _tick_timer(delta):
-				_end_run(false)
-		State.SHOP:
+		State.DRAFT:
 			if autoplay and _tick_timer(delta) and not _offer.is_empty():
-				EventBus.upgrade_chosen.emit(_offer[0].id)
+				EventBus.upgrade_chosen.emit(autoplay_pick(_offer).id)
 		State.ENDED:
 			if autoplay and _tick_timer(delta):
 				start_run(run.run_seed + 1)
-
-
-func _process_playing(delta: float) -> void:
-	_time_left = maxf(0.0, _time_left - delta)
-	EventBus.timer_changed.emit(_time_left, _time_limit)
-	_accum += delta
-	while _accum >= sim.tick_dt and state == State.PLAYING:
-		_accum -= sim.tick_dt
-		if autoplay:
-			sim.queue_turn(Autopilot.choose_dir(sim))
-		var events := sim.step()
-		_relay(events)
-		EventBus.sim_stepped.emit(sim)
-		_check_outcome()
-	if state == State.PLAYING:
-		_check_outcome()
-
-
-func _check_outcome() -> void:
-	match RunState.round_outcome(sim, _time_left, _target):
-		RunState.Outcome.CLEARED:
-			run.record_round(sim, true)
-			EventBus.round_cleared.emit(run.round_index, sim.score)
-			_set_state(State.CLEARED, CLEAR_DELAY)
-		RunState.Outcome.FAILED:
-			run.record_round(sim, false)
-			var reason := sim.death_reason if not sim.alive else "time"
-			EventBus.round_failed.emit(run.round_index, sim.score, _target, reason)
-			_set_state(State.DYING, DYING_TIME)
-
-
-func _offer_upgrades() -> void:
-	_offer = run.roll_offer(registry)
-	if _offer.is_empty():
-		_next_round()
-		return
-	_set_state(State.SHOP, AUTOPLAY_PICK_DELAY)
-	EventBus.upgrades_offered.emit(_offer)
-
-
-func _on_upgrade_chosen(id: StringName) -> void:
-	if state != State.SHOP:
-		return
-	for def in _offer:
-		if def.id == id:
-			run.add_modifier(def)
-			break
-	_offer = []
-	EventBus.modifiers_changed.emit(run.modifiers.duplicate())
-	_next_round()
-
-
-func _next_round() -> void:
-	run.advance()
-	_start_round()
-
-
-func _end_run(won: bool) -> void:
-	if state == State.ENDED:
-		return
-	var names: Array[String] = []
-	for def in run.modifiers:
-		names.append(def.display_name)
-	var stats := run.stats.duplicate()
-	stats.merge({"seed": run.run_seed, "score": run.total_score, "round": run.round_index + 1,
-		"total_rounds": RunState.TOTAL_ROUNDS, "modifiers": names,
-		"reason": "" if won else (sim.death_reason if not sim.alive else "time")})
-	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
-	EventBus.run_ended.emit(won, stats)
 
 
 func _set_state(s: State, timer: float = 0.0) -> void:
@@ -198,35 +193,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_film_mode"):
 		film_mode = not film_mode
 		EventBus.film_mode_changed.emit(film_mode)
-	elif event.is_action_pressed("pause") and state in [State.PLAYING, State.INTRO]:
+	elif event.is_action_pressed("pause") and state == State.PLAYING:
 		get_tree().paused = not get_tree().paused
 		EventBus.pause_toggled.emit(get_tree().paused)
-	elif state in [State.PLAYING, State.INTRO] and sim != null and not get_tree().paused:
-		for action: String in InputSetup.MOVE_ACTIONS:
-			if event.is_action_pressed(action):
-				sim.queue_turn(InputSetup.MOVE_ACTIONS[action])
-				get_viewport().set_input_as_handled()
-				return
-
-
-func _relay(events: Array[Dictionary]) -> void:
-	for ev in events:
-		match ev.type:
-			"food_eaten":
-				EventBus.food_eaten.emit(ev.cell, ev.chips, ev.mult, ev.points, ev.combo, ev.golden)
-			"food_spawned":
-				EventBus.food_spawned.emit(ev.cell, ev.golden)
-			"snake_died":
-				EventBus.snake_died.emit(ev.cell, ev.reason)
-			"ghost_used":
-				EventBus.ghost_used.emit(ev.cell)
-			"tail_cut":
-				EventBus.tail_cut.emit(ev.cell, ev.segments, ev.points)
-			"enemy_killed":
-				EventBus.enemy_killed.emit(ev.cell, ev.points)
-			"explosion":
-				EventBus.explosion.emit(ev.cell, ev.radius)
-			"wall_shattered":
-				EventBus.wall_shattered.emit(ev.cell)
-	if not events.is_empty():
-		EventBus.score_changed.emit(sim.score, _target)

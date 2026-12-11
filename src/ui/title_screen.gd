@@ -1,6 +1,6 @@
 class_name TitleScreen
 extends Control
-## Title: animated ouroboros, optional seed entry, start.
+## Title: a ship sweeping past a capsule-bar backdrop, optional seed entry, start.
 
 @onready var seed_edit: LineEdit = %SeedEdit
 @onready var start_button: Button = %StartButton
@@ -41,15 +41,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var center := size * Vector2(0.5, 0.42)
-	var radius := 230.0
-	var segments := 34
-	for i in segments:
-		var k := float(i) / segments
-		var ang := -_time * 0.9 + k * TAU * 0.86
-		var p := center + Vector2.from_angle(ang) * Vector2(radius * 1.5, radius * 0.75)
-		var col := Palette.SNAKE_HEAD.lerp(Palette.SNAKE_TAIL, k)
-		draw_circle(p, lerpf(22.0, 8.0, k), Color(col, 0.22))
-	var head_ang := -_time * 0.9
-	var hp := center + Vector2.from_angle(head_ang) * Vector2(radius * 1.5, radius * 0.75)
-	draw_circle(hp, 26.0, Color(Palette.SNAKE_HEAD, 0.35))
+	var labels := ["SPEED", "MISSILE", "DOUBLE", "LASER", "OPTION", "?"]
+	var box := Vector2(150, 40)
+	var start := Vector2(size.x * 0.5 - box.x * 3.0 - 15.0, size.y - 90.0)
+	var lit := int(_time * 2.0) % labels.size()
+	var font := ThemeDB.fallback_font
+	for i in labels.size():
+		var r := Rect2(start + Vector2(i * (box.x + 6.0), 0), box)
+		var on := i == lit
+		draw_rect(r, Color(Palette.CAPSULE, 0.85) if on else Color(0.08, 0.1, 0.2, 0.9))
+		draw_rect(r, Palette.glow(Palette.PLAYER, 1.2), false, 2.0)
+		draw_string(font, r.position + Vector2(0, 27), labels[i], HORIZONTAL_ALIGNMENT_CENTER, box.x, 18,
+			Palette.TEXT if on else Palette.TEXT_DIM)
+	var ship_x := fmod(_time * 260.0, size.x + 400.0) - 200.0
+	var y := size.y * 0.78 + sin(_time * 2.0) * 14.0
+	PlaceholderArt.draw(self, "player_ship", Vector2(96, 48), _time, false, Color.WHITE, Vector2(ship_x, y))

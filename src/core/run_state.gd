@@ -1,91 +1,64 @@
 class_name RunState
 extends RefCounted
-## Everything that persists across rounds in one run, plus the difficulty
-## curve. Pure data: the RunController node drives it.
+## Everything that persists across sectors in one run. Pure data; the
+## RunController node drives it. Three sectors replay the stage remixed with
+## rising rank; a draft of rule-bending upgrades follows each sector.
 
-enum Outcome { CONTINUE, CLEARED, FAILED }
-
-const TOTAL_ROUNDS := 5
-const TARGETS: Array[int] = [60, 150, 300, 520, 850]
-const BASE_ROUND_TIME := 20.0
+const TOTAL_SECTORS := 3
+const START_LIVES := 3
+const DRAFT_SIZE := 3
 
 var run_seed: int
-var round_index := 0
-var modifier_ids: Array[StringName] = []
-var modifiers: Array[ModifierDef] = []
-var total_score := 0
-var stats := {"foods": 0, "max_combo": 0, "kills": 0, "rounds_cleared": 0}
+var sector := 0
+var upgrade_ids: Array[StringName] = []
+var upgrades: Array[UpgradeDef] = []
+var score := 0
+var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "max_chain": 0, "sectors_cleared": 0}
 
-var _offer_rng: SeededRng
+var _draft_rng: SeededRng
 
 
 func _init(p_seed: int) -> void:
 	run_seed = p_seed
-	_offer_rng = SeededRng.new(SeededRng.derive(p_seed, "offers"))
+	_draft_rng = SeededRng.new(SeededRng.derive(p_seed, "draft"))
 
 
-func is_final_round() -> bool:
-	return round_index >= TOTAL_ROUNDS - 1
-
-
-func target_for(index: int) -> int:
-	if index < TARGETS.size():
-		return TARGETS[index]
-	return TARGETS.back() + (index - TARGETS.size() + 1) * 500
-
-
-func time_limit_for(index: int, rules: RuleSet) -> float:
-	return BASE_ROUND_TIME + 2.0 * index + rules.f("bonus_time")
-
-
-func ticks_per_second_for(index: int) -> float:
-	return 7.0 + 0.6 * index
-
-
-func enemy_count_for(index: int) -> int:
-	return index
+func is_final_sector() -> bool:
+	return sector >= TOTAL_SECTORS - 1
 
 
 func rules() -> RuleSet:
-	return RuleSet.from_modifiers(modifiers)
+	return RuleSet.from_upgrades(upgrades)
 
 
-func build_round() -> RoundSim:
-	var layout := ArenaGenerator.generate(run_seed, round_index, enemy_count_for(round_index))
-	var sim_seed := SeededRng.derive(run_seed, "sim:%d" % round_index)
-	return RoundSim.new(layout, rules(), sim_seed, round_index, ticks_per_second_for(round_index))
+func start_lives() -> int:
+	return START_LIVES + rules().i("extra_lives")
 
 
-## A round clears the moment the score reaches the target; it fails on death
-## or when the clock runs out first.
-static func round_outcome(sim: RoundSim, time_left: float, target: int) -> Outcome:
-	if not sim.alive:
-		return Outcome.FAILED
-	if sim.score >= target:
-		return Outcome.CLEARED
-	if time_left <= 0.0:
-		return Outcome.FAILED
-	return Outcome.CONTINUE
+func sector_rng() -> SeededRng:
+	return SeededRng.new(SeededRng.derive(run_seed, "sector:%d" % sector))
 
 
-func roll_offer(registry: ModifierRegistry, count: int = 3) -> Array[ModifierDef]:
-	return registry.roll_offer(_offer_rng, modifier_ids, count)
+## The first draft always offers one weapon-transforming card so every run
+## gets to see the slot rewiring (Balatro shops always show a Joker).
+func roll_draft(registry: UpgradeRegistry) -> Array[UpgradeDef]:
+	var tag := "weapon" if sector == 0 else ""
+	return registry.roll_offer(_draft_rng, upgrade_ids, DRAFT_SIZE, tag)
 
 
-func add_modifier(def: ModifierDef) -> void:
-	modifier_ids.append(def.id)
-	modifiers.append(def)
+func add_upgrade(def: UpgradeDef) -> void:
+	upgrade_ids.append(def.id)
+	upgrades.append(def)
 
 
-## Folds a finished round's numbers into run stats.
-func record_round(sim: RoundSim, cleared: bool) -> void:
-	total_score += sim.score
-	stats.foods += sim.foods_eaten
-	stats.kills += sim.kills
-	stats.max_combo = maxi(stats.max_combo, sim.max_combo)
+func record_sector(world_stats: Dictionary, world_score: int, max_chain: int, cleared: bool) -> void:
+	score = world_score
+	for k in ["kills", "grazes", "deaths", "capsules"]:
+		stats[k] = int(world_stats.get(k, 0))
+	stats.max_chain = maxi(stats.max_chain, max_chain)
 	if cleared:
-		stats.rounds_cleared += 1
+		stats.sectors_cleared += 1
 
 
 func advance() -> void:
-	round_index += 1
+	sector += 1

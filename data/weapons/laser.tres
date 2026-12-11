@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_imijj"]
+
+[resource]
+script = ExtResource("1_imijj")
+id = &"laser"
+display_name = "Laser"
+kind = 1
+damage = 15.0
+width = 16.0
+beam_vfx = &"laser_beam"
+impact_vfx = &"beam_impact"

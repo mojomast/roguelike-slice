@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_5737v"]
+[ext_resource type="Material" path="res://assets/vfx/materials/beam_laser.tres" id="2_us2t1"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_88ws1"]
+
+[sub_resource type="Resource" id="Resource_iyu8p"]
+script = ExtResource("1_5737v")
+block = &"beam_core"
+params = {
+"width": 16.0
+}
+material = ExtResource("2_us2t1")
+
+[sub_resource type="Resource" id="Resource_7a0tn"]
+script = ExtResource("1_5737v")
+block = &"glow_sprite"
+params = {
+"color": Color(0.7, 2, 2.6, 1),
+"duration": 0.12,
+"fade": "none",
+"loop": true,
+"scale_from": 0.85,
+"scale_to": 1.1,
+"size": 40.0
+}
+
+[sub_resource type="Resource" id="Resource_71eij"]
+script = ExtResource("1_5737v")
+block = &"sound"
+params = {
+"hook": "laser"
+}
+
+[resource]
+script = ExtResource("3_88ws1")
+id = &"laser_beam"
+blocks = Array[ExtResource("1_5737v")]([SubResource("Resource_iyu8p"), SubResource("Resource_7a0tn"), SubResource("Resource_71eij")])
+lifetime = 0.3
+pool_size = 6
+max_alive = 8
+tags = PackedStringArray("attached")

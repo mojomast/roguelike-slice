@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BulletDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_esa1a"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_a33wq"]
+
+[resource]
+script = ExtResource("2_a33wq")
+id = &"player_shot"
+radius = 6.0
+visual_size = Vector2(30, 9)
+sprite_key = "bullet_player"
+color = Color(0.55, 1, 1, 1)
+material = ExtResource("1_esa1a")
+lifetime = 2.0
+grazeable = false

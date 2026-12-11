@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_ee3vx"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_mvoq7"]
+
+[sub_resource type="Resource" id="Resource_ghl3d"]
+script = ExtResource("1_ee3vx")
+block = &"ring"
+params = {
+"color": Color(2.6, 0.8, 0.6, 1),
+"duration": 0.25,
+"radius_from": 6.0,
+"radius_to": 46.0,
+"width": 4.0
+}
+
+[sub_resource type="Resource" id="Resource_ui6in"]
+script = ExtResource("1_ee3vx")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 8,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.4, 0.6, 0.5, 1), Color(1, 0.3, 0.2, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.3,
+"size_px": 9.0,
+"speed": [80.0, 220.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[resource]
+script = ExtResource("2_mvoq7")
+id = &"capsule_collect"
+blocks = Array[ExtResource("1_ee3vx")]([SubResource("Resource_ghl3d"), SubResource("Resource_ui6in")])
+lifetime = 0.5
+pool_size = 6
+max_alive = 12
+tags = PackedStringArray()

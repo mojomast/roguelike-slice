@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_wm0fj"]
+
+[resource]
+script = ExtResource("1_wm0fj")
+id = &"orbit_formation"
+display_name = "Orbit Formation"
+description = "Options circle your ship instead of trailing it."
+rarity = 1
+color = Color(1, 0.6, 0.25, 1)
+glyph = "OR"
+tags = PackedStringArray()
+effects = {
+"option_mode": "orbit"
+}

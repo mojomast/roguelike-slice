@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_o417p"]
+
+[resource]
+script = ExtResource("1_o417p")
+id = &"chain_reaction"
+display_name = "Chain Reaction"
+description = "Kills erase nearby enemy bullets."
+rarity = 1
+color = Color(1, 0.8, 0.3, 1)
+glyph = "CH"
+tags = PackedStringArray()
+effects = {
+"cancel_on_kill_radius": 90.0
+}

@@ -1,0 +1,19 @@
+class_name StageDef
+extends Resource
+## A stage: a timeline of waves, then a boss. data/stages/<id>.tres.
+## Sectors replay the same stage remixed by the StageDirector (seeded
+## timing jitter, mirroring and rank-based extra members).
+
+@export var id: StringName
+@export var display_name: String
+@export var waves: Array[WaveDef] = []
+## Seconds of waves before the boss warning.
+@export var duration: float = 45.0
+@export var boss: BossDef
+@export var boss_warning_time: float = 2.5
+@export var scroll_speed: float = 90.0
+## Parallax speeds (px/s) for bg_layer_0..3. Layer 3 draws in front.
+@export var layer_speeds: PackedFloat32Array = PackedFloat32Array([8.0, 24.0, 60.0, 150.0])
+@export var layer_tints: PackedColorArray = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+## Ambient darkness for 2D lights (CanvasModulate).
+@export var ambient: Color = Color(0.82, 0.84, 0.95)

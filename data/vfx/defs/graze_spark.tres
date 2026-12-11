@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_xab5f"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_k5fp0"]
+
+[sub_resource type="Resource" id="Resource_uwvse"]
+script = ExtResource("1_xab5f")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 3,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(0.7, 2, 2.6, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.18,
+"size_px": 8.0,
+"speed": [60.0, 160.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[resource]
+script = ExtResource("2_k5fp0")
+id = &"graze_spark"
+blocks = Array[ExtResource("1_xab5f")]([SubResource("Resource_uwvse")])
+lifetime = 0.3
+pool_size = 12
+tags = PackedStringArray()

@@ -1,0 +1,102 @@
+class_name ParallaxBackdrop
+extends Node2D
+## Parallax2D layers for the active level (LevelDef.backgrounds, back to
+## front), or the stage's default four (bg_layer_0..3) when the level lists
+## none. Art comes from the level's art set; if no layer has art yet, the
+## generated placeholder layers stand in. Depth comes from per-layer
+## autoscroll speeds. Re-skins live on skin_changed / level_changed.
+
+const FRONT_Z := 35
+## Extra pixels above and below so camera shake never reveals the clear colour.
+const OVERSCAN := 48.0
+
+var stage: StageDef
+var layers: Array[Parallax2D] = []
+var _sprites: Array[Sprite2D] = []
+
+
+func setup(p_stage: StageDef) -> void:
+	stage = p_stage
+	_apply()
+
+
+func _ready() -> void:
+	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _apply())
+	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: _apply())
+
+
+## The layer list in effect (level first, then the stage defaults).
+func layer_defs() -> Array[BackgroundLayerDef]:
+	var level := LevelLibrary.current()
+	if level != null and not level.backgrounds.is_empty():
+		return level.backgrounds
+	var out: Array[BackgroundLayerDef] = []
+	if stage == null:
+		return out
+	for i in 4:
+		var d := BackgroundLayerDef.new()
+		d.key = "bg_layer_%d" % i
+		d.placeholder = d.key
+		d.speed = stage.layer_speeds[i] if i < stage.layer_speeds.size() else 0.0
+		d.tint = stage.layer_tints[i] if i < stage.layer_tints.size() else Color.WHITE
+		d.front = i == 3
+		out.append(d)
+	return out
+
+
+func _ensure_layers(count: int) -> void:
+	while layers.size() < count:
+		var px := Parallax2D.new()
+		px.name = "Layer%d" % layers.size()
+		px.repeat_times = 3
+		px.ignore_camera_scroll = false
+		px.scroll_scale = Vector2.ONE
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		px.add_child(sprite)
+		add_child(px)
+		layers.append(px)
+		_sprites.append(sprite)
+
+
+func _apply() -> void:
+	if stage == null:
+		return
+	var defs := layer_defs()
+	_ensure_layers(defs.size())
+	var textures: Array[Texture2D] = []
+	var any_art := false
+	for d in defs:
+		var entry := SkinLibrary.lookup(d.key)
+		var tex: Texture2D = entry.texture if not entry.is_empty() else null
+		any_art = any_art or tex != null
+		textures.append(tex)
+	var k := (720.0 + OVERSCAN * 2.0) / 720.0
+	var back := 0
+	for i in layers.size():
+		var px := layers[i]
+		var sprite := _sprites[i]
+		var d: BackgroundLayerDef = defs[i] if i < defs.size() else null
+		var tex: Texture2D = textures[i] if d != null else null
+		if d != null and tex == null and not any_art and d.placeholder != "":
+			tex = PlaceholderBackdrops.texture(d.placeholder, 3)
+		px.visible = tex != null
+		if tex == null:
+			continue
+		sprite.texture = tex
+		sprite.scale = Vector2(1280.0 / tex.get_width(), 720.0 / tex.get_height()) * k
+		sprite.position = Vector2(0, -OVERSCAN)
+		sprite.modulate = d.tint
+		px.repeat_size = Vector2(1280.0 * k, 0)
+		px.autoscroll = Vector2(-d.speed, 0)
+		px.z_index = FRONT_Z if d.front else -100 + back
+		back += 0 if d.front else 1
+
+
+func visible_layer_count() -> int:
+	var n := 0
+	for px in layers:
+		if px.visible:
+			n += 1
+	return n

@@ -1,0 +1,145 @@
+class_name PlayerController
+extends Node
+## The ship's behaviour component: reads an intent source (human or
+## autopilot), moves without inertia, buys power-ups, drives the options,
+## weapons and shield, and handles the death/respawn cycle. Collision
+## outcomes arrive from GameWorld through hit()/die().
+
+signal respawned
+
+const BASE_SPEED := 230.0
+const SPEED_PER_LEVEL := 55.0
+const HITBOX_RADIUS := 3.5
+const GRAZE_RADIUS := 26.0
+const RESPAWN_DELAY := 1.1
+const RESPAWN_INVULN := 2.5
+const SPAWN_POINT := Vector2(170, 360)
+const MARGIN := Vector2(24, 20)
+
+## Anything with read(world, can_activate) -> PlayerIntent.
+var intent_source: Variant
+var alive := true
+var can_respawn := true
+var shield_hp := 0
+var last_intent := PlayerIntent.new()
+var _respawn_timer := 0.0
+var _blink := 0.0
+
+@onready var body: Entity = get_parent()
+@onready var receiver: PowerUpReceiver = body.get_component(PowerUpReceiver)
+@onready var weapons: WeaponSystem = body.get_component(WeaponSystem)
+@onready var options: OptionTrail = body.get_component(OptionTrail)
+@onready var hitbox: Hitbox = body.get_component(Hitbox)
+@onready var health: Health = body.get_component(Health)
+@onready var sprite: SkinnedSprite = body.get_component(SkinnedSprite)
+@onready var shield: ShieldView = body.get_component(ShieldView)
+
+
+func _ready() -> void:
+	options.reset(body.position)
+	var light := PointLight2D.new()
+	light.texture = VfxTextures.get_texture("soft")
+	light.texture_scale = 3.0
+	light.color = Palette.PLAYER_ACCENT
+	light.energy = 0.9
+	light.position = Vector2(-26, 0)
+	sprite.add_child(light)
+
+
+func speed() -> float:
+	return BASE_SPEED + SPEED_PER_LEVEL * receiver.bar.level(&"speed")
+
+
+func apply_rules(rules: RuleSet) -> void:
+	receiver.set_rules(rules)
+	options.mode = rules.s("option_mode")
+	hitbox.set_radius(HITBOX_RADIUS * rules.f("hitbox_mult"))
+	options.set_count(receiver.bar.level(&"option"))
+
+
+func tick(dt: float, world: WorldContext) -> void:
+	if not alive:
+		_respawn_timer -= dt
+		if _respawn_timer <= 0.0 and can_respawn:
+			_respawn(world)
+		return
+	var bar := receiver.bar
+	var intent: PlayerIntent = intent_source.read(world, bar.highlighted() != &"" and not bar.is_maxed(bar.highlighted())) \
+		if intent_source else PlayerIntent.new()
+	last_intent = intent
+	var before := body.position
+	var move := intent.move.limit_length(1.0)
+	var p := body.position + move * speed() * dt
+	p.x = clampf(p.x, world.bounds.position.x + MARGIN.x, world.bounds.end.x - MARGIN.x * 4.0)
+	p.y = clampf(p.y, world.bounds.position.y + MARGIN.y, world.bounds.end.y - MARGIN.y)
+	body.position = p
+	world.player_pos = p
+	options.record(p, p.distance_squared_to(before) > 0.01)
+	if intent.power:
+		_activate(world)
+	options.update(dt, world, p)
+	var origins: Array[Vector2] = [p + Vector2(26, 0)]
+	origins.append_array(options.positions())
+	weapons.update(dt, world, intent.fire, origins, bar)
+	_update_blink(dt)
+
+
+func _activate(world: WorldContext) -> void:
+	var slot := receiver.activate(body.position)
+	match slot:
+		&"option":
+			options.set_count(receiver.bar.level(&"option"))
+		&"shield":
+			shield_hp = world.rules.i("shield_hits")
+			shield.visible = true
+
+
+## Returns true if the hit was absorbed by the shield.
+func hit(at: Vector2) -> bool:
+	if shield_hp > 0:
+		shield_hp -= 1
+		shield.ripple(at)
+		if shield_hp <= 0:
+			shield.visible = false
+			receiver.bar.levels[&"shield"] = 0
+			receiver.announce()
+		return true
+	return false
+
+
+func is_vulnerable() -> bool:
+	return alive and not health.is_invulnerable()
+
+
+func die() -> void:
+	alive = false
+	_respawn_timer = RESPAWN_DELAY
+	weapons.stop_beams()
+	shield_hp = 0
+	shield.visible = false
+	receiver.bar.lose_power()
+	options.set_count(receiver.bar.level(&"option"))
+	receiver.announce()
+	body.visible = false
+	hitbox.detach()
+
+
+func _respawn(world: WorldContext) -> void:
+	alive = true
+	body.position = SPAWN_POINT
+	world.player_pos = SPAWN_POINT
+	options.reset(SPAWN_POINT)
+	health.invulnerable_time = RESPAWN_INVULN
+	body.visible = true
+	if world.combat:
+		hitbox.attach(world.combat)
+	respawned.emit()
+	EventBus.player_respawned.emit(SPAWN_POINT)
+
+
+func _update_blink(dt: float) -> void:
+	if health.is_invulnerable():
+		_blink += dt
+		sprite.modulate.a = 0.35 if int(_blink * 16.0) % 2 == 0 else 1.0
+	else:
+		sprite.modulate.a = 1.0

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the GUT suite headless on Linux/macOS. Exit code 0 = all tests passed.
 #   tools/run_tests.sh                       # whole suite
-#   tools/run_tests.sh -gselect=test_round_sim.gd
+#   tools/run_tests.sh -gselect=test_run_sim.gd
 # Godot lookup order: $GODOT, .godot-bin/, godot, godot4 (then downloads the
 # pinned Linux build into .godot-bin/).
 set -euo pipefail

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_14kq5"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_vtfmp"]
+
+[sub_resource type="Resource" id="Resource_vynmx"]
+script = ExtResource("1_14kq5")
+block = &"glow_sprite"
+params = {
+"color": Color(0.7, 2, 2.6, 1),
+"duration": 0.06,
+"scale_from": 1.0,
+"scale_to": 0.4,
+"size": 30.0
+}
+
+[sub_resource type="Resource" id="Resource_g0mka"]
+script = ExtResource("1_14kq5")
+block = &"sound"
+params = {
+"hook": "shot",
+"pitch_jitter": 0.06
+}
+
+[resource]
+script = ExtResource("2_vtfmp")
+id = &"muzzle_shot"
+blocks = Array[ExtResource("1_14kq5")]([SubResource("Resource_vynmx"), SubResource("Resource_g0mka")])
+lifetime = 0.1
+pool_size = 16
+max_alive = 32
+tags = PackedStringArray()

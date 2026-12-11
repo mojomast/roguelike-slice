@@ -1,26 +1,54 @@
-# AGENTS.md: working on Ouroboros
+# AGENTS.md: working on Capsule Drive
 
-Guidance for every AI worker (and human) touching this repo. Read
-ARCHITECTURE.md for the design, and BACKLOG.md for the ticket you own.
+Guidance for every AI worker (and human) touching this repo. Before you start:
+
+- Read ARCHITECTURE.md for the design.
+- Read docs/VFX_RESEARCH.md for anything visual.
+- Read docs/ASSET_CONTRACT.md for anything art-related.
+- Read BACKLOG.md for the ticket you own.
 
 ## Quick start
 
 | Task | Windows | Linux / macOS |
 |---|---|---|
 | Play | double-click `play.bat` | `godot --path .` |
-| Film (1080p, no debug text) | `film.bat` (add `-Autoplay -Seed 5` for bot B-roll) | `godot --path . --resolution 1920x1080 -- --film` |
+| Film (1080p, no debug text) | `film.bat` (add `-Autoplay -Seed 7` for bot B-roll) | `godot --path . --resolution 1920x1080 -- --film` |
+| Record a locked-60fps video | `film.bat -Autoplay -Seed 7 -Movie captures\run.avi` | `godot --path . --resolution 1920x1080 --write-movie captures/run.avi --fixed-fps 60 -- --autoplay --seed=7 --film` |
+| Film a specific level | `film.bat -Autoplay -Level level_1` | `godot --path . -- --autoplay --level=level_1` |
+| Audition an art style | `film.bat -Autoplay -Skin <style>` | `godot --path . -- --skin=<style>` |
+| Fallback renderer check | `film.bat -Compat` | `godot --path . --rendering-method gl_compatibility` |
 | Open editor | `edit.bat` | `godot --path . --editor` |
 | Run all tests | `tools\run_tests.bat` | `tools/run_tests.sh` |
-| Run one test file | `tools\run_tests.bat -gselect=test_round_sim.gd` | `tools/run_tests.sh -gselect=test_round_sim.gd` |
+| Run one test file | `tools\run_tests.bat -gselect=test_run_sim.gd` | `tools/run_tests.sh -gselect=test_run_sim.gd` |
 
-- Engine: **Godot 4.8-stable**, pinned in `tools/godot_version.txt`. The scripts find
-  Godot via `$GODOT`, then `.godot-bin/`, then `godot` on PATH, otherwise they
-  download the portable build into `.godot-bin/` (gitignored).
-- Game command-line flags go after `--`: `--seed=N`, `--autoplay` (bot plays,
-  auto-picks, auto-restarts), `--film` (hide debug text).
-- In-game keys: arrows/WASD steer, 1/2/3 pick a card, Esc pause, R retry the seed,
-  Enter new run, F11 fullscreen, F2 film mode.
-- After pulling new assets, or if class names are "not found", run an import pass:
+- **Engine.** Godot 4.8-stable, pinned in `tools/godot_version.txt`. The scripts
+  look for Godot in this order: `$GODOT`, then `.godot-bin/`, then `godot` on PATH.
+  Failing all of those, they download the portable build into `.godot-bin/`
+  (gitignored).
+- **Game flags** go after `--`:
+  - `--seed=N`
+  - `--autoplay` (the bot flies, buys power-ups, drafts and restarts)
+  - `--film` (hide debug text)
+  - `--skin=<style>` (a folder in `assets/skins/` or `assets/auditions/`)
+  - `--level=<id>` (start at a level from `data/levels/`, for example `level_1`)
+- **Keys.**
+
+  | Action | Keys |
+  |---|---|
+  | Move | arrows or WASD |
+  | Fire (auto-fire is on) | Z, J or Space |
+  | Buy the highlighted power-up | X, K or Shift |
+  | Pick a draft card | 1, 2 or 3 |
+  | Pause | Esc or P |
+  | Retry the seed | R |
+  | New run | Enter |
+  | Next / previous art style | F3 / F4 |
+  | CRT pass | F6 |
+  | Film mode | F2 |
+  | Fullscreen | F11 |
+
+  A gamepad works too: A fires, B or RB buys the power-up.
+- **Import pass.** After pulling new assets, or if class names are "not found", run
   `godot --headless --path . --import`.
 
 ## Worker rules
@@ -51,13 +79,15 @@ Also:
 - **One concern per change.** One ticket per branch/PR. Don't fold in drive-by
   refactors of another system.
 - **Never edit tests you did not write.** If an existing test blocks you, stop and
-  write a progress note. A ticket may delete a test only when its contract names it
-  (for example GPU-1 deletes `test_gpu_fx_stub.gd`).
+  write a progress note. A ticket may change a test only when its contract names it.
 - **No new addons without a reason** written in the PR description and ARCHITECTURE.md.
   GUT is the only addon.
 - **No secrets, hosts, IPs, tokens or private URLs in the repo.** Public download URLs
-  (Godot releases, Google Fonts) are fine. Credentials go in CI secrets or the
-  environment, never in files.
+  (Godot releases) are fine. Credentials go in CI secrets or the environment, never
+  in files.
+- **Never touch `assets/auditions/` or `assets/level<N>/`.** Art workers render
+  there on their own branches. Code reads art only through `SkinLibrary` and the
+  art sets in `data/art/`, and never hard-codes a PNG path.
 - Stay inside the files your ticket owns. If you need a change elsewhere, write a
   progress note proposing a new ticket.
 
@@ -79,63 +109,111 @@ touches two or more systems.
 
 ## Folder ownership
 
-One system per folder. A ticket names the exact files it owns.
+One system per folder, each with its own tests in `tests/<folder>/`. A ticket names
+the exact files it owns.
 
 | Folder | System | Scene |
 |---|---|---|
-| `src/core/` | Core loop, run state, seeded RNG, EventBus, autopilot | `main.tscn` |
-| `src/mapgen/` | Arena generation (pure) | none |
-| `src/enemies/` | Enemy data and AI (pure) | none |
-| `src/modifiers/`, `data/modifiers/` | Rule keys, modifier resources, registry | none |
-| `src/board/` | Board rendering | `board_view.tscn` |
-| `src/ui/` | HUD, picker, title, end screen, theme | one `.tscn` each |
-| `src/effects/` | Juice: shake, particles, popups, flash | `effects.tscn` |
-| `src/audio/` | Sound hooks and synthesis | `audio.tscn` |
-| `src/gpu_fx/` | Cloud-GPU feature boundary | `gpu_fx.tscn` |
-| `tests/` | Tests. Each test file is owned by the ticket that created it. | none |
+| `src/core/` | EventBus, GameWorld (fixed-step orchestrator), RunController, RunState, SeededRng, ScoreKeeper, CliArgs, InputSetup | `main.tscn` |
+| `src/combat/` | CombatSpace (PhysicsServer2D hit queries) | none |
+| `src/components/` | Entity, Health, Hitbox, Mover, Emitter, DropTable, PowerUpReceiver, WorldContext | none |
+| `src/bullets/` | BulletField (MultiMesh per type), BulletDef, PatternDef, PatternRunner | none |
+| `src/weapons/` | WeaponDef, WeaponSystem, MissileSwarm, PowerBar | none |
+| `src/player/` | PlayerController, OptionTrail, ShieldView, HumanIntent, Autopilot | `player.tscn` |
+| `src/enemies/` | EnemyDef, EnemyFactory | none |
+| `src/boss/` | BossDef, BossPhaseDef, BossFactory, BossBrain | none |
+| `src/stage/` | StageDef, WaveDef, StageDirector, ParallaxBackdrop | none |
+| `src/pickups/` | PickupField (capsules) | none |
+| `src/upgrades/` | UpgradeDef, RuleSet, UpgradeRegistry | none |
+| `src/ui/` | HUD, draft picker, title, end screen, theme | one `.tscn` each |
+| `src/vfx/` | VFX autoload, pools, blocks, defs, profiles, glow, post stack, camera, hit-stop, event binder | none (built in code) |
+| `src/audio/` | AudioDirector, SfxSynth | `audio.tscn` |
+| `src/levels/` | LevelDef, LevelPalette, BackgroundLayerDef, LevelLibrary | none |
+| `src/skins/` | Art sets (SkinDef, ArtKeyMap), SkinLibrary, SkinManager, SkinnedSprite, placeholders | none |
+| `src/gpu_fx/` | Neon Storm field (cloud-GPU feature boundary), FrameStats | none |
+| `data/<kind>/` | Content `.tres` (levels, art sets, palettes, tints...), owned per file by the ticket that adds it | none |
+| `assets/vfx/` | Shaders (`shaders/lib/` include set), materials, textures | none |
+| `assets/skins/` | Adopted art styles (per docs/ASSET_CONTRACT.md) | none |
+| `assets/level<N>/` | **Art workers only.** Level art sets, read through `data/art/*.tres` | none |
+| `assets/auditions/` | **Art workers only. Do not touch.** | none |
+| `tests/<system>/` | Tests. Each test file is owned by the ticket that created it. | none |
 
-`src/core/event_bus.gd` and `src/core/main.tscn` are shared contracts. Changing
-them (a new signal, a new top-level node) needs a ticket that names them, plus
-an ARCHITECTURE.md update.
+These are shared contracts:
+
+- `src/core/event_bus.gd`
+- `src/core/main.tscn`
+- `src/core/game_world.gd`
+- `src/components/world_context.gd`
+- `src/upgrades/rule_set.gd` (`DEFAULTS`)
+- `src/levels/level_def.gd` and `src/skins/skin_def.gd` (the level and art-set formats)
+
+Changing one of them (a new signal, node or rule key) needs a ticket that names it,
+plus an ARCHITECTURE.md update. New VFX blocks need no shared edit: `VfxBlocks`
+discovers `src/vfx/blocks/<name>_block.gd` by filename.
+
+There are two autoloads, `EventBus` (signals only) and `VFX` (`src/vfx/vfx_bus.gd`).
+Don't add a third without an architecture ticket.
 
 ## Code conventions
 
-- GDScript with static types everywhere (`var x: int`, `-> void`). Use `class_name`
-  for anything another file uses.
-- Pure logic (`RoundSim`, `RunState`, `ArenaGenerator`, `EnemyAI`, `RuleSet`) extends
-  `RefCounted`. It has no nodes, no `get_tree()` and no global RNG, and is fully
-  testable headless.
-- **All gameplay randomness** comes from `SeededRng` derived from the run seed with a
-  unique salt. Never use `randi()` or `randf()` in game logic.
-- The sim reports what happened as event dictionaries. `RunController` relays them
-  to typed `EventBus` signals. Views read the sim but never mutate it.
-- Signals: past tense for facts (`food_eaten`), `_requested`/`_chosen` for UI
-  intents. Document direction in `event_bus.gd`.
+- **Static types.** Use GDScript with static types everywhere (`var x: int`,
+  `-> void`), and `class_name` for anything another file uses. Warnings are errors.
+  A value inferred from a Variant (`var a := dict["k"]`) fails to load, so type it
+  explicitly.
+- **Composition over inheritance.** An enemy is an `Entity` plus components built
+  from an `EnemyDef`. New behaviour is a new component or a new data field, not a
+  subclass.
+- **Data first.** Numbers, patterns, waves, effects and upgrades live in `.tres`
+  under `data/`. Code names things by id (`VFX.play(&"explode_medium", pos)`) and
+  never hard-codes asset paths.
+- **Systems talk through EventBus signals only.** Components see the world only
+  through the `WorldContext` passed to `tick(dt, world)`. Signals use past tense for
+  facts (`enemy_destroyed`) and `_requested`/`_chosen` for intents. Document the
+  direction in `event_bus.gd`.
+- **Determinism.** Gameplay advances only in `GameWorld.step(dt)` at a fixed 1/60 s.
+  All gameplay randomness comes from `SeededRng` with a unique salt; never call
+  `randi()` or `randf()` in game logic. Cosmetic code (VFX, camera, Neon Storm) may
+  use its own RNG but must never feed back into gameplay.
+- **No per-frame allocation in hot paths.** Bullets, VFX and particles are pooled.
+  Don't `instantiate()` or `queue_free()` per shot.
 - Comments explain constraints and intent, not what the next line does.
 - Indent with tabs (Godot default), keep files under ~300 lines, and use
-  `snake_case` files and `PascalCase` classes.
-- Colours come from `Palette`, and cell/world conversion from `GridMetrics`.
+  `snake_case` files and `PascalCase` classes. Colours come from `Palette`.
 
-### Adding a modifier (no code needed)
+### Adding content (usually no code)
 
-1. Create `data/modifiers/<id>.tres` with `script = modifier_def.gd`, a unique
-   `id`, a name, a description, a rarity, a colour and a glyph, plus `effects`
-   using keys from `RuleSet.DEFAULTS`.
-2. Run the tests. `test_modifiers.gd` validates every shipped modifier.
-3. A new rule key means a ticket that owns `rule_set.gd` and `round_sim.gd`.
+ARCHITECTURE.md §9 "Extending the game" has the full recipes for a weapon, an enemy,
+a stage, an upgrade, an effect and a skin. The upgrade recipe is the short one:
+
+1. Create `data/upgrades/<id>.tres` (`script = upgrade_def.gd`) with a unique `id`,
+   a name, a description, a rarity, a colour, a glyph and tags (`weapon` or
+   `power`), plus `effects` using keys from `RuleSet.DEFAULTS`.
+2. Run the tests. `tests/upgrades/test_upgrade_registry.gd` validates every shipped
+   upgrade.
+3. A new rule key means a ticket that owns `rule_set.gd` and the system that reads
+   the key.
 
 ### Tests
 
-- GUT tests go in `tests/unit/test_<topic>.gd` and extend `GutTest`. Name tests after
-  the behaviour (`test_wraparound_rule_wraps_instead_of_dying`).
-- Use `tests/helpers/sim_factory.gd` for hand-made arenas.
-  Don't depend on generator output for rule tests.
-- Tests must pass headless and must not need a GPU, audio device or network.
+- **Where they go.** GUT tests go in `tests/<system>/test_<topic>.gd` and extend
+  `GutTest`. Name tests after the behaviour
+  (`test_rail_pierces_every_enemy_on_the_line`).
+- **Whole-run checks.** Use `tests/helpers/run_sim.gd` to drive whole sectors with
+  the Autopilot at fixed step. Use `tests/vfx/vfx_test_util.gd` for VFX fixtures.
+- **Contract tests.** These guard content, so a bad `.tres` fails CI before it
+  fails on camera:
+  - every VfxDef validates, and every VFX id named in data or code exists;
+  - every sound hook exists;
+  - every sprite key is in the asset contract.
+- **Environment.** Tests must pass headless and must not need a GPU, audio device or
+  network.
 
 ## Git
 
-- Branch per ticket: `<agent-prefix>/<ticket-id>-<slug>`. PRs go against `main`.
-- Commit messages are imperative ("Add Dasher enemy AI"). Keep commits small and
-  logical.
-- Don't commit `.godot/`, `.godot-bin/`, `captures/` or `test_results/`. Do commit
-  `.uid` files and `*.import` files.
+- **Branches and PRs.** Use one branch per ticket, named
+  `<agent-prefix>/<ticket-id>-<slug>`. PRs go against `main`.
+- **Commits.** Write imperative messages ("Add carrier enemy spawner component").
+  Keep commits small and logical.
+- **What to commit.**
+  - Don't commit `.godot/`, `.godot-bin/`, `captures/` or `test_results/`.
+  - Do commit `.uid` and `*.import` files.

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/vfx/shaders/beam_core.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.25, 0.8, 1, 1)
+shader_parameter/intensity = 2.4
+shader_parameter/core_width = 0.22
+shader_parameter/glow_width = 0.65
+shader_parameter/noise_speed = 9.0
+shader_parameter/noise_amount = 0.35
+shader_parameter/wave_amp = 0.03
+shader_parameter/wave_freq = 0.004
+shader_parameter/wave_speed = 14.0

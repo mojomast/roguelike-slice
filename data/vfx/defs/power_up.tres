@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_4jx5s"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="2_0b568"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_7pdh4"]
+
+[sub_resource type="Resource" id="Resource_nlyp3"]
+script = ExtResource("1_4jx5s")
+block = &"ring"
+params = {
+"color": Color(0.7, 2, 2.6, 1),
+"duration": 0.35,
+"radius_from": 10.0,
+"radius_to": 110.0,
+"width": 6.0
+}
+
+[sub_resource type="Resource" id="Resource_cnjiw"]
+script = ExtResource("1_4jx5s")
+block = &"glow_sprite"
+params = {
+"color": Color(0.7, 2, 2.6, 1),
+"duration": 0.3,
+"scale_from": 0.3,
+"scale_to": 1.2,
+"size": 120.0
+}
+material = ExtResource("2_0b568")
+
+[sub_resource type="Resource" id="Resource_nyp0a"]
+script = ExtResource("1_4jx5s")
+block = &"light_pop"
+params = {
+"color": Color(0.5, 0.9, 1, 1),
+"duration": 0.3,
+"energy": 2.0,
+"radius": 220.0
+}
+
+[sub_resource type="Resource" id="Resource_qmj08"]
+script = ExtResource("1_4jx5s")
+block = &"post_pulse"
+params = {
+"chroma": 0.004,
+"duration": 0.2,
+"flash": 0.12
+}
+
+[resource]
+script = ExtResource("3_7pdh4")
+id = &"power_up"
+blocks = Array[ExtResource("1_4jx5s")]([SubResource("Resource_nlyp3"), SubResource("Resource_cnjiw"), SubResource("Resource_nyp0a"), SubResource("Resource_qmj08")])
+lifetime = 0.6
+pool_size = 4
+max_alive = 6
+tags = PackedStringArray()

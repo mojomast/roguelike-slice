@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/vfx/shaders/orb.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/core_radius = 0.14
+shader_parameter/halo_radius = 0.45
+shader_parameter/spikes = 0.9
+shader_parameter/spike_count = 6.0

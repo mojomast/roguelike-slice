@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_ocbqh"]
+
+[resource]
+script = ExtResource("1_ocbqh")
+id = &"swarm_pods"
+display_name = "Swarm Pods"
+description = "Fire two extra missiles per volley."
+rarity = 1
+color = Color(1, 0.65, 0.3, 1)
+glyph = "SP"
+stackable = true
+tags = PackedStringArray()
+effects = {
+"missile_count": 2
+}

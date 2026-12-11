@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_violet.tres" id="1_t28yh"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_vswgx"]
+
+[resource]
+script = ExtResource("2_vswgx")
+id = &"boss_scatter"
+bullet = ExtResource("1_t28yh")
+shape = 3
+count = 7
+spread_deg = 80.0
+speed = 190.0
+speed_step = 12.0

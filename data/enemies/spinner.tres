@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/drop_table.gd" id="1_dq674"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_4c53f"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_fy8ri"]
+[ext_resource type="Resource" path="res://data/patterns/spinner_spiral.tres" id="4_yx4rf"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="5_i1qiv"]
+
+[sub_resource type="Resource" id="Resource_fundo"]
+script = ExtResource("1_dq674")
+chance = 1.0
+weights = PackedFloat32Array(1)
+
+[sub_resource type="Resource" id="Resource_hhs27"]
+script = ExtResource("2_4c53f")
+kind = 3
+velocity = Vector2(-170, 0)
+amplitude = 40.0
+frequency = 0.3
+stop_x = 1010.0
+hold_time = 4.5
+exit_velocity = Vector2(-210, 0)
+
+[resource]
+script = ExtResource("5_i1qiv")
+id = &"spinner"
+display_name = "Spinner"
+sprite_key = "enemy_spinner"
+size = Vector2(60, 60)
+hp = 24.0
+hitbox_radius = 24.0
+points = 800
+move = SubResource("Resource_hhs27")
+patterns = Array[ExtResource("3_fy8ri")]([ExtResource("4_yx4rf")])
+fire_interval = 0.12
+fire_delay = 1.0
+drop = SubResource("Resource_fundo")
+death_vfx = &"explode_medium"

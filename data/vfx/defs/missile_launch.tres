@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_hki4g"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_rsijh"]
+
+[sub_resource type="Resource" id="Resource_sqttd"]
+script = ExtResource("1_hki4g")
+block = &"emitter"
+params = {
+"amount": 4,
+"angular_velocity": [-90.0, 90.0],
+"blend": "mix",
+"colors": [Color(0.32, 0.28, 0.3, 0.55), Color(0.08, 0.08, 0.1, 0)],
+"damping": [20.0, 50.0],
+"lifetime": 0.5,
+"shrink": "grow",
+"size_px": 26.0,
+"speed": [10.0, 50.0],
+"spread": 180.0,
+"texture": "smoke"
+}
+
+[sub_resource type="Resource" id="Resource_3cwx8"]
+script = ExtResource("1_hki4g")
+block = &"glow_sprite"
+params = {
+"color": Color(2.2, 1, 0.35, 1),
+"duration": 0.08,
+"size": 26.0
+}
+
+[sub_resource type="Resource" id="Resource_aikfv"]
+script = ExtResource("1_hki4g")
+block = &"sound"
+params = {
+"hook": "missile",
+"pitch_jitter": 0.08
+}
+
+[resource]
+script = ExtResource("2_rsijh")
+id = &"missile_launch"
+blocks = Array[ExtResource("1_hki4g")]([SubResource("Resource_sqttd"), SubResource("Resource_3cwx8"), SubResource("Resource_aikfv")])
+lifetime = 0.6
+max_alive = 16
+tags = PackedStringArray()

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_8digr"]
+
+[resource]
+script = ExtResource("1_8digr")
+id = &"bulwark"
+display_name = "Bulwark"
+description = "The ? shield absorbs three more hits."
+color = Color(0.5, 0.7, 1, 1)
+glyph = "SH"
+tags = PackedStringArray("power")
+effects = {
+"shield_hits": 3
+}

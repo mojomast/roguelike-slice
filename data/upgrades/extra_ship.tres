@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bars4"]
+
+[resource]
+script = ExtResource("1_bars4")
+id = &"extra_ship"
+display_name = "Extra Ship"
+description = "+1 life."
+color = Color(0.45, 1, 0.7, 1)
+glyph = "1UP"
+stackable = true
+tags = PackedStringArray()
+effects = {
+"extra_lives": 1
+}

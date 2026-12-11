@@ -1,0 +1,38 @@
+class_name WeaponDef
+extends Resource
+## One player weapon. data/weapons/<id>.tres. The `kind` picks the firing
+## behaviour; everything visual is a VFX id so looks change without code.
+
+enum Kind {
+	PROJECTILE, ## bullets from a PatternDef (shot, double)
+	BEAM, ## continuous ray, damage per second, stops at the first hitbox
+	RAIL, ## charged instant line that pierces everything
+	CHAIN, ## lightning that hops between nearby enemies
+	MISSILE, ## homing missiles with smoke trails
+}
+
+@export var id: StringName
+@export var display_name: String
+@export var kind: Kind = Kind.PROJECTILE
+@export var pattern: PatternDef
+## Seconds between shots (projectile/rail/chain/missile).
+@export var cooldown: float = 0.12
+## Per hit for projectile/rail/chain/missile; per second for BEAM.
+@export var damage: float = 1.0
+@export var max_range: float = 1400.0
+@export var width: float = 18.0
+@export var chain_hops: int = 4
+@export var chain_range: float = 220.0
+@export var missile_speed: float = 360.0
+@export var missile_turn: float = 5.0
+@export var missile_lifetime: float = 2.5
+@export var missile_blast_radius: float = 36.0
+## Options copy this weapon (classic Gradius behaviour).
+@export var options_fire: bool = true
+
+@export_group("VFX ids")
+@export var muzzle_vfx: StringName = &""
+@export var beam_vfx: StringName = &""
+@export var impact_vfx: StringName = &""
+@export var trail_vfx: StringName = &""
+@export var sound: String = ""

@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_u7j73"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="2_2atxh"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_5v0kw"]
+
+[sub_resource type="Resource" id="Resource_lyluk"]
+script = ExtResource("1_u7j73")
+block = &"glow_sprite"
+params = {
+"color": Color(2.6, 2.4, 2.1, 1),
+"duration": 0.5,
+"scale_from": 0.2,
+"scale_to": 1.8,
+"size": 300.0
+}
+material = ExtResource("2_2atxh")
+
+[sub_resource type="Resource" id="Resource_p3w0t"]
+script = ExtResource("1_u7j73")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 70,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.6, 1.9, 0.6, 1), Color(2.2, 1, 0.35, 1), Color(1, 0.2, 0.05, 0)],
+"damping": [120.0, 260.0],
+"emission_radius": 40.0,
+"lifetime": 0.9,
+"size_px": 18.0,
+"speed": [200.0, 900.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_v42xg"]
+script = ExtResource("1_u7j73")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 40,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.6, 0.6, 1.5, 1), Color(1, 0.2, 0.5, 0)],
+"damping": [120.0, 260.0],
+"emission_radius": 90.0,
+"lifetime": 0.8,
+"size_px": 16.0,
+"speed": [150.0, 700.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_o12yy"]
+script = ExtResource("1_u7j73")
+block = &"emitter"
+params = {
+"amount": 24,
+"angular_velocity": [-90.0, 90.0],
+"blend": "mix",
+"colors": [Color(0.32, 0.28, 0.3, 0.55), Color(0.08, 0.08, 0.1, 0)],
+"damping": [20.0, 50.0],
+"emission_radius": 70.0,
+"lifetime": 1.8,
+"shrink": "grow",
+"size_px": 120.0,
+"speed": [30.0, 140.0],
+"spread": 180.0,
+"texture": "smoke"
+}
+
+[sub_resource type="Resource" id="Resource_wjdpj"]
+script = ExtResource("1_u7j73")
+block = &"ring"
+params = {
+"color": Color(2.6, 1.9, 0.6, 1),
+"duration": 0.6,
+"radius_from": 20.0,
+"radius_to": 420.0,
+"width": 12.0
+}
+
+[sub_resource type="Resource" id="Resource_y4hxm"]
+script = ExtResource("1_u7j73")
+block = &"ring"
+delay = 0.18
+params = {
+"color": Color(2.6, 0.6, 1.5, 1),
+"duration": 0.6,
+"radius_from": 10.0,
+"radius_to": 300.0,
+"width": 8.0
+}
+
+[sub_resource type="Resource" id="Resource_sd1ts"]
+script = ExtResource("1_u7j73")
+block = &"distortion_event"
+params = {
+"duration": 0.8,
+"radius": 560.0,
+"shape": "ring",
+"strength": 0.055
+}
+
+[sub_resource type="Resource" id="Resource_0kc81"]
+script = ExtResource("1_u7j73")
+block = &"distortion_event"
+delay = 0.35
+params = {
+"duration": 0.6,
+"radius": 360.0,
+"shape": "ring",
+"strength": 0.035
+}
+
+[sub_resource type="Resource" id="Resource_57vet"]
+script = ExtResource("1_u7j73")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.75, 0.4, 1),
+"duration": 0.7,
+"energy": 3.2,
+"radius": 480.0
+}
+
+[sub_resource type="Resource" id="Resource_wq16l"]
+script = ExtResource("1_u7j73")
+block = &"shake_event"
+params = {
+"trauma": 0.85
+}
+
+[sub_resource type="Resource" id="Resource_eyium"]
+script = ExtResource("1_u7j73")
+block = &"hitstop_event"
+params = {
+"ticks": 6
+}
+
+[sub_resource type="Resource" id="Resource_0txu4"]
+script = ExtResource("1_u7j73")
+block = &"zoom_punch"
+params = {
+"amount": 0.07
+}
+
+[sub_resource type="Resource" id="Resource_2s0qj"]
+script = ExtResource("1_u7j73")
+block = &"post_pulse"
+params = {
+"chroma": 0.014,
+"duration": 0.4,
+"flash": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_dkpwb"]
+script = ExtResource("1_u7j73")
+block = &"sound"
+params = {
+"hook": "explode_big",
+"pitch": 0.7
+}
+
+[sub_resource type="Resource" id="Resource_labdu"]
+script = ExtResource("1_u7j73")
+block = &"sound"
+delay = 0.3
+params = {
+"hook": "explode_big",
+"pitch": 0.9
+}
+
+[resource]
+script = ExtResource("3_5v0kw")
+id = &"explode_boss"
+blocks = Array[ExtResource("1_u7j73")]([SubResource("Resource_lyluk"), SubResource("Resource_p3w0t"), SubResource("Resource_v42xg"), SubResource("Resource_o12yy"), SubResource("Resource_wjdpj"), SubResource("Resource_y4hxm"), SubResource("Resource_sd1ts"), SubResource("Resource_0kc81"), SubResource("Resource_57vet"), SubResource("Resource_wq16l"), SubResource("Resource_eyium"), SubResource("Resource_0txu4"), SubResource("Resource_2s0qj"), SubResource("Resource_dkpwb"), SubResource("Resource_labdu")])
+lifetime = 2.4
+pool_size = 1
+max_alive = 2
+tags = PackedStringArray()

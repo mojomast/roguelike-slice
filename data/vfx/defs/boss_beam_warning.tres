@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_qg2ks"]
+[ext_resource type="Material" path="res://assets/vfx/materials/beam_warning.tres" id="2_3gs0j"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_875rv"]
+
+[sub_resource type="Resource" id="Resource_2ix8r"]
+script = ExtResource("1_qg2ks")
+block = &"beam_core"
+params = {
+"grow": 0.0,
+"width": 6.0
+}
+material = ExtResource("2_3gs0j")
+
+[sub_resource type="Resource" id="Resource_bk4yi"]
+script = ExtResource("1_qg2ks")
+block = &"sound"
+params = {
+"hook": "boss_warning",
+"pitch": 1.6
+}
+
+[resource]
+script = ExtResource("3_875rv")
+id = &"boss_beam_warning"
+blocks = Array[ExtResource("1_qg2ks")]([SubResource("Resource_2ix8r"), SubResource("Resource_bk4yi")])
+lifetime = 0.2
+pool_size = 2
+max_alive = 4
+tags = PackedStringArray("attached")

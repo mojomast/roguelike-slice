@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_l4emd"]
+[ext_resource type="Material" path="res://assets/vfx/materials/lightning_arc.tres" id="2_ds2br"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_y8f06"]
+
+[sub_resource type="Resource" id="Resource_4ecwf"]
+script = ExtResource("1_l4emd")
+block = &"lightning_arc"
+params = {
+"duration": 0.16,
+"forks": 2,
+"jitter": 0.26,
+"segments": 4,
+"width": 9.0
+}
+material = ExtResource("2_ds2br")
+
+[sub_resource type="Resource" id="Resource_c7oax"]
+script = ExtResource("1_l4emd")
+block = &"light_pop"
+params = {
+"color": Color(0.5, 0.8, 1, 1),
+"duration": 0.14,
+"energy": 1.4,
+"radius": 160.0
+}
+
+[sub_resource type="Resource" id="Resource_lauij"]
+script = ExtResource("1_l4emd")
+block = &"sound"
+params = {
+"hook": "zap",
+"pitch_jitter": 0.1
+}
+
+[resource]
+script = ExtResource("3_y8f06")
+id = &"chain_arc"
+blocks = Array[ExtResource("1_l4emd")]([SubResource("Resource_4ecwf"), SubResource("Resource_c7oax"), SubResource("Resource_lauij")])
+lifetime = 0.25
+pool_size = 6
+max_alive = 10
+tags = PackedStringArray()

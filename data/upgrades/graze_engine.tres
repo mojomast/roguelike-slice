@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_od105"]
+
+[resource]
+script = ExtResource("1_od105")
+id = &"graze_engine"
+display_name = "Graze Engine"
+description = "Every 12 grazes advance the power cursor."
+rarity = 1
+color = Color(0.4, 0.95, 1, 1)
+glyph = "GE"
+tags = PackedStringArray("power")
+effects = {
+"graze_cursor_every": 12
+}

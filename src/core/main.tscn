@@ -1,35 +1,63 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/core/run_controller.gd" id="1_run"]
-[ext_resource type="PackedScene" path="res://src/board/board_view.tscn" id="2_board"]
-[ext_resource type="PackedScene" path="res://src/effects/effects.tscn" id="3_fx"]
-[ext_resource type="PackedScene" path="res://src/gpu_fx/gpu_fx.tscn" id="4_gpufx"]
-[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="5_hud"]
-[ext_resource type="PackedScene" path="res://src/ui/upgrade_picker.tscn" id="6_picker"]
-[ext_resource type="PackedScene" path="res://src/ui/end_screen.tscn" id="7_end"]
+[ext_resource type="Script" path="res://src/vfx/glow_setup.gd" id="1_glow"]
+[ext_resource type="Script" path="res://src/core/game_world.gd" id="2_world"]
+[ext_resource type="Script" path="res://src/gpu_fx/gpu_field.gd" id="3_field"]
+[ext_resource type="Script" path="res://src/vfx/camera/camera_rig.gd" id="4_camera"]
+[ext_resource type="Script" path="res://src/vfx/post/post_stack.gd" id="5_post"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="6_hud"]
+[ext_resource type="PackedScene" path="res://src/ui/draft_picker.tscn" id="7_draft"]
 [ext_resource type="PackedScene" path="res://src/ui/title_screen.tscn" id="8_title"]
-[ext_resource type="PackedScene" path="res://src/audio/audio.tscn" id="9_audio"]
+[ext_resource type="PackedScene" path="res://src/ui/end_screen.tscn" id="9_end"]
+[ext_resource type="PackedScene" path="res://src/audio/audio.tscn" id="10_audio"]
+[ext_resource type="Script" path="res://src/skins/skin_manager.gd" id="11_skins"]
+[ext_resource type="Script" path="res://src/vfx/vfx_event_binder.gd" id="12_binder"]
+[ext_resource type="Script" path="res://src/core/run_controller.gd" id="13_run"]
 
-[node name="Main" type="Node"]
-script = ExtResource("1_run")
+[node name="Main" type="Node2D"]
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+script = ExtResource("1_glow")
 
 [node name="World" type="Node2D" parent="."]
+script = ExtResource("2_world")
 
-[node name="BoardView" parent="World" instance=ExtResource("2_board")]
+[node name="NeonStorm" type="Node2D" parent="."]
+script = ExtResource("3_field")
 
-[node name="Effects" parent="World" instance=ExtResource("3_fx")]
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("4_camera")
 
-[node name="GpuFx" parent="." instance=ExtResource("4_gpufx")]
+[node name="PostStack" type="CanvasLayer" parent="."]
+script = ExtResource("5_post")
 
 [node name="UI" type="CanvasLayer" parent="."]
-layer = 2
+layer = 10
 
-[node name="HUD" parent="UI" instance=ExtResource("5_hud")]
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_hud")
 
-[node name="UpgradePicker" parent="UI" instance=ExtResource("6_picker")]
-
-[node name="EndScreen" parent="UI" instance=ExtResource("7_end")]
+[node name="DraftPicker" parent="UI" instance=ExtResource("7_draft")]
 
 [node name="TitleScreen" parent="UI" instance=ExtResource("8_title")]
 
-[node name="Audio" parent="." instance=ExtResource("9_audio")]
+[node name="EndScreen" parent="UI" instance=ExtResource("9_end")]
+
+[node name="Audio" parent="." instance=ExtResource("10_audio")]
+
+[node name="SkinManager" type="Node" parent="."]
+script = ExtResource("11_skins")
+
+[node name="VfxEventBinder" type="Node" parent="."]
+script = ExtResource("12_binder")
+
+[node name="RunController" type="Node" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("13_run")
+world = NodePath("../World")
