@@ -35,6 +35,10 @@ func _ready() -> void:
 	EventBus.upgrade_chosen.connect(func(_id: StringName) -> void: flash(Color(0.24, 1.0, 0.69), 0.25))
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _process(delta: float) -> void:
 	var real_delta := delta / maxf(Engine.time_scale, 0.001)
 	_trauma = maxf(0.0, _trauma - SHAKE_DECAY * real_delta)
