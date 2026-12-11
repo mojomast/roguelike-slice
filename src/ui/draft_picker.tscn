@@ -45,7 +45,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.6, 0.8, 1)
 theme_override_font_sizes/font_size = 20
-text = "It rewrites the power bar for the rest of the run.   Click or press 1 / 2 / 3"
+text = "Click or 1 / 2 / 3 to pick   ·   R reroll   ·   S skip   ·   B banish"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="VBox"]
@@ -53,3 +53,29 @@ unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 28
+
+[node name="Actions" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 28
+
+[node name="RerollButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "REROLL (R)"
+
+[node name="SkipButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "SKIP (S)"
+
+[node name="BanishButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "BANISH (B)"

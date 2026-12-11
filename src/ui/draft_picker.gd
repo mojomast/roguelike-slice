@@ -5,45 +5,88 @@ extends Control
 ## Cards use the level art set's frames, icons and card back as named by the
 ## level's HudLayoutDef (the back is shown, then flipped over, on deal);
 ## without a frame a card is drawn as a styled box with the upgrade's glyph.
+##
+## Reroll, skip and banish are local intents. The picker updates its own offer
+## when it has a registry/rng (see setup); RunController listens to the signals
+## to advance the run and grant ships.
+
+signal reroll_requested
+signal skip_requested
+signal banish_requested(index: int)
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const CARD_SIZE := Vector2(300, 380)
+const SHARDS_PER_SHIP := 3
 
 @onready var cards_box: HBoxContainer = %Cards
 @onready var title: Label = %Title
+@onready var reroll_button: Button = %RerollButton
+@onready var skip_button: Button = %SkipButton
+@onready var banish_button: Button = %BanishButton
+
+var shards := 0
 
 var _offer: Array = []
 var _cards: Array[Button] = []
 var _locked := false
+var _reroll_used := false
+var _skip_used := false
+var _banish_mode := false
+var _registry: UpgradeRegistry = null
+var _rng: SeededRng = null
+var _owned: Array = []
 
 
 func _ready() -> void:
 	visible = false
+	reroll_button.pressed.connect(_on_reroll_pressed)
+	skip_button.pressed.connect(_on_skip_pressed)
+	banish_button.pressed.connect(toggle_banish)
 	EventBus.upgrades_offered.connect(_on_offered)
 	EventBus.upgrade_chosen.connect(_on_chosen)
 	EventBus.state_changed.connect(func(s: String) -> void:
 		if s in ["title", "ended"]:
-			visible = false)
+			visible = false
+			shards = 0)
+
+
+## Gives the picker the seeded data it needs to reroll and banish locally.
+## Without it every action stays a safe no-op (except the intent signals).
+func setup(registry: UpgradeRegistry, rng: SeededRng, owned: Array) -> void:
+	_registry = registry
+	_rng = rng
+	_owned = owned
+
+
+func current_offer() -> Array:
+	return _offer.duplicate()
+
+
+func is_banishing() -> bool:
+	return _banish_mode
+
+
+func shards_to_lives() -> int:
+	return floori(float(shards) / float(SHARDS_PER_SHIP))
 
 
 func _on_offered(options: Array) -> void:
-	_offer = options
+	_offer = options.duplicate()
 	_locked = false
-	for c in cards_box.get_children():
-		c.queue_free()
-	_cards.clear()
+	_reroll_used = false
+	_skip_used = false
+	_banish_mode = false
 	visible = true
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
 	title.pivot_offset = title.size * 0.5
 	create_tween().tween_property(title, "scale", Vector2.ONE, 0.4).from(Vector2(0.6, 0.6)) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_rebuild_cards()
 	var ui := layout()
 	var back := SkinLibrary.lookup(ui.card_back_key) if ui.card_back_key != "" else {}
-	for i in options.size():
-		var card := _make_card(options[i], i)
-		cards_box.add_child(card)
-		_cards.append(card)
+	for i in _cards.size():
+		var card := _cards[i]
 		card.modulate.a = 0.0
 		var delay := 0.12 + i * 0.09
 		var tw := card.create_tween().set_parallel(true)
@@ -52,6 +95,7 @@ func _on_offered(options: Array) -> void:
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if card.has_meta("frame") and not back.is_empty():
 			_deal_face_down(card, back, delay + 0.45)
+	_update_buttons()
 
 
 ## Shows the card back, then flips the card over to its face.
@@ -76,6 +120,77 @@ func choose(index: int) -> void:
 	EventBus.upgrade_chosen.emit(_offer[index].id)
 
 
+## Draws a fresh offer once per draft from the seeded rng. Cards in the current
+## offer are skipped when the registry has enough alternatives.
+func reroll() -> void:
+	if _locked or _reroll_used or _registry == null or _rng == null:
+		return
+	_reroll_used = true
+	var exclude: Array = []
+	for def in _offer:
+		exclude.append(def.id)
+	var fresh := _registry.reroll_offer(_rng, _owned, _offer.size(), "", exclude)
+	if not fresh.is_empty():
+		_offer = fresh
+		_rebuild_cards()
+	_update_buttons()
+	reroll_requested.emit()
+
+
+## Skips the draft and grants one life shard. Three shards make a ship.
+func skip() -> void:
+	if _locked or _skip_used or not visible:
+		return
+	_skip_used = true
+	shards += 1
+	_update_buttons()
+	skip_requested.emit()
+
+
+func toggle_banish() -> void:
+	if _locked or _offer.is_empty():
+		return
+	_banish_mode = not _banish_mode
+	_update_buttons()
+
+
+## Banishes the card at `index` for the rest of the run and draws a replacement
+## when possible so the draft keeps its size.
+func banish(index: int) -> void:
+	if _locked or index < 0 or index >= _offer.size():
+		return
+	_banish_mode = false
+	var def: UpgradeDef = _offer[index]
+	if _registry != null:
+		_registry.banish(def.id)
+	_offer.remove_at(index)
+	if _registry != null and _rng != null and not _offer.is_empty():
+		var exclude: Array = []
+		for other in _offer:
+			exclude.append(other.id)
+		var replacement := _registry.reroll_offer(_rng, _owned, 1, "", exclude)
+		if not replacement.is_empty():
+			_offer.append(replacement[0])
+	_rebuild_cards()
+	_update_buttons()
+	banish_requested.emit(index)
+
+
+func _on_reroll_pressed() -> void:
+	reroll()
+
+
+func _on_skip_pressed() -> void:
+	skip()
+
+
+func _on_card_pressed(index: int) -> void:
+	if _banish_mode:
+		banish(index)
+	else:
+		choose(index)
+
+
 func _on_chosen(id: StringName) -> void:
 	if _locked or not visible:
 		return
@@ -97,12 +212,65 @@ func _on_chosen(id: StringName) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or _locked:
 		return
+	var key: Key = KEY_NONE
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo:
+			key = key_event.physical_keycode
+	if key == KEY_R:
+		reroll()
+		get_viewport().set_input_as_handled()
+		return
+	if key == KEY_S:
+		skip()
+		get_viewport().set_input_as_handled()
+		return
+	if key == KEY_B:
+		toggle_banish()
+		get_viewport().set_input_as_handled()
+		return
+	var picked := -1
 	for i in 3:
-		if event.is_action_pressed("pick_%d" % (i + 1)):
-			choose(i)
-			get_viewport().set_input_as_handled()
+		var action := "pick_%d" % (i + 1)
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			picked = i
+	if picked < 0:
+		match key:
+			KEY_1, KEY_KP_1:
+				picked = 0
+			KEY_2, KEY_KP_2:
+				picked = 1
+			KEY_3, KEY_KP_3:
+				picked = 2
+	if picked < 0:
+		return
+	if _banish_mode:
+		banish(picked)
+	else:
+		choose(picked)
+	get_viewport().set_input_as_handled()
+
+
+func _rebuild_cards() -> void:
+	for c in cards_box.get_children():
+		c.queue_free()
+	_cards.clear()
+	for i in _offer.size():
+		var card := _make_card(_offer[i], i)
+		cards_box.add_child(card)
+		_cards.append(card)
+
+
+func _update_buttons() -> void:
+	if reroll_button != null:
+		reroll_button.disabled = _locked or _reroll_used
+	if skip_button != null:
+		skip_button.disabled = _locked or _skip_used
+	if banish_button != null:
+		banish_button.disabled = _locked or _offer.is_empty()
+		banish_button.text = "CANCEL BANISH (B)" if _banish_mode else "BANISH (B)"
 
 
 ## The active level's UI layout (card keys and regions).
@@ -127,7 +295,8 @@ func _make_card(def: UpgradeDef, index: int) -> Button:
 	card.custom_minimum_size = card_size
 	card.pivot_offset = card_size * 0.5
 	card.focus_mode = Control.FOCUS_NONE
-	card.pressed.connect(choose.bind(index))
+	card.scale = Vector2.ONE
+	card.pressed.connect(_on_card_pressed.bind(index))
 	card.mouse_entered.connect(func() -> void:
 		if not _locked:
 			card.create_tween().tween_property(card, "scale", Vector2(1.06, 1.06), 0.12))

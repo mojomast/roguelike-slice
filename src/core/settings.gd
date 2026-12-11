@@ -1,0 +1,167 @@
+class_name Settings
+extends RefCounted
+## Player settings. Autoload-free and testable: reach the shared copy through
+## `Settings.instance()`, or build a fresh one and point `path` at a temp file.
+## Persists to `user://settings.cfg` as a ConfigFile and emits `changed` after
+## any value changes.
+##
+## GDScript keeps functions and fields in one namespace, so the persisted
+## boolean is `reduced_motion_enabled`; every other system reads it through the
+## `Settings.reduced_motion()` static helper.
+
+signal changed
+
+const PATH := "user://settings.cfg"
+const SECTION := "settings"
+## MusicDirector plays on this bus (it creates it when the layout lacks one).
+const MUSIC_BUS := &"Music"
+## AudioDirector does not use a dedicated bus yet; skip silently when absent.
+const SFX_BUS := &"SFX"
+const MASTER_BUS := &"Master"
+
+const DEFAULT_MASTER_VOLUME := 1.0
+const DEFAULT_SFX_VOLUME := 1.0
+const DEFAULT_MUSIC_VOLUME := 0.8
+const DEFAULT_SCREEN_SHAKE := 1.0
+const DEFAULT_REDUCED_MOTION := false
+const DEFAULT_CRT := false
+const DEFAULT_AUTO_FIRE := true
+
+static var _instance: Settings = null
+
+var _loading := false
+
+## ConfigFile path. Tests override this so the player's file is untouched.
+var path: String = PATH
+
+var master_volume: float = DEFAULT_MASTER_VOLUME:
+	set(value):
+		var next := clampf(value, 0.0, 1.0)
+		if is_equal_approx(master_volume, next):
+			return
+		master_volume = next
+		_mark_changed()
+
+var sfx_volume: float = DEFAULT_SFX_VOLUME:
+	set(value):
+		var next := clampf(value, 0.0, 1.0)
+		if is_equal_approx(sfx_volume, next):
+			return
+		sfx_volume = next
+		_mark_changed()
+
+var music_volume: float = DEFAULT_MUSIC_VOLUME:
+	set(value):
+		var next := clampf(value, 0.0, 1.0)
+		if is_equal_approx(music_volume, next):
+			return
+		music_volume = next
+		_mark_changed()
+
+## 0..1. The pause menu shows it as 0-100%.
+var screen_shake: float = DEFAULT_SCREEN_SHAKE:
+	set(value):
+		var next := clampf(value, 0.0, 1.0)
+		if is_equal_approx(screen_shake, next):
+			return
+		screen_shake = next
+		_mark_changed()
+
+## No flashes, no zoom punch, no chroma when true.
+var reduced_motion_enabled: bool = DEFAULT_REDUCED_MOTION:
+	set(value):
+		if reduced_motion_enabled == value:
+			return
+		reduced_motion_enabled = value
+		_mark_changed()
+
+var crt: bool = DEFAULT_CRT:
+	set(value):
+		if crt == value:
+			return
+		crt = value
+		_mark_changed()
+
+var auto_fire: bool = DEFAULT_AUTO_FIRE:
+	set(value):
+		if auto_fire == value:
+			return
+		auto_fire = value
+		_mark_changed()
+
+
+## The shared instance. Loads the persisted file on first use; a missing file
+## simply leaves the defaults in place.
+static func instance() -> Settings:
+	if _instance == null:
+		_instance = Settings.new()
+		_instance.load()
+	return _instance
+
+
+## Reduced-motion reader for VFX systems (no autoload lookup needed).
+static func reduced_motion() -> bool:
+	return instance().reduced_motion_enabled
+
+
+## Shake multiplier in 0..1 for camera systems.
+static func shake_scale() -> float:
+	return instance().screen_shake
+
+
+func save() -> Error:
+	var cfg := ConfigFile.new()
+	cfg.set_value(SECTION, "master_volume", master_volume)
+	cfg.set_value(SECTION, "sfx_volume", sfx_volume)
+	cfg.set_value(SECTION, "music_volume", music_volume)
+	cfg.set_value(SECTION, "screen_shake", screen_shake)
+	cfg.set_value(SECTION, "reduced_motion", reduced_motion_enabled)
+	cfg.set_value(SECTION, "crt", crt)
+	cfg.set_value(SECTION, "auto_fire", auto_fire)
+	return cfg.save(path)
+
+
+## Returns ERR_FILE_NOT_FOUND (or the ConfigFile error) when there is nothing
+## to load; the in-memory values are left untouched in that case.
+func load() -> Error:
+	var cfg := ConfigFile.new()
+	var err := cfg.load(path)
+	if err != OK:
+		return err
+	_loading = true
+	master_volume = float(cfg.get_value(SECTION, "master_volume", DEFAULT_MASTER_VOLUME))
+	sfx_volume = float(cfg.get_value(SECTION, "sfx_volume", DEFAULT_SFX_VOLUME))
+	music_volume = float(cfg.get_value(SECTION, "music_volume", DEFAULT_MUSIC_VOLUME))
+	screen_shake = float(cfg.get_value(SECTION, "screen_shake", DEFAULT_SCREEN_SHAKE))
+	reduced_motion_enabled = bool(cfg.get_value(SECTION, "reduced_motion", DEFAULT_REDUCED_MOTION))
+	crt = bool(cfg.get_value(SECTION, "crt", DEFAULT_CRT))
+	auto_fire = bool(cfg.get_value(SECTION, "auto_fire", DEFAULT_AUTO_FIRE))
+	_loading = false
+	apply_audio()
+	changed.emit()
+	return OK
+
+
+## Applies the three volume sliders to their buses. Missing buses (SFX today,
+## Music before MusicDirector creates it) are skipped, never an error.
+func apply_audio() -> void:
+	_apply_bus_volume(MASTER_BUS, master_volume)
+	_apply_bus_volume(SFX_BUS, sfx_volume)
+	_apply_bus_volume(MUSIC_BUS, music_volume)
+
+
+func _apply_bus_volume(bus_name: StringName, linear: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return
+	var value := clampf(linear, 0.0, 1.0)
+	if value <= 0.0:
+		AudioServer.set_bus_mute(idx, true)
+	else:
+		AudioServer.set_bus_mute(idx, false)
+		AudioServer.set_bus_volume_db(idx, linear_to_db(value))
+
+
+func _mark_changed() -> void:
+	if not _loading:
+		changed.emit()

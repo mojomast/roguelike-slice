@@ -6,6 +6,8 @@ const DEFAULT_DIR := "res://data/upgrades"
 
 var _by_id: Dictionary = {}
 var _order: Array[StringName] = []
+var _banished: Dictionary = {}
+var _last_offer: Array[StringName] = []
 
 
 static func load_dir(dir: String = DEFAULT_DIR) -> UpgradeRegistry:
@@ -44,14 +46,60 @@ func all() -> Array[UpgradeDef]:
 	return out
 
 
+## Banish a card for the rest of this run. A banished card is never drawn again.
+func banish(id: StringName) -> void:
+	_banished[id] = true
+
+
+func is_banished(id: StringName) -> bool:
+	return _banished.has(id)
+
+
+func clear_banished() -> void:
+	_banished.clear()
+
+
 ## Up to `count` distinct upgrades, weighted by rarity, skipping non-stackable
-## upgrades the run already owns. With `require_tag`, the first card is
-## guaranteed to carry that tag (if any eligible card does).
+## upgrades the run already owns and cards banished this run. With `require_tag`,
+## the first card is guaranteed to carry that tag (if any eligible card does).
 func roll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "") -> Array[UpgradeDef]:
+	var out := _draw(rng, owned, count, require_tag, [])
+	_remember(out)
+	return out
+
+
+## Draws a fresh offer from `rng`, preferring cards that were not in the last
+## offer (or in `exclude`, as ids or UpgradeDefs) when there are alternatives.
+func reroll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "",
+		exclude: Array = []) -> Array[UpgradeDef]:
+	var current: Array = exclude
+	if current.is_empty():
+		current = _last_offer.duplicate()
+	var out := _draw(rng, owned, count, require_tag, current)
+	if out.size() < count and not current.is_empty():
+		var broad := _draw(rng, owned, count, require_tag, [])
+		if broad.size() > out.size():
+			out = broad
+	_remember(out)
+	return out
+
+
+func _remember(offer: Array[UpgradeDef]) -> void:
+	_last_offer.clear()
+	for def in offer:
+		_last_offer.append(def.id)
+
+
+func _draw(rng: SeededRng, owned: Array, count: int, require_tag: String,
+		exclude: Array) -> Array[UpgradeDef]:
 	var pool: Array = []
 	var weights: Array = []
 	for def in all():
+		if is_banished(def.id):
+			continue
 		if not def.stackable and owned.has(def.id):
+			continue
+		if exclude.has(def.id) or exclude.has(def):
 			continue
 		pool.append(def)
 		weights.append(def.rarity_weight())
