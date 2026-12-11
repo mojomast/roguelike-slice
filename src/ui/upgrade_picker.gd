@@ -16,8 +16,9 @@ var _locked := false
 func _ready() -> void:
 	visible = false
 	EventBus.upgrades_offered.connect(_on_offered)
+	EventBus.upgrade_chosen.connect(_on_chosen)
 	EventBus.state_changed.connect(func(s: String) -> void:
-		if s != "shop":
+		if s in ["title", "ended"]:
 			visible = false)
 
 
@@ -46,8 +47,18 @@ func _on_offered(options: Array) -> void:
 func choose(index: int) -> void:
 	if _locked or index < 0 or index >= _offer.size():
 		return
+	EventBus.upgrade_chosen.emit(_offer[index].id)
+
+
+## Plays the pick animation for any chooser (mouse, keys or --autoplay).
+func _on_chosen(id: StringName) -> void:
+	if _locked or not visible:
+		return
 	_locked = true
-	var def: ModifierDef = _offer[index]
+	var index := -1
+	for i in _offer.size():
+		if _offer[i].id == id:
+			index = i
 	for i in _cards.size():
 		var tw := _cards[i].create_tween().set_parallel(true)
 		if i == index:
@@ -58,7 +69,6 @@ func choose(index: int) -> void:
 	out.tween_interval(0.2)
 	out.tween_property(self, "modulate:a", 0.0, 0.15)
 	out.tween_callback(func() -> void: visible = false)
-	EventBus.upgrade_chosen.emit(def.id)
 
 
 func _unhandled_input(event: InputEvent) -> void:

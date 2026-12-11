@@ -10,7 +10,7 @@ enum State { TITLE, INTRO, PLAYING, CLEARED, DYING, SHOP, ENDED }
 const INTRO_TIME := 1.1
 const DYING_TIME := 1.6
 const CLEAR_DELAY := 0.9
-const AUTOPLAY_PICK_DELAY := 1.4
+const AUTOPLAY_PICK_DELAY := 2.4
 const AUTOPLAY_RESTART_DELAY := 4.0
 
 var state: State = State.TITLE
