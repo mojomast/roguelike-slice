@@ -1,0 +1,227 @@
+class_name PauseMenu
+extends Control
+## Pause overlay: Resume / Restart seed / Settings / Quit.
+##
+## RunController owns the Esc toggle: it flips `get_tree().paused` and emits
+## `EventBus.pause_toggled`. This menu mirrors that contract when the player
+## picks Resume (unpause, then emit false) and marks Escape handled so the
+## controller cannot toggle a second time in the same event.
+##
+## The settings panel writes straight to the `Settings` singleton, which owns
+## persistence and the audio buses. VFX systems read `Settings.reduced_motion()`
+## and `Settings.shake_scale()`.
+
+signal restart_requested
+signal quit_requested
+
+## Ignore the Escape that opened the menu; it keeps travelling after
+## RunController emits `pause_toggled(true)`.
+const CANCEL_SUPPRESS_MSEC := 150
+const PERCENT := 100.0
+
+@onready var menu: VBoxContainer = %Menu
+@onready var resume_button: Button = %ResumeButton
+@onready var restart_button: Button = %RestartButton
+@onready var settings_button: Button = %SettingsButton
+@onready var quit_button: Button = %QuitButton
+
+@onready var settings_panel: VBoxContainer = %SettingsPanel
+@onready var master_slider: HSlider = %MasterSlider
+@onready var sfx_slider: HSlider = %SfxSlider
+@onready var music_slider: HSlider = %MusicSlider
+@onready var shake_slider: HSlider = %ShakeSlider
+@onready var reduced_motion_toggle: CheckButton = %ReducedMotionToggle
+@onready var crt_toggle: CheckButton = %CrtToggle
+@onready var auto_fire_toggle: CheckButton = %AutoFireToggle
+@onready var back_button: Button = %BackButton
+
+var _settings: Settings
+var _buttons: Array[Button] = []
+var _syncing := false
+var _suppress_cancel_until := 0
+var _run_seed := -1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_settings = Settings.instance()
+	_buttons = [resume_button, restart_button, settings_button, quit_button]
+
+	resume_button.pressed.connect(resume)
+	restart_button.pressed.connect(restart_seed)
+	settings_button.pressed.connect(_show_settings)
+	quit_button.pressed.connect(_quit)
+	back_button.pressed.connect(_show_main)
+
+	master_slider.value_changed.connect(_on_master_changed)
+	sfx_slider.value_changed.connect(_on_sfx_changed)
+	music_slider.value_changed.connect(_on_music_changed)
+	shake_slider.value_changed.connect(_on_shake_changed)
+	reduced_motion_toggle.toggled.connect(_on_reduced_motion_toggled)
+	crt_toggle.toggled.connect(_on_crt_toggled)
+	auto_fire_toggle.toggled.connect(_on_auto_fire_toggled)
+
+	_settings.changed.connect(_on_settings_changed)
+	EventBus.pause_toggled.connect(_on_pause_toggled)
+	EventBus.run_started.connect(_on_run_started)
+
+	_sync_controls()
+	# Deferred so MusicDirector has created the Music bus before we set it.
+	_settings.apply_audio.call_deferred()
+
+
+## Resume, Restart and Quit all leave the pause state through the same path:
+## unpause first, then emit `pause_toggled(false)` so the menu closes itself.
+func resume() -> void:
+	get_tree().paused = false
+	EventBus.pause_toggled.emit(false)
+
+
+func restart_seed() -> void:
+	get_tree().paused = false
+	EventBus.pause_toggled.emit(false)
+	restart_requested.emit()
+	EventBus.start_requested.emit(_run_seed)
+
+
+func _quit() -> void:
+	get_tree().paused = false
+	EventBus.pause_toggled.emit(false)
+	quit_requested.emit()
+
+
+func _on_pause_toggled(paused: bool) -> void:
+	if paused:
+		_open()
+	else:
+		_close()
+
+
+func _open() -> void:
+	menu.visible = true
+	settings_panel.visible = false
+	_sync_controls()
+	visible = true
+	_suppress_cancel_until = Time.get_ticks_msec() + CANCEL_SUPPRESS_MSEC
+	resume_button.grab_focus.call_deferred()
+
+
+func _close() -> void:
+	visible = false
+	settings_panel.visible = false
+	menu.visible = true
+	_settings.save()
+
+
+func _show_settings() -> void:
+	menu.visible = false
+	settings_panel.visible = true
+	master_slider.grab_focus.call_deferred()
+
+
+func _show_main() -> void:
+	menu.visible = true
+	settings_panel.visible = false
+	settings_button.grab_focus.call_deferred()
+
+
+func _on_run_started(run_seed: int) -> void:
+	_run_seed = run_seed
+
+
+func _on_master_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.master_volume = value
+
+
+func _on_sfx_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.sfx_volume = value
+
+
+func _on_music_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.music_volume = value
+
+
+func _on_shake_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.screen_shake = value / PERCENT
+
+
+func _on_reduced_motion_toggled(toggled_on: bool) -> void:
+	if _syncing:
+		return
+	_settings.reduced_motion_enabled = toggled_on
+
+
+func _on_crt_toggled(toggled_on: bool) -> void:
+	if _syncing:
+		return
+	_settings.crt = toggled_on
+
+
+func _on_auto_fire_toggled(toggled_on: bool) -> void:
+	if _syncing:
+		return
+	_settings.auto_fire = toggled_on
+
+
+func _on_settings_changed() -> void:
+	_sync_controls()
+	_settings.apply_audio()
+
+
+func _sync_controls() -> void:
+	_syncing = true
+	master_slider.value = _settings.master_volume
+	sfx_slider.value = _settings.sfx_volume
+	music_slider.value = _settings.music_volume
+	shake_slider.value = _settings.screen_shake * PERCENT
+	reduced_motion_toggle.button_pressed = _settings.reduced_motion_enabled
+	crt_toggle.button_pressed = _settings.crt
+	auto_fire_toggle.button_pressed = _settings.auto_fire
+	_syncing = false
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		if Time.get_ticks_msec() < _suppress_cancel_until:
+			return
+		_on_cancel()
+		get_viewport().set_input_as_handled()
+		return
+	if settings_panel.visible:
+		return
+	if event.is_action_pressed("ui_down"):
+		_move_focus(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_up"):
+		_move_focus(-1)
+		get_viewport().set_input_as_handled()
+
+
+func _on_cancel() -> void:
+	if settings_panel.visible:
+		_show_main()
+	else:
+		resume()
+
+
+func _move_focus(direction: int) -> void:
+	var current := get_viewport().gui_get_focus_owner()
+	var index := -1
+	if current is Button:
+		index = _buttons.find(current as Button)
+	if index < 0:
+		index = 0 if direction > 0 else _buttons.size() - 1
+	else:
+		index = posmod(index + direction, _buttons.size())
+	_buttons[index].grab_focus()
