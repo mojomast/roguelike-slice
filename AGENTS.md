@@ -14,6 +14,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
 | Play | double-click `play.bat` | `godot --path .` |
 | Film (1080p, no debug text) | `film.bat` (add `-Autoplay -Seed 7` for bot B-roll) | `godot --path . --resolution 1920x1080 -- --film` |
 | Record a locked-60fps video | `film.bat -Autoplay -Seed 7 -Movie captures\run.avi` | `godot --path . --resolution 1920x1080 --write-movie captures/run.avi --fixed-fps 60 -- --autoplay --seed=7 --film` |
+| Film a specific level | `film.bat -Autoplay -Level level_1` | `godot --path . -- --autoplay --level=level_1` |
 | Audition an art style | `film.bat -Autoplay -Skin <style>` | `godot --path . -- --skin=<style>` |
 | Fallback renderer check | `film.bat -Compat` | `godot --path . --rendering-method gl_compatibility` |
 | Open editor | `edit.bat` | `godot --path . --editor` |
@@ -29,6 +30,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   - `--autoplay` (the bot flies, buys power-ups, drafts and restarts)
   - `--film` (hide debug text)
   - `--skin=<style>` (a folder in `assets/skins/` or `assets/auditions/`)
+  - `--level=<id>` (start at a level from `data/levels/`, for example `level_1`)
 - **Keys.**
 
   | Action | Keys |
@@ -83,8 +85,9 @@ Also:
 - **No secrets, hosts, IPs, tokens or private URLs in the repo.** Public download URLs
   (Godot releases) are fine. Credentials go in CI secrets or the environment, never
   in files.
-- **Never touch `assets/auditions/`.** Art workers render style auditions there on
-  their own branches. Code reads it through `SkinLibrary` and nothing else.
+- **Never touch `assets/auditions/` or `assets/level<N>/`.** Art workers render
+  there on their own branches. Code reads art only through `SkinLibrary` and the
+  art sets in `data/art/`, and never hard-codes a PNG path.
 - Stay inside the files your ticket owns. If you need a change elsewhere, write a
   progress note proposing a new ticket.
 
@@ -125,11 +128,13 @@ the exact files it owns.
 | `src/ui/` | HUD, draft picker, title, end screen, theme | one `.tscn` each |
 | `src/vfx/` | VFX autoload, pools, blocks, defs, profiles, glow, post stack, camera, hit-stop, event binder | none (built in code) |
 | `src/audio/` | AudioDirector, SfxSynth | `audio.tscn` |
-| `src/skins/` | SkinDef, SkinLibrary, SkinManager, SkinnedSprite, placeholders | none |
+| `src/levels/` | LevelDef, LevelPalette, BackgroundLayerDef, LevelLibrary | none |
+| `src/skins/` | Art sets (SkinDef, ArtKeyMap), SkinLibrary, SkinManager, SkinnedSprite, placeholders | none |
 | `src/gpu_fx/` | Neon Storm field (cloud-GPU feature boundary), FrameStats | none |
-| `data/<kind>/` | Content `.tres`, owned per file by the ticket that adds it | none |
+| `data/<kind>/` | Content `.tres` (levels, art sets, palettes, tints...), owned per file by the ticket that adds it | none |
 | `assets/vfx/` | Shaders (`shaders/lib/` include set), materials, textures | none |
 | `assets/skins/` | Adopted art styles (per docs/ASSET_CONTRACT.md) | none |
+| `assets/level<N>/` | **Art workers only.** Level art sets, read through `data/art/*.tres` | none |
 | `assets/auditions/` | **Art workers only. Do not touch.** | none |
 | `tests/<system>/` | Tests. Each test file is owned by the ticket that created it. | none |
 
@@ -140,6 +145,7 @@ These are shared contracts:
 - `src/core/game_world.gd`
 - `src/components/world_context.gd`
 - `src/upgrades/rule_set.gd` (`DEFAULTS`)
+- `src/levels/level_def.gd` and `src/skins/skin_def.gd` (the level and art-set formats)
 
 Changing one of them (a new signal, node or rule key) needs a ticket that names it,
 plus an ARCHITECTURE.md update. New VFX blocks need no shared edit: `VfxBlocks`

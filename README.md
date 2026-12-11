@@ -7,7 +7,9 @@ become a piercing rail gun, DOUBLE can become chain lightning, the cursor can ju
 two boxes or stay put after you buy, and Options can orbit and eat bullets. The
 game is built in Godot 4.8, with neon glow, beams, shockwaves and screen-shake.
 
-The slice is three sectors of the Neon Reef stage with rising rank. Each ends with
+The slice is three sectors of level 1, "Neon Reef", in the neon synthwave art
+style, with rising rank. Levels are data (`data/levels/*.tres`), so later levels can
+swap in other art styles without code. Each ends with
 the Core Warden, a three-phase boss. You get a draft after every sector, and an
 autoplay bot can fly the whole run for filming.
 
@@ -24,6 +26,7 @@ PATH or in `%GODOT%`, it uses that instead.
   |---|---|
   | `-Autoplay -Seed 7` | The bot plays a repeatable run |
   | `-Movie captures\run.avi` | Records a locked-60fps video with Godot Movie Maker |
+  | `-Level level_1` | Starts at a level from `data/levels/` |
   | `-Skin <style>` | Auditions an art style from `assets/auditions/` or `assets/skins/` |
   | `-Compat` | Uses the OpenGL fallback renderer |
 

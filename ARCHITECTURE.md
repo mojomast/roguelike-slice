@@ -24,8 +24,10 @@ leave the cursor in place, and Options can orbit and eat bullets.
 
 **What the slice plays like:**
 
-1. Three sectors of the Neon Reef stage remix with rising rank. Each has formations
-   of darts, weaving gunships, floor turrets and spiral-spraying spinners.
+1. Three sectors of level 1, "Neon Reef", remix with rising rank. It's drawn in the
+   neon synthwave style: a wireframe sun, grids and a glowing wire ship. Each sector
+   has formations of darts, weaving gunships, floor turrets and spiral-spraying
+   spinners. Later levels swap in other art styles through data (§8).
 2. Each sector ends with the **Core Warden**: a three-phase boss with an exposed
    core, armoured hull, bullet spirals, and telegraphed screen-wide beams.
 3. After each sector you pick one of three upgrade cards. The first draft always
@@ -60,12 +62,14 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/pickups/` | `PickupField` (capsules, magnet) | EventBus |
 | `src/upgrades/` | `UpgradeDef`, `RuleSet` (rule keys and stacking), `UpgradeRegistry` (draft rolls) | data |
 | `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
-| `src/skins/` | `SkinDef`, `SkinLibrary`, `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
+| `src/levels/` | `LevelDef` (stage + art set + protagonist + palette + VFX tint + backgrounds), `LevelPalette`, `BackgroundLayerDef`, `LevelLibrary` (play order, `activate()`) | EventBus `level_changed` |
+| `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth` | EventBus `sound_requested` |
 | `src/ui/` | `Hud`, `DraftPicker`, `TitleScreen`, `EndScreen`, theme | EventBus only |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
-| `data/` | All content as `.tres`: bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, event map | loaded by id |
+| `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
+| `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
 
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
@@ -92,6 +96,8 @@ GameWorld._physics_process (60 Hz fixed) -> step(1/60):
                     blocks: particles, glow, light, ring, beam, lightning, trail,
                             distortion -> PostStack, shake -> CameraRig,
                             hitstop -> HitStop, post_pulse -> PostStack, sound -> AudioDirector
+RunController: LevelLibrary.for_sector(n) -> activate(level) (art, palette, VFX tint, backdrop)
+               -> GameWorld.begin_sector(level.stage)
 RunController listens to GameWorld.sector_finished -> draft (DraftPicker) -> next sector or end screen
 HUD, audio and VFX react to EventBus only. They never call gameplay.
 ```
@@ -146,7 +152,10 @@ Behaviour is the sum of its children:
 | `VfxDef` + `VfxBlockDef` | `data/vfx/defs/` | ordered blocks with params, delays, materials and compat overrides; pool size, max alive, lifetime |
 | `VfxProfile` | `data/vfx/profiles/` | per-renderer glow, HDR, particle backend, light/shockwave caps, beam width |
 | `VfxEventMap` | `data/vfx/event_map.tres` | EventBus signal to VFX id (deaths, power-ups, capsules, cancels...) |
-| `SkinDef` | `assets/skins/<style>/skin.tres` (optional) | display name, pixel scale, anim fps |
+| `LevelDef` + `BackgroundLayerDef` | `data/levels/` | order, stage, art set, protagonist, palette, VFX tint, parallax layers |
+| `LevelPalette` | `data/levels/palettes/` | clear colour, player/enemy/boss/UI colours (applied to `Palette`) |
+| `VfxTintProfile` | `data/vfx/tints/` | effect colour multiplier, over-bright, glow intensity/strength/bloom |
+| `SkinDef` (art set) + `ArtKeyMap` | `data/art/`, or `skin.tres` in a style folder | search dirs, key map, only_keys, fit_to_size, fit_scale, key_scales, anim fps |
 
 **Rules (`RuleSet`).**
 
@@ -281,17 +290,69 @@ Machines without Vulkan or D3D12 fall back to OpenGL automatically
 Any block can carry a `compat_override` VfxBlockDef that replaces it on
 Compatibility.
 
-## 8. Art pipeline and skins
+## 8. Levels, art sets and skins
 
-- `SkinnedSprite.asset_key` resolves through `SkinLibrary.lookup(key)` to the active
-  style folder (see docs/ASSET_CONTRACT.md). If the key is missing, it draws a
-  vector placeholder (`PlaceholderArt`).
-- Bullets re-skin their MultiMesh texture, and the parallax backdrop swaps its four
-  layers.
-- `SkinManager` handles F3/F4 and `--skin=<style>`, and emits
-  `EventBus.skin_changed`, so every live sprite re-skins without a restart.
-- Style roots are `assets/skins/` (adopted) and `assets/auditions/` (art workers'
-  branch, read-only for code).
+**A level is data.** `data/levels/<id>.tres` (`LevelDef`) names:
+
+| Field | What it points to |
+|---|---|
+| `stage` | The `StageDef` it plays (waves, boss) |
+| `art` | Its **art set** (`SkinDef` in `data/art/`) for enemies, bosses, bullets, pickups and backgrounds |
+| `protagonist` | The hero's art set. The neon ship is the same in every level. |
+| `palette` | A `LevelPalette`: clear colour, placeholder art, UI and VFX accents |
+| `vfx_tint` | A `VfxTintProfile`: a colour multiplier on every effect, over-bright and glow tuning |
+| `backgrounds` | `BackgroundLayerDef`s back to front: art key, speed, tint, front flag |
+
+`LevelLibrary` loads levels in `order`. `for_sector(n)` plays one level per sector
+and repeats the last one when they run out; `--level=<id>` picks the starting
+level. When a level changes, `RunController` calls `LevelLibrary.activate()`, the
+single place a look is applied:
+
+1. Art sets go to `SkinLibrary`.
+2. Colours go to `Palette`. Its fields are static vars overwritten from the
+   `LevelPalette`, so every existing `Palette.X` reader follows the level.
+3. The tint goes to the VFX autoload. Its `modulate` covers every pooled
+   instance, and `GlowSetup` re-tunes on `level_changed`.
+4. The clear colour goes to the renderer.
+5. `level_changed` and `skin_changed` fire, so sprites, bullets, the backdrop and
+   the HUD update live.
+
+**Art sets.** A `SkinDef` searches `search_dirs` **in order and recursively**, and
+the first file with a matching name wins. That's how level 1 reads
+`res://assets/level1` (art workers fill it in whatever sub-folder layout they like)
+and falls back to `res://assets/auditions/neon_synthwave` for anything that hasn't
+landed yet.
+
+- **Names.** An `ArtKeyMap` translates art workers' names to game keys
+  (`enemy_drone` → `enemy_dart`, `boss_core` → `boss_core_warden`). The exact key
+  always wins.
+- **Size.** `fit_to_size` scales each sprite into its logical size, keeping its
+  aspect ratio, times `fit_scale` and per-key `key_scales`. Styles rendered at
+  different resolutions all line up with the hitboxes.
+- **Loading.** PNGs that Godot hasn't imported, such as folders behind a
+  `.gdignore`, are read straight from disk while running from the project.
+  Exported builds need the art imported (a promoted level folder is).
+
+**Lookup order** (`SkinLibrary.lookup(key)`):
+
+1. The protagonist set, for the keys it lists in `only_keys` (`player_ship`,
+   `option`, `bullet_player`, `bullet_missile`).
+2. The active style. That's the level's art set by default; F3/F4 or `--skin`
+   pick a style folder to audition.
+3. Otherwise `PlaceholderArt` draws a vector stand-in.
+
+**Backgrounds.** `ParallaxBackdrop` builds one `Parallax2D` per
+`BackgroundLayerDef` and scales any 16:9 texture to 1280x720 plus overscan. If no
+layer has art, generated placeholder layers stand in. If some do, the missing
+layers are hidden, so real art and placeholders never mix.
+
+**Style auditions.**
+
+- Every folder under `assets/skins/` and `assets/auditions/` is a style. Folders
+  whose names start with `_` are skipped, and the shared audition key map is
+  applied.
+- `SkinManager` handles F3/F4 and `--skin=<style>`.
+- `assets/auditions/` is read-only for code.
 
 ## 9. Extending the game
 
@@ -322,11 +383,26 @@ Each recipe is data first. Run the named tests afterwards.
 
 **A stage.**
 
-1. Create `data/stages/<id>.tres`: waves on a timeline, duration, boss, parallax
-   speeds and tints.
-2. Background art comes from the skin's `bg_layer_0..3`.
-3. Load it from `RunController.STAGE_PATH`, or from a stage list (ticket STG-1).
-4. Tests: `tests/stage/test_stage_director.gd`.
+1. Create `data/stages/<id>.tres`: waves on a timeline, duration and boss.
+2. Point a level's `stage` at it (see "A level").
+3. Tests: `tests/stage/test_stage_director.gd`.
+
+**A level (new art style).** No code needed.
+
+1. Art workers render into `assets/level<N>/` (any sub-folders), using contract
+   keys or names from an `ArtKeyMap`.
+2. Create `data/art/<style>.tres` (`SkinDef`): `search_dirs` (the level folder
+   first, optionally an audition folder as fallback), `key_map`, `fit_to_size`,
+   `fit_scale` and `key_scales`.
+3. Create `data/levels/palettes/<style>.tres` (`LevelPalette`) and
+   `data/vfx/tints/<style>.tres` (`VfxTintProfile`).
+4. Create `data/levels/level_<N>.tres` (`LevelDef`) with `order = N`, a stage, the
+   art set, `protagonist = data/art/protagonist_neon.tres`, the palette, the tint,
+   and `backgrounds` (key, speed, tint, front).
+5. Film it: `film.bat -Autoplay -Seed 7 -Level level_<N>`.
+6. Tests: `tests/levels/test_level_library.gd` (every level validates and uses the
+   neon protagonist) and `tests/skins/test_asset_contract.gd` (background keys are
+   documented).
 
 **An upgrade.**
 
@@ -348,7 +424,7 @@ Each recipe is data first. Run the named tests afterwards.
 4. Tests: `tests/vfx/test_vfx_defs.gd`. This checks that every def validates and
    that every id named in data or code exists.
 
-**A skin.** Render the keys in docs/ASSET_CONTRACT.md into
+**A skin (audition).** Render the keys in docs/ASSET_CONTRACT.md into
 `assets/auditions/<style>/` (art branch) or `assets/skins/<style>/`. Then run
 `film.bat -Autoplay -Seed 7 -Skin <style>`. No code or data changes are needed.
 
@@ -441,8 +517,9 @@ Each recipe is data first. Run the named tests afterwards.
 ## 12. Roadmap
 
 1. VFX-15 on a GPU machine: Neon Storm compute backend.
-2. Art adoption: pick a style from the auditions, then move it to `assets/skins/`.
-3. Stage 2 and boss 2, a sector map with branching (RUN-1), and a draft shop with
-   reroll.
-4. Music director with intensity layers, a settings and pause menu (reduced motion,
+2. LVL-1, then LVL-2 to LVL-5: adopt the full `assets/level1/` neon set, then
+   one level per remaining audition style (hard-surface pixel, low-poly flat, toon,
+   biomech), all data. After that, boss 2, a branching sector map (RUN-1), and a
+   draft shop with reroll.
+3. Music director with intensity layers, a settings and pause menu (reduced motion,
    CRT, volume), and Windows export presets.

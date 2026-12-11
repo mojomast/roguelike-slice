@@ -2,6 +2,7 @@
 #   .\tools\play.ps1 -Film -Seed 7 -Autoplay
 #   .\tools\play.ps1 -Film -Autoplay -Seed 7 -Movie captures\run.avi   # Movie Maker, locked 60 fps
 #   .\tools\play.ps1 -Skin <style-folder> -Compat                         # audition art on the fallback renderer
+#   .\tools\play.ps1 -Film -Autoplay -Level level_1                       # start at a level from data/levels
 param(
     [switch]$Editor,
     [switch]$Film,
@@ -9,7 +10,8 @@ param(
     [int]$Seed = -1,
     [string]$Skin = "",
     [switch]$Compat,
-    [string]$Movie = ""
+    [string]$Movie = "",
+    [string]$Level = ""
 )
 
 . "$PSScriptRoot\godot_env.ps1"
@@ -38,6 +40,7 @@ if ($Film) { $userArgs += "--film" }
 if ($Autoplay) { $userArgs += "--autoplay" }
 if ($Seed -ge 0) { $userArgs += "--seed=$Seed" }
 if ($Skin -ne "") { $userArgs += "--skin=$Skin" }
+if ($Level -ne "") { $userArgs += "--level=$Level" }
 if ($userArgs.Count -gt 0) { $engineArgs += @("--") + $userArgs }
 
 Start-Process -FilePath $godot -ArgumentList $engineArgs
