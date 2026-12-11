@@ -42,7 +42,11 @@ needs a change writes a progress note asking that ticket's owner.
 
 | ID | Title | Route | Status |
 |---|---|---|---|
-| STG-1 | Stage 2 "Foundry Trench" and a stage catalog | SWE-2.1 | todo |
+| LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | todo |
+| LVL-2 | Level 2: hard-surface pixel | SWE-2.1 | todo |
+| LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
+| LVL-4 | Level 4: toon | SWE-2.1 | todo |
+| LVL-5 | Level 5: biomech | SWE-2.1 | todo |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | todo |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | todo |
 | ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | todo |
@@ -64,7 +68,7 @@ needs a change writes a progress note asking that ticket's owner.
 | REL-1 | Windows export preset and release workflow | DeepSeek Flash | todo |
 | VFX-01 | Pooled spawner and data model | Opus spec, then SWE-2.1 | done |
 | VFX-02 | Shared shader include library | SWE-2.1 | done |
-| VFX-03 | Glow and renderer profiles | DeepSeek Flash | done |
+| VFX-03 | Glow, renderer profiles and level tints | DeepSeek Flash | partial |
 | VFX-04 | Shake, hit-stop and zoom punch | SWE-2.1 | partial |
 | VFX-05 | Emitter, flipbook, glow sprite and light pop blocks | SWE-2.1 | partial |
 | VFX-06 | Beam core block with beam, orb and plasma shaders | Gemini Neon | partial |
@@ -82,24 +86,107 @@ needs a change writes a progress note asking that ticket's owner.
 
 ## Stages
 
-### STG-1: Stage 2 "Foundry Trench" and a stage catalog (SWE-2.1)
+### LVL-1: Adopt the full level 1 neon set from assets/level1 (DeepSeek Flash)
+
+Starts when the art workers' `assets/level1/` lands on main.
 
 - **Owns:**
-  - `data/stages/stage_2.tres` (new)
-  - `src/stage/stage_catalog.gd` (new)
-  - `tests/stage/test_stage_catalog.gd` (new)
+  - `data/art/neon_synthwave.tres`, `data/art/protagonist_neon.tres`,
+    `data/art/audition_keys.tres`
+  - `data/levels/level_1.tres`, `data/levels/palettes/neon_synthwave.tres`
+  - `data/vfx/tints/neon_synthwave.tres`
+  - `tests/levels/test_level_one_art.gd` (new)
 - **Done when:**
-  - `StageCatalog.for_sector(n: int, rng: SeededRng) -> StageDef` returns stage 1
-    for sector 1 and either stage for later sectors, seeded.
-  - Stage 2 uses only existing enemy ids and patterns, runs at least 14 waves, has
-    its own parallax speeds and tints, and ends with the Core Warden.
-  - RUN-1 wires the catalog into RunController. This ticket must not edit
-    RunController.
+  - Every key in docs/ASSET_CONTRACT.md and every level 1 background resolves from
+    `assets/level1/`, not the audition fallback.
+  - `fit_scale`, `key_scales`, background tints and the palette are tuned so enemy
+    bullets read over every layer.
+  - If the art workers add a foreground layer, `bg_layer_front` shows.
+  - A seed-7 autoplay capture is attached to the PR.
+- **Tests (`pending()` while `assets/level1/` is absent):**
+  - `test_every_contract_key_resolves_from_level1`
+  - `test_backgrounds_resolve_from_level1`
+  - `test_protagonist_ship_comes_from_level1`
+
+### LVL-2: Level 2: hard-surface pixel (SWE-2.1)
+
+Art from `assets/level2/` (art workers), falling back to
+`assets/auditions/hardsurface_pixel`.
+
+- **Owns:**
+  - `data/levels/level_2.tres`
+  - `data/art/hardsurface_pixel.tres`
+  - `data/levels/palettes/hardsurface_pixel.tres`
+  - `data/vfx/tints/hardsurface_pixel.tres`
+  - `data/stages/stage_2.tres`
+  - `tests/levels/test_level_2.gd` (new)
+- **Done when:**
+  - `order = 2`, so sector 2 plays it.
+  - Its stage uses only existing enemy ids, runs at least 14 waves, and ends with
+    the Core Warden.
+  - The art set uses `pixel_scale` (no fitting) with nearest filtering noted in the
+    progress note. The protagonist stays neon.
+  - The VFX tint warms effects toward orange.
 - **Tests:**
-  - `test_sector_one_is_always_stage_one`
-  - `test_catalog_is_seeded`
-  - `test_every_stage_wave_names_a_known_enemy`
-  - `test_stage_two_lasts_longer_than_its_last_wave`
+  - `test_level_2_validates`
+  - `test_level_2_follows_level_1`
+  - `test_level_2_keeps_neon_protagonist`
+  - `test_stage_2_waves_name_known_enemies`
+
+### LVL-3: Level 3: low-poly flat (SWE-2.1)
+
+The same shape as LVL-2.
+
+- **Owns:**
+  - `data/levels/level_3.tres`
+  - `data/art/lowpoly_flat.tres`
+  - `data/levels/palettes/lowpoly_flat.tres`
+  - `data/vfx/tints/lowpoly_flat.tres`
+  - `data/stages/stage_3.tres`
+  - `tests/levels/test_level_3.gd` (new)
+- **Done when:**
+  - `order = 3`, with art from `assets/level3/`, then
+    `assets/auditions/lowpoly_flat`.
+  - A pastel palette, and a tint with lower glow intensity (flat style).
+- **Tests:**
+  - `test_level_3_validates`
+  - `test_level_3_keeps_neon_protagonist`
+  - `test_stage_3_waves_name_known_enemies`
+
+### LVL-4: Level 4: toon (SWE-2.1)
+
+- **Owns:**
+  - `data/levels/level_4.tres`
+  - `data/art/toon_cel.tres`
+  - `data/levels/palettes/toon_cel.tres`
+  - `data/vfx/tints/toon_cel.tres`
+  - `data/stages/stage_4.tres`
+  - `tests/levels/test_level_4.gd` (new)
+- **Done when:**
+  - `order = 4`, with art from `assets/level4/`, then `assets/auditions/toon_cel`.
+  - Bold, saturated palette.
+- **Tests:**
+  - `test_level_4_validates`
+  - `test_level_4_keeps_neon_protagonist`
+  - `test_stage_4_waves_name_known_enemies`
+
+### LVL-5: Level 5: biomech (SWE-2.1)
+
+- **Owns:**
+  - `data/levels/level_5.tres`
+  - `data/art/biomech.tres`
+  - `data/levels/palettes/biomech.tres`
+  - `data/vfx/tints/biomech.tres`
+  - `data/stages/stage_5.tres`
+  - `tests/levels/test_level_5.gd` (new)
+- **Done when:**
+  - `order = 5`, with art from `assets/level5/`, then `assets/auditions/biomech`.
+  - The flesh palette and a green-amber VFX tint. The run length (sector count) is
+    RUN-1's call.
+- **Tests:**
+  - `test_level_5_validates`
+  - `test_level_5_keeps_neon_protagonist`
+  - `test_stage_5_waves_name_known_enemies`
 
 ### STG-2: Scrolling cave terrain that kills on contact (Gemini Neon)
 
@@ -373,9 +460,9 @@ New keys cross the power bar, the receiver and the rules, so write the spec firs
   - After each draft, the player chooses between two routes, for example
     *Hot sector* (rank +1, rarer cards) or *Salvage run* (more capsules, fewer
     points).
-  - Routes come from a seeded map of 3 columns by 2–3 nodes. Stages come from STG-1's
-    `StageCatalog`, and the starting deck from PWR-1 bars (first run defaults to
-    classic).
+  - Routes come from a seeded map of 3 columns by 2–3 nodes. Levels come from
+    `LevelLibrary` (a route may pick between two levels of the same depth), and the
+    starting deck from PWR-1 bars (first run defaults to classic).
   - New signals are `route_offered` and `route_chosen`.
   - Autoplay picks the first route.
 - **Tests:**
@@ -450,10 +537,11 @@ New keys cross the power bar, the receiver and the rules, so write the spec firs
   - `src/skins/skin_library.gd`
   - `tests/skins/test_skin_validator.gd` (new)
 - **Done when:**
-  - `godot --headless -s res://tools/validate_skin.gd -- --style=<folder>` prints a
-    report against docs/ASSET_CONTRACT.md: missing keys, wrong aspect, wrong strip
-    frame width, missing alpha, and backgrounds that don't tile (left and right
-    columns differ).
+  - `godot --headless -s res://tools/validate_skin.gd -- --style=<folder>` (or
+    `--level=<id>`, which checks that level's art set across its search dirs and
+    reports which folder each key came from) prints a report against
+    docs/ASSET_CONTRACT.md: missing keys, wrong aspect, wrong strip frame width,
+    missing alpha, and backgrounds that don't tile (left and right columns differ).
   - It exits non-zero on errors and never writes into `assets/auditions/`.
   - `SkinLibrary.report(style) -> Dictionary` holds the logic.
 - **Tests:**
@@ -523,14 +611,20 @@ only the remaining scope.
 - **Landed:** `vfx_common`, `noise`, `sdf2d`, `palette`, `blend`, `uv_fx` and
   `distortion`, plus a probe-compile test. The swatch page belongs to VFX-13.
 
-### VFX-03: Glow and renderer profiles (DeepSeek Flash): done
+### VFX-03: Glow, renderer profiles and level tints (DeepSeek Flash): partial
 
 - **Owns:**
   - `data/vfx/profiles/*.tres`
-  - `src/vfx/glow_setup.gd`, `src/vfx/vfx_profile.gd`
-  - `tests/vfx/test_vfx_profile.gd`
-- **Landed:** Canvas-background WorldEnvironment glow, HDR 2D on Forward+, and a
-  threshold-glow Compatibility profile with caps.
+  - `src/vfx/glow_setup.gd`, `src/vfx/vfx_profile.gd`, `src/vfx/vfx_tint_profile.gd`
+  - `tests/vfx/test_vfx_profile.gd`, `tests/vfx/test_vfx_tint.gd`
+- **Landed:**
+  - Canvas-background WorldEnvironment glow, HDR 2D on Forward+, and a
+    threshold-glow Compatibility profile with caps.
+  - Per-level `VfxTintProfile`: a colour multiplier, over-bright and glow tuning.
+- **Remaining:**
+  - Colour-role remap in the tint (for example, explosions become green fire in
+    biomech) without duplicating VfxDefs.
+  - Test: `test_tint_remaps_named_color_roles`.
 
 ### VFX-04: Shake, hit-stop and zoom punch (SWE-2.1): partial
 
