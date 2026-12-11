@@ -1,0 +1,26 @@
+# Godot caches and per-user state
+.godot/
+/android/
+*.translation
+
+# Local Godot binaries downloaded by tools/setup_godot.* and play.bat
+/.godot-bin/
+
+# Build, capture and test output
+/build/
+/captures/
+/test_results/
+*.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Never commit secrets
+.env
+.env.*
+*.pem
+*.key
