@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"overtime"
+display_name = "Overtime"
+description = "Faster rank growth  ·  Score x1.3"
+color = Color(1, 0.74, 0.2, 1)
+effects = {
+"rank_rate": 1.15,
+"score_mult": 1.3
+}

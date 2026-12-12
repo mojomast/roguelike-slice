@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"glass_cannon"
+display_name = "Glass Cannon"
+description = "More player damage, easier to hit  ·  Score x1.25"
+color = Color(1, 0.62, 0.25, 1)
+effects = {
+"damage_mult": 1.25,
+"hitbox_mult": 1.15,
+"score_mult": 1.25
+}
