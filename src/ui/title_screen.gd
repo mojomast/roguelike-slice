@@ -5,6 +5,8 @@ extends Control
 ## sweeping past the capsule bar, and the logo, whose letters slam in one by
 ## one before a giant "2" crashes down with a shockwave. Plays the intro
 ## cinematic first on boot (skippable; off for --autoplay and --skip-intro).
+## Run options (Pew Pressure, Daily Run) and the Fusion Codex live in their
+## own children, built in code: RunOptionsPanel and CodexPanel.
 ## Everything here is cosmetic and uses its own RNG.
 
 const HERO_KEY := "player_ship_hero"
@@ -25,6 +27,8 @@ const PROMPT_AT := 1.9
 @onready var tagline: Label = %Tagline
 
 var intro: IntroCinematic
+var options_panel: RunOptionsPanel
+var codex: CodexPanel
 ## Seconds since the logo sequence (re)started.
 var logo_t := 0.0
 
@@ -48,6 +52,7 @@ func _ready() -> void:
 			logo_t = 0.0
 		if visible:
 			start_button.grab_focus.call_deferred())
+	_build_meta_ui()
 	if should_play_intro(CliArgs.from_os()):
 		intro = IntroCinematic.new()
 		intro.name = "IntroCinematic"
@@ -55,6 +60,16 @@ func _ready() -> void:
 			intro = null
 			logo_t = 0.0)
 		add_child(intro)
+
+
+func _build_meta_ui() -> void:
+	options_panel = RunOptionsPanel.new()
+	options_panel.name = "RunOptions"
+	add_child(options_panel)
+	codex = CodexPanel.new()
+	codex.name = "Codex"
+	add_child(codex)
+	options_panel.codex_requested.connect(func() -> void: codex.open(options_panel.profile))
 
 
 ## The cinematic plays once per boot, never for the bot, film B-roll with
@@ -74,6 +89,7 @@ func _process(delta: float) -> void:
 	var show_ui := logo_t >= PROMPT_AT
 	prompt.modulate.a = (0.45 + 0.55 * absf(sin(_time * 2.5))) if show_ui else 0.0
 	tagline.modulate.a = clampf((logo_t - TWO_AT - 0.3) * 2.0, 0.0, 1.0)
+	options_panel.modulate.a = clampf((logo_t - TWO_AT) * 2.0, 0.0, 1.0)
 	_update_streaks(delta)
 	queue_redraw()
 

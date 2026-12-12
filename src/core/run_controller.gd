@@ -6,7 +6,12 @@ extends Node
 ## Levels (data/levels/*.tres) supply each sector's stage and look.
 ## Starting decks (data/power_bar/*.tres) supply the power bar layout (default: classic).
 ##
+## Meta progression (docs/META.md): owns the Profile, applies the title's run
+## options (Pew Pressure, Daily Run) on every start and retry, records
+## discoveries and personal bests. Bot runs never write the profile.
+##
 ## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
+##   --pressure=N  --daily
 
 enum State { TITLE, PLAYING, DRAFT, ROUTE, ENDED }
 
@@ -35,6 +40,9 @@ var autoplay := false
 var film_mode := false
 ## Route id -> ModifierDef for the current run, rolled once when the run starts.
 var route_modifiers: Dictionary = {}
+## Options for the next start and every retry (title -> run_options_changed).
+var options := RunOptions.new()
+var profile: Profile
 
 var _draft_picker: DraftPicker = null
 var _sector_map: SectorMap = null
@@ -43,6 +51,7 @@ var _route_offer: Array[RunState.RouteNode] = []
 var _state_timer := 0.0
 var _cli_seed := -1
 var _start_level: StringName = &""
+var _run_discoveries: Array[String] = []
 
 
 func _ready() -> void:
@@ -55,6 +64,9 @@ func _ready() -> void:
 	autoplay = cli.autoplay
 	film_mode = cli.film
 	_start_level = StringName(cli.level)
+	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily))
+	profile = Profile.load_default()
+	profile.read_only = autoplay
 	if _start_level != &"" and LevelLibrary.by_id(_start_level) == null:
 		push_warning("Unknown level '%s'" % _start_level)
 		_start_level = &""
@@ -69,6 +81,8 @@ func _ready() -> void:
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.route_chosen.connect(_on_route_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
+	EventBus.run_options_changed.connect(_on_run_options_changed)
+	EventBus.fusion_ignited.connect(_on_fusion_ignited)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_set_state(State.TITLE, AUTOPLAY_TITLE_DELAY)
@@ -121,14 +135,23 @@ func start_run(run_seed: int = -1) -> void:
 	if run_seed < 0:
 		run_seed = _cli_seed if _cli_seed >= 0 else random_seed()
 		_cli_seed = -1
+	var date := RunOptions.today() if options.daily else ""
+	if options.daily:
+		run_seed = RunOptions.daily_seed(date)
 	get_tree().paused = false
 	run = RunState.new(run_seed, _start_level, selected_deck_id)
+	run.set_pressure(options.effective_pressure())
+	run.daily_date = date
+	var gift: UpgradeDef = RunOptions.daily_gift(registry, date) if options.daily else null
+	if gift != null:
+		run.add_upgrade(gift)
+	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent())
 	EventBus.run_started.emit(run_seed)
-	EventBus.upgrades_changed.emit([])
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
 
 
@@ -305,11 +328,41 @@ func _end_run(won: bool) -> void:
 	for def in run.upgrades:
 		names.append(def.display_name)
 	var stats := run.stats.duplicate()
+	var mode := run.mode()
+	var is_best := _record_run(won)
 	stats.merge({"seed": run.run_seed, "score": run.score, "sector": run.sector + 1,
-		"total_sectors": RunState.TOTAL_SECTORS, "upgrades": names})
+		"total_sectors": RunState.TOTAL_SECTORS, "upgrades": names, "mode": mode,
+		"mode_label": RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date),
+		"new_best": is_best, "discovered": _run_discoveries.duplicate()})
 	world.running = false
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
 	EventBus.run_ended.emit(won, stats)
+	if is_best:
+		EventBus.new_best.emit(run.score, mode)
+
+
+## Folds the run into the profile. Bot runs leave it untouched.
+func _record_run(won: bool) -> bool:
+	if autoplay or profile == null:
+		return false
+	var is_best := profile.record_run(run.mode(), run.score, won, run.pressure, run.daily_date)
+	profile.save()
+	return is_best
+
+
+func _on_run_options_changed(pressure: int, daily: bool) -> void:
+	options = RunOptions.new(pressure, daily)
+
+
+func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
+	if autoplay or profile == null or state != State.PLAYING:
+		return
+	profile.fusions_ignited += 1
+	if profile.discover(recipe_id):
+		var recipe := FusionLibrary.recipe(recipe_id)
+		_run_discoveries.append(recipe.display_name if recipe != null else String(recipe_id))
+		profile.save()
+		EventBus.fusion_discovered.emit(recipe_id)
 
 
 func _process(delta: float) -> void:

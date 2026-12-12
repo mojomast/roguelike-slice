@@ -2,13 +2,19 @@ class_name CliArgs
 extends RefCounted
 ## Parses game flags passed after `--`:
 ##   --seed=N  --autoplay  --film  --skin=<style id>  --level=<level id>  --skip-intro
+##   --pressure=N (Pew Pressure 0-8, ignores the profile unlock)  --daily (Daily Run)
 
 
 static func parse(args: PackedStringArray) -> Dictionary:
-	var out := {"seed": -1, "autoplay": false, "film": false, "skin": "", "level": "", "skip_intro": false}
+	var out := {"seed": -1, "autoplay": false, "film": false, "skin": "", "level": "", "skip_intro": false,
+		"pressure": -1, "daily": false}
 	for arg in args:
 		if arg.begins_with("--seed="):
 			out.seed = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--pressure="):
+			out.pressure = clampi(int(arg.get_slice("=", 1)), 0, RunOptions.MAX_PRESSURE)
+		elif arg == "--daily":
+			out.daily = true
 		elif arg == "--autoplay":
 			out.autoplay = true
 		elif arg == "--film":
