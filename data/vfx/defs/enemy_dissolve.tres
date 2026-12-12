@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_d1ss"]
+[ext_resource type="Material" path="res://assets/vfx/materials/dissolve.tres" id="2_d1ss"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_d1ss"]
+
+[sub_resource type="Resource" id="Resource_dissolve"]
+script = ExtResource("1_d1ss")
+block = &"dissolve"
+params = {
+"color": Color(0.7, 0.85, 1, 1),
+"duration": 0.55,
+"size": 64.0
+}
+material = ExtResource("2_d1ss")
+
+[resource]
+script = ExtResource("3_d1ss")
+id = &"enemy_dissolve"
+blocks = Array[ExtResource("1_d1ss")]([SubResource("Resource_dissolve")])
+lifetime = 0.8
+pool_size = 4
+max_alive = 8
+tags = PackedStringArray()

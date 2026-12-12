@@ -7,3 +7,4 @@ shader = ExtResource("1")
 shader_parameter/color = Color(0.4, 0.75, 1, 1)
 shader_parameter/intensity = 1.6
 shader_parameter/rim_width = 0.18
+shader_parameter/hits = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
