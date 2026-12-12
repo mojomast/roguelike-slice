@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_slag_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_slag_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/slag_spitter_shot.tres" id="3_slag_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_slag_def"]
+
+[sub_resource type="Resource" id="Resource_slag_move"]
+script = ExtResource("1_slag_move")
+kind = 1
+velocity = Vector2(-150, 4)
+amplitude = 14.0
+frequency = 0.7
+
+[resource]
+script = ExtResource("4_slag_def")
+id = &"slag_spitter"
+display_name = "Slag Spitter"
+sprite_key = "enemy_vein_crawler"
+size = Vector2(52, 40)
+hp = 2.0
+hitbox_radius = 15.0
+points = 200
+move = SubResource("Resource_slag_move")
+patterns = Array[ExtResource("2_slag_pattern")]([ExtResource("3_slag_shot")])
+fire_interval = 2.6
+fire_delay = 0.9
+telegraph = 0.3
+death_vfx = &"explode_small"
