@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/enemies/carrier.tres" id="8_carrier"]
 [ext_resource type="Resource" path="res://data/enemies/hatch.tres" id="9_hatch"]
 [ext_resource type="Resource" path="res://data/enemies/walker.tres" id="10_walker"]
+[ext_resource type="Resource" path="res://data/enemies/mine.tres" id="11_mine"]
+[ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="12_sniper"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -159,11 +161,45 @@ interval = 1.4
 y = 0.97
 mirrorable = false
 
+[sub_resource type="Resource" id="Resource_mine_a"]
+script = ExtResource("3_wave")
+time = 18.0
+enemy = ExtResource("11_mine")
+count = 3
+interval = 0.7
+y = 0.65
+
+[sub_resource type="Resource" id="Resource_sniper_a"]
+script = ExtResource("3_wave")
+time = 23.5
+enemy = ExtResource("12_sniper")
+count = 2
+interval = 1.0
+y = 0.3
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_mine_b"]
+script = ExtResource("3_wave")
+time = 26.5
+enemy = ExtResource("11_mine")
+count = 3
+interval = 0.7
+y = 0.55
+
+[sub_resource type="Resource" id="Resource_sniper_b"]
+script = ExtResource("3_wave")
+time = 37.0
+enemy = ExtResource("12_sniper")
+count = 2
+interval = 1.0
+y = 0.65
+mirrorable = false
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_2"
 display_name = "Iron Lattice"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b")])
 duration = 48.0
 boss = ExtResource("1_boss")
 scroll_speed = 95.0
