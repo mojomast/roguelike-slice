@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"twin_sun"
+display_name = "TWIN SUN"
+tagline = "Two beams, one horizon."
+requires = PackedStringArray("beam", "beam")
+color = Color(1, 0.75, 0.35, 1)
+potency_mult = 1.45
+fire_rate_mult = 0.95
+recursion = 0
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray()
+overload = false
+priority = 0
+aura_vfx = &"fusion_aura"
+ignite_vfx = &"fusion_ignite"
