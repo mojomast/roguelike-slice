@@ -38,6 +38,37 @@ combinations ignite named fusions, some of them deliberately broken.
 5. **Death.** Losing a life empties the core along with the power bar, unless
    `keep_power_on_death` is set.
 
+## Essence Orbs and elites
+
+Elites make a run's fusion path less predictable. As rank rises, the
+StageDirector flags some spawns as **elites** (`ELITE_BASE_CHANCE` x rank,
+capped at `ELITE_CHANCE_CAP`; none at rank 0). An elite has 1.8x HP, is worth
+2.5x points, is tinted gold, wears a gold shimmer (`elite_aura`) and flashes a
+telegraph where it enters (`elite_telegraph`). `EventBus.elite_spawned` fires
+when it spawns.
+
+**Every elite drops an Essence Orb** when it dies (`essence_drop`). The orb
+carries an essence the core doesn't have yet, picked from the sector RNG's
+`"essence"` child, so it is deterministic per seed; when the core already
+holds every essence, it can be any of them. Orbs drift slower than capsules,
+ease toward the middle of the screen, and pull toward the ship from
+`ORB_MAGNET` px even without a tractor beam.
+
+Touching an orb **infuses** its essence straight into the core. It doesn't
+advance the power bar and doesn't count as a capsule. Infused essences sit
+after the absorbed guns and before the missile, ignite recipes like any other
+essence (an Arc orb on a Rail + Missile core ignites OMEGA SHOTTY without
+ever owning an Arc gun), and the core holds `FusionCore.MAX_INFUSED`
+(2) of them, oldest out first. Death empties them along with the core, unless
+`keep_power_on_death` holds. Collection plays `essence_collect` at the ship,
+tinted with the essence colour, and fires `EventBus.essence_infused`. The HUD
+shows infused essences as diamond-framed chips and a "+ ARC ESSENCE INFUSED"
+toast.
+
+The HUD also adds a gold **NEW FUSION DISCOVERED** line to the ignition banner
+when `EventBus.fusion_discovered` fires, which happens the first time a
+profile ever ignites a recipe.
+
 ## The recipe book
 
 | Recipe | Needs | What it does |
@@ -80,7 +111,8 @@ COMBO" stripe, and an aura that throws sparks.
 | `FusionCore` | `src/weapons/fusion/fusion_core.gd` | Pure state: absorbed guns, essences, active recipe |
 | `FusionPayloads` | `src/weapons/fusion/fusion_payloads.gd` | Queues hit reports and runs payloads in `flush()` |
 | `FusionPresenter` | `src/weapons/fusion/fusion_presenter.gd` | Keeps payloads in step with the core; absorb/ignite/aura VFX; EventBus announcements |
-| `FusionHud` | `src/ui/fusion_hud.gd` | Core panel, absorb toast, ignition banner |
+| `FusionHud` | `src/ui/fusion_hud.gd` | Core panel, absorb and infuse toasts, ignition banner, discovery line |
+| `EssenceOrb` | `src/pickups/essence_orb.gd` | The procedurally drawn orb; `PickupField` moves it, `GameWorld` drops it and routes it to `WeaponSystem.infuse` |
 
 **Flow per tick.** `WeaponSystem.update` → `FusionPresenter.update` (observe the
 loadout, reconfigure payloads if the core or rules changed) → guns fire and
@@ -109,5 +141,7 @@ per impact spark, worth `BEAM_PROC_SCALE` (10%) of its per-second damage.
 - **A new gun.** Set `essence` on its `WeaponDef`; it fuses automatically.
 - **A new payload kind** needs a `EssenceDef.Payload` value and a branch in
   `FusionPayloads._run`.
-- Tests: `tests/weapons/test_fusion.gd` checks that every weapon names a real
+- Tests: `tests/weapons/test_essence_orbs.gd` and
+  `tests/stage/test_elite_spawning.gd` cover infusion, orbs and elites.
+  `tests/weapons/test_fusion.gd` checks that every weapon names a real
   essence, every payload kind is used, and every recipe's essences and VFX exist.
