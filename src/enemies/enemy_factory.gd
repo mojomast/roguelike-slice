@@ -1,7 +1,7 @@
 class_name EnemyFactory
 extends RefCounted
 ## Builds enemy Entities from EnemyDefs by composing components:
-## SkinnedSprite + Health + Hitbox + Mover + Emitter + DropOnDeath.
+## SkinnedSprite + Health + Hitbox + Mover + Emitter + DropOnDeath + Spawner.
 ## New enemies are new .tres files; no code changes.
 
 
@@ -46,6 +46,11 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false) -> Entity:
 			drop.name = "Drop"
 			drop.table = def.drop
 			e.add_child(drop)
+	if def.spawn_id != &"":
+		var spawner := Spawner.new()
+		spawner.name = "Spawner"
+		spawner.configure(def.spawn_id, def.spawn_interval, def.spawn_max)
+		e.add_child(spawner)
 	e.name = String(def.id)
 	e.entity_id = def.id
 	e.team = Entity.Team.ENEMY
