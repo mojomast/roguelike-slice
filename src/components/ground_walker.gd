@@ -3,7 +3,8 @@ extends Mover
 ## Ground enemy: hugs the floor, walks toward the player's x and hops gaps.
 ## Extends Mover so a bespoke scene still fills the shared Mover slot, but
 ## overrides the movement recipe. Deterministic: the floor comes from the
-## world (terrain_height_at once STG-2 lands, otherwise floor_y), never RNG.
+## world (terrain_height_at when a track provides a floor, otherwise floor_y),
+## never RNG.
 
 const DEFAULT_FLOOR_Y := 640.0
 const DEFAULT_WALK_SPEED := 70.0
@@ -12,6 +13,8 @@ const DEFAULT_HOP_GRAVITY := 900.0
 ## A surface this much lower than the current one counts as a gap to hop.
 const DEFAULT_GAP_DROP := 10.0
 const DEFAULT_GAP_LOOKAHEAD := 24.0
+## Floor y values at or above this (such as TerrainStrip.NONE.y) mean no floor.
+const MAX_VALID_FLOOR_Y := 5000.0
 const MIN_AXIS := 0.001
 
 ## Floor line used until the terrain track exists.
@@ -58,10 +61,10 @@ func tick(dt: float, world: WorldContext) -> void:
 		_grounded = true
 		p.y = _ground_at(p.x, world)
 	_turn_toward(world.player_pos.x - p.x)
-	if not airborne:
-		var here := _ground_at(p.x, world)
-		var ahead := _ground_at(p.x + float(facing) * gap_lookahead, world)
-		if _has_terrain and ahead - here > gap_drop:
+	if not airborne and _has_terrain:
+		var here := _terrain_floor_at(p.x, world)
+		var ahead := _terrain_floor_at(p.x + float(facing) * gap_lookahead, world)
+		if is_finite(here) and (not is_finite(ahead) or ahead - here > gap_drop):
 			hop()
 	p.x += float(facing) * walk_speed * dt
 	var ground := _ground_at(p.x, world)
@@ -85,9 +88,19 @@ func _turn_toward(dx: float) -> void:
 		_sprite.flip_h = facing < 0
 
 
+## Real terrain floor y at x, or INF when no valid floor exists there.
+func _terrain_floor_at(x: float, world: WorldContext) -> float:
+	if not _has_terrain:
+		return INF
+	var h: Variant = world.call("terrain_height_at", x)
+	if h is Vector2:
+		var floor_h: float = (h as Vector2).y
+		return floor_h if floor_h < MAX_VALID_FLOOR_Y else INF
+	if h is float or h is int:
+		return float(h)
+	return INF
+
+
 func _ground_at(x: float, world: WorldContext) -> float:
-	if _has_terrain:
-		var h: Variant = world.call("terrain_height_at", x)
-		if h is float or h is int:
-			return float(h)
-	return floor_y
+	var floor_h := _terrain_floor_at(x, world)
+	return floor_h if is_finite(floor_h) else floor_y
