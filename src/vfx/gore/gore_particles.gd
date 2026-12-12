@@ -21,8 +21,8 @@ const DEFAULT_SPEED := Vector2(60.0, 260.0)
 const DEFAULT_LIFE := Vector2(0.2, 0.55)
 const DEFAULT_SIZE := Vector2(1.5, 4.0)
 const GIB_SPEED := Vector2(90.0, 320.0)
-const GIB_LIFE := Vector2(0.45, 1.1)
-const GIB_SIZE := Vector2(3.0, 6.5)
+const GIB_LIFE := Vector2(0.9, 2.0)
+const GIB_SIZE := Vector2(7.0, 16.0)
 const GIB_SPIN := Vector2(-9.0, 9.0)
 
 var _rng := RandomNumberGenerator.new()
@@ -285,7 +285,7 @@ func _remove_oldest_gib() -> void:
 
 
 func _shade(base: Color) -> Color:
-	var k := _rng.randf_range(0.78, 1.15)
+	var k := _rng.randf_range(1.0, 1.7)
 	return Color(base.r * k, base.g * k, base.b * k, base.a)
 
 

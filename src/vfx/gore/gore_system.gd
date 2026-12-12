@@ -19,23 +19,23 @@ const SCALES: Array[float] = [0.0, 0.25, 0.6, 1.0]
 const BLOOD_BASE := Color(0.58, 0.045, 0.055, 1.0)
 const BLOOD_DARK_BASE := Color(0.3, 0.02, 0.025, 1.0)
 
-const HIT_DROPLETS := 10
-const HIT_SPEED := Vector2(70.0, 250.0)
-const HIT_LIFE := Vector2(0.16, 0.36)
-const HIT_SIZE := Vector2(1.4, 3.2)
+const HIT_DROPLETS := 24
+const HIT_SPEED := Vector2(90.0, 320.0)
+const HIT_LIFE := Vector2(0.35, 0.8)
+const HIT_SIZE := Vector2(4.0, 9.0)
 const HIT_SPREAD := 1.7
 
-const DEATH_DROPLETS := 28
-const DEATH_SPEED := Vector2(90.0, 340.0)
-const DEATH_LIFE := Vector2(0.3, 0.8)
-const DEATH_SIZE := Vector2(1.8, 4.8)
-const DEATH_GIB_MIN := 3
-const DEATH_GIB_MAX := 8
+const DEATH_DROPLETS := 70
+const DEATH_SPEED := Vector2(120.0, 460.0)
+const DEATH_LIFE := Vector2(0.6, 1.5)
+const DEATH_SIZE := Vector2(5.0, 14.0)
+const DEATH_GIB_MIN := 6
+const DEATH_GIB_MAX := 12
 
-const PLAYER_DROPLETS := 14
+const PLAYER_DROPLETS := 30
 const PLAYER_SPEED := Vector2(60.0, 250.0)
-const PLAYER_LIFE := Vector2(0.2, 0.5)
-const PLAYER_SIZE := Vector2(1.6, 3.8)
+const PLAYER_LIFE := Vector2(0.4, 1.0)
+const PLAYER_SIZE := Vector2(4.0, 10.0)
 
 static var _instance: GoreSystem
 
