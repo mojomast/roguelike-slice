@@ -105,10 +105,19 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 	move_child(player, enemies_root.get_index() + 1)
 	controller = player.get_component(PlayerController)
 	controller.receiver.setup(layout, rules)
+	if not controller.receiver.overflow_scored.is_connected(_on_overflow_scored):
+		controller.receiver.overflow_scored.connect(_on_overflow_scored)
 	controller.weapons.setup(spawn_root)
 	(player.get_component(Hitbox) as Hitbox).attach(combat)
 	set_intent_source(intent_source)
 	EventBus.lives_changed.emit(lives)
+
+
+## Overflow capsules bank points through the same multiplier as grazes.
+func _on_overflow_scored(points: int) -> void:
+	if ctx.rules == null:
+		return
+	score.add_overflow(points, ctx.rules)
 
 
 func set_intent_source(source: Variant) -> void:

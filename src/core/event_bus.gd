@@ -50,6 +50,8 @@ signal pickup_collected(pickup_id: StringName, position: Vector2)
 
 # --- Scoring (core -> ui) ----------------------------------------------------
 signal score_changed(score: int, base_points: int, chain_mult: float, chain: int)
+## A capsule past the power bar's last slot banked points (power -> core/vfx).
+signal overflow_scored(points: int, position: Vector2)
 
 # --- Draft (core <-> ui) -----------------------------------------------------
 signal upgrades_offered(options: Array)
