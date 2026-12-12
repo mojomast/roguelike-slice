@@ -174,6 +174,15 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_orbiter` | 64x64 | 128x128 | 1 | Four-armed emitter drone; holds and fires a rotating 4-way cross. (ENM-15) |
 | `enemy_sentinel` | 96x72 | 192x144 | 1 | Heavy mini-gunship; hovers and fires aimed triples. (ENM-16) |
 | `boss_hive_mother` | 288x224 | 576x448 | 1 | Insectoid mid-boss mothership with two egg sacs. Hitboxes in `data/bosses/hive_mother.tres`. (BOS-6) |
+| `enemy_leech` | 56x40 | 112x80 | 1 | Blood level: glistening segmented leech that drifts toward the player. (ENM-18) |
+| `enemy_clotter` | 80x80 | 160x160 | 1 | Blood level: swollen blood sac that bursts into a slow ring. (ENM-18) |
+| `enemy_vein_crawler` | 72x56 | 144x112 | 1 | Blood level: chitinous walker that spits short aimed bursts. (ENM-18) |
+| `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
+| `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
+| `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
+| `boss_seraph_engine` | 384x288 | 768x576 | 1 | Winged end boss. Hitboxes in `data/bosses/seraph_engine.tres`. (BOS-7) |
+| `boss_heart_of_the_vein` | 352x320 | 704x640 | 1 | Blood level end boss: a beating heart. Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8) |
+| `boss_clot_colossus` | 256x224 | 512x448 | 1 | Blood level mid-boss: a massive clot. Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9) |
 
 ### Boss
 

@@ -64,9 +64,9 @@ func test_heart_builds_from_def() -> void:
 	assert_almost_eq(BOSS.size.x, 352.0, 2.0, "the heart is about 352 px wide")
 	assert_almost_eq(BOSS.size.y, 320.0, 2.0, "the heart is about 320 px tall")
 
-	# Placeholder hull until the parallel art bee lands boss_heart_of_the_vein;
-	# the intended key is recorded in the progress note.
-	assert_eq(BOSS.sprite_key, "boss_overseer", "placeholder art key (see BOS-8 note)")
+	# ART-BOS8 landed boss_heart_of_the_vein; HOOK-8 switched the key from the
+	# boss_overseer placeholder.
+	assert_eq(BOSS.sprite_key, "boss_heart_of_the_vein", "real ART-BOS8 sprite key (HOOK-8)")
 	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared glowing core")
 	assert_gt(BOSS.core_radius, 0.0, "the weak point has a hurtbox")
 	assert_false(BOSS.hull_circles.is_empty(), "armoured plates ring the core")
