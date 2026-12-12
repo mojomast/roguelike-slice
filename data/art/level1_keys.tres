@@ -54,6 +54,7 @@ aliases = {
 "card_icon_sticky_cursor": PackedStringArray("mut_time_slow"),
 "card_icon_swarm_pods": PackedStringArray("mut_homing"),
 "card_icon_tractor_beam": PackedStringArray("mut_magnet"),
+"card_icon_wave_shot": PackedStringArray("mut_wide_laser"),
 "card_icon_seeker_drones": PackedStringArray("mut_seeker_drones"),
 "card_icon_twin_cursor": PackedStringArray("mut_spread_shot"),
 "card_icon_wide_beam": PackedStringArray("mut_wide_laser"),
