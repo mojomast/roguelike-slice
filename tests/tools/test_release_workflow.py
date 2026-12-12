@@ -10,9 +10,9 @@ LIVE_WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "release.yml"
 GODOT_VERSION_PATH = REPO_ROOT / "tools" / "godot_version.txt"
 
 EXPORT_CMD = r"powershell -ExecutionPolicy Bypass -File tools\export.ps1"
-EXE_REL_PATH = r"build\CapsuleDrive.exe"
+EXE_REL_PATH = r"build\ShottyPewPew2.exe"
 SMOKE_RUN_CMD = (
-    r"build\CapsuleDrive.exe --headless --quit-after 120 -- --autoplay --seed=7"
+    r"build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7"
 )
 GODOT_RELEASES_BASE_URL = (
     "https://github.com/godotengine/godot-builds/releases/download/"

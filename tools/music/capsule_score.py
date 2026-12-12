@@ -1,4 +1,4 @@
-"""Capsule Drive soundtrack: the score, as code.
+"""Shotty Pew Pew 2 soundtrack: the score, as code.
 
 Pure Python 3 (standard library only). Every cue is a function that returns a Score
 (parts of notes in beats). `python3 tools/music/capsule_score.py --midi assets/music/midi`
@@ -177,7 +177,7 @@ TITLE_CH = ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'E']
 
 
 def title():
-    S = Score('title', 'Capsule Drive (Title)', 132, 32, key='A', scale='minor', style='all', event='title')
+    S = Score('title', 'Shotty Pew Pew 2 (Title)', 132, 32, key='A', scale='minor', style='all', event='title')
     lead = S.part('Lead', 'pulse_lead', 0.05); harm = S.part('Harmony', 'pulse_harm', -0.25, -2)
     ar = S.part('Arp', 'sid_arp', 0.3, -3); bass = S.part('Bass', 'sid_saw_bass'); padp = S.part('Pad', 'wav_pad', 0.0, -4)
     k = S.part('Kick', 'kick'); sn = S.part('Snare', 'snare'); hh = S.part('Hat', 'hat', 0.2); cr = S.part('Crash', 'crash', -0.2); tm = S.part('Tom', 'tom')

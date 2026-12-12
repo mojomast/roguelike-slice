@@ -6,9 +6,9 @@ config_version=5
 
 [application]
 
-config/name="Capsule Drive"
-config/description="A Gradius-style shooter where the power bar is a deck you draft between sectors."
-config/version="0.1.0"
+config/name="Shotty Pew Pew 2"
+config/description="Shotty Pew Pew 2: a Gradius-style roguelike shooter where every gun you pick up fuses into something stupider and stronger."
+config/version="2.0.0"
 run/main_scene="res://src/core/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
