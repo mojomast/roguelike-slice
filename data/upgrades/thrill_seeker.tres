@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_thrill"]
+
+[resource]
+script = ExtResource("1_thrill")
+id = &"thrill_seeker"
+display_name = "Thrill Seeker"
+description = "Rank climbs 25% faster. Scores 25% more."
+rarity = 1
+color = Color(1, 0.9, 0.35, 1)
+glyph = "TS"
+tags = PackedStringArray()
+effects = {
+"rank_rate": 1.25,
+"score_mult": 1.25
+}
