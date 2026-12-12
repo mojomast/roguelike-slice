@@ -34,6 +34,7 @@ const DEFAULTS := {
 	"fire_rate_mult": 1.0,
 	"missile_count": 1,
 	"laser_width_mult": 1.0,
+	"shot_bounces": 0, # player shots reflect off the play area's top/bottom this many times
 	# Sustained fire: cooldowns shrink from 1x to 1/(1+spin_up_max) while the
 	# trigger is held, over spin_up_time seconds (0 = off, classic behaviour).
 	"spin_up_max": 0.0,

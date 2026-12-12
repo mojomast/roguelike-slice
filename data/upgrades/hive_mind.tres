@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_hmind"]
+
+[resource]
+script = ExtResource("1_hmind")
+id = &"hive_mind"
+display_name = "Hive Mind"
+description = "One more Option allowed, and Options erase enemy bullets."
+rarity = 2
+color = Color(0.75, 0.6, 1, 1)
+glyph = "HM"
+tags = PackedStringArray()
+effects = {
+"max_options": 1,
+"options_block": true
+}

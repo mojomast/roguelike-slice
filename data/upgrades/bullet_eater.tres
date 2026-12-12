@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_beater"]
+
+[resource]
+script = ExtResource("1_beater")
+id = &"bullet_eater"
+display_name = "Bullet Eater"
+description = "Kills cancel nearby enemy bullets for points. Scores 10% more."
+rarity = 1
+color = Color(0.6, 1, 0.75, 1)
+glyph = "BE"
+tags = PackedStringArray()
+effects = {
+"cancel_on_kill_radius": 70,
+"score_mult": 1.1
+}
