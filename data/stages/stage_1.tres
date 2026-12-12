@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_4fbal"]
 [ext_resource type="Resource" path="res://data/enemies/turret.tres" id="6_xsr5x"]
 [ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="7_ra5rl"]
+[ext_resource type="Resource" path="res://data/enemies/mine.tres" id="8_mine"]
+[ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="9_sniper"]
 
 [sub_resource type="Resource" id="Resource_whijc"]
 script = ExtResource("3_2gqev")
@@ -137,11 +139,44 @@ interval = 1.2
 y = 0.97
 mirrorable = false
 
+[sub_resource type="Resource" id="Resource_mine1"]
+script = ExtResource("3_2gqev")
+time = 30.5
+enemy = ExtResource("8_mine")
+count = 3
+interval = 0.7
+y = 0.35
+
+[sub_resource type="Resource" id="Resource_mine2"]
+script = ExtResource("3_2gqev")
+time = 34.0
+enemy = ExtResource("8_mine")
+count = 3
+interval = 0.7
+y = 0.65
+
+[sub_resource type="Resource" id="Resource_mine3"]
+script = ExtResource("3_2gqev")
+time = 44.0
+enemy = ExtResource("8_mine")
+count = 2
+interval = 0.7
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_sniper1"]
+script = ExtResource("3_2gqev")
+time = 37.5
+enemy = ExtResource("9_sniper")
+count = 2
+interval = 1.2
+y = 0.25
+mirrorable = false
+
 [resource]
 script = ExtResource("2_sarqn")
 id = &"stage_1"
 display_name = "Neon Reef"
-waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk")])
+waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk"), SubResource("Resource_mine1"), SubResource("Resource_mine2"), SubResource("Resource_sniper1"), SubResource("Resource_mine3")])
 duration = 46.0
 boss = ExtResource("1_upm34")
 layer_speeds = PackedFloat32Array(6, 22, 60, 170)
