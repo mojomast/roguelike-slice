@@ -13,6 +13,10 @@
 [ext_resource type="Resource" path="res://data/enemies/mine.tres" id="11_mine"]
 [ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="12_sniper"]
 [ext_resource type="Resource" path="res://data/bosses/gatekeeper.tres" id="13_gatekeeper"]
+[ext_resource type="Resource" path="res://data/enemies/bomber.tres" id="14_bomber"]
+[ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="15_shieldbearer"]
+[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="16_splitter"]
+[ext_resource type="Resource" path="res://data/enemies/lancer.tres" id="17_lancer"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -196,11 +200,42 @@ interval = 1.0
 y = 0.65
 mirrorable = false
 
+[sub_resource type="Resource" id="Resource_bomber_a"]
+script = ExtResource("3_wave")
+time = 8.6
+enemy = ExtResource("14_bomber")
+count = 2
+interval = 0.6
+y = 0.25
+
+[sub_resource type="Resource" id="Resource_shieldbearer_a"]
+script = ExtResource("3_wave")
+time = 20.2
+enemy = ExtResource("15_shieldbearer")
+count = 1
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_splitter_a"]
+script = ExtResource("3_wave")
+time = 27.2
+enemy = ExtResource("16_splitter")
+count = 2
+interval = 0.9
+y = 0.45
+
+[sub_resource type="Resource" id="Resource_lancer_a"]
+script = ExtResource("3_wave")
+time = 42.3
+enemy = ExtResource("17_lancer")
+count = 2
+interval = 0.4
+y = 0.55
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_2"
 display_name = "Iron Lattice"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a")])
 duration = 48.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
