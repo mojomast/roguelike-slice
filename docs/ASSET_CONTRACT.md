@@ -162,6 +162,7 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_shieldbearer` | 96x64 | 192x128 | 1 | Gunship with a big curved shield on its front; shots from the front are absorbed. (ENM-8) |
 | `pickup_medal` | 32x32 | 64x64 | 1 | Gold medal for the medal chain. (PICK-1) |
 | `boss_dreadnought` | 512x256 | 1024x512 | 1 | Long battleship with three turret bumps and a glowing core. Hitboxes in `data/bosses/dreadnought.tres`. (BOS-4) |
+| `enemy_pulsar` | 80x80 | 160x160 | 1 | Round reactor-core drone with a ring emitter; parks and fires full bullet rings. (ENM-9) |
 
 ### Boss
 
