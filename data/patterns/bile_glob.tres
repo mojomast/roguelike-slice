@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="1_bile_pattern"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_bile_bullet"]
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_orb.tres" id="3_bile_orb"]
+
+[sub_resource type="Resource" id="Resource_bile_glob"]
+script = ExtResource("2_bile_bullet")
+id = &"bile_glob"
+radius = 8.0
+visual_size = Vector2(30, 30)
+sprite_key = "bullet_enemy_big"
+color = Color(1, 0.72, 0.18, 1)
+material = ExtResource("3_bile_orb")
+
+[resource]
+script = ExtResource("1_bile_pattern")
+id = &"bile_glob"
+bullet = SubResource("Resource_bile_glob")
+shape = 1
+count = 2
+spread_deg = 16.0
+speed = 150.0
+aimed = true
