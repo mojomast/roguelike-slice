@@ -92,7 +92,7 @@ func test_stage_3_waves_name_known_enemies() -> void:
 	assert_eq(stage.waves.size(), STAGE_2.waves.size(), "stage_3 copies stage_2's waves")
 	assert_almost_eq(stage.duration, STAGE_2.duration, 0.001, "stage_3 copies stage_2's duration")
 	assert_not_null(stage.boss, "stage_3 ends with a boss")
-	assert_eq(stage.boss.id, STAGE_2.boss.id, "stage_3 copies stage_2's boss")
+	assert_eq(stage.boss.id, &"heart_of_the_vein", "stage_3 ends with the blood level boss (HOOK-8)")
 
 	var known_ids := {}
 	for res in ResourceDirectory.load_all(ENEMIES_DIR):
@@ -108,7 +108,10 @@ func test_stage_3_waves_name_known_enemies() -> void:
 		assert_true(known_ids.has(wave.enemy.id),
 			"wave %d enemy '%s' exists in %s" % [i, wave.enemy.id, ENEMIES_DIR])
 		var source: WaveDef = STAGE_2.waves[i]
-		assert_eq(wave.enemy.id, source.enemy.id, "wave %d keeps stage_2's enemy" % i)
+		# HOOK-8: stage_2's swarmlings, spinners and walkers become blood enemies.
+		var swapped := {&"swarmling": &"leech", &"spinner": &"clotter", &"walker": &"vein_crawler", &"turret": &"marrow_turret", &"dart": &"plasma_cell"}
+		assert_eq(wave.enemy.id, swapped.get(source.enemy.id, source.enemy.id),
+			"wave %d keeps stage_2's enemy or its blood counterpart" % i)
 		assert_almost_eq(wave.time, source.time, 0.001, "wave %d keeps stage_2's time" % i)
 
 
