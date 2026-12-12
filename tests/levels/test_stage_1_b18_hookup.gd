@@ -54,9 +54,6 @@ func _wave_end(wave: WaveDef) -> float:
 
 
 func test_stage_1_has_splitter_and_lancer_waves() -> void:
-	if _waves_with(SPLITTER_ID).is_empty() and _waves_with(LANCER_ID).is_empty():
-		pending("stage_1 splitter/lancer waves held back: with them the seed-7 autopilot run (tests/player/test_autopilot_v2.gd) loses in sector 3; the Gatekeeper mid-boss alone keeps seeds 0..7 winning. See docs/progress/HOOK-5A.md.")
-		return
 	var splitters := _waves_with(SPLITTER_ID)
 	var lancers := _waves_with(LANCER_ID)
 	assert_eq(splitters.size(), 1, "stage_1 authors exactly one splitter wave")
