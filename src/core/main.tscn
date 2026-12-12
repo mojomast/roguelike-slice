@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/core/run_controller.gd" id="13_run"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="14_pause"]
 [ext_resource type="Script" path="res://src/vfx/debug/vfx_overlay.gd" id="15_vfx_overlay"]
+[ext_resource type="Script" path="res://src/vfx/gore/gore_system.gd" id="16_gore"]
 
 [node name="Main" type="Node2D"]
 
@@ -23,6 +24,9 @@ script = ExtResource("1_glow")
 
 [node name="World" type="Node2D" parent="."]
 script = ExtResource("2_world")
+
+[node name="Gore" type="Node2D" parent="."]
+script = ExtResource("16_gore")
 
 [node name="NeonStorm" type="Node2D" parent="."]
 script = ExtResource("3_field")

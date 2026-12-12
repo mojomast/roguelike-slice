@@ -142,7 +142,11 @@ func snapshot() -> Dictionary:
 	var particles: Dictionary = _count_live_particles(bus)
 	var live_particles_gpu: int = int(particles.get("gpu", 0))
 	var live_particles_cpu: int = int(particles.get("cpu", 0))
-	var live_particles: int = int(particles.get("total", 0))
+	var gore: Dictionary = GoreSystem.stats()
+	var gore_particles: int = int(gore.get("particles", 0))
+	var gore_gibs: int = int(gore.get("gibs", 0))
+	var live_particles: int = int(particles.get("total", 0)) + gore_particles + gore_gibs
+	live_particles_cpu += gore_particles + gore_gibs
 
 	var bullets_available: bool = bullet_field != null and is_instance_valid(bullet_field)
 	var live_bullets: int = 0
@@ -154,11 +158,14 @@ func snapshot() -> Dictionary:
 	var b: Dictionary = budgets()
 	var compat: bool = is_compat_renderer()
 
+	var gore_over: bool = gore_particles > int(gore.get("particle_budget", 0)) \
+		or gore_gibs > int(gore.get("gib_budget", 0))
 	var over_budget: Dictionary = {
 		"frame_ms": frame_p95 > float(b["frame_ms"]),
 		"draw_calls": draw_calls > int(b["draw_calls"]),
 		"particles": live_particles > int(b["particles"]) or live_particles_cpu > int(b["particles_cpu"]),
 		"bullets": live_bullets > int(b["bullets"]),
+		"gore": gore_over,
 	}
 
 	return {
@@ -172,6 +179,9 @@ func snapshot() -> Dictionary:
 		"live_particles": live_particles,
 		"live_particles_gpu": live_particles_gpu,
 		"live_particles_cpu": live_particles_cpu,
+		"gore": gore,
+		"live_gore_particles": gore_particles,
+		"live_gore_gibs": gore_gibs,
 		"bullets_available": bullets_available,
 		"live_bullets": live_bullets,
 		"profile": profile_id,
@@ -318,6 +328,16 @@ func _render_snapshot(s: Dictionary) -> void:
 		"  [!]" if bool(over["particles"]) else ""
 	])
 
+	var gore: Dictionary = s["gore"]
+	if bool(gore.get("available", false)):
+		lines.append("Gore      : %5d / %d  (gibs:%d/%d)%s" % [
+			int(gore.get("particles", 0)), int(gore.get("particle_budget", 0)),
+			int(gore.get("gibs", 0)), int(gore.get("gib_budget", 0)),
+			"  [!]" if bool(over["gore"]) else ""
+		])
+	else:
+		lines.append("Gore      :   n/a")
+
 	if bool(s["bullets_available"]):
 		lines.append("Bullets   : %5d / %d%s" % [
 			int(s["live_bullets"]), int(b["bullets"]), "  [!]" if bool(over["bullets"]) else ""
@@ -346,5 +366,5 @@ func _render_snapshot(s: Dictionary) -> void:
 
 	_body_label.text = "\n".join(lines)
 	var any_over: bool = bool(over["frame_ms"]) or bool(over["draw_calls"]) \
-		or bool(over["particles"]) or bool(over["bullets"])
+		or bool(over["particles"]) or bool(over["bullets"]) or bool(over["gore"])
 	_header_label.add_theme_color_override("font_color", Palette.DANGER if any_over else Palette.PLAYER_ACCENT)
