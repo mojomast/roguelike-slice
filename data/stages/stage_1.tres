@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="7_ra5rl"]
 [ext_resource type="Resource" path="res://data/enemies/mine.tres" id="8_mine"]
 [ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="9_sniper"]
+[ext_resource type="Resource" path="res://data/bosses/gatekeeper.tres" id="12_gatekeeper"]
 
 [sub_resource type="Resource" id="Resource_whijc"]
 script = ExtResource("3_2gqev")
@@ -179,5 +180,7 @@ display_name = "Neon Reef"
 waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk"), SubResource("Resource_mine1"), SubResource("Resource_mine2"), SubResource("Resource_sniper1"), SubResource("Resource_mine3")])
 duration = 46.0
 boss = ExtResource("1_upm34")
+mid_boss = ExtResource("12_gatekeeper")
+mid_boss_time = 23.0
 layer_speeds = PackedFloat32Array(6, 22, 60, 170)
 layer_tints = PackedColorArray(1, 1, 1, 1, 0.9, 0.8, 1.2, 1, 0.8, 0.9, 1.1, 1, 1, 1, 1, 1)

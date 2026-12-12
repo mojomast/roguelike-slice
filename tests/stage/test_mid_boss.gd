@@ -5,7 +5,7 @@ extends GutTest
 
 const GATEKEEPER := preload("res://data/bosses/gatekeeper.tres")
 const WARDEN := preload("res://data/bosses/core_warden.tres")
-const STAGE := preload("res://data/stages/stage_1.tres")
+const DART := preload("res://data/enemies/dart.tres")
 const LAYOUT := preload("res://data/power_bar/classic.tres")
 const DT := 1.0 / 60.0
 
@@ -19,6 +19,15 @@ func _stage(mid: BossDef, mid_time: float, duration: float = 6.0) -> StageDef:
 	s.mid_boss = mid
 	s.mid_boss_time = mid_time
 	return s
+
+
+func _add_wave(stage: StageDef, at: float) -> void:
+	var wave := WaveDef.new()
+	wave.enemy = DART
+	wave.time = at
+	wave.count = 2
+	wave.interval = 0.3
+	stage.waves.append(wave)
 
 
 func test_mid_boss_requested_once_at_time() -> void:
@@ -51,13 +60,16 @@ func test_mid_boss_requested_once_at_time() -> void:
 
 
 func test_stage_without_mid_boss_unchanged() -> void:
-	assert_null(STAGE.mid_boss, "shipped stages leave the mid-boss off")
-	var stage := STAGE.duplicate() as StageDef
-	assert_null(stage.mid_boss, "duplicating keeps it off")
-	stage.mid_boss_time = 1.0
+	var stage := _stage(null, 1.0)
+	_add_wave(stage, 0.5)
+	_add_wave(stage, 3.0)
+	assert_null(stage.mid_boss, "a synthetic stage can leave the mid-boss off")
+	var copy := stage.duplicate() as StageDef
+	assert_null(copy.mid_boss, "duplicating keeps it off")
+	copy.mid_boss_time = 2.0
 
-	var before := StageDirector.build_schedule(STAGE, SeededRng.new(3), 0.0)
-	var after := StageDirector.build_schedule(stage, SeededRng.new(3), 0.0)
+	var before := StageDirector.build_schedule(stage, SeededRng.new(3), 0.0)
+	var after := StageDirector.build_schedule(copy, SeededRng.new(3), 0.0)
 	assert_eq(after.size(), before.size(), "the schedule is unchanged")
 	for i in before.size():
 		assert_eq(after[i].pos, before[i].pos)
@@ -74,8 +86,8 @@ func test_stage_without_mid_boss_unchanged() -> void:
 		spawned[0] += 1)
 
 	watch_signals(EventBus)
-	d.start(stage, SeededRng.new(1), 0.0)
-	for i in int((stage.duration + stage.boss_warning_time + 1.0) * 60.0):
+	d.start(copy, SeededRng.new(1), 0.0)
+	for i in int((copy.duration + copy.boss_warning_time + 1.0) * 60.0):
 		d.tick(DT, 0)
 	assert_eq(mid_requests[0], 0, "a null mid-boss is never requested")
 	assert_eq(spawned[0], d.spawn_count(), "every wave still spawns")
