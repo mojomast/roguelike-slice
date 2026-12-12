@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_gear_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_gear_def"]
+
+[sub_resource type="Resource" id="Resource_gear_move"]
+script = ExtResource("1_gear_move")
+kind = 3
+velocity = Vector2(-170, 0)
+amplitude = 0.0
+frequency = 0.5
+stop_x = 560.0
+hold_time = 0.0
+exit_velocity = Vector2(-440, 0)
+
+[resource]
+script = ExtResource("2_gear_def")
+id = &"gear_grinder"
+display_name = "Gear Grinder"
+sprite_key = "enemy_gunship"
+size = Vector2(48, 40)
+hp = 3.0
+hitbox_radius = 18.0
+points = 200
+move = SubResource("Resource_gear_move")
+death_vfx = &"explode_medium"
