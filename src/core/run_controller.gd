@@ -33,6 +33,8 @@ var starting_decks: Dictionary = {}
 var selected_deck_id: StringName = DEFAULT_DECK_ID
 var autoplay := false
 var film_mode := false
+## Route id -> ModifierDef for the current run, rolled once when the run starts.
+var route_modifiers: Dictionary = {}
 
 var _draft_picker: DraftPicker = null
 var _sector_map: SectorMap = null
@@ -123,6 +125,7 @@ func start_run(run_seed: int = -1) -> void:
 	run = RunState.new(run_seed, _start_level, selected_deck_id)
 	_offer = []
 	_route_offer = []
+	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent())
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit([])
@@ -149,9 +152,28 @@ func _use_level(sector: int) -> void:
 		LevelLibrary.activate(level)
 
 
+func _current_modifier() -> ModifierDef:
+	return ModifierDef.of_route(run.current_route) if run != null else null
+
+
+## Sector rules are run.rules() plus the chosen route's modifier for this sector
+## only. The patch is rebuilt every call and never written back to the run.
+static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet:
+	if modifier == null or modifier.effects.is_empty():
+		return base
+	var patched := RuleSet.new()
+	patched.values = base.values.duplicate()
+	var patch := UpgradeDef.new()
+	patch.id = modifier.id
+	patch.effects = modifier.effects
+	patched.apply(patch)
+	return patched
+
+
 func _begin_sector() -> void:
 	_use_level(run.sector)
-	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector_rank(), level.track if level else null)
+	var sector_rules := rules_with_modifier(run.rules(), _current_modifier())
+	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	_set_state(State.PLAYING)
 

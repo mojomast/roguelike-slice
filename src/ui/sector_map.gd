@@ -173,6 +173,11 @@ func _make_route_card(node: RunState.RouteNode, index: int) -> Button:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(desc)
+	var mod := ModifierDef.of_route(node)
+	if mod != null:
+		var tag := _label("◆ %s" % mod.display_name.to_upper(), 13, mod.color)
+		box.add_child(tag)
+		card.tooltip_text = "%s\n%s" % [mod.display_name, mod.description]
 	var lvl := LevelLibrary.by_id(node.level_id) if node.level_id != &"" else null
 	var lvl_name := lvl.display_name if lvl != null else String(node.level_id)
 	var rank_text := "RANK +%d" % node.rank_delta if node.rank_delta > 0 else "RANK +0"

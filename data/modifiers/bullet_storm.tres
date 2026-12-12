@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"bullet_storm"
+display_name = "Bullet Storm"
+description = "Faster enemy fire  ·  Score x1.3"
+color = Color(1, 0.45, 0.35, 1)
+effects = {
+"bullet_speed_mult": 1.2,
+"score_mult": 1.3
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"gold_rush"
+display_name = "Gold Rush"
+description = "More capsules  ·  Score x0.8"
+color = Color(1, 0.82, 0.3, 1)
+effects = {
+"capsule_drop_bonus": 0.15,
+"score_mult": 0.8
+}
