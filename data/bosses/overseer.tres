@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/overseer_fan.tres" id="4_fan"]
+[ext_resource type="Resource" path="res://data/patterns/overseer_cross.tres" id="5_cross"]
+[ext_resource type="Resource" path="res://data/patterns/overseer_storm.tres" id="6_storm"]
+[ext_resource type="Resource" path="res://data/patterns/boss_stream.tres" id="7_stream"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="8_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="9_part"]
+
+[sub_resource type="Resource" id="Move_gaze"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-130, 0)
+amplitude = 120.0
+frequency = 0.16
+stop_x = 1000.0
+
+[sub_resource type="Resource" id="Phase_gaze"]
+script = ExtResource("1_phase")
+display_name = "Gaze"
+move = SubResource("Move_gaze")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_fan")])
+fire_interval = 1.25
+telegraph = 0.3
+beam_interval = 4.0
+beam_warning = 0.9
+beam_duration = 1.1
+beam_width = 36.0
+beam_count = 1
+beam_spacing = 160.0
+entrance_time = 1.3
+retreat_time = 1.2
+death_time = 1.7
+death_explosions = 8
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_cross"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-140, 0)
+amplitude = 150.0
+frequency = 0.22
+stop_x = 980.0
+
+[sub_resource type="Resource" id="Phase_cross"]
+script = ExtResource("1_phase")
+display_name = "Cross"
+starts_below = 0.62
+move = SubResource("Move_cross")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_cross")])
+fire_interval = 1.1
+telegraph = 0.25
+beam_interval = 4.6
+beam_warning = 0.9
+beam_duration = 1.1
+beam_width = 34.0
+beam_count = 2
+beam_spacing = 210.0
+
+[sub_resource type="Resource" id="Move_storm"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-150, 0)
+amplitude = 170.0
+frequency = 0.28
+stop_x = 960.0
+
+[sub_resource type="Resource" id="Phase_storm"]
+script = ExtResource("1_phase")
+display_name = "Storm"
+starts_below = 0.3
+move = SubResource("Move_storm")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("6_storm")])
+fire_interval = 0.95
+telegraph = 0.22
+beam_interval = 4.2
+beam_warning = 0.95
+beam_duration = 1.2
+beam_width = 32.0
+beam_count = 3
+beam_spacing = 200.0
+
+[sub_resource type="Resource" id="Part_pod_top"]
+script = ExtResource("9_part")
+id = &"pod_top"
+offset = Vector2(0, -128)
+hp = 44.0
+hitbox_radius = 26.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("7_stream")])
+exposes_core = false
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.6
+telegraph = 0.25
+
+[sub_resource type="Resource" id="Part_pod_bottom"]
+script = ExtResource("9_part")
+id = &"pod_bottom"
+offset = Vector2(0, 128)
+hp = 44.0
+hitbox_radius = 26.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("7_stream")])
+exposes_core = false
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.6
+telegraph = 0.25
+
+[resource]
+script = ExtResource("8_boss")
+id = &"overseer"
+display_name = "Overseer"
+sprite_key = "boss_gatekeeper"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(320, 320)
+hp = 352.0
+points = 36000
+core_offset = Vector2(0, 0)
+core_radius = 30.0
+hull_circles = Array[Vector3]([Vector3(-90, -90, 44), Vector3(-90, 90, 44), Vector3(110, -90, 40), Vector3(110, 90, 40)])
+enter_from = Vector2(1600, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_gaze"), SubResource("Phase_cross"), SubResource("Phase_storm")])
+gun_offsets = Array[Vector2]([Vector2(-40, 0)])
+parts = Array[ExtResource("9_part")]([SubResource("Part_pod_top"), SubResource("Part_pod_bottom")])

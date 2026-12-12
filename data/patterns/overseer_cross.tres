@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_round.tres" id="1_bullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+id = &"overseer_cross"
+bullet = ExtResource("1_bullet")
+shape = 2
+count = 4
+speed = 165.0
+spin_deg = 6.0
+bursts = 2
+burst_gap = 0.16
+rank_count = 0.5
