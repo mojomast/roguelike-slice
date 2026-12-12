@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageDef" format=3]
 
-[ext_resource type="Resource" path="res://data/bosses/core_warden.tres" id="1_boss"]
+[ext_resource type="Resource" path="res://data/bosses/dreadnought.tres" id="1_boss"]
 [ext_resource type="Script" path="res://src/stage/stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/stage/wave_def.gd" id="3_wave"]
 [ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_dart"]

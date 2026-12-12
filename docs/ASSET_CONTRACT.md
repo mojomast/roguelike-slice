@@ -164,6 +164,10 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `pickup_bomb` | 32x32 | 64x64 | 1 | Red-orange bomb capsule that cancels enemy bullets and chips enemies on screen. (PICK-2) |
 | `boss_dreadnought` | 512x256 | 1024x512 | 1 | Long battleship with three turret bumps and a glowing core. Hitboxes in `data/bosses/dreadnought.tres`. (BOS-4) |
 | `enemy_pulsar` | 80x80 | 160x160 | 1 | Round reactor-core drone with a ring emitter; parks and fires full bullet rings. (ENM-9) |
+| `enemy_stalker` | 80x64 | 160x128 | 1 | Hunched hunter drone with one targeting eye; tracks the player's height and fires aimed bursts. (ENM-10) |
+| `enemy_swarmling` | 32x32 | 64x64 | 1 | Tiny fast fodder drone that comes in big weaving groups. (ENM-11) |
+| `boss_overseer` | 320x320 | 640x640 | 1 | Floating eye-fortress with two side pods and a ring of armor plates. Hitboxes in `data/bosses/overseer.tres`. (BOS-5) |
+| `boss_overseer_core` | 64x64 | 128x128 | 1 | The Overseer's glowing iris core. (BOS-5) |
 
 ### Boss
 

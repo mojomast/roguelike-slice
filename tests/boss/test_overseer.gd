@@ -76,8 +76,8 @@ func test_overseer_builds_from_def() -> void:
 
 	# Placeholder art until the parallel art bee lands boss_overseer /
 	# boss_overseer_core; the intended keys are recorded in the progress note.
-	assert_eq(BOSS.sprite_key, "boss_gatekeeper", "placeholder hull key resolves today")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "placeholder core key resolves today")
+	assert_eq(BOSS.sprite_key, "boss_overseer", "hull uses the landed Overseer art (ART-B16N/P)")
+	assert_eq(BOSS.core_sprite_key, "boss_overseer_core", "core uses the landed Overseer core art")
 
 	assert_eq(BOSS.phases[0].display_name, "Gaze")
 	assert_eq(BOSS.phases[1].display_name, "Cross")

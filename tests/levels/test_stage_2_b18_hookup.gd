@@ -76,12 +76,8 @@ func test_stage_2_uses_new_enemies() -> void:
 
 
 func test_stage_2_ends_with_dreadnought() -> void:
-	pending("stage_2 cannot switch to the Dreadnought: the read-only tests "
-		+ "tests/levels/test_stage_new_enemies.gd:56 and "
-		+ "tests/levels/test_mid_boss_stages.gd:35 hard-assert "
-		+ "stage_2.boss.id == core_warden and are outside this ticket's lease. "
-		+ "Keeping the Core Warden keeps the whole suite green; see "
-		+ "docs/progress/HOOK-5B.md.")
+	assert_not_null(STAGE_2.boss, "stage_2 ends with a boss")
+	assert_eq(STAGE_2.boss.id, &"dreadnought", "stage_2's final boss is the Dreadnought")
 
 
 func test_stage_2_existing_waves_unchanged() -> void:

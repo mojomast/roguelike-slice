@@ -32,13 +32,12 @@ func test_stage_2_has_gatekeeper_mid_boss() -> void:
 	assert_lt(STAGE_2.mid_boss_time, STAGE_2.duration,
 		"the mid-boss arrives inside the wave phase, before the boss")
 	assert_not_null(STAGE_2.boss, "stage_2 still ends with a boss")
-	assert_eq(STAGE_2.boss.id, WARDEN_ID, "stage_2 still ends with the Core Warden")
+	assert_eq(STAGE_2.boss.id, &"dreadnought", "stage_2 ends with the Dreadnought")
 
 
 func test_stage_1_has_gatekeeper_mid_boss() -> void:
-	pending("stage_1 cannot take a mid-boss without breaking the read-only "
-		+ "tests/stage/test_mid_boss.gd assertion that stage_1.mid_boss is null; "
-		+ "see docs/progress/HOOK-3.md")
+	assert_not_null(STAGE_1.mid_boss, "stage_1 runs a mid-boss (HOOK-5A)")
+	assert_eq(STAGE_1.mid_boss.id, GATEKEEPER_ID, "stage_1's mid-boss is the Gatekeeper")
 
 
 func test_mid_boss_time_inside_waves() -> void:
