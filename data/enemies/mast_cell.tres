@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_mast_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_mast_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/mast_cell_burst.tres" id="3_mast_burst"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_mast_def"]
+
+[sub_resource type="Resource" id="Resource_mast_move"]
+script = ExtResource("1_mast_move")
+kind = 5
+velocity = Vector2(-170, 0)
+amplitude = 8.0
+frequency = 0.4
+stop_x = 1160.0
+
+[resource]
+script = ExtResource("4_mast_def")
+id = &"mast_cell"
+display_name = "Mast Cell"
+sprite_key = "enemy_pulsar"
+size = Vector2(72, 72)
+tint = Color(0.72, 0.42, 0.88, 1)
+hp = 2.0
+hitbox_radius = 20.0
+points = 150
+move = SubResource("Resource_mast_move")
+patterns = Array[ExtResource("2_mast_pattern")]([ExtResource("3_mast_burst")])
+fire_interval = 3.0
+fire_delay = 1.2
+death_vfx = &"explode_small"
