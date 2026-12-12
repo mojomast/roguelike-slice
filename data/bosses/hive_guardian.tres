@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/hive_guardian_a.tres" id="4_a"]
+[ext_resource type="Resource" path="res://data/patterns/hive_guardian_b.tres" id="5_b"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="6_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="7_part"]
+
+[sub_resource type="Resource" id="Move_volley"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-115, 0)
+amplitude = 140.0
+frequency = 0.2
+stop_x = 1020.0
+
+[sub_resource type="Resource" id="Phase_volley"]
+script = ExtResource("1_phase")
+display_name = "Hive Volley"
+move = SubResource("Move_volley")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_a")])
+fire_interval = 1.4
+telegraph = 0.35
+entrance_time = 1.2
+retreat_time = 1.2
+death_time = 1.5
+death_explosions = 7
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_overdrive"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-125, 0)
+amplitude = 170.0
+frequency = 0.24
+stop_x = 1000.0
+
+[sub_resource type="Resource" id="Phase_overdrive"]
+script = ExtResource("1_phase")
+display_name = "Overdrive"
+starts_below = 0.5
+move = SubResource("Move_overdrive")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_a"), ExtResource("5_b")])
+fire_interval = 0.9
+telegraph = 0.2
+
+[sub_resource type="Resource" id="Part_piston_limb"]
+script = ExtResource("7_part")
+id = &"piston_limb"
+offset = Vector2(0, 84)
+hp = 34.0
+hitbox_radius = 30.0
+patterns = Array[ExtResource("3_pattern")]([])
+armored = false
+exposes_core = true
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.8
+telegraph = 0.2
+
+[resource]
+script = ExtResource("6_boss")
+id = &"hive_guardian"
+display_name = "Hive Guardian"
+sprite_key = "boss_hive_mother"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(256, 224)
+hp = 110.0
+points = 16000
+core_offset = Vector2(36, 0)
+core_radius = 20.0
+hull_circles = Array[Vector3]([Vector3(85, -62, 30), Vector3(85, 62, 30)])
+enter_from = Vector2(1520, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_volley"), SubResource("Phase_overdrive")])
+gun_offsets = Array[Vector2]([Vector2(-44, -58), Vector2(-44, 58)])
+parts = Array[ExtResource("7_part")]([SubResource("Part_piston_limb")])
