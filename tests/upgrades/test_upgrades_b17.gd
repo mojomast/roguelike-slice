@@ -48,7 +48,7 @@ func test_b17_cards_use_known_rule_keys() -> void:
 func test_b17_cards_are_draftable() -> void:
 	var reg := _reg()
 	var seen := {}
-	for seed: int in 200:
+	for seed: int in 1500:
 		for def in reg.roll_offer(SeededRng.new(seed), [], 3):
 			seen[def.id] = true
 	for id: StringName in CARD_IDS:
