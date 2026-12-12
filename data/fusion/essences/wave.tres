@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"wave"
+display_name = "Wave"
+glyph = "WV"
+color = Color(0.3, 1, 0.55, 1)
+blurb = "On hit: a shockwave ring rolls forward."
+payload = 6
+damage_scale = 0.5
+count = 1
+reach = 90.0
+width = 0.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_wave_ring"
+muzzle_vfx = &"fusion_muzzle"

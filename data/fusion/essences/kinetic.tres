@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"kinetic"
+display_name = "Kinetic"
+glyph = "KN"
+color = Color(1, 0.82, 0.3, 1)
+blurb = "On hit: a tracer ricochets into the nearest other enemy."
+payload = 0
+damage_scale = 0.6
+count = 1
+reach = 260.0
+width = 8.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_ricochet"
+muzzle_vfx = &"fusion_muzzle"

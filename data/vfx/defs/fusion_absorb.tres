@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.32,
+"radius_from": 130.0,
+"radius_to": 8.0,
+"width": 7.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_1"]
+script = ExtResource("1_blk")
+block = &"ring"
+delay = 0.06
+params = {
+"color": Color(2.2, 1.2, 2.6, 1),
+"duration": 0.28,
+"radius_from": 90.0,
+"radius_to": 4.0,
+"width": 4.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_2"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.34,
+"fade": "in_out",
+"scale_from": 0.2,
+"scale_to": 1.4,
+"size": 140.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_3"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.8, 1, 1),
+"duration": 0.35,
+"energy": 2.0,
+"radius": 240.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_4"]
+script = ExtResource("1_blk")
+block = &"post_pulse"
+params = {
+"chroma": 0.006,
+"duration": 0.2,
+"flash": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_fusion_absorb_5"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "power_up",
+"pitch": 1.15,
+"pitch_jitter": 0.0
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_absorb"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_absorb_0"), SubResource("Resource_fusion_absorb_1"), SubResource("Resource_fusion_absorb_2"), SubResource("Resource_fusion_absorb_3"), SubResource("Resource_fusion_absorb_4"), SubResource("Resource_fusion_absorb_5")])
+lifetime = 0.6
+pool_size = 4
+max_alive = 6
+priority = 3
+tags = PackedStringArray()

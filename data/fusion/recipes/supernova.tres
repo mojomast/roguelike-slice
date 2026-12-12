@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"supernova"
+display_name = "SUPERNOVA"
+tagline = "Two kinds of explosive. Zero kinds of restraint."
+requires = PackedStringArray("blast", "blast")
+color = Color(1, 0.4, 0.1, 1)
+potency_mult = 1.3
+fire_rate_mult = 1.0
+recursion = 2
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray()
+overload = true
+priority = 0
+aura_vfx = &"fusion_aura_overload"
+ignite_vfx = &"fusion_ignite_overload"

@@ -7,6 +7,7 @@
 script = ExtResource("2_swwdef")
 id = &"side_winder"
 display_name = "Side Winder"
+essence = &"split"
 pattern = ExtResource("1_swpat")
 cooldown = 0.13
 muzzle_vfx = &"muzzle_shot"

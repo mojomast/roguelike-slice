@@ -46,6 +46,9 @@ const FRAGMENT_SPEED_SCALE := 0.8
 const FRAGMENT_ARM_TIME := 0.08
 
 var live: Array = []
+## hit_reported(hitbox, at, damage, essence): lets WeaponSystem feed missile
+## hits to the Fusion Core payloads. Unset in isolated tests.
+var hit_reported: Callable
 var _idle: Array = []
 var launched := 0
 var explosions := 0
@@ -149,6 +152,7 @@ func _try_impact(m: Missile, world: WorldContext, hits: Array) -> bool:
 		if m.pattern == PATTERN_PHOTON and not m.pierced:
 			m.pierced = true
 			world.damage(hb, _hit_damage(m, world, hb), hb.global_position)
+			_report(m, hb, hb.global_position)
 			return false
 		_explode(m, world)
 		return true
@@ -167,11 +171,17 @@ func _explode(m: Missile, world: WorldContext) -> void:
 			continue
 		done[hb.entity()] = true
 		world.damage(hb, _hit_damage(m, world, hb), m.position)
+		_report(m, hb, m.position)
 	if m.weapon.impact_vfx != &"":
 		VFX.play(m.weapon.impact_vfx, m.position)
 	if m.pattern == PATTERN_SPREAD and not m.fragment:
 		_burst(m)
 	_retire(m)
+
+
+func _report(m: Missile, hb: Hitbox, at: Vector2) -> void:
+	if hit_reported.is_valid():
+		hit_reported.call(hb, at, m.weapon.damage * m.damage_scale, m.weapon.essence)
 
 
 func _burst(m: Missile) -> void:

@@ -153,6 +153,7 @@ func die() -> void:
 	shield_hp = 0
 	_regen_timer = 0.0
 	shield.visible = false
+	weapons.on_power_lost(receiver.bar.rules)
 	receiver.bar.lose_power()
 	options.set_count(receiver.bar.level(&"option"))
 	receiver.announce()

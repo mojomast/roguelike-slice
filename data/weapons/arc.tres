@@ -6,6 +6,7 @@
 script = ExtResource("1_idwf3")
 id = &"arc"
 display_name = "Arc"
+essence = &"arc"
 kind = 3
 cooldown = 0.26
 damage = 2.4

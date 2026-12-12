@@ -4,11 +4,19 @@ extends Node
 ## Which weapons are active comes from the power bar plus rule-driven slot
 ## wiring, so drafting "Rail Driver" turns the Laser slot into a rail gun
 ## without touching this code. All hits go through the CombatSpace.
+##
+## Fusion: guns you power past melt into the FusionCore, and every hit the
+## active gun lands is reported to FusionPayloads, which fires the fused
+## essences (shards, arcs, blasts...). Projectile hits are resolved by
+## GameWorld and arrive through on_projectile_hit(). See docs/FUSION.md.
 
 const BEAM_PROBE_OFFSETS: Array[float] = [-0.33, 0.0, 0.33]
 const CHARGE_EPSILON := 0.0001
 ## A gap longer than this in seconds drops the sustained-fire ramp back to cold.
 const SPIN_UP_RELEASE_RESET := 0.25
+## A continuous beam reports a hit on each impact spark, worth this fraction
+## of its per-second damage.
+const BEAM_PROC_SCALE := 0.1
 
 
 ## One live ripple ring. `hit` holds the entities this ring already damaged,
@@ -33,6 +41,9 @@ var shots_fired := 0
 var hits_landed := 0
 ## Live rings, oldest first. Read by tests and the HUD; gameplay owns them.
 var ripples: Array[RippleRing] = []
+var fusion := FusionCore.new()
+var payloads := FusionPayloads.new()
+var fusion_view := FusionPresenter.new()
 
 var _cooldowns: Dictionary = {}
 var _beam_handles: Array[int] = []
@@ -50,6 +61,7 @@ var _fire_release := 0.0
 func setup(spawn_root: Node2D) -> void:
 	missiles = MissileSwarm.new()
 	missiles.name = "Missiles"
+	missiles.hit_reported = _on_missile_hit
 	spawn_root.add_child(missiles)
 
 
@@ -70,6 +82,8 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	_tick_spin_up(dt, firing, world)
 	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
+	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
+	payloads.tick(dt, world)
 	if _charging and (main == null or not _supports_charge(main) or main.id != _charge_weapon):
 		_cancel_charge()
 	var beam_active := false
@@ -90,6 +104,7 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		stop_beams()
 	if missiles:
 		missiles.tick(dt, world)
+	payloads.flush(world)
 
 
 func stop_beams() -> void:
@@ -136,7 +151,8 @@ func _cooldown_scale(world: WorldContext) -> float:
 func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 	if float(_cooldowns.get(w.id, 0.0)) > 0.0:
 		return false
-	var cooldown := w.cooldown / maxf(0.1, world.rules.f("fire_rate_mult"))
+	var rate := world.rules.f("fire_rate_mult") * (fusion.fire_rate_mult() if w.id == fusion.primary else 1.0)
+	var cooldown := w.cooldown / maxf(0.1, rate)
 	_cooldowns[w.id] = cooldown * _cooldown_scale(world)
 	return true
 
@@ -171,6 +187,8 @@ func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 				missiles.launch(w, origins[0] + Vector2(0, 10), Vector2.from_angle(0.6 + spread))
 	if w.muzzle_vfx != &"":
 		VFX.play(w.muzzle_vfx, origins[0] + Vector2(18, 0))
+	if w.id == fusion.primary:
+		fusion_view.accent(fusion, origins[0] + Vector2(18, 0))
 	if w.sound != "":
 		EventBus.sound_requested.emit(w.sound, 1.0)
 	EventBus.player_fired.emit(w.id, origins[0])
@@ -264,6 +282,7 @@ func _damage_ripple(ring: RippleRing, world: WorldContext) -> void:
 		var at := hb.global_position
 		world.damage(hb, ring.damage * world.rules.f("damage_mult") * hb.damage_mult, at)
 		hits_landed += 1
+		payloads.report(hb, at, ring.damage, &"wave")
 		if ring.impact_vfx != &"":
 			VFX.play(ring.impact_vfx, at)
 
@@ -296,6 +315,8 @@ func _tick_beam(dt: float, world: WorldContext, w: WeaponDef, origins: Array[Vec
 			if hb.is_damageable():
 				world.damage(hb, w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at)
 				hits_landed += 1
+				if spark:
+					payloads.report(hb, at, w.damage * BEAM_PROC_SCALE, w.essence)
 			if spark and w.impact_vfx != &"":
 				VFX.play(w.impact_vfx if hb.is_damageable() else &"armor_spark", at, {"rotation": PI})
 	if spark:
@@ -332,6 +353,7 @@ func _fire_rail(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: flo
 		var at := Vector2(hb.global_position.x, o.y)
 		world.damage(hb, w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at)
 		hits_landed += 1
+		payloads.report(hb, at, w.damage * damage_scale, w.essence)
 		if w.impact_vfx != &"":
 			VFX.play(w.impact_vfx, at)
 	VFX.play(w.beam_vfx, o, {"length": w.max_range, "target_pos": to})
@@ -357,6 +379,7 @@ func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: fl
 		points.append(next.global_position)
 		world.damage(next, w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult, next.global_position)
 		hits_landed += 1
+		payloads.report(next, next.global_position, w.damage * damage_scale, w.essence)
 		if w.impact_vfx != &"":
 			VFX.play(w.impact_vfx, next.global_position)
 		from = next.global_position
@@ -367,6 +390,27 @@ func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: fl
 	VFX.play(w.beam_vfx, o, {"points": points, "seed": _chain_seed})
 
 
+# --- Fusion ----------------------------------------------------------------
+
+## GameWorld resolves player-bullet hits and reports them here.
+func on_projectile_hit(hb: Hitbox, at: Vector2, damage: float) -> void:
+	payloads.report(hb, at, damage, FusionCore.essence_of(fusion.primary))
+
+
+func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName) -> void:
+	payloads.report(hb, at, damage, essence)
+
+
+## The core empties with the power bar unless keep_power_on_death holds.
+func on_power_lost(rules: RuleSet) -> void:
+	if rules != null and rules.b("keep_power_on_death"):
+		return
+	fusion.clear()
+	payloads.clear()
+
+
 func _exit_tree() -> void:
 	_cancel_charge()
 	stop_beams()
+	fusion_view.stop()
+	payloads.clear()

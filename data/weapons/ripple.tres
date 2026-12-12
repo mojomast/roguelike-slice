@@ -6,6 +6,7 @@
 script = ExtResource("1_wpn1r")
 id = &"ripple"
 display_name = "Ripple"
+essence = &"wave"
 kind = 5
 cooldown = 0.32
 damage = 4.0

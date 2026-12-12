@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"pew_pew_protocol"
+display_name = "PEW PEW PROTOCOL"
+tagline = "Shot, Double, Laser, Missile. The classic, weaponised."
+requires = PackedStringArray("kinetic", "split", "beam", "blast")
+color = Color(1, 0.9, 0.4, 1)
+potency_mult = 1.25
+fire_rate_mult = 1.25
+recursion = 1
+proc_gap_mult = 0.8
+bonus_essences = PackedStringArray("kinetic")
+overload = true
+priority = 1
+aura_vfx = &"fusion_aura_overload"
+ignite_vfx = &"fusion_ignite_overload"

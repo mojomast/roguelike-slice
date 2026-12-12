@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"beam"
+display_name = "Beam"
+glyph = "BM"
+color = Color(1, 0.35, 0.75, 1)
+blurb = "On hit: a lance of light keeps going through the target."
+payload = 2
+damage_scale = 0.7
+count = 1
+reach = 320.0
+width = 14.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_lance"
+muzzle_vfx = &"fusion_muzzle"

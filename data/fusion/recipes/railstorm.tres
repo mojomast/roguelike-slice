@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"railstorm"
+display_name = "RAILSTORM"
+tagline = "Every crit sheds a hail of slugs."
+requires = PackedStringArray("pierce", "split")
+color = Color(0.75, 0.7, 1, 1)
+potency_mult = 1.25
+fire_rate_mult = 1.0
+recursion = 0
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray("split", "split")
+overload = false
+priority = 0
+aura_vfx = &"fusion_aura"
+ignite_vfx = &"fusion_ignite"

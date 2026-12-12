@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"omega_shotty"
+display_name = "OMEGA SHOTTY"
+tagline = "Pierce + Blast + Arc. Balance was never an option."
+requires = PackedStringArray("pierce", "blast", "arc")
+color = Color(1, 0.3, 0.55, 1)
+potency_mult = 1.5
+fire_rate_mult = 1.0
+recursion = 2
+proc_gap_mult = 0.5
+bonus_essences = PackedStringArray("blast")
+overload = true
+priority = 5
+aura_vfx = &"fusion_aura_overload"
+ignite_vfx = &"fusion_ignite_overload"

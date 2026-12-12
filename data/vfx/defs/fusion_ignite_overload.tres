@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.5,
+"radius_from": 10.0,
+"radius_to": 300.0,
+"width": 9.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_1"]
+script = ExtResource("1_blk")
+block = &"ring"
+delay = 0.1
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.4,
+"radius_from": 10.0,
+"radius_to": 200.0,
+"width": 5.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_2"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.45,
+"scale_from": 0.2,
+"scale_to": 1.8,
+"size": 260.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_3"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 48,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.4, 2.4, 2.4, 1), Color(1, 1, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.6,
+"size_px": 12.0,
+"speed": [260.0, 900.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_4"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(1, 1, 1, 1),
+"duration": 0.5,
+"energy": 3.2,
+"radius": 420.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_5"]
+script = ExtResource("1_blk")
+block = &"distortion_event"
+params = {
+"duration": 0.45,
+"radius": 260.0,
+"shape": "ring",
+"strength": 0.045
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_6"]
+script = ExtResource("1_blk")
+block = &"shake_event"
+params = {
+"trauma": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_7"]
+script = ExtResource("1_blk")
+block = &"zoom_punch"
+params = {
+"amount": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_8"]
+script = ExtResource("1_blk")
+block = &"post_pulse"
+params = {
+"chroma": 0.012,
+"duration": 0.3,
+"flash": 0.22
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_9"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "boss_phase",
+"pitch": 1.2,
+"pitch_jitter": 0.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_10"]
+script = ExtResource("1_blk")
+block = &"ring"
+delay = 0.15
+params = {
+"color": Color(2.8, 0.6, 1.2, 1),
+"duration": 0.7,
+"radius_from": 20.0,
+"radius_to": 560.0,
+"width": 12.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_11"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 64,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.8, 0.6, 1.2, 1), Color(1, 0.1, 0.4, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.8,
+"size_px": 14.0,
+"speed": [400.0, 1300.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_12"]
+script = ExtResource("1_blk")
+block = &"hitstop_event"
+params = {
+"ticks": 5
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_13"]
+script = ExtResource("1_blk")
+block = &"shake_event"
+params = {
+"trauma": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_14"]
+script = ExtResource("1_blk")
+block = &"post_pulse"
+params = {
+"chroma": 0.024,
+"duration": 0.5,
+"flash": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ignite_overload_15"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "explode_big",
+"pitch": 0.85,
+"pitch_jitter": 0.0
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_ignite_overload"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_ignite_overload_0"), SubResource("Resource_fusion_ignite_overload_1"), SubResource("Resource_fusion_ignite_overload_2"), SubResource("Resource_fusion_ignite_overload_3"), SubResource("Resource_fusion_ignite_overload_4"), SubResource("Resource_fusion_ignite_overload_5"), SubResource("Resource_fusion_ignite_overload_6"), SubResource("Resource_fusion_ignite_overload_7"), SubResource("Resource_fusion_ignite_overload_8"), SubResource("Resource_fusion_ignite_overload_9"), SubResource("Resource_fusion_ignite_overload_10"), SubResource("Resource_fusion_ignite_overload_11"), SubResource("Resource_fusion_ignite_overload_12"), SubResource("Resource_fusion_ignite_overload_13"), SubResource("Resource_fusion_ignite_overload_14"), SubResource("Resource_fusion_ignite_overload_15")])
+lifetime = 1.2
+pool_size = 2
+max_alive = 3
+priority = 6
+tags = PackedStringArray()

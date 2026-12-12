@@ -35,6 +35,10 @@ const DEFAULTS := {
 	"missile_count": 1,
 	"laser_width_mult": 1.0,
 	"shot_bounces": 0, # player shots reflect off the play area's top/bottom this many times
+	# Fusion Core (docs/FUSION.md): guns you power past melt into the core.
+	"fusion_slots": 2, # absorbed guns the core holds (oldest drops out)
+	"fusion_potency": 1.0, # payload damage multiplier
+	"fusion_recursion": 0, # extra levels of payload-triggers-payload chain reactions
 	# Sustained fire: cooldowns shrink from 1x to 1/(1+spin_up_max) while the
 	# trigger is held, over spin_up_time seconds (0 = off, classic behaviour).
 	"spin_up_max": 0.0,
@@ -56,7 +60,7 @@ const DEFAULTS := {
 }
 
 const MULTIPLY_KEYS := ["damage_mult", "fire_rate_mult", "laser_width_mult", "hitbox_mult",
-	"score_mult", "rank_rate", "bullet_speed_mult"]
+	"score_mult", "rank_rate", "bullet_speed_mult", "fusion_potency"]
 
 var values: Dictionary = DEFAULTS.duplicate()
 

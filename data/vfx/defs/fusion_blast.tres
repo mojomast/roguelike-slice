@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_blast_0"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.8, 1.2, 0.3, 1),
+"duration": 0.2,
+"scale_from": 0.4,
+"scale_to": 1.5,
+"size": 90.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_blast_1"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 18,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.8, 1.2, 0.3, 1), Color(1, 0.2, 0.05, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.35,
+"size_px": 10.0,
+"speed": [140.0, 420.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_fusion_blast_2"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.8, 1.2, 0.3, 1),
+"duration": 0.28,
+"radius_from": 6.0,
+"radius_to": 70.0,
+"width": 5.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_blast_3"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.6, 0.3, 1),
+"duration": 0.2,
+"energy": 1.7,
+"radius": 160.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_blast_4"]
+script = ExtResource("1_blk")
+block = &"distortion_event"
+params = {
+"duration": 0.25,
+"radius": 70.0,
+"shape": "ring",
+"strength": 0.02
+}
+
+[sub_resource type="Resource" id="Resource_fusion_blast_5"]
+script = ExtResource("1_blk")
+block = &"shake_event"
+params = {
+"trauma": 0.07
+}
+
+[sub_resource type="Resource" id="Resource_fusion_blast_6"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "explode_small",
+"pitch": 1.1,
+"pitch_jitter": 0.15
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_blast"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_blast_0"), SubResource("Resource_fusion_blast_1"), SubResource("Resource_fusion_blast_2"), SubResource("Resource_fusion_blast_3"), SubResource("Resource_fusion_blast_4"), SubResource("Resource_fusion_blast_5"), SubResource("Resource_fusion_blast_6")])
+lifetime = 0.5
+pool_size = 12
+max_alive = 24
+tags = PackedStringArray()
