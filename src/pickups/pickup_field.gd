@@ -3,6 +3,9 @@ extends Node2D
 ## Power capsules in the playfield. They drift left with the scroll, get
 ## pulled in by the capsule_magnet rule, and are collected by touching the
 ## ship. Collection is reported through `collected` and the EventBus.
+## Essence Orbs (elite drops, id "essence_<essence>") are drawn by EssenceOrb,
+## drift slower, ease toward mid-screen and have a reach of their own, so
+## they are hard to miss. GameWorld routes them to the Fusion Core.
 
 signal collected(pickup_id: StringName, at: Vector2)
 
@@ -17,13 +20,39 @@ const MEDAL_TINT := Color(1.0, 0.82, 0.25)
 const BOMB_ID := &"bomb"
 const BOMB_SPRITE_KEY := "pickup_bomb"
 const BOMB_TINT := Color(1.0, 0.35, 0.12)
+const ESSENCE_PREFIX := "essence_"
+const ORB_DRIFT := Vector2(-40, 0)
+## Orbs ease toward this height at ORB_HOME_RATE (fraction per second).
+const ORB_HOME_Y := 360.0
+const ORB_HOME_RATE := 0.5
+## Orbs are pulled in from at least this far, magnet rule or not.
+const ORB_MAGNET := 120.0
+const ORB_COLLECT_RADIUS := 34.0
 
 var live: Array[Node2D] = []
 var total_collected := 0
 var medal_chain: MedalChain = MedalChain.new()
 
 
+## The pickup id of an Essence Orb carrying `essence`.
+static func essence_pickup_id(essence: StringName) -> StringName:
+	return StringName(ESSENCE_PREFIX + String(essence))
+
+
+## The essence an orb pickup id carries, or &"" for any other pickup.
+static func essence_of(pickup_id: StringName) -> StringName:
+	var s := String(pickup_id)
+	if not s.begins_with(ESSENCE_PREFIX):
+		return &""
+	return StringName(s.substr(ESSENCE_PREFIX.length()))
+
+
 func spawn(pickup_id: StringName, at: Vector2) -> Node2D:
+	var essence := essence_of(pickup_id)
+	if essence != &"":
+		var orb := EssenceOrb.new()
+		orb.setup(essence)
+		return _track(orb, pickup_id, at)
 	var c := SkinnedSprite.new()
 	if pickup_id == MEDAL_ID:
 		c.asset_key = MEDAL_SPRITE_KEY
@@ -34,6 +63,10 @@ func spawn(pickup_id: StringName, at: Vector2) -> Node2D:
 	else:
 		c.asset_key = String(pickup_id)
 	c.size = Vector2(22, 22)
+	return _track(c, pickup_id, at)
+
+
+func _track(c: Node2D, pickup_id: StringName, at: Vector2) -> Node2D:
 	c.position = at
 	c.set_meta("pickup_id", pickup_id)
 	c.set_meta("age", 0.0)
@@ -49,17 +82,23 @@ func tick(dt: float, world: WorldContext) -> void:
 		var c := live[i]
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
-		var p := c.position + DRIFT * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
+		var orb := c is EssenceOrb
+		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
+		if orb:
+			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
 		if world.player_alive:
 			var to := world.player_pos - p
 			var d := to.length()
-			if magnet > 0.0 and d < magnet:
+			var reach := maxf(magnet, ORB_MAGNET) if orb else magnet
+			if reach > 0.0 and d < reach:
 				p += to.normalized() * minf(d, 420.0 * dt)
-			if d < COLLECT_RADIUS:
+			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
 				collected.emit(id, p)
-				EventBus.pickup_collected.emit(id, p)
+				# Orbs announce themselves as essence_infused (GameWorld), not as a capsule.
+				if not orb:
+					EventBus.pickup_collected.emit(id, p)
 				if id == MEDAL_ID:
 					EventBus.overflow_scored.emit(medal_chain.collect(), p)
 				c.queue_free()
