@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"heavy_armor"
+display_name = "Heavy Armor"
+description = "Slower rank  ·  Score x1.2"
+color = Color(0.55, 0.72, 0.95, 1)
+effects = {
+"damage_mult": 0.85,
+"rank_rate": 0.8,
+"score_mult": 1.2
+}
