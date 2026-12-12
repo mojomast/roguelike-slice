@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_needle.tres" id="1_abdart"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_abdart"]
+
+[resource]
+script = ExtResource("2_abdart")
+id = &"antibody_dart"
+bullet = ExtResource("1_abdart")
+count = 1
+speed = 320.0
+aimed = true
