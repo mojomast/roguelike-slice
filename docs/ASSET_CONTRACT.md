@@ -168,6 +168,9 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_swarmling` | 32x32 | 64x64 | 1 | Tiny fast fodder drone that comes in big weaving groups. (ENM-11) |
 | `boss_overseer` | 320x320 | 640x640 | 1 | Floating eye-fortress with two side pods and a ring of armor plates. Hitboxes in `data/bosses/overseer.tres`. (BOS-5) |
 | `boss_overseer_core` | 64x64 | 128x128 | 1 | The Overseer's glowing iris core. (BOS-5) |
+| `enemy_hornet` | 80x48 | 160x96 | 1 | Wasp-like striker; sprays a short fan, then dashes at the player. (ENM-12) |
+| `enemy_sower` | 80x56 | 160x112 | 1 | Seeder craft that leaves slow lingering seed bullets behind it. (ENM-13) |
+| `enemy_brood_pod` | 96x96 | 192x192 | 1 | Slow bulbous pod that releases swarmlings when killed. (ENM-14) |
 
 ### Boss
 

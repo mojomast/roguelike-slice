@@ -62,7 +62,7 @@ aliases = {
 "card_icon_seeker_drones": PackedStringArray("mut_seeker_drones"),
 "card_icon_twin_cursor": PackedStringArray("mut_spread_shot"),
 "card_icon_wide_beam": PackedStringArray("mut_wide_laser"),
-"card_icon_rear_guard": PackedStringArray("mut_wide_laser"),
+"card_icon_rear_guard": PackedStringArray("mut_rear_guard"),
 "card_icon_scatter_rounds": PackedStringArray("mut_scatter_rounds"),
 "card_rare": PackedStringArray("card_frame_legendary"),
 "card_uncommon": PackedStringArray("card_frame_rare"),
