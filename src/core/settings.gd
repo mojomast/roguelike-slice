@@ -26,6 +26,9 @@ const DEFAULT_SCREEN_SHAKE := 1.0
 const DEFAULT_REDUCED_MOTION := false
 const DEFAULT_CRT := false
 const DEFAULT_AUTO_FIRE := true
+## 0 off, 1 low, 2 medium, 3 high (the shipped default).
+const DEFAULT_GORE_INTENSITY := 3
+const GORE_MAX := 3
 
 static var _instance: Settings = null
 
@@ -89,6 +92,16 @@ var auto_fire: bool = DEFAULT_AUTO_FIRE:
 		auto_fire = value
 		_mark_changed()
 
+## Gore amount: 0 off, 1 low, 2 medium, 3 high. Gore also requires the active
+## level's VfxTintProfile to carry the &"blood" colour role (see GoreSystem).
+var gore_intensity: int = DEFAULT_GORE_INTENSITY:
+	set(value):
+		var next := clampi(value, 0, GORE_MAX)
+		if gore_intensity == next:
+			return
+		gore_intensity = next
+		_mark_changed()
+
 
 ## The shared instance. Loads the persisted file on first use; a missing file
 ## simply leaves the defaults in place.
@@ -118,6 +131,7 @@ func save() -> Error:
 	cfg.set_value(SECTION, "reduced_motion", reduced_motion_enabled)
 	cfg.set_value(SECTION, "crt", crt)
 	cfg.set_value(SECTION, "auto_fire", auto_fire)
+	cfg.set_value(SECTION, "gore_intensity", gore_intensity)
 	return cfg.save(path)
 
 
@@ -136,6 +150,7 @@ func load() -> Error:
 	reduced_motion_enabled = bool(cfg.get_value(SECTION, "reduced_motion", DEFAULT_REDUCED_MOTION))
 	crt = bool(cfg.get_value(SECTION, "crt", DEFAULT_CRT))
 	auto_fire = bool(cfg.get_value(SECTION, "auto_fire", DEFAULT_AUTO_FIRE))
+	gore_intensity = int(cfg.get_value(SECTION, "gore_intensity", DEFAULT_GORE_INTENSITY))
 	_loading = false
 	apply_audio()
 	changed.emit()
