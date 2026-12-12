@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bank"]
+
+[resource]
+script = ExtResource("1_bank")
+id = &"bank_shot"
+display_name = "Bank Shot"
+description = "Your shots bounce off the top and bottom of the screen twice, at 10% less damage."
+rarity = 1
+color = Color(0.55, 0.85, 1, 1)
+glyph = "BS"
+tags = PackedStringArray()
+effects = {
+"shot_bounces": 2,
+"damage_mult": 0.9
+}

@@ -19,6 +19,7 @@ aliases = {
 "card_icon_afterburner": PackedStringArray("mut_rapid_fire"),
 "card_icon_backstep_cursor": PackedStringArray("mut_time_slow"),
 "card_icon_bounce_cursor": PackedStringArray("mut_ricochet"),
+"card_icon_bank_shot": PackedStringArray("mut_ricochet"),
 "card_icon_fused_slots": PackedStringArray("mut_chain_lightning"),
 "card_icon_head_start": PackedStringArray("mut_rapid_fire"),
 "card_icon_lucky_capsule": PackedStringArray("mut_bomb_plus"),

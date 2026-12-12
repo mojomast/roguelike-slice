@@ -11,6 +11,11 @@ const ENEMY_CAPACITY := 3072
 
 ## Bullets outside this rect are culled.
 var bounds := Rect2(-80, -80, 1440, 880)
+## Player shots reflect off these top/bottom edges while shot_bounces is spent.
+var play_bounds := Rect2(0, 0, 1280, 720)
+## Rule source for a standalone field; otherwise the owning GameWorld's
+## context supplies the current rules at step time.
+var rules: RuleSet = null
 var combat: CombatSpace
 var pools: Array[BulletPool] = []
 var spawned_total := 0
@@ -96,7 +101,9 @@ func clear(team: int = -1) -> void:
 
 
 func step(dt: float) -> void:
+	var bounce_limit := _bounce_limit()
 	for pool in pools:
+		var can_bounce := pool.team == Team.PLAYER and bounce_limit > 0
 		var i := 0
 		while i < pool.count:
 			var d := _defs[pool.def_index[i]]
@@ -121,11 +128,50 @@ func step(dt: float) -> void:
 				motion += axis * (after - before)
 			pool.pos[i] += motion
 			pool.age[i] += dt
+			if can_bounce:
+				_bounce_off_edges(pool, i, bounce_limit)
 			if pool.age[i] >= d.lifetime or not bounds.has_point(pool.pos[i]):
 				pool.remove(i)
 				continue
 			i += 1
 		pool.write_transforms()
+
+
+## Rules come from an explicit assignment (tests), else the GameWorld context
+## this field lives under. Never from a hard node path.
+func _current_rules() -> RuleSet:
+	if rules != null:
+		return rules
+	var host := get_parent()
+	if host == null:
+		return null
+	var context: Variant = host.get("ctx")
+	if context == null:
+		return null
+	var found: Variant = context.get("rules")
+	return found if found is RuleSet else null
+
+
+func _bounce_limit() -> int:
+	var source := _current_rules()
+	return source.i("shot_bounces") if source != null else 0
+
+
+## Turns a player bullet around at the play area's top or bottom edge while it
+## still has reflections left. Left/right edges and lifetime still cull.
+func _bounce_off_edges(pool: BulletPool, i: int, limit: int) -> void:
+	if pool.bounces[i] >= limit:
+		return
+	var top := play_bounds.position.y
+	var bottom := play_bounds.end.y
+	if pool.pos[i].y < top and pool.vel[i].y < 0.0:
+		pool.pos[i].y = top + (top - pool.pos[i].y)
+		pool.vel[i].y = -pool.vel[i].y
+		pool.bounces[i] += 1
+	elif pool.pos[i].y > bottom and pool.vel[i].y > 0.0:
+		pool.pos[i].y = bottom - (pool.pos[i].y - bottom)
+		pool.vel[i].y = -pool.vel[i].y
+		pool.bounces[i] += 1
 
 
 ## Bullets of `team` overlapping a circle, as slot indices (sorted).

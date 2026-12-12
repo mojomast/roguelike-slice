@@ -16,6 +16,8 @@ var phase := PackedFloat32Array()
 var grazed := PackedByteArray()
 ## Instance id of the last target a piercing bullet hit (hit each target once).
 var last_hit := PackedInt64Array()
+## Edge reflections already spent by a player bullet (see RuleSet.shot_bounces).
+var bounces := PackedInt32Array()
 
 var area: RID
 var _shape_of_slot: Array[RID] = []
@@ -34,6 +36,7 @@ func _init(p_team: int, p_capacity: int, combat: CombatSpace, layer: int, owner_
 	phase.resize(capacity)
 	grazed.resize(capacity)
 	last_hit.resize(capacity)
+	bounces.resize(capacity)
 	_shape_of_slot.resize(capacity)
 	area = combat.create_area(layer, owner_id)
 
@@ -62,6 +65,7 @@ func add(def_idx: int, shape: RID, p: Vector2, v: Vector2, wave_phase: float = 0
 	phase[i] = wave_phase
 	grazed[i] = 0
 	last_hit[i] = 0
+	bounces[i] = 0
 	ensure_shape(i, shape)
 	PhysicsServer2D.area_set_shape_transform(area, i, Transform2D(0.0, p))
 	PhysicsServer2D.area_set_shape_disabled(area, i, false)
@@ -79,6 +83,7 @@ func remove(i: int) -> void:
 		phase[i] = phase[last]
 		grazed[i] = grazed[last]
 		last_hit[i] = last_hit[last]
+		bounces[i] = bounces[last]
 		ensure_shape(i, _shape_of_slot[last])
 		PhysicsServer2D.area_set_shape_transform(area, i, Transform2D(0.0, pos[i]))
 	PhysicsServer2D.area_set_shape_disabled(area, last, true)
