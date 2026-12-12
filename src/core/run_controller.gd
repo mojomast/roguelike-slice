@@ -63,13 +63,10 @@ func _ready() -> void:
 	_cli_seed = cli.seed
 	autoplay = cli.autoplay
 	film_mode = cli.film
-	_start_level = StringName(cli.level)
+	_start_level = RunFlowHelpers.valid_start_level(cli.level)
 	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily))
 	profile = Profile.load_default()
 	profile.read_only = autoplay
-	if _start_level != &"" and LevelLibrary.by_id(_start_level) == null:
-		push_warning("Unknown level '%s'" % _start_level)
-		_start_level = &""
 	_use_level(0)
 	_draft_picker = get_node_or_null(DRAFT_PICKER_PATH) as DraftPicker
 	if _draft_picker:
@@ -91,20 +88,8 @@ func _ready() -> void:
 
 
 func _load_starting_decks() -> void:
-	starting_decks.clear()
-	for res in ResourceDirectory.load_all(POWER_BAR_DIR):
-		if res is PowerBarDef:
-			var bar: PowerBarDef = res
-			var id: StringName = bar.id
-			if id == &"":
-				id = StringName(bar.resource_path.get_file().get_basename())
-			starting_decks[id] = bar
-	if starting_decks.has(DEFAULT_DECK_ID):
-		selected_deck_id = DEFAULT_DECK_ID
-		power_layout = starting_decks[DEFAULT_DECK_ID] as PowerBarDef
-	else:
-		power_layout = load(POWER_BAR_PATH) as PowerBarDef
-		selected_deck_id = DEFAULT_DECK_ID
+	power_layout = RunFlowHelpers.load_starting_decks(starting_decks, POWER_BAR_DIR, POWER_BAR_PATH, DEFAULT_DECK_ID)
+	selected_deck_id = DEFAULT_DECK_ID
 
 
 func select_starting_deck(deck_id: StringName) -> bool:
@@ -128,23 +113,17 @@ func _ensure_sector_map() -> void:
 
 
 static func random_seed() -> int:
-	return int(Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec()) % 1000000
+	return RunFlowHelpers.random_seed()
 
 
 func start_run(run_seed: int = -1) -> void:
-	if run_seed < 0:
-		run_seed = _cli_seed if _cli_seed >= 0 else random_seed()
-		_cli_seed = -1
-	var date := RunOptions.today() if options.daily else ""
-	if options.daily:
-		run_seed = RunOptions.daily_seed(date)
+	var resolved := RunFlowHelpers.resolve_run_seed(run_seed, _cli_seed, options.daily)
+	run_seed = int(resolved["seed"])
+	_cli_seed = int(resolved["cli_seed"])
+	var date := String(resolved["date"])
 	get_tree().paused = false
-	run = RunState.new(run_seed, _start_level, selected_deck_id)
-	run.set_pressure(options.effective_pressure())
-	run.daily_date = date
-	var gift: UpgradeDef = RunOptions.daily_gift(registry, date) if options.daily else null
-	if gift != null:
-		run.add_upgrade(gift)
+	run = RunFlowHelpers.create_run(run_seed, _start_level, selected_deck_id,
+		options.effective_pressure(), options.daily, date, registry)
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
@@ -162,12 +141,8 @@ func _make_intent() -> Variant:
 ## Activates the level for a sector (only when it changes, so re-skins and
 ## palette swaps happen at level boundaries).
 func _use_level(sector: int) -> void:
-	var desired_id := run.current_level_id() if run != null else &""
-	var next: LevelDef = LevelLibrary.by_id(desired_id) if desired_id != &"" else null
+	var next := RunFlowHelpers.level_for_sector(run, sector, _start_level)
 	if next == null:
-		next = LevelLibrary.for_sector(sector, _start_level)
-	if next == null:
-		push_error("No LevelDef in %s" % LevelLibrary.DIR)
 		return
 	stage = next.stage
 	if next != level or LevelLibrary.current() != next:
@@ -182,15 +157,7 @@ func _current_modifier() -> ModifierDef:
 ## Sector rules are run.rules() plus the chosen route's modifier for this sector
 ## only. The patch is rebuilt every call and never written back to the run.
 static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet:
-	if modifier == null or modifier.effects.is_empty():
-		return base
-	var patched := RuleSet.new()
-	patched.values = base.values.duplicate()
-	var patch := UpgradeDef.new()
-	patch.id = modifier.id
-	patch.effects = modifier.effects
-	patched.apply(patch)
-	return patched
+	return RunFlowHelpers.rules_with_modifier(base, modifier)
 
 
 func _begin_sector() -> void:
@@ -223,13 +190,8 @@ func _on_sector_finished(won: bool) -> void:
 func _on_upgrade_chosen(id: StringName) -> void:
 	if state != State.DRAFT:
 		return
-	var before := run.rules().i("extra_lives")
-	for def in _offer:
-		if def.id == id:
-			run.add_upgrade(def)
-			break
+	var gained := RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
 	_offer = []
-	var gained := run.rules().i("extra_lives") - before
 	if gained > 0:
 		world.lives += gained
 		EventBus.lives_changed.emit(world.lives)
@@ -252,9 +214,7 @@ func _offer_routes() -> void:
 func _on_route_chosen(route_id: StringName) -> void:
 	if state != State.ROUTE:
 		return
-	var chosen := run.choose_route(route_id)
-	if chosen == null and not _route_offer.is_empty():
-		run.choose_route(_route_offer[0].id)
+	RunFlowHelpers.choose_route_or_first(run, route_id, _route_offer)
 	_route_offer = []
 	_next_sector()
 
@@ -264,11 +224,7 @@ func _on_route_chosen(route_id: StringName) -> void:
 func _mirror_picker_offer() -> void:
 	if _draft_picker == null:
 		return
-	_offer.clear()
-	for card in _draft_picker.current_offer():
-		if card is UpgradeDef:
-			var def: UpgradeDef = card
-			_offer.append(def)
+	RunFlowHelpers.copy_upgrade_defs_from(_draft_picker.current_offer(), _offer)
 
 
 func _on_draft_reroll() -> void:
@@ -286,16 +242,13 @@ func _on_draft_banish(_index: int) -> void:
 func _on_draft_skip() -> void:
 	if state != State.DRAFT or _draft_picker == null:
 		return
-	var ships := _draft_picker.shards_to_lives()
+	var ships := RunFlowHelpers.spend_skip_shards(_draft_picker)
 	if ships > 0:
-		_draft_picker.shards -= ships * DraftPicker.SHARDS_PER_SHIP
 		world.lives += ships
 		EventBus.lives_changed.emit(world.lives)
 	_offer = []
 	_draft_picker.visible = false
-	var routes := run.offered_routes()
-	if not routes.is_empty():
-		run.choose_route(routes[0].id)
+	RunFlowHelpers.choose_first_offered_route(run)
 	_next_sector()
 
 
@@ -306,34 +259,20 @@ func _next_sector() -> void:
 
 ## The bot's draft taste: weapon rewiring first (it films best), then rare.
 static func autoplay_pick(offer: Array[UpgradeDef]) -> UpgradeDef:
-	var best: UpgradeDef = null
-	var best_score := -INF
-	for def in offer:
-		var s := float(def.rarity) + (10.0 if "weapon" in def.tags else 0.0) + (2.0 if "power" in def.tags else 0.0)
-		if s > best_score:
-			best_score = s
-			best = def
-	return best
+	return RunFlowHelpers.autoplay_pick(offer)
 
 
 ## Autoplay always takes the first offered route.
 static func autoplay_pick_route(offer: Array[RunState.RouteNode]) -> RunState.RouteNode:
-	return offer[0] if not offer.is_empty() else null
+	return RunFlowHelpers.autoplay_pick_route(offer)
 
 
 func _end_run(won: bool) -> void:
 	if state == State.ENDED:
 		return
-	var names: Array[String] = []
-	for def in run.upgrades:
-		names.append(def.display_name)
-	var stats := run.stats.duplicate()
 	var mode := run.mode()
 	var is_best := _record_run(won)
-	stats.merge({"seed": run.run_seed, "score": run.score, "sector": run.sector + 1,
-		"total_sectors": RunState.TOTAL_SECTORS, "upgrades": names, "mode": mode,
-		"mode_label": RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date),
-		"new_best": is_best, "discovered": _run_discoveries.duplicate()})
+	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
 	world.running = false
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
 	EventBus.run_ended.emit(won, stats)
@@ -343,11 +282,7 @@ func _end_run(won: bool) -> void:
 
 ## Folds the run into the profile. Bot runs leave it untouched.
 func _record_run(won: bool) -> bool:
-	if autoplay or profile == null:
-		return false
-	var is_best := profile.record_run(run.mode(), run.score, won, run.pressure, run.daily_date)
-	profile.save()
-	return is_best
+	return RunFlowHelpers.record_run(profile, run, won, autoplay)
 
 
 func _on_run_options_changed(pressure: int, daily: bool) -> void:
@@ -355,14 +290,13 @@ func _on_run_options_changed(pressure: int, daily: bool) -> void:
 
 
 func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
-	if autoplay or profile == null or state != State.PLAYING:
+	if autoplay or state != State.PLAYING:
 		return
-	profile.fusions_ignited += 1
-	if profile.discover(recipe_id):
-		var recipe := FusionLibrary.recipe(recipe_id)
-		_run_discoveries.append(recipe.display_name if recipe != null else String(recipe_id))
-		profile.save()
-		EventBus.fusion_discovered.emit(recipe_id)
+	var discovery := RunFlowHelpers.record_fusion_discovery(profile, recipe_id)
+	if not discovery.discovered:
+		return
+	_run_discoveries.append(discovery.display_name)
+	EventBus.fusion_discovered.emit(recipe_id)
 
 
 func _process(delta: float) -> void:
