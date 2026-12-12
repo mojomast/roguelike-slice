@@ -6,7 +6,7 @@ here are only relative balances inside one sound.
 """
 import numpy as np
 
-from dsp import (SR, adsr, bandpass, bell, bitcrush, const, crackle, echo, env_exp, exp_sweep, fm, highpass,
+from dsp import (adsr, bandpass, bell, bitcrush, const, crackle, echo, env_exp, exp_sweep, fm, highpass,
                  lowpass, mix, n_samples, noise, note, osc, reverb, saturate, semis, supersaw, svf, swell)
 
 HOOKS = {}
@@ -48,7 +48,7 @@ def shot(rng):
     tone = osc(exp_sweep(1350.0, 480.0, d, 1.8), 'pulse', pw=0.3)
     tone = lowpass(tone, 3200.0) * env_exp(d, 0.05, 0.001)
     body = osc(exp_sweep(320.0, 150.0, d, 2.0), 'sine') * env_exp(d, 0.04, 0.001)
-    return mix((tone, 0.55), (body, 0.6), (click(rng, 0.003, 2000.0, 5000.0), 0.25))
+    return mix((tone, 0.55), (body, 0.4), (click(rng, 0.003, 2000.0, 5000.0), 0.25))
 
 
 @hook
@@ -135,9 +135,9 @@ def cancel(rng):
 
 @hook
 def explode_small(rng):
-    d = 0.42
+    d = 0.5
     x = boom(rng, d, 170.0, 55.0, 5000.0, grit=8)
-    return reverb(x, 0.6, 0.35, 0.18)
+    return reverb(x, 0.6, 0.45, 0.2)
 
 
 @hook
