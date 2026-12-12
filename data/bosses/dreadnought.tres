@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/dread_broadside.tres" id="4_broadside"]
+[ext_resource type="Resource" path="res://data/patterns/dread_flak.tres" id="5_flak"]
+[ext_resource type="Resource" path="res://data/patterns/dread_finale.tres" id="6_finale"]
+[ext_resource type="Resource" path="res://data/patterns/boss_stream.tres" id="7_stream"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="8_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="9_part"]
+
+[sub_resource type="Resource" id="Move_broadside"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-130, 0)
+amplitude = 140.0
+frequency = 0.18
+stop_x = 1030.0
+
+[sub_resource type="Resource" id="Phase_broadside"]
+script = ExtResource("1_phase")
+display_name = "Broadside"
+move = SubResource("Move_broadside")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_broadside")])
+fire_interval = 1.4
+telegraph = 0.3
+entrance_time = 1.3
+retreat_time = 1.2
+death_time = 1.6
+death_explosions = 8
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_flak"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-140, 0)
+amplitude = 170.0
+frequency = 0.22
+stop_x = 1010.0
+
+[sub_resource type="Resource" id="Phase_flak"]
+script = ExtResource("1_phase")
+display_name = "Flak"
+starts_below = 0.66
+move = SubResource("Move_flak")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_flak"), ExtResource("7_stream")])
+fire_interval = 0.9
+telegraph = 0.22
+
+[sub_resource type="Resource" id="Move_finale"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-150, 0)
+amplitude = 200.0
+frequency = 0.28
+stop_x = 990.0
+
+[sub_resource type="Resource" id="Phase_finale"]
+script = ExtResource("1_phase")
+display_name = "Finale"
+starts_below = 0.3
+move = SubResource("Move_finale")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("6_finale")])
+fire_interval = 0.1
+telegraph = 0.12
+
+[sub_resource type="Resource" id="Part_turret_fore"]
+script = ExtResource("9_part")
+id = &"turret_fore"
+offset = Vector2(90, -84)
+hp = 70.0
+hitbox_radius = 30.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_broadside")])
+exposes_core = true
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.6
+telegraph = 0.3
+
+[sub_resource type="Resource" id="Part_turret_aft"]
+script = ExtResource("9_part")
+id = &"turret_aft"
+offset = Vector2(90, 84)
+hp = 70.0
+hitbox_radius = 30.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_broadside")])
+exposes_core = true
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.6
+telegraph = 0.3
+
+[sub_resource type="Resource" id="Part_turret_stern"]
+script = ExtResource("9_part")
+id = &"turret_stern"
+offset = Vector2(-150, 0)
+hp = 70.0
+hitbox_radius = 30.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_broadside")])
+exposes_core = false
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(56, 56)
+fire_interval = 1.8
+telegraph = 0.35
+
+[resource]
+script = ExtResource("8_boss")
+id = &"dreadnought"
+display_name = "Dreadnought"
+sprite_key = "boss_core_warden"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(480, 180)
+hp = 384.0
+points = 60000
+core_offset = Vector2(150, 0)
+core_radius = 26.0
+hull_circles = Array[Vector3]([Vector3(-40, -62, 36), Vector3(-40, 62, 36), Vector3(120, -62, 28), Vector3(120, 62, 28)])
+enter_from = Vector2(1600, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_broadside"), SubResource("Phase_flak"), SubResource("Phase_finale")])
+gun_offsets = Array[Vector2]([Vector2(-60, -40), Vector2(-60, 40)])
+parts = Array[ExtResource("9_part")]([SubResource("Part_turret_fore"), SubResource("Part_turret_aft"), SubResource("Part_turret_stern")])
