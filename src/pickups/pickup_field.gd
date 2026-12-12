@@ -13,6 +13,10 @@ const DRIFT := Vector2(-70, 0)
 const MEDAL_ID := &"medal"
 const MEDAL_SPRITE_KEY := "pickup_medal"
 const MEDAL_TINT := Color(1.0, 0.82, 0.25)
+## Bombs use their own art key with a hot fallback placeholder, like medals.
+const BOMB_ID := &"bomb"
+const BOMB_SPRITE_KEY := "pickup_bomb"
+const BOMB_TINT := Color(1.0, 0.35, 0.12)
 
 var live: Array[Node2D] = []
 var total_collected := 0
@@ -21,9 +25,14 @@ var medal_chain: MedalChain = MedalChain.new()
 
 func spawn(pickup_id: StringName, at: Vector2) -> Node2D:
 	var c := SkinnedSprite.new()
-	c.asset_key = MEDAL_SPRITE_KEY if pickup_id == MEDAL_ID else String(pickup_id)
 	if pickup_id == MEDAL_ID:
+		c.asset_key = MEDAL_SPRITE_KEY
 		c.tint = MEDAL_TINT
+	elif pickup_id == BOMB_ID:
+		c.asset_key = BOMB_SPRITE_KEY
+		c.tint = BOMB_TINT
+	else:
+		c.asset_key = String(pickup_id)
 	c.size = Vector2(22, 22)
 	c.position = at
 	c.set_meta("pickup_id", pickup_id)
