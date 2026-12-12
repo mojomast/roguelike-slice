@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_siege"]
+
+[resource]
+script = ExtResource("1_siege")
+id = &"siege_mode"
+display_name = "Siege Mode"
+description = "Shots fire 35% slower but deal 120% more damage, and beams are 30% wider."
+rarity = 1
+color = Color(0.95, 0.55, 0.2, 1)
+glyph = "SG"
+tags = PackedStringArray()
+effects = {
+"damage_mult": 2.2,
+"fire_rate_mult": 0.65,
+"laser_width_mult": 1.3
+}
