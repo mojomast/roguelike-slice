@@ -49,6 +49,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	popups = ScorePopups.new()
 	add_child(popups)
+	var fusion := FusionHud.new()
+	fusion.name = "FusionHud"
+	add_child(fusion)
 	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
 		_score = s
 		_mult = mult
