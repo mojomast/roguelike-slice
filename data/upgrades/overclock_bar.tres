@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_overclock"]
+
+[resource]
+script = ExtResource("1_overclock")
+id = &"overclock_bar"
+display_name = "Overclock Bar"
+description = "Every power-bar slot can be levelled one step higher."
+rarity = 1
+color = Color(1, 0.55, 0.75, 1)
+glyph = "OC"
+tags = PackedStringArray("power")
+effects = {
+"slot_cap_bonus": 1
+}

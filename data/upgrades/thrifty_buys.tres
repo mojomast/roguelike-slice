@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_thrifty"]
+
+[resource]
+script = ExtResource("1_thrifty")
+id = &"thrifty_buys"
+display_name = "Thrifty Buys"
+description = "Every third buy leaves the cursor where it is instead of resetting."
+rarity = 1
+color = Color(0.6, 1, 0.55, 1)
+glyph = "TB"
+tags = PackedStringArray("power")
+effects = {
+"buy_keeps_cursor_every": 3
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_salvage"]
+
+[resource]
+script = ExtResource("1_salvage")
+id = &"salvage_core"
+display_name = "Salvage Core"
+description = "After losing your power you keep up to three total levels."
+rarity = 1
+color = Color(0.75, 0.85, 1, 1)
+glyph = "SC"
+effects = {
+"death_keeps_levels": 3
+}

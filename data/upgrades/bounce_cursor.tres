@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bounce"]
+
+[resource]
+script = ExtResource("1_bounce")
+id = &"bounce_cursor"
+display_name = "Bounce Cursor"
+description = "The power cursor bounces at the ends instead of wrapping around."
+color = Color(1, 0.8, 0.3, 1)
+glyph = "<>"
+tags = PackedStringArray("power")
+effects = {
+"cursor_wraps_back": true
+}

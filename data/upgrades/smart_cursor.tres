@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_smart"]
+
+[resource]
+script = ExtResource("1_smart")
+id = &"smart_cursor"
+display_name = "Smart Cursor"
+description = "Collecting a capsule skips over slots that are already maxed."
+color = Color(0.45, 1, 0.85, 1)
+glyph = "SM"
+tags = PackedStringArray("power")
+effects = {
+"cursor_skips_maxed": true
+}
