@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_lc24o"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_wwbi3"]
+[ext_resource type="Resource" path="res://data/patterns/crawler_spit.tres" id="3_d5eng"]
+[ext_resource type="Script" path="res://src/components/entity.gd" id="4_405yo"]
+[ext_resource type="Script" path="res://src/skins/skinned_sprite.gd" id="5_4jydv"]
+[ext_resource type="Script" path="res://src/components/health.gd" id="6_ub018"]
+[ext_resource type="Script" path="res://src/components/hitbox.gd" id="7_n4j1m"]
+[ext_resource type="Script" path="res://src/components/ground_walker.gd" id="8_ohf8g"]
+[ext_resource type="Script" path="res://src/components/emitter.gd" id="9_56k65"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="10_52yo1"]
+
+[sub_resource type="Resource" id="Resource_c28rf"]
+script = ExtResource("1_lc24o")
+velocity = Vector2(0, 0)
+
+[sub_resource type="PackedScene" id="PackedScene_thbux"]
+_bundled = {
+"conn_count": 0,
+"conns": PackedInt32Array(),
+"editable_instances": [],
+"id_paths": [],
+"names": PackedStringArray("VeinCrawler", "script", "entity_id", "points", "Node2D", "Sprite", "asset_key", "size", "flip_h", "Health", "max_hp", "Node", "Hitbox", "radius", "Walker", "walk_speed", "Emitter", "patterns", "interval", "initial_delay"),
+"node_count": 6,
+"node_ids": PackedInt32Array(1145557681, 1328067836, 936465407, 1159678583, 778906821, 1545906991),
+"node_paths": [],
+"nodes": PackedInt32Array(-1, -1, 4, 0, -1, 3, 1, 0, 2, 1, 3, 2, 0, 0, 0, 4, 5, -1, 4, 1, 3, 6, 4, 7, 5, 8, 6, 0, 0, 0, 11, 9, -1, 2, 1, 7, 10, 8, 0, 0, 0, 4, 12, -1, 2, 1, 9, 13, 10, 0, 0, 0, 11, 14, -1, 2, 1, 11, 15, 12, 0, 0, 0, 4, 16, -1, 4, 1, 13, 17, 14, 18, 15, 19, 16, 0),
+"variants": [ExtResource("4_405yo"), &"vein_crawler", 300, ExtResource("5_4jydv"), "enemy_turret", Vector2(44, 40), true, ExtResource("6_ub018"), 2.5, ExtResource("7_n4j1m"), 14.0, ExtResource("8_ohf8g"), 60.0, ExtResource("9_56k65"), Array[ExtResource("2_wwbi3")]([ExtResource("3_d5eng")]), 1.8, 0.7],
+"version": 3
+}
+
+[resource]
+script = ExtResource("10_52yo1")
+id = &"vein_crawler"
+display_name = "Vein Crawler"
+sprite_key = "enemy_turret"
+size = Vector2(44, 40)
+hp = 2.5
+points = 300
+move = SubResource("Resource_c28rf")
+patterns = Array[ExtResource("2_wwbi3")]([ExtResource("3_d5eng")])
+fire_interval = 1.8
+fire_delay = 0.7
+scene = SubResource("PackedScene_thbux")
