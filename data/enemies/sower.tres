@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_sowermove"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sowerpattern"]
+[ext_resource type="Resource" path="res://data/patterns/sower_seeds.tres" id="3_sowerseeds"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_sowerdef"]
+
+[sub_resource type="Resource" id="Resource_sower_move"]
+script = ExtResource("1_sowermove")
+kind = 1
+velocity = Vector2(-200, 0)
+amplitude = 55.0
+frequency = 0.7
+
+[resource]
+script = ExtResource("4_sowerdef")
+id = &"sower"
+display_name = "Sower"
+sprite_key = "enemy_weaver"
+size = Vector2(44, 44)
+hp = 3.0
+hitbox_radius = 16.0
+points = 250
+move = SubResource("Resource_sower_move")
+patterns = Array[ExtResource("2_sowerpattern")]([ExtResource("3_sowerseeds")])
+fire_interval = 0.6
+fire_delay = 0.3
+death_vfx = &"explode_small"
