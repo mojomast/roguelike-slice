@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelPalette" format=3]
+
+[ext_resource type="Script" path="res://src/levels/level_palette.gd" id="1_pal"]
+
+[resource]
+script = ExtResource("1_pal")
+id = &"biomech"
+bg = Color(0.015, 0.035, 0.018, 1)
+player = Color(0.45, 0.95, 1, 1)
+player_accent = Color(1, 0.72, 0.2, 1)
+option = Color(1, 0.8, 0.25, 1)
+player_bullet = Color(0.5, 1, 1, 1)
+laser = Color(0.45, 0.85, 1, 1)
+missile = Color(1, 0.85, 0.35, 1)
+enemy = Color(0.52, 0.8, 0.32, 1)
+enemy_alt = Color(0.9, 0.55, 0.24, 1)
+enemy_bullet = Color(1, 0.78, 0.25, 1)
+enemy_bullet_alt = Color(0.62, 1, 0.42, 1)
+boss = Color(0.72, 0.34, 0.16, 1)
+core = Color(0.55, 1, 0.45, 1)
+capsule = Color(1, 0.78, 0.25, 1)
+shield = Color(0.4, 0.86, 0.72, 1)
+gold = Color(0.95, 0.78, 0.3, 1)
+danger = Color(0.95, 0.4, 0.14, 1)
+text = Color(0.9, 0.9, 0.78, 1)
+text_dim = Color(0.6, 0.66, 0.5, 1)
