@@ -44,7 +44,7 @@ needs a change writes a progress note asking that ticket's owner.
 |---|---|---|---|
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
-| LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
+| LVL-3 | Level 3: blood (Crimson Vein) | SWE-2.1 | todo |
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
 | LVL-5 | Level 5: biomech | SWE-2.1 | todo |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
@@ -203,25 +203,45 @@ Art from `assets/level2/` (art workers), falling back to
   - `test_level_2_keeps_neon_protagonist`
   - `test_stage_2_waves_name_known_enemies`
 
-### LVL-3: Level 3: low-poly flat (SWE-2.1)
+### LVL-3: Level 3: blood (Crimson Vein) (SWE-2.1)
 
-The same shape as LVL-6.
+Data only. The visceral flesh-and-blood biome replaces the old low-poly plan.
+Art lands later from the parallel Neon tickets; until then the track draws its
+procedural placeholders and the art set falls back to level 2, then level 1.
 
 - **Owns:**
   - `data/levels/level_3.tres`
-  - `data/art/lowpoly_flat.tres`
-  - `data/levels/palettes/lowpoly_flat.tres`
-  - `data/vfx/tints/lowpoly_flat.tres`
+  - `data/art/blood_flesh.tres`
+  - `data/levels/palettes/blood_flesh.tres`
+  - `data/vfx/tints/blood_flesh.tres`
   - `data/stages/stage_3.tres`
+  - `data/levels/tracks/level_3_track.tres`
   - `tests/levels/test_level_3.gd` (new)
+  - `BACKLOG.md`, `docs/progress/LVL-3.md`
 - **Done when:**
-  - `order = 3`, with art from `assets/level3/`, then
-    `assets/auditions/lowpoly_flat`.
-  - A pastel palette, and a tint with lower glow intensity (flat style).
+  - `order = 3`, display name "Crimson Vein", art rooted at `assets/level3/`
+    with a fallback chain to the level 2 then level 1 sets so every sprite key
+    still resolves.
+  - The skin palette is crimson, maroon, bone and bile-amber; the VFX tint is
+    warm red with glow slightly lower than neon and carries the `blood`,
+    `blood_dark` and `bile` colour roles (the `blood` key turns gore on).
+  - `stage_3` is an exact copy of `stage_2`'s waves, duration and boss, because
+    blood enemies are hooked in later and every seeded autopilot run must keep
+    winning.
+  - `level_3_track` has six visual-only segments with no waves and no colliding
+    terrain, and full-length horizontal layer art per segment:
+    `s01_vein_gate` "Vein Gate", `s02_artery_tunnel` "Artery Tunnel",
+    `s03_heart_chamber` "Heart Chamber", `s04_marrow_falls` "Marrow Falls",
+    `s05_clot_fields` "Clot Fields", `s06_womb_arena` "Womb Arena" (boss arena).
+    Each segment has a deep red/maroon sky, flesh-pink silhouettes and a hot
+    crimson accent.
 - **Tests:**
   - `test_level_3_validates`
+  - `test_level_3_follows_level_2`
   - `test_level_3_keeps_neon_protagonist`
   - `test_stage_3_waves_name_known_enemies`
+  - `test_level_3_tint_enables_blood_role`
+  - `test_level_3_track_has_six_blood_segments`
 
 ### LVL-4: Level 4: toon (SWE-2.1)
 
