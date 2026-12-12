@@ -60,10 +60,10 @@ needs a change writes a progress note asking that ticket's owner.
 | WPN-2 | Missile variants: two-way, photon torpedo, spread bomb | SWE-2.1 | done |
 | UPG-1 | Ten more rule-benders (new rule keys) | Opus | done |
 | UPG-2 | Draft reroll, skip and banish | SWE-2.1 | done |
-| RUN-1 | Branching sector map between stages | Opus | todo |
+| RUN-1 | Branching sector map between stages | Opus | done |
 | UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | done |
 | UI-2 | Score popups and chain callouts | DeepSeek Flash | done |
-| AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | todo |
+| AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | partial (engine side done; real stems need the MorningDAW render) |
 | AUD-2 | Chiptune soundtrack and data-driven MusicDirector | Opus | done |
 | SKN-1 | Skin validator for art auditions | DeepSeek Flash | done |
 | BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | done |
@@ -80,7 +80,7 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-10 | Post stack: distortion, shockwave, heat haze, chroma, CRT | SWE-2.1 | partial |
 | VFX-11 | Hit flash, dissolve and shield ripple | DeepSeek Flash | done |
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
-| VFX-13 | VFX gallery and performance overlay | SWE-2.1 | todo |
+| VFX-13 | VFX gallery and performance overlay | SWE-2.1 | partial (gallery and F9 overlay done; overlay not yet in main.tscn) |
 | VFX-14 | Event binder | SWE-2.1 | done |
 | VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | todo |
 
