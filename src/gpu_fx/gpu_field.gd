@@ -6,10 +6,9 @@ extends Node2D
 ## Two backends behind one interface:
 ##   CPU - implemented: ~1.2k motes in packed arrays drawn with one MultiMesh.
 ##         Runs everywhere (Compatibility, headless tests).
-##   GPU - the cloud-GPU feature, NOT implemented yet: a RenderingDevice
-##         compute shader advancing 50k+ motes in a storage buffer, drawn via
-##         Texture2DRD with no CPU readback. See ARCHITECTURE.md "Cloud GPU
-##         feature" for the build and verification steps.
+##   GPU - the cloud-GPU feature: a RenderingDevice compute shader advancing
+##         50k+ motes in storage buffers, drawn via Texture2DRD with no CPU
+##         readback. See ARCHITECTURE.md "Cloud GPU feature" for verification.
 ## Purely cosmetic: it never affects gameplay or determinism.
 
 enum Backend { CPU, GPU }
@@ -19,7 +18,10 @@ const GPU_TARGET_CAPACITY := 65536
 const FIELD := Rect2(-40, -40, 1360, 800)
 
 var backend: Backend = Backend.CPU
+var gpu_capacity := GPU_TARGET_CAPACITY
 var impulses_received := 0
+var _compute: GpuFieldCompute
+var _gpu_sprite: Sprite2D
 var _pos := PackedVector2Array()
 var _vel := PackedVector2Array()
 var _depth := PackedFloat32Array()
@@ -34,25 +36,33 @@ static func gpu_supported() -> bool:
 		and DisplayServer.get_name() != "headless"
 
 
-## Honest flag: the compute path is planned, not built.
 static func gpu_implemented() -> bool:
-	return false
+	return gpu_supported()
 
 
 func _ready() -> void:
 	z_index = -50
-	backend = Backend.GPU if gpu_supported() and gpu_implemented() else Backend.CPU
+	backend = Backend.CPU
 	_rng.seed = 99
-	_init_cpu()
+	if gpu_supported() and _init_gpu():
+		backend = Backend.GPU
+	else:
+		_init_cpu()
 	EventBus.field_impulse.connect(impulse)
 
 
+func _exit_tree() -> void:
+	if _compute != null:
+		_compute.shutdown()
+		_compute = null
+
+
 func capacity() -> int:
-	return GPU_TARGET_CAPACITY if backend == Backend.GPU else CPU_CAPACITY
+	return _compute.capacity() if backend == Backend.GPU and _compute != null else CPU_CAPACITY
 
 
 func live_count() -> int:
-	return _pos.size()
+	return _compute.live_count() if backend == Backend.GPU and _compute != null else _pos.size()
 
 
 func get_status() -> Dictionary:
@@ -69,6 +79,9 @@ func get_status() -> Dictionary:
 ## Pushes motes away from `at`. strength 1 = small explosion.
 func impulse(at: Vector2, strength: float, radius: float) -> void:
 	impulses_received += 1
+	if backend == Backend.GPU and _compute != null:
+		_compute.impulse(at, strength, radius)
+		return
 	var r2 := radius * radius
 	for i in _pos.size():
 		var d := _pos[i] - at
@@ -76,6 +89,23 @@ func impulse(at: Vector2, strength: float, radius: float) -> void:
 		if l2 < r2 and l2 > 0.01:
 			var k := (1.0 - l2 / r2) * strength * 420.0 * (0.5 + _depth[i])
 			_vel[i] += d.normalized() * k
+
+
+func _init_gpu() -> bool:
+	_compute = GpuFieldCompute.new()
+	if not _compute.initialize(maxi(50000, gpu_capacity), FIELD, Palette.PLAYER, Palette.GOLD):
+		push_warning("Neon Storm compute backend failed: %s; using CPU" % _compute.initialization_error)
+		_compute = null
+		return false
+	_gpu_sprite = Sprite2D.new()
+	_gpu_sprite.centered = false
+	_gpu_sprite.position = FIELD.position
+	_gpu_sprite.texture = _compute.output_texture()
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_gpu_sprite.material = mat
+	add_child(_gpu_sprite)
+	return true
 
 
 func _init_cpu() -> void:
@@ -108,6 +138,9 @@ func _process(delta: float) -> void:
 
 
 func advance(dt: float) -> void:
+	if backend == Backend.GPU and _compute != null:
+		_compute.advance(dt)
+		return
 	var base := -60.0
 	for i in _pos.size():
 		var depth := _depth[i]
