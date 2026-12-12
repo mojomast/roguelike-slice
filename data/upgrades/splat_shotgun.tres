@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_sscard"]
+
+[resource]
+script = ExtResource("1_sscard")
+id = &"splat_shotgun"
+display_name = "Splat Shotgun"
+description = "Your SHOT slot fires a short-range fan of five paint pellets that slow as they fly."
+rarity = 1
+color = Color(1, 0.55, 0.15, 1)
+glyph = "SS"
+tags = PackedStringArray()
+effects = {
+"shot_weapon": "splat_shotgun"
+}
