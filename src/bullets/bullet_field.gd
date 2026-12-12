@@ -26,6 +26,14 @@ var _shapes: Array[RID] = []
 var _layers: Array = []
 ## Bullets fired per BulletDef, used to advance the per-shot weave phase.
 var _wave_shots: Dictionary = {}
+## Cosmetic Fusion Core colour for the player team's bullets only.
+var player_tint := PlayerShotTint.new()
+## Render scratch kept between frames so drawing allocates nothing per frame.
+var _buffers: Array[PackedFloat32Array] = []
+var _counts := PackedInt32Array()
+var _cursor := PackedInt32Array()
+var _tints := PackedColorArray()
+var _player_tints := PackedColorArray()
 
 
 func setup(p_combat: CombatSpace) -> void:
@@ -39,6 +47,12 @@ func setup(p_combat: CombatSpace) -> void:
 func _ready() -> void:
 	z_index = 40
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _refresh_looks())
+	EventBus.fusion_changed.connect(_on_fusion_changed)
+	EventBus.run_started.connect(func(_s: int) -> void: player_tint.reset())
+
+
+func _on_fusion_changed(_essences: PackedStringArray, _absorbed: PackedStringArray, recipe_id: StringName) -> void:
+	player_tint.set_recipe(recipe_id)
 
 
 func _exit_tree() -> void:
@@ -262,37 +276,46 @@ func _layer_of(team: int) -> int:
 
 # --- Rendering -----------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	player_tint.advance(delta)
 	sync_render()
 
 
 func sync_render() -> void:
-	var counts := PackedInt32Array()
-	counts.resize(_defs.size())
+	var n := _defs.size()
+	if _counts.size() != n:
+		_counts.resize(n)
+		_cursor.resize(n)
+		_tints.resize(n)
+		_player_tints.resize(n)
+		_buffers.resize(n)
+	_counts.fill(0)
+	_cursor.fill(0)
 	for pool in pools:
 		for i in pool.count:
-			counts[pool.def_index[i]] += 1
-	var buffers: Array[PackedFloat32Array] = []
-	var cursor := PackedInt32Array()
-	cursor.resize(_defs.size())
-	for d in _defs.size():
-		var layer := _layer_for(d, counts[d])
-		var buf := PackedFloat32Array()
-		buf.resize(layer.multimesh.instance_count * 12)
-		buffers.append(buf)
-	var tints: Array[Color] = []
-	for d in _defs.size():
-		tints.append(Color.WHITE if _layers[d].material == null else _defs[d].color)
+			_counts[pool.def_index[i]] += 1
+	var fused := player_tint.is_active()
+	for d in n:
+		var layer := _layer_for(d, _counts[d])
+		var floats := layer.multimesh.instance_count * 12
+		if _buffers[d].size() != floats:
+			var grown := PackedFloat32Array()
+			grown.resize(floats)
+			_buffers[d] = grown
+		var textured := layer.material == null
+		_tints[d] = Color.WHITE if textured else _defs[d].color
+		_player_tints[d] = player_tint.apply(_tints[d], textured) if fused else _tints[d]
 	for pool in pools:
+		var team_tints := _player_tints if pool.team == Team.PLAYER else _tints
 		for i in pool.count:
 			var d := pool.def_index[i]
 			var def := _defs[d]
-			var tint := tints[d]
+			var tint := team_tints[d]
 			var v := pool.vel[i]
 			var t := Transform2D(v.angle(), def.visual_size, 0.0, pool.pos[i])
-			var o := cursor[d] * 12
-			cursor[d] += 1
-			var buf := buffers[d]
+			var o := _cursor[d] * 12
+			_cursor[d] += 1
+			var buf := _buffers[d]
 			buf[o] = t.x.x
 			buf[o + 1] = t.y.x
 			buf[o + 3] = t.origin.x
@@ -303,11 +326,24 @@ func sync_render() -> void:
 			buf[o + 9] = tint.g
 			buf[o + 10] = tint.b
 			buf[o + 11] = tint.a
-	for d in _defs.size():
+	for d in n:
 		var mm: MultiMesh = _layers[d].multimesh
-		if counts[d] > 0:
-			mm.buffer = buffers[d]
-		mm.visible_instance_count = counts[d]
+		if _counts[d] > 0:
+			mm.buffer = _buffers[d]
+		mm.visible_instance_count = _counts[d]
+
+
+## Instance colour last written for slot `n` of a bullet type's MultiMesh
+## (read back from the render buffer; the headless server keeps no copy).
+func instance_color(def: BulletDef, n: int = 0) -> Color:
+	if not _def_lookup.has(def):
+		return Color(0, 0, 0, 0)
+	var d: int = _def_lookup[def]
+	if d >= _buffers.size() or (n + 1) * 12 > _buffers[d].size():
+		return Color(0, 0, 0, 0)
+	var buf := _buffers[d]
+	var o := n * 12
+	return Color(buf[o + 8], buf[o + 9], buf[o + 10], buf[o + 11])
 
 
 func _layer_for(d: int, needed: int) -> MultiMeshInstance2D:

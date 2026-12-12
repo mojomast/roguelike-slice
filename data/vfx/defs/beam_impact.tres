@@ -28,10 +28,31 @@ params = {
 "size": 30.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_jhfrc")
+block = &"ring"
+params = {
+"color": Color(0.7, 2, 2.6, 1),
+"duration": 0.1,
+"radius_from": 3.0,
+"radius_to": 18.0,
+"segments": 20,
+"width": 1.5
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_jhfrc")
+block = &"glow_sprite"
+params = {
+"color": Color(2.8, 2.8, 2.8, 1),
+"duration": 0.04,
+"size": 12.0
+}
+
 [resource]
 script = ExtResource("2_7jebk")
 id = &"beam_impact"
-blocks = Array[ExtResource("1_jhfrc")]([SubResource("Resource_6b2qt"), SubResource("Resource_054xo")])
+blocks = Array[ExtResource("1_jhfrc")]([SubResource("Resource_6b2qt"), SubResource("Resource_054xo"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01")])
 lifetime = 0.3
 pool_size = 12
 tags = PackedStringArray()
