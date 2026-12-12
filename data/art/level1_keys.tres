@@ -52,7 +52,7 @@ aliases = {
 "card_icon_helix_coil": PackedStringArray("mut_helix_coil"),
 "card_icon_iron_options": PackedStringArray("mut_shield_regen"),
 "card_icon_mine_layer": PackedStringArray("mut_mine_layer"),
-"card_icon_synapse_chain": PackedStringArray("mut_chain_lightning"),
+"card_icon_synapse_chain": PackedStringArray("mut_synapse_chain"),
 "card_icon_orbit_formation": PackedStringArray("mut_extra_option"),
 "card_icon_phoenix_core": PackedStringArray("mut_overcharge"),
 "card_icon_rail_driver": PackedStringArray("mut_pierce"),
