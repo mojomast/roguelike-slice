@@ -12,3 +12,4 @@ key_map = ExtResource("1_aukm")
 fit_to_size = false
 pixel_scale = 0.5
 anim_fps = 12.0
+texture_filter = 1

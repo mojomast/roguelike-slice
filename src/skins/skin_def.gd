@@ -34,6 +34,8 @@ const MAX_DEPTH := 4
 ## Art is authored at 2x the 1280x720 logical size, so draw at 0.5.
 @export var pixel_scale: float = 0.5
 @export var anim_fps: float = 12.0
+## Texture filtering applied when drawing sprites and backdrops from this art set.
+@export var texture_filter: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_LINEAR
 ## Art set asked for keys this one has no file for (its only_keys still apply).
 @export var fallback: SkinDef
 
@@ -44,8 +46,8 @@ var _scanned := false
 
 
 ## Returns {texture, frames, frame_size, loop, flash_frame, fit, fit_scale,
-## pixel_scale, fps, path} or {} if absent. `loop` frames make one pose;
-## SkinnedSprite.frame_at() picks the frame to draw.
+## pixel_scale, fps, texture_filter, path} or {} if absent. `loop` frames make
+## one pose; SkinnedSprite.frame_at() picks the frame to draw.
 func lookup(key: String) -> Dictionary:
 	if not covers(key) or not has_folders():
 		return {}
@@ -148,7 +150,8 @@ func _resolve_stem(stem: String) -> Dictionary:
 	var loop := key_map.loop_for(stem, frames) if key_map else frames
 	var flash := key_map.flash_frame_for(stem, frames) if key_map else -1
 	return {"texture": texture, "frames": frames, "frame_size": size, "loop": loop, "flash_frame": flash,
-		"fit": fit_to_size, "fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps, "path": path}
+		"fit": fit_to_size, "fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps,
+		"texture_filter": texture_filter, "path": path}
 
 
 func _scan() -> void:

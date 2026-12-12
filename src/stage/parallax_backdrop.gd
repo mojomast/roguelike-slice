@@ -101,7 +101,16 @@ func show_boss_set(on: bool, fade: bool = true) -> void:
 		tw.tween_callback(px.queue_free)
 
 
+func _art_filter() -> CanvasItem.TextureFilter:
+	var art := SkinLibrary.active_art()
+	if art == null:
+		var level := LevelLibrary.current()
+		art = level.art if level != null else null
+	return art.texture_filter if art != null else CanvasItem.TEXTURE_FILTER_LINEAR
+
+
 func _ensure_layers(count: int) -> void:
+	var filter := _art_filter()
 	while layers.size() < count:
 		var px := Parallax2D.new()
 		px.name = "Layer%d" % layers.size()
@@ -110,7 +119,7 @@ func _ensure_layers(count: int) -> void:
 		px.scroll_scale = Vector2.ONE
 		var sprite := Sprite2D.new()
 		sprite.centered = false
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sprite.texture_filter = filter
 		px.add_child(sprite)
 		add_child(px)
 		layers.append(px)
@@ -126,13 +135,17 @@ func _apply() -> void:
 		return
 	var defs := layer_defs()
 	_ensure_layers(defs.size())
+	var default_filter := _art_filter()
 	var textures: Array[Texture2D] = []
+	var filters: Array[CanvasItem.TextureFilter] = []
 	var any_art := false
 	for d in defs:
 		var entry := SkinLibrary.lookup(d.key)
 		var tex: Texture2D = entry.texture if not entry.is_empty() else null
+		var filter := int(entry.get("texture_filter", default_filter)) as CanvasItem.TextureFilter
 		any_art = any_art or tex != null
 		textures.append(tex)
+		filters.append(filter)
 	var k := (720.0 + OVERSCAN * 2.0) / 720.0
 	var back := 0
 	for i in layers.size():
@@ -140,6 +153,7 @@ func _apply() -> void:
 		var sprite := _sprites[i]
 		var d: BackgroundLayerDef = defs[i] if i < defs.size() else null
 		var tex: Texture2D = textures[i] if d != null else null
+		sprite.texture_filter = filters[i] if d != null else default_filter
 		if d != null and tex == null and not any_art and d.placeholder != "":
 			tex = PlaceholderBackdrops.texture(d.placeholder, 3)
 		px.visible = tex != null
