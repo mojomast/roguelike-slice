@@ -93,17 +93,28 @@ needs a change writes a progress note asking that ticket's owner.
 | ART-L1X | Level 1 neon extras: sniper, Gatekeeper | Gemini Neon | done (#63) |
 | HOOK-2A | Sniper and mine waves in stage_1 and stage_2 | DeepSeek Flash | done (#66) |
 | HOOK-2B | Mid-boss mechanism (StageDef.mid_boss, default off) | DeepSeek Flash | done (#65) |
-| HOOK-3 | Gatekeeper as mid-boss in stage waves (after HOOK-2B) | DeepSeek Flash | in progress |
+| HOOK-3 | Gatekeeper as mid-boss in stage waves (after HOOK-2B) | DeepSeek Flash | done (#72; stage_2 only) |
 | ENM-5 | Splitter enemy and DeathSpawn component | DeepSeek Flash | done (#68); sprite key fixed to enemy_splitter here |
 | OPT-1 | Seek option formation and seeker_drones card | DeepSeek Flash | done (#67) |
 | UPG-4 | Spin-Up rule-bender (spin_up_max, spin_up_time) | DeepSeek Flash | done (#69) |
 | ART-SPL | Splitter art for level 1 and level 2 | Gemini Neon | done (#70) |
-| ENM-6 | Lancer enemy and MoveDef.Kind.DASH | DeepSeek Flash | in progress |
-| ENM-7 | Bomber enemy (data) | DeepSeek Flash | in progress |
-| WPN-4 | Helix weapon (BulletDef wave motion) and helix_coil card | DeepSeek Flash | in progress |
-| UPG-5 | Second Wind rule-bender (shield_regen_time) | DeepSeek Flash | in progress |
-| BOS-4 | Dreadnought boss (data) | DeepSeek Flash | in progress |
-| ART-B13N / ART-B13P | Lancer, bomber, Dreadnought art (level 1 neon, level 2 pixel) | Gemini Neon | in progress |
+| ENM-6 | Lancer enemy and MoveDef.Kind.DASH | DeepSeek Flash | done (#73) |
+| ENM-7 | Bomber enemy (data) | DeepSeek Flash | done (#75) |
+| WPN-4 | Helix weapon (BulletDef wave motion) and helix_coil card | DeepSeek Flash | done (#77) |
+| UPG-5 | Second Wind rule-bender (shield_regen_time) | DeepSeek Flash | done (#79) |
+| BOS-4 | Dreadnought boss (data) | DeepSeek Flash | done (#80) |
+| ART-B13N / ART-B13P | Lancer, bomber, Dreadnought art (level 1 neon, level 2 pixel) | Gemini Neon | done (#74, #76) |
+| ENM-8 | Shieldbearer enemy and EnemyDef.front_shield_arc | DeepSeek Flash | done (#78) |
+| ART-SHB | Shieldbearer and medal art | Gemini Neon | done (#81) |
+| PICK-1 | Medal pickups with a Raiden-style chain | DeepSeek Flash | landing |
+| RUN-2 | Seeded elite enemies that scale with rank | DeepSeek Flash | landing |
+| HOOK-4 | Splitter, Lancer, Bomber, Shieldbearer waves; Gatekeeper mid-boss in stage_1; Dreadnought ends stage_2 | DeepSeek Flash | in progress |
+| ENM-9 | Pulsar enemy (ring bursts) | DeepSeek Flash | in progress |
+| WPN-5 | Mine Layer missile variant and card | DeepSeek Flash | in progress |
+| UPG-6 | Bank Shot rule-bender (shot_bounces) | DeepSeek Flash | in progress |
+| RUN-3 | Sector modifiers on the route map | DeepSeek Flash | in progress |
+| ART-ICONS | Neon icons for the 8 new cards | Gemini Neon | in progress |
+| ART-PUL | Pulsar art (both styles) | Gemini Neon | in progress |
 
 ---
 

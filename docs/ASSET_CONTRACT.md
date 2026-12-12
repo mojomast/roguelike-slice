@@ -157,6 +157,11 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_sniper` | 96x48 | 192x96 | 1 | Parks at the right edge, telegraphs, then fires one fast aimed shot. Long barrel. (ENM-3) |
 | `enemy_splitter` | 96x64 | 192x128 | 1 | A pod of three clamped darts that bursts into three darts when killed. (ENM-5) |
 | `boss_gatekeeper` | 384x256 | 768x512 | 1 | Mid-boss: two gate pods around a core slit. Hitboxes in `data/bosses/gatekeeper.tres`. (BOS-3) |
+| `enemy_lancer` | 96x48 | 192x96 | 1 | Slim lance-nosed interceptor that telegraphs, then dashes at the player. (ENM-6) |
+| `enemy_bomber` | 128x64 | 256x128 | 1 | Wide-bellied bomber with a bomb bay; flies high and drops slow bombs. (ENM-7) |
+| `enemy_shieldbearer` | 96x64 | 192x128 | 1 | Gunship with a big curved shield on its front; shots from the front are absorbed. (ENM-8) |
+| `pickup_medal` | 32x32 | 64x64 | 1 | Gold medal for the medal chain. (PICK-1) |
+| `boss_dreadnought` | 512x256 | 1024x512 | 1 | Long battleship with three turret bumps and a glowing core. Hitboxes in `data/bosses/dreadnought.tres`. (BOS-4) |
 
 ### Boss
 
