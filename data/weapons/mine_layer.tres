@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_mine_drop.tres" id="1_mine"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_wdef"]
+
+[resource]
+script = ExtResource("2_wdef")
+id = &"mine_layer"
+display_name = "Mine Layer"
+kind = 0
+pattern = ExtResource("1_mine")
+cooldown = 0.9
+damage = 3.0
+options_fire = true
+muzzle_vfx = &"missile_launch"
+impact_vfx = &"explode_medium"
