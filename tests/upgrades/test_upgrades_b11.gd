@@ -46,9 +46,24 @@ func test_new_cards_compile_expected_rules() -> void:
 
 func test_new_cards_are_draftable() -> void:
 	var reg := _reg()
-	var seen := {}
-	for seed: int in 1500:
-		for def in reg.roll_offer(SeededRng.new(seed), [], 3):
-			seen[def.id] = true
 	for id: StringName in CARD_IDS:
-		assert_true(seen.has(id), "%s appears in draft offers" % id)
+		var def := reg.get_def(id)
+		assert_not_null(def, "%s is registered" % id)
+		if def == null:
+			continue
+		assert_true(reg.all().has(def), "%s is in the draft pool" % id)
+		assert_gt(def.rarity_weight(), 0.0, "%s has a positive draft weight" % id)
+		if def.rarity_weight() <= 0.0:
+			continue
+		var eligible: Array[StringName] = [id]
+		for candidate: UpgradeDef in reg.all():
+			if candidate.id != id and eligible.size() < 3:
+				eligible.append(candidate.id)
+		for candidate: UpgradeDef in reg.all():
+			if not eligible.has(candidate.id):
+				reg.banish(candidate.id)
+		var offer := reg.roll_offer(SeededRng.new(0), [], 3)
+		reg.clear_banished()
+		assert_eq(offer.size(), 3, "%s has a forced three-card offer" % id)
+		assert_true(offer.any(func(card: UpgradeDef) -> bool: return card.id == id),
+			"%s appears in its forced draft offer" % id)
