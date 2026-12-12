@@ -8,20 +8,29 @@ extends Node2D
 ## From the boss warning until the next sector, the level's
 ## boss_backgrounds (if any) crossfade in over the normal layers.
 ## When the sector plays a LevelTrackDef, a TrackStreamer draws the
-## full-length segments instead and the tiled layers stay hidden.
+## full-length segments instead and the tiled layers stay hidden. The boss
+## layers still crossfade in there, but as an overlay over the track's own
+## parallax layers (under the terrain and the ships).
 
 const FRONT_Z := 35
 ## Extra pixels above and below so camera shake never reveals the clear colour.
 const OVERSCAN := 48.0
 const CROSSFADE := 2.0
+## Tracked levels draw the boss layers here: over every streamed track layer
+## (TrackStreamer.LAYER_Z and up) but under the terrain plane
+## (TrackStreamer.TERRAIN_Z) and the ships.
+const BOSS_OVERLAY_Z := -50
 
 var stage: StageDef
 var layers: Array[Parallax2D] = []
+## Boss-approach overlay layers on tracked levels (empty on tiled levels).
+var boss_layers: Array[Parallax2D] = []
 ## True while the boss-approach layers are showing.
 var boss_set := false
 ## Streams the level track; null for tiled levels.
 var streamer: TrackStreamer
 var _sprites: Array[Sprite2D] = []
+var _boss_sprites: Array[Sprite2D] = []
 
 
 func setup(p_stage: StageDef, track: TrackRuntime = null) -> void:
@@ -45,9 +54,17 @@ func is_tracked() -> bool:
 
 func _ready() -> void:
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _apply())
-	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: _apply())
+	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: _on_level_changed())
 	EventBus.boss_warning.connect(func(_n: String) -> void: show_boss_set(true))
 	EventBus.sector_started.connect(func(_i: int, _n: int, _s: String) -> void: show_boss_set(false, false))
+
+
+## A new level means the boss is gone: a tracked level drops its overlay,
+## a tiled level keeps swapping layers exactly as before.
+func _on_level_changed() -> void:
+	if streamer != null:
+		boss_set = false
+	_apply()
 
 
 ## The layer list in effect (boss set, level, then the stage defaults).
@@ -73,17 +90,22 @@ func layer_defs() -> Array[BackgroundLayerDef]:
 
 func has_boss_set() -> bool:
 	var level := LevelLibrary.current()
-	return streamer == null and level != null and not level.boss_backgrounds.is_empty()
+	return level != null and not level.boss_backgrounds.is_empty()
 
 
 ## Switches between the normal and boss-approach layers. With `fade`, the new
-## layers fade in over the old ones, which are freed once covered.
+## layers fade in over the old ones, which are freed once covered. On a
+## tracked level the boss layers fade in as an overlay over the streamed
+## track instead of replacing it.
 func show_boss_set(on: bool, fade: bool = true) -> void:
 	if on == boss_set:
 		return
-	var changes := has_boss_set()
 	boss_set = on
-	if not changes or stage == null:
+	if not has_boss_set() or stage == null:
+		_apply()
+		return
+	if streamer != null:
+		_apply_boss_overlay(fade and on)
 		return
 	if not fade:
 		_apply()
@@ -126,12 +148,31 @@ func _ensure_layers(count: int) -> void:
 		_sprites.append(sprite)
 
 
+func _ensure_boss_layers(count: int) -> void:
+	var filter := _art_filter()
+	while boss_layers.size() < count:
+		var px := Parallax2D.new()
+		px.name = "BossLayer%d" % boss_layers.size()
+		px.repeat_times = 3
+		px.ignore_camera_scroll = false
+		px.scroll_scale = Vector2.ONE
+		px.z_as_relative = false
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = filter
+		px.add_child(sprite)
+		add_child(px)
+		boss_layers.append(px)
+		_boss_sprites.append(sprite)
+
+
 func _apply() -> void:
 	if stage == null:
 		return
 	if streamer != null:
 		for px in layers:
 			px.visible = false
+		_apply_boss_overlay(false)
 		return
 	var defs := layer_defs()
 	_ensure_layers(defs.size())
@@ -169,9 +210,67 @@ func _apply() -> void:
 		back += 0 if d.front else 1
 
 
+## Draws (or hides) the boss-approach layers over a streamed track. They sit
+## behind the terrain and gameplay but over the track's own parallax layers.
+func _apply_boss_overlay(fade_in: bool) -> void:
+	var level := LevelLibrary.current()
+	var defs: Array[BackgroundLayerDef] = []
+	if boss_set and level != null:
+		defs = level.boss_backgrounds
+	_ensure_boss_layers(defs.size())
+	var default_filter := _art_filter()
+	var textures: Array[Texture2D] = []
+	var filters: Array[CanvasItem.TextureFilter] = []
+	var any_art := false
+	for d in defs:
+		var entry := SkinLibrary.lookup(d.key)
+		var tex: Texture2D = entry.texture if not entry.is_empty() else null
+		var filter := int(entry.get("texture_filter", default_filter)) as CanvasItem.TextureFilter
+		any_art = any_art or tex != null
+		textures.append(tex)
+		filters.append(filter)
+	var k := (720.0 + OVERSCAN * 2.0) / 720.0
+	var back := 0
+	for i in boss_layers.size():
+		var px := boss_layers[i]
+		var sprite := _boss_sprites[i]
+		if i >= defs.size():
+			px.visible = false
+			continue
+		var d: BackgroundLayerDef = defs[i]
+		var tex: Texture2D = textures[i]
+		sprite.texture_filter = filters[i]
+		if tex == null and not any_art and d.placeholder != "":
+			tex = PlaceholderBackdrops.texture(d.placeholder, 3)
+		px.visible = tex != null
+		if tex == null:
+			continue
+		sprite.texture = tex
+		sprite.scale = Vector2(1280.0 / tex.get_width(), 720.0 / tex.get_height()) * k
+		sprite.position = Vector2(0, -OVERSCAN)
+		sprite.modulate = d.tint
+		px.repeat_size = Vector2(1280.0 * k, 0)
+		px.autoscroll = Vector2(-d.speed, 0)
+		px.z_index = FRONT_Z if d.front else BOSS_OVERLAY_Z + back
+		back += 0 if d.front else 1
+		if fade_in:
+			px.modulate.a = 0.0
+			create_tween().tween_property(px, "modulate:a", 1.0, CROSSFADE)
+		else:
+			px.modulate.a = 1.0
+
+
 func visible_layer_count() -> int:
 	var n := 0
 	for px in layers:
+		if px.visible:
+			n += 1
+	return n
+
+
+func visible_boss_layer_count() -> int:
+	var n := 0
+	for px in boss_layers:
 		if px.visible:
 			n += 1
 	return n
