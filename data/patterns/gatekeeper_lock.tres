@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_violet.tres" id="1_bullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+id = &"gatekeeper_lock"
+bullet = ExtResource("1_bullet")
+shape = 1
+count = 3
+spread_deg = 40.0
+speed = 155.0
+aimed = true
+bursts = 2
+burst_gap = 0.18
+rank_count = 0.5

@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/gatekeeper_lock.tres" id="4_lock"]
+[ext_resource type="Resource" path="res://data/patterns/gatekeeper_sweep.tres" id="5_sweep"]
+[ext_resource type="Resource" path="res://data/patterns/gatekeeper_overdrive.tres" id="6_overdrive"]
+[ext_resource type="Resource" path="res://data/patterns/boss_fan_big.tres" id="7_fan"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="8_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="9_part"]
+
+[sub_resource type="Resource" id="Move_lock"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-110, 0)
+amplitude = 120.0
+frequency = 0.18
+stop_x = 1040.0
+
+[sub_resource type="Resource" id="Phase_lock"]
+script = ExtResource("1_phase")
+display_name = "Lock"
+move = SubResource("Move_lock")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_lock")])
+fire_interval = 1.5
+telegraph = 0.35
+entrance_time = 1.1
+retreat_time = 1.1
+death_time = 1.4
+death_explosions = 6
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_sweep"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-120, 0)
+amplitude = 160.0
+frequency = 0.24
+stop_x = 1010.0
+
+[sub_resource type="Resource" id="Phase_sweep"]
+script = ExtResource("1_phase")
+display_name = "Sweep"
+starts_below = 0.62
+move = SubResource("Move_sweep")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_sweep")])
+fire_interval = 0.22
+telegraph = 0.18
+
+[sub_resource type="Resource" id="Move_overdrive"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-130, 0)
+amplitude = 180.0
+frequency = 0.3
+stop_x = 980.0
+
+[sub_resource type="Resource" id="Phase_overdrive"]
+script = ExtResource("1_phase")
+display_name = "Overdrive"
+starts_below = 0.25
+move = SubResource("Move_overdrive")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("6_overdrive"), ExtResource("7_fan")])
+fire_interval = 0.55
+telegraph = 0.2
+
+[sub_resource type="Resource" id="Part_gate_top"]
+script = ExtResource("9_part")
+id = &"gate_top"
+offset = Vector2(0, -58)
+hp = 17.0
+hitbox_radius = 22.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_lock")])
+exposes_core = true
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(48, 48)
+fire_interval = 1.8
+telegraph = 0.35
+
+[sub_resource type="Resource" id="Part_gate_bottom"]
+script = ExtResource("9_part")
+id = &"gate_bottom"
+offset = Vector2(0, 58)
+hp = 17.0
+hitbox_radius = 22.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_lock")])
+exposes_core = true
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(48, 48)
+fire_interval = 1.8
+telegraph = 0.35
+
+[resource]
+script = ExtResource("8_boss")
+id = &"gatekeeper"
+display_name = "Gatekeeper"
+sprite_key = "boss_core_warden"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(200, 150)
+hp = 110.0
+points = 16000
+core_offset = Vector2(30, 0)
+core_radius = 18.0
+hull_circles = Array[Vector3]([Vector3(76, -50, 24), Vector3(76, 50, 24)])
+enter_from = Vector2(1520, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_lock"), SubResource("Phase_sweep"), SubResource("Phase_overdrive")])
+gun_offsets = Array[Vector2]([Vector2(-40, 0)])
+parts = Array[ExtResource("9_part")]([SubResource("Part_gate_top"), SubResource("Part_gate_bottom")])
