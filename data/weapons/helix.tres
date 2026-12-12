@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_helix.tres" id="1_helixpat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_helixwdef"]
+
+[resource]
+script = ExtResource("2_helixwdef")
+id = &"helix"
+display_name = "Helix"
+pattern = ExtResource("1_helixpat")
+cooldown = 0.3
+damage = 1.6
+max_range = 840.0
+options_fire = true
+muzzle_vfx = &"muzzle_shot"

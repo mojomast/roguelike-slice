@@ -19,6 +19,8 @@ var _defs: Array[BulletDef] = []
 var _def_lookup: Dictionary = {}
 var _shapes: Array[RID] = []
 var _layers: Array = []
+## Bullets fired per BulletDef, used to advance the per-shot weave phase.
+var _wave_shots: Dictionary = {}
 
 
 func setup(p_combat: CombatSpace) -> void:
@@ -70,7 +72,12 @@ func def_index_of(def: BulletDef) -> int:
 
 func spawn(def: BulletDef, p: Vector2, v: Vector2, team: int) -> bool:
 	var idx := def_index_of(def)
-	if pools[team].add(idx, _shapes[idx], p, v) < 0:
+	var ph := 0.0
+	if def.wave_amplitude != 0.0:
+		var fired: int = int(_wave_shots.get(idx, 0))
+		ph = def.wave_phase + def.wave_phase_step * float(fired)
+		_wave_shots[idx] = fired + 1
+	if pools[team].add(idx, _shapes[idx], p, v, ph) < 0:
 		return false
 	spawned_total += 1
 	return true
@@ -104,7 +111,15 @@ func step(dt: float) -> void:
 						ns = maxf(ns, d.min_speed)
 					v = v * (ns / s)
 			pool.vel[i] = v
-			pool.pos[i] += v * dt
+			var motion := v * dt
+			if d.wave_amplitude != 0.0:
+				var omega := TAU * d.wave_frequency
+				var ph := pool.phase[i]
+				var before := d.wave_amplitude * sin(omega * pool.age[i] + ph)
+				var after := d.wave_amplitude * sin(omega * (pool.age[i] + dt) + ph)
+				var axis := v.normalized().orthogonal() if v.length_squared() > 0.000001 else Vector2.UP
+				motion += axis * (after - before)
+			pool.pos[i] += motion
 			pool.age[i] += dt
 			if pool.age[i] >= d.lifetime or not bounds.has_point(pool.pos[i]):
 				pool.remove(i)
