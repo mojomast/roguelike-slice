@@ -31,7 +31,10 @@ func _ready() -> void:
 static func hook_names() -> Array[String]:
 	return ["shot", "laser", "rail", "zap", "missile", "hit", "armor", "explode_small", "explode_big",
 		"capsule", "power_up", "shield_hit", "player_die", "graze", "cancel", "offer", "pick", "win",
-		"lose", "start", "boss_warning", "boss_phase"]
+		"lose", "start", "boss_warning", "boss_phase",
+		# SPP-2: fusion payloads, meta progression and UI.
+		"fusion_absorb", "fusion_ignite", "fusion_overload", "ricochet", "shard", "lance", "crit", "blast",
+		"wave_ring", "essence", "discovery", "elite", "new_best", "ui_move", "ui_confirm"]
 
 
 func has_hook(hook: String) -> bool:
@@ -84,6 +87,22 @@ func _build_streams() -> void:
 		"start": SfxSynth.make([[0.0, 300.0, 900.0, 0.25]], "sine", 0.35),
 		"boss_warning": SfxSynth.make([[0.0, 440.0, 440.0, 0.25], [0.35, 440.0, 440.0, 0.25], [0.7, 440.0, 440.0, 0.25]], "square", 0.25),
 		"boss_phase": SfxSynth.make([[0.0, 160.0, 640.0, 0.5]], "saw", 0.35, 0.3),
+		# Fallbacks only: tools/sfx renders the real versions into assets/audio.
+		"fusion_absorb": SfxSynth.make([[0.0, 1200.0, 300.0, 0.25]], "sine", 0.3),
+		"fusion_ignite": SfxSynth.make([[0.0, 200.0, 800.0, 0.4]], "saw", 0.3, 0.2),
+		"fusion_overload": SfxSynth.make([[0.0, 90.0, 900.0, 0.7]], "saw", 0.4, 0.4),
+		"ricochet": SfxSynth.make([[0.0, 2600.0, 1800.0, 0.06]], "tri", 0.12),
+		"shard": SfxSynth.make([[0.0, 3200.0, 2200.0, 0.04]], "square", 0.08),
+		"lance": SfxSynth.make([[0.0, 1400.0, 2200.0, 0.1]], "saw", 0.1, 0.1),
+		"crit": SfxSynth.make([[0.0, 1800.0, 200.0, 0.2]], "square", 0.25, 0.3),
+		"blast": SfxSynth.make([[0.0, 260.0, 60.0, 0.2]], "square", 0.25, 0.7),
+		"wave_ring": SfxSynth.make([[0.0, 500.0, 900.0, 0.2]], "sine", 0.18),
+		"essence": SfxSynth.make([[0.0, c5 * 2.0, c5 * 3.0, 0.15]], "tri", 0.3),
+		"discovery": SfxSynth.make([[0.0, c5, c5, 0.1], [0.1, c5 * 1.5, c5 * 1.5, 0.1], [0.2, c5 * 2.0, c5 * 2.0, 0.3]], "tri", 0.35),
+		"elite": SfxSynth.make([[0.0, 300.0, 600.0, 0.3]], "saw", 0.2, 0.2),
+		"new_best": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.1], [0.12, c5 * 2.0, c5 * 2.0, 0.4]], "square", 0.25),
+		"ui_move": SfxSynth.make([[0.0, 900.0, 1000.0, 0.03]], "square", 0.08),
+		"ui_confirm": SfxSynth.make([[0.0, 700.0, 1400.0, 0.08]], "square", 0.15),
 	}
 	for hook in hook_names():
 		for ext in ["ogg", "wav"]:

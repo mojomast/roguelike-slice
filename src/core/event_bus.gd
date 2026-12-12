@@ -55,6 +55,20 @@ signal pickup_collected(pickup_id: StringName, position: Vector2)
 signal fusion_changed(essences: PackedStringArray, absorbed: PackedStringArray, recipe_id: StringName)
 ## A named fusion recipe just ignited at the ship.
 signal fusion_ignited(recipe_id: StringName, position: Vector2)
+## First-ever ignition of a recipe on this profile (Profile -> ui/audio).
+signal fusion_discovered(recipe_id: StringName)
+## An essence orb was collected and infused into the core (weapons -> ui/vfx/audio).
+signal essence_infused(essence_id: StringName, position: Vector2)
+
+# --- Meta progression (core <-> ui) ------------------------------------------
+## Title-screen run options for the next start_requested: Pew Pressure level
+## and whether it is the Daily Run (ui -> core). Retry keeps the last options.
+signal run_options_changed(pressure: int, daily: bool)
+## A run ended with a personal best for its mode ("normal", "daily",
+## "pressure_<n>") (core -> ui/audio).
+signal new_best(score: int, mode: String)
+## An elite enemy entered the field (core -> vfx/audio).
+signal elite_spawned(position: Vector2)
 
 # --- Scoring (core -> ui) ----------------------------------------------------
 signal score_changed(score: int, base_points: int, chain_mult: float, chain: int)
