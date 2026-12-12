@@ -7,6 +7,8 @@ extends Node2D
 ## autoscroll speeds. Re-skins live on skin_changed / level_changed.
 ## From the boss warning until the next sector, the level's
 ## boss_backgrounds (if any) crossfade in over the normal layers.
+## When the sector plays a LevelTrackDef, a TrackStreamer draws the
+## full-length segments instead and the tiled layers stay hidden.
 
 const FRONT_Z := 35
 ## Extra pixels above and below so camera shake never reveals the clear colour.
@@ -17,12 +19,28 @@ var stage: StageDef
 var layers: Array[Parallax2D] = []
 ## True while the boss-approach layers are showing.
 var boss_set := false
+## Streams the level track; null for tiled levels.
+var streamer: TrackStreamer
 var _sprites: Array[Sprite2D] = []
 
 
-func setup(p_stage: StageDef) -> void:
+func setup(p_stage: StageDef, track: TrackRuntime = null) -> void:
 	stage = p_stage
+	if streamer != null:
+		streamer.visible = false
+		streamer.set_process(false)
+		streamer.queue_free()
+		streamer = null
+	if track != null:
+		streamer = TrackStreamer.new()
+		streamer.name = "Track"
+		add_child(streamer)
+		streamer.setup(track)
 	_apply()
+
+
+func is_tracked() -> bool:
+	return streamer != null
 
 
 func _ready() -> void:
@@ -55,7 +73,7 @@ func layer_defs() -> Array[BackgroundLayerDef]:
 
 func has_boss_set() -> bool:
 	var level := LevelLibrary.current()
-	return level != null and not level.boss_backgrounds.is_empty()
+	return streamer == null and level != null and not level.boss_backgrounds.is_empty()
 
 
 ## Switches between the normal and boss-approach layers. With `fade`, the new
@@ -101,6 +119,10 @@ func _ensure_layers(count: int) -> void:
 
 func _apply() -> void:
 	if stage == null:
+		return
+	if streamer != null:
+		for px in layers:
+			px.visible = false
 		return
 	var defs := layer_defs()
 	_ensure_layers(defs.size())

@@ -29,6 +29,9 @@ extends Resource
 @export var music: MusicDef
 ## Boss loop for this level. Empty = the soundtrack's shared boss theme.
 @export var boss_music: MusicDef
+## Full-length scrolling track (segments, terrain, set pieces). Empty = the
+## stage's timeline over tiled `backgrounds`.
+@export var track: LevelTrackDef
 
 
 ## Problems with this level's data (empty = valid).
@@ -48,4 +51,6 @@ func validate() -> PackedStringArray:
 		for i in list.size():
 			if list[i] == null or list[i].key == "":
 				errors.append("%s: background %d has no key" % [id, i])
+	if track != null:
+		errors.append_array(track.validate())
 	return errors

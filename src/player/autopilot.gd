@@ -18,6 +18,8 @@ const TERRAIN_KEYS: Array[StringName] = [&"terrain", &"terrain_rects", &"danger_
 ## Draft taste: a weapon rewiring makes the best footage; then options/power.
 const DRAFT_TAG_ORDER: Array[String] = ["weapon", "option", "power"]
 const HOME_X := 250.0
+const TERRAIN_MARGIN := 46.0
+const TERRAIN_AHEAD := 36.0
 
 var bar: PowerBar
 var speed_fn: Callable
@@ -101,6 +103,21 @@ func _danger(world: WorldContext, near: Array[int], p: Vector2, v: Vector2) -> f
 		for rect in terrain:
 			if rect.grow(HAZARD_MARGIN).has_point(me):
 				danger += weight * 3400.0
+		danger += weight * _terrain_danger(world, me, t)
+	return danger
+
+
+## Terrain scrolls towards the ship, so look up the heights where they will
+## be after `t` seconds, at the ship and a little ahead of it.
+func _terrain_danger(world: WorldContext, me: Vector2, t: float) -> float:
+	if world.track == null:
+		return 0.0
+	var danger := 0.0
+	for ahead in [0.0, TERRAIN_AHEAD]:
+		var h := world.terrain_height_at(me.x + ahead + world.scroll_speed * t)
+		var room := minf(me.y - h.x, h.y - me.y)
+		if room < TERRAIN_MARGIN:
+			danger += 900.0 + (TERRAIN_MARGIN - room) * 40.0
 	return danger
 
 

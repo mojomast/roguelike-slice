@@ -174,6 +174,21 @@ func cancel_all(team: int) -> PackedVector2Array:
 	return out
 
 
+## Removes every bullet of `team` for which hit(position) is true; returns
+## their positions.
+func remove_where(team: int, hit: Callable) -> PackedVector2Array:
+	var pool := pools[team]
+	var out := PackedVector2Array()
+	var i := 0
+	while i < pool.count:
+		if hit.call(pool.pos[i]):
+			out.append(pool.pos[i])
+			pool.remove(i)
+			continue
+		i += 1
+	return out
+
+
 func _remove_slots(pool: BulletPool, slots: PackedInt32Array) -> void:
 	slots.sort()
 	for k in range(slots.size() - 1, -1, -1):

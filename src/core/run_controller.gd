@@ -97,7 +97,7 @@ func _use_level(sector: int) -> void:
 
 func _begin_sector() -> void:
 	_use_level(run.sector)
-	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector)
+	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector, level.track if level else null)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	_set_state(State.PLAYING)
 

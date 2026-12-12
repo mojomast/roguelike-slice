@@ -20,6 +20,8 @@ var enemies: Array[Entity] = []
 var pickups: Array[Node2D] = []
 ## Rect2 danger zones (telegraphed and active boss beams).
 var hazards: Array = []
+## The level track being played, or null (tiled levels have no terrain).
+var track: TrackRuntime
 ## Node that owns spawned projectiles (missiles) and pickups.
 var spawn_root: Node2D
 ## damage_handler(hitbox: Hitbox, amount: float, at: Vector2) -> void
@@ -38,6 +40,12 @@ func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
 func spawn_pickup(pickup_id: StringName, at: Vector2) -> void:
 	if pickup_handler.is_valid():
 		pickup_handler.call(pickup_id, at)
+
+
+## (ceiling, floor) of the terrain at a screen x; far off screen when there
+## is none.
+func terrain_height_at(x: float) -> Vector2:
+	return track.terrain_at(x) if track != null else TerrainStrip.NONE
 
 
 func on_screen(p: Vector2, margin: float = 0.0) -> bool:

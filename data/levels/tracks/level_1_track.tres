@@ -1,0 +1,415 @@
+[gd_resource type="Resource" script_class="LevelTrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_wdbmh"]
+[ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_lfump"]
+[ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_6vveh"]
+[ext_resource type="Script" path="res://src/stage/track/set_piece_def.gd" id="4_63lga"]
+[ext_resource type="Script" path="res://src/stage/wave_def.gd" id="5_8lovv"]
+[ext_resource type="Script" path="res://src/stage/track/terrain_strip.gd" id="6_b46mb"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="7_d8hlj"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="8_3v5ks"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="9_jekif"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="10_ot85m"]
+
+[sub_resource type="Resource" id="Resource_72f5p"]
+script = ExtResource("1_wdbmh")
+name = &"sky"
+factor = 0.1
+mode = 1
+
+[sub_resource type="Resource" id="Resource_l84ku"]
+script = ExtResource("1_wdbmh")
+
+[sub_resource type="Resource" id="Resource_okosb"]
+script = ExtResource("1_wdbmh")
+name = &"mid"
+factor = 0.5
+
+[sub_resource type="Resource" id="Resource_xsadv"]
+script = ExtResource("1_wdbmh")
+name = &"near"
+factor = 0.75
+
+[sub_resource type="Resource" id="Resource_vc086"]
+script = ExtResource("4_63lga")
+id = &"billboard"
+at = Vector2(1500, 170)
+size = Vector2(240, 96)
+label = "Holo billboard over the gate"
+
+[sub_resource type="Resource" id="Resource_mphq6"]
+script = ExtResource("3_6vveh")
+id = &"s01_neon_gate"
+display_name = "Neon Gate"
+biome = "neon city"
+set_pieces = Array[ExtResource("4_63lga")]([SubResource("Resource_vc086")])
+enter_event = &"opening"
+sky_top = Color(0.1, 0.04, 0.26, 1)
+sky_bottom = Color(0.62, 0.16, 0.56, 1)
+silhouette = Color(0.22, 0.1, 0.42, 1)
+accent = Color(0.3, 0.95, 1, 1)
+terrain_color = Color(0.2, 0.1, 0.36, 1)
+
+[sub_resource type="Resource" id="Resource_in1at"]
+script = ExtResource("4_63lga")
+id = &"holo_tower"
+at = Vector2(1300, 560)
+size = Vector2(120, 200)
+label = "Holo tower (rooftop)"
+
+[sub_resource type="Resource" id="Resource_ux076"]
+script = ExtResource("3_6vveh")
+id = &"s02_neon_boulevard"
+display_name = "Neon Boulevard"
+biome = "neon city"
+set_pieces = Array[ExtResource("4_63lga")]([SubResource("Resource_in1at")])
+sky_top = Color(0.1, 0.04, 0.26, 1)
+sky_bottom = Color(0.62, 0.16, 0.56, 1)
+silhouette = Color(0.22, 0.1, 0.42, 1)
+accent = Color(0.3, 0.95, 1, 1)
+terrain_color = Color(0.2, 0.1, 0.36, 1)
+
+[sub_resource type="Resource" id="Resource_ww7uh"]
+script = ExtResource("6_b46mb")
+ceiling_line = PackedVector2Array(0, 0, 420, 0, 700, 64, 1100, 78, 1500, 60, 2048, 80)
+floor_line = PackedVector2Array(0, 720, 380, 720, 700, 648, 1000, 636, 1400, 650, 2048, 640)
+
+[sub_resource type="Resource" id="Resource_trcfl"]
+script = ExtResource("5_8lovv")
+time = 12.0
+enemy = ExtResource("7_d8hlj")
+formation = 2
+y = 0.4
+spacing = 54.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_mii6x"]
+script = ExtResource("5_8lovv")
+time = 16.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.3
+formation = 4
+y = 0.55
+
+[sub_resource type="Resource" id="Resource_txg6t"]
+script = ExtResource("5_8lovv")
+time = 20.5
+enemy = ExtResource("9_jekif")
+count = 1
+y = 0.4
+
+[sub_resource type="Resource" id="Resource_kgye5"]
+script = ExtResource("5_8lovv")
+time = 25.0
+enemy = ExtResource("8_3v5ks")
+interval = 0.22
+y = 0.3
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_fxxiu"]
+script = ExtResource("5_8lovv")
+time = 29.0
+enemy = ExtResource("7_d8hlj")
+count = 4
+interval = 0.45
+formation = 3
+y = 0.6
+spacing = 50.0
+
+[sub_resource type="Resource" id="Resource_2chgc"]
+script = ExtResource("3_6vveh")
+id = &"s03_foundry_intake"
+display_name = "Foundry Intake"
+biome = "industrial"
+terrain = SubResource("Resource_ww7uh")
+waves = Array[ExtResource("5_8lovv")]([SubResource("Resource_trcfl"), SubResource("Resource_mii6x"), SubResource("Resource_txg6t"), SubResource("Resource_kgye5"), SubResource("Resource_fxxiu")])
+enter_event = &"industrial"
+sky_top = Color(0.14, 0.09, 0.08, 1)
+sky_bottom = Color(0.62, 0.32, 0.16, 1)
+silhouette = Color(0.3, 0.18, 0.14, 1)
+accent = Color(1, 0.6, 0.2, 1)
+terrain_color = Color(0.34, 0.2, 0.13, 1)
+
+[sub_resource type="Resource" id="Resource_1e4jp"]
+script = ExtResource("4_63lga")
+id = &"vent_turret"
+at = Vector2(980, 606)
+size = Vector2(96, 40)
+label = "Floor vent (turret pops out)"
+enemy = ExtResource("10_ot85m")
+vfx = &"telegraph"
+
+[sub_resource type="Resource" id="Resource_uq1gm"]
+script = ExtResource("4_63lga")
+id = &"stack_light"
+at = Vector2(620, 520)
+size = Vector2(80, 60)
+label = "Smokestack crown"
+
+[sub_resource type="Resource" id="Resource_w6ylb"]
+script = ExtResource("6_b46mb")
+ceiling_line = PackedVector2Array(0, 80, 300, 90, 520, 150, 640, 150, 820, 90, 1300, 84, 1500, 140, 1600, 140, 1760, 90, 2048, 96)
+floor_line = PackedVector2Array(0, 640, 400, 630, 560, 560, 680, 560, 820, 630, 1150, 620, 1260, 570, 1380, 570, 1500, 625, 2048, 620)
+
+[sub_resource type="Resource" id="Resource_b200h"]
+script = ExtResource("5_8lovv")
+time = 4.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.22
+y = 0.4
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_tl1ms"]
+script = ExtResource("5_8lovv")
+time = 9.0
+enemy = ExtResource("7_d8hlj")
+count = 4
+formation = 2
+spacing = 54.0
+
+[sub_resource type="Resource" id="Resource_iqhna"]
+script = ExtResource("5_8lovv")
+time = 14.0
+enemy = ExtResource("9_jekif")
+count = 1
+y = 0.55
+
+[sub_resource type="Resource" id="Resource_1byvm"]
+script = ExtResource("5_8lovv")
+time = 18.5
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.3
+formation = 4
+y = 0.45
+
+[sub_resource type="Resource" id="Resource_la733"]
+script = ExtResource("5_8lovv")
+time = 24.0
+enemy = ExtResource("7_d8hlj")
+formation = 1
+spacing = 46.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_xkqyu"]
+script = ExtResource("3_6vveh")
+id = &"s04_foundry_stacks"
+display_name = "Foundry Stacks"
+biome = "industrial"
+terrain = SubResource("Resource_w6ylb")
+set_pieces = Array[ExtResource("4_63lga")]([SubResource("Resource_1e4jp"), SubResource("Resource_uq1gm")])
+waves = Array[ExtResource("5_8lovv")]([SubResource("Resource_b200h"), SubResource("Resource_tl1ms"), SubResource("Resource_iqhna"), SubResource("Resource_1byvm"), SubResource("Resource_la733")])
+sky_top = Color(0.14, 0.09, 0.08, 1)
+sky_bottom = Color(0.62, 0.32, 0.16, 1)
+silhouette = Color(0.3, 0.18, 0.14, 1)
+accent = Color(1, 0.6, 0.2, 1)
+terrain_color = Color(0.34, 0.2, 0.13, 1)
+
+[sub_resource type="Resource" id="Resource_j1v5j"]
+script = ExtResource("4_63lga")
+id = &"coolant_valve"
+at = Vector2(1100, 190)
+size = Vector2(150, 48)
+label = "Ceiling coolant valve"
+event = &"trench_valve"
+
+[sub_resource type="Resource" id="Resource_0q0p7"]
+script = ExtResource("6_b46mb")
+ceiling_line = PackedVector2Array(0, 96, 300, 130, 700, 168, 1200, 160, 1600, 176, 2048, 140)
+floor_line = PackedVector2Array(0, 620, 320, 590, 700, 560, 1200, 572, 1600, 548, 2048, 600)
+
+[sub_resource type="Resource" id="Resource_ufvbo"]
+script = ExtResource("5_8lovv")
+time = 5.0
+enemy = ExtResource("8_3v5ks")
+interval = 0.22
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_wvqrw"]
+script = ExtResource("5_8lovv")
+time = 11.0
+enemy = ExtResource("7_d8hlj")
+count = 4
+interval = 0.45
+formation = 3
+spacing = 40.0
+
+[sub_resource type="Resource" id="Resource_8wv27"]
+script = ExtResource("5_8lovv")
+time = 17.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.3
+formation = 4
+
+[sub_resource type="Resource" id="Resource_lcstb"]
+script = ExtResource("5_8lovv")
+time = 23.0
+enemy = ExtResource("9_jekif")
+count = 1
+
+[sub_resource type="Resource" id="Resource_r0rab"]
+script = ExtResource("3_6vveh")
+id = &"s05_coolant_trench"
+display_name = "Coolant Trench"
+biome = "industrial"
+terrain = SubResource("Resource_0q0p7")
+set_pieces = Array[ExtResource("4_63lga")]([SubResource("Resource_j1v5j")])
+waves = Array[ExtResource("5_8lovv")]([SubResource("Resource_ufvbo"), SubResource("Resource_wvqrw"), SubResource("Resource_8wv27"), SubResource("Resource_lcstb")])
+sky_top = Color(0.14, 0.09, 0.08, 1)
+sky_bottom = Color(0.62, 0.32, 0.16, 1)
+silhouette = Color(0.3, 0.18, 0.14, 1)
+accent = Color(1, 0.6, 0.2, 1)
+terrain_color = Color(0.34, 0.2, 0.13, 1)
+
+[sub_resource type="Resource" id="Resource_qd6rj"]
+script = ExtResource("4_63lga")
+id = &"storm_pylon"
+at = Vector2(1500, 140)
+size = Vector2(90, 150)
+label = "Broken data pylon"
+vfx = &"boss_phase"
+
+[sub_resource type="Resource" id="Resource_hu1a4"]
+script = ExtResource("6_b46mb")
+ceiling_line = PackedVector2Array(0, 140, 500, 90, 900, 0, 2048, 0)
+floor_line = PackedVector2Array(0, 600, 500, 650, 900, 720, 2048, 720)
+
+[sub_resource type="Resource" id="Resource_gqk4l"]
+script = ExtResource("5_8lovv")
+time = 5.0
+enemy = ExtResource("7_d8hlj")
+formation = 2
+y = 0.35
+spacing = 54.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_u1s0c"]
+script = ExtResource("5_8lovv")
+time = 10.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.3
+formation = 5
+
+[sub_resource type="Resource" id="Resource_87h38"]
+script = ExtResource("5_8lovv")
+time = 16.0
+enemy = ExtResource("9_jekif")
+count = 1
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_ofcqe"]
+script = ExtResource("5_8lovv")
+time = 19.0
+enemy = ExtResource("9_jekif")
+count = 1
+y = 0.7
+
+[sub_resource type="Resource" id="Resource_jymwh"]
+script = ExtResource("5_8lovv")
+time = 24.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.28
+formation = 4
+y = 0.4
+
+[sub_resource type="Resource" id="Resource_boxj8"]
+script = ExtResource("3_6vveh")
+id = &"s06_storm_front"
+display_name = "Storm Front"
+biome = "data storm"
+terrain = SubResource("Resource_hu1a4")
+set_pieces = Array[ExtResource("4_63lga")]([SubResource("Resource_qd6rj")])
+waves = Array[ExtResource("5_8lovv")]([SubResource("Resource_gqk4l"), SubResource("Resource_u1s0c"), SubResource("Resource_87h38"), SubResource("Resource_ofcqe"), SubResource("Resource_jymwh")])
+sky_top = Color(0.04, 0.08, 0.18, 1)
+sky_bottom = Color(0.18, 0.44, 0.56, 1)
+silhouette = Color(0.1, 0.22, 0.34, 1)
+accent = Color(0.45, 1, 0.75, 1)
+terrain_color = Color(0.12, 0.26, 0.34, 1)
+
+[sub_resource type="Resource" id="Resource_mopks"]
+script = ExtResource("5_8lovv")
+time = 3.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.2
+y = 0.25
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_y7ohv"]
+script = ExtResource("5_8lovv")
+time = 6.0
+enemy = ExtResource("8_3v5ks")
+count = 6
+interval = 0.2
+y = 0.75
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_gcwfx"]
+script = ExtResource("5_8lovv")
+time = 11.0
+enemy = ExtResource("7_d8hlj")
+formation = 2
+spacing = 54.0
+
+[sub_resource type="Resource" id="Resource_fgh47"]
+script = ExtResource("5_8lovv")
+time = 15.0
+enemy = ExtResource("10_ot85m")
+count = 2
+interval = 1.4
+y = 0.97
+
+[sub_resource type="Resource" id="Resource_nok3r"]
+script = ExtResource("5_8lovv")
+time = 18.0
+enemy = ExtResource("9_jekif")
+count = 1
+
+[sub_resource type="Resource" id="Resource_y57sv"]
+script = ExtResource("5_8lovv")
+time = 23.0
+enemy = ExtResource("7_d8hlj")
+count = 4
+interval = 0.45
+formation = 3
+y = 0.45
+spacing = 50.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_vyfmf"]
+script = ExtResource("3_6vveh")
+id = &"s07_storm_eye"
+display_name = "Storm Eye"
+biome = "data storm"
+waves = Array[ExtResource("5_8lovv")]([SubResource("Resource_mopks"), SubResource("Resource_y7ohv"), SubResource("Resource_gcwfx"), SubResource("Resource_fgh47"), SubResource("Resource_nok3r"), SubResource("Resource_y57sv")])
+enter_event = &"boss_approach"
+sky_top = Color(0.04, 0.08, 0.18, 1)
+sky_bottom = Color(0.18, 0.44, 0.56, 1)
+silhouette = Color(0.1, 0.22, 0.34, 1)
+accent = Color(0.45, 1, 0.75, 1)
+terrain_color = Color(0.12, 0.26, 0.34, 1)
+
+[sub_resource type="Resource" id="Resource_wojni"]
+script = ExtResource("3_6vveh")
+id = &"s08_core_arena"
+display_name = "Core Arena"
+biome = "boss arena"
+enter_event = &"arena"
+boss_arena = true
+sky_top = Color(0.16, 0.02, 0.1, 1)
+sky_bottom = Color(0.58, 0.06, 0.26, 1)
+silhouette = Color(0.3, 0.06, 0.18, 1)
+accent = Color(1, 0.35, 0.55, 1)
+terrain_color = Color(0.26, 0.05, 0.14, 1)
+
+[resource]
+script = ExtResource("2_lfump")
+id = &"level_1_track"
+art_root = "res://assets/level1/track"
+segments = Array[ExtResource("3_6vveh")]([SubResource("Resource_mphq6"), SubResource("Resource_ux076"), SubResource("Resource_2chgc"), SubResource("Resource_xkqyu"), SubResource("Resource_r0rab"), SubResource("Resource_boxj8"), SubResource("Resource_vyfmf"), SubResource("Resource_wojni")])
+default_layers = Array[ExtResource("1_wdbmh")]([SubResource("Resource_72f5p"), SubResource("Resource_l84ku"), SubResource("Resource_okosb"), SubResource("Resource_xsadv")])

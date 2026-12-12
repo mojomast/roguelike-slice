@@ -6,6 +6,7 @@ extends Node
 ##
 ##   state "title"   -> soundtrack.title
 ##   sector_started  -> level.music (else soundtrack.stage)
+##   track segment   -> the segment's music cue, if it has one
 ##   boss_warning    -> boss_warning sting, then the boss loop
 ##   boss_spawned    -> level.boss_music (else soundtrack.boss)
 ##   sector_cleared  -> stage_clear sting (holds the next loop until it ends)
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_sting_player.finished.connect(_on_sting_finished)
 	EventBus.state_changed.connect(_on_state_changed)
 	EventBus.sector_started.connect(_on_sector_started)
+	EventBus.track_segment_entered.connect(_on_track_segment)
 	EventBus.boss_warning.connect(_on_boss_warning)
 	EventBus.boss_spawned.connect(_on_boss_spawned)
 	EventBus.sector_cleared.connect(_on_sector_cleared)
@@ -180,6 +182,20 @@ func _on_sting_finished() -> void:
 	queued = null
 	if next != null:
 		play_loop(next)
+
+
+## A level track segment's music cue (SegmentDef.music), if any.
+func segment_music(index: int) -> MusicDef:
+	var level := LevelLibrary.current()
+	if level == null or level.track == null or index < 0 or index >= level.track.size():
+		return null
+	return level.track.segments[index].music
+
+
+func _on_track_segment(index: int, _id: StringName, _name: String) -> void:
+	var cue := segment_music(index)
+	if cue != null and cue != current:
+		play_loop(cue)
 
 
 func _cue(field: StringName) -> MusicDef:

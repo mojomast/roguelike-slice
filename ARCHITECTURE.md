@@ -58,7 +58,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/player/` | `player.tscn`, `PlayerController`, `OptionTrail`, `ShieldView`, `HumanIntent`, `Autopilot` | components + EventBus |
 | `src/enemies/` | `EnemyDef`, `EnemyFactory` (composes components from data) | data |
 | `src/boss/` | `BossDef`, `BossPhaseDef`, `BossFactory`, `BossBrain` (phases, telegraphed beams) | WorldContext, VFX ids |
-| `src/stage/` | `StageDef`, `WaveDef`, `StageDirector` (schedule, then warning, then boss), `ParallaxBackdrop` | signals to GameWorld, EventBus |
+| `src/stage/` | `StageDef`, `WaveDef`, `StageDirector` (schedule, then warning, then boss), `ParallaxBackdrop`, `track/` (`LevelTrackDef`, `SegmentDef`, `TrackRuntime`, `TrackStreamer`) | signals to GameWorld, EventBus |
 | `src/pickups/` | `PickupField` (capsules, magnet) | EventBus |
 | `src/upgrades/` | `UpgradeDef`, `RuleSet` (rule keys and stacking), `UpgradeRegistry` (draft rolls) | data |
 | `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
@@ -346,6 +346,15 @@ landed yet.
 layer has art, generated placeholder layers stand in. If some do, the missing
 layers are hidden, so real art and placeholders never mix.
 
+**Level tracks.** A level with a `LevelTrackDef` scrolls through full-length art
+instead of repeating tiles. The track is an ordered list of `SegmentDef`s, each
+with its own layers, optional terrain, set pieces, waves, stage event and music
+cue. `TrackRuntime` keeps the distance clock, enters segments, fires set pieces
+and locks the scroll for the boss. `TrackStreamer` (inside `ParallaxBackdrop`)
+loads chunks ahead of the camera, frees the ones behind, and crossfades them
+across a 64 px overlap. Missing files draw captioned placeholders. The art spec
+is `docs/art/LEVEL_TRACK_SPEC.md`.
+
 **Style auditions.**
 
 - Every folder under `assets/skins/` and `assets/auditions/` is a style. Folders
@@ -517,8 +526,9 @@ Each recipe is data first. Run the named tests afterwards.
 ## 12. Roadmap
 
 1. VFX-15 on a GPU machine: Neon Storm compute backend.
-2. LVL-1, then LVL-2 to LVL-5: adopt the full `assets/level1/` neon set, then
-   one level per remaining audition style (hard-surface pixel, low-poly flat, toon,
+2. LVL-1, LVL-2 (full-length level tracks), then LVL-3 to LVL-6: adopt the full
+   `assets/level1/` neon set, render level 1's track art, then one level per
+   remaining audition style (hard-surface pixel, low-poly flat, toon,
    biomech), all data. After that, boss 2, a branching sector map (RUN-1), and a
    draft shop with reroll.
 3. Intensity layers on top of the MusicDirector (AUD-1), a settings and pause menu (reduced motion,
