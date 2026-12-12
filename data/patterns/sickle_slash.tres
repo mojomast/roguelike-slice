@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_curve.tres" id="1_sickle_bullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sickle_pattern"]
+
+[resource]
+script = ExtResource("2_sickle_pattern")
+id = &"sickle_slash"
+bullet = ExtResource("1_sickle_bullet")
+shape = 1
+count = 5
+spread_deg = 36.0
+speed = 260.0
+aimed = true
