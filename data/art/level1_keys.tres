@@ -55,6 +55,7 @@ aliases = {
 "card_icon_graze_engine": PackedStringArray("mut_crit"),
 "card_icon_hair_trigger": PackedStringArray("mut_rapid_fire"),
 "card_icon_helix_coil": PackedStringArray("mut_helix_coil"),
+"card_icon_hemo_lance": PackedStringArray("mut_wide_laser"),
 "card_icon_iron_options": PackedStringArray("mut_shield_regen"),
 "card_icon_mine_layer": PackedStringArray("mut_mine_layer"),
 "card_icon_synapse_chain": PackedStringArray("mut_synapse_chain"),
