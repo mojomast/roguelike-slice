@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_synapse_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_synapse_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/sniper_shot.tres" id="3_synapse_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_synapse_def"]
+
+[sub_resource type="Resource" id="Resource_synapse_move"]
+script = ExtResource("1_synapse_move")
+kind = 5
+velocity = Vector2(-200, 0)
+amplitude = 18.0
+frequency = 0.5
+stop_x = 1000.0
+
+[resource]
+script = ExtResource("4_synapse_def")
+id = &"synapse_node"
+display_name = "Synapse Node"
+sprite_key = "enemy_orbiter"
+size = Vector2(40, 40)
+hp = 1.5
+hitbox_radius = 12.0
+points = 150
+move = SubResource("Resource_synapse_move")
+patterns = Array[ExtResource("2_synapse_pattern")]([ExtResource("3_synapse_shot")])
+fire_interval = 1.9
+fire_delay = 0.7
+telegraph = 0.3
+death_vfx = &"explode_small"

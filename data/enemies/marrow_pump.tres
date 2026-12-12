@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_pump_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_pump_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/marrow_pump_shot.tres" id="3_pump_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_pump_def"]
+
+[sub_resource type="Resource" id="Resource_pump_move"]
+script = ExtResource("1_pump_move")
+kind = 3
+velocity = Vector2(-180, 0)
+amplitude = 10.0
+frequency = 0.3
+stop_x = 1050.0
+hold_time = 8.0
+exit_velocity = Vector2(-180, 0)
+
+[resource]
+script = ExtResource("4_pump_def")
+id = &"marrow_pump"
+display_name = "Marrow Pump"
+sprite_key = "enemy_marrow_turret"
+size = Vector2(68, 60)
+hp = 3.5
+hitbox_radius = 22.0
+points = 300
+move = SubResource("Resource_pump_move")
+patterns = Array[ExtResource("2_pump_pattern")]([ExtResource("3_pump_shot")])
+fire_interval = 3.0
+fire_delay = 1.0
+telegraph = 0.5
+death_vfx = &"explode_medium"
