@@ -51,6 +51,13 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false) -> Entity:
 		burst.name = "DeathBurst"
 		burst.pattern = def.death_pattern
 		e.add_child(burst)
+	if def.death_spawn != null and def.death_spawn_count > 0:
+		var death_spawn := DeathSpawn.new()
+		death_spawn.name = "DeathSpawn"
+		death_spawn.child_def = def.death_spawn
+		death_spawn.count = def.death_spawn_count
+		death_spawn.spread = def.death_spawn_spread
+		e.add_child(death_spawn)
 	if def.spawn_id != &"":
 		var spawner := Spawner.new()
 		spawner.name = "Spawner"
