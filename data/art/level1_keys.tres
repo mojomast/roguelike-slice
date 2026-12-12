@@ -67,6 +67,7 @@ aliases = {
 "card_icon_wide_beam": PackedStringArray("mut_wide_laser"),
 "card_icon_rear_guard": PackedStringArray("mut_rear_guard"),
 "card_icon_side_winder": PackedStringArray("mut_side_winder"),
+"card_icon_clot_bomb": PackedStringArray("mut_scatter_rounds"),
 "card_icon_blood_needle": PackedStringArray("mut_blood_needle"),
 "card_icon_transfusion": PackedStringArray("mut_transfusion"),
 "card_icon_blood_rush": PackedStringArray("mut_blood_rush"),
