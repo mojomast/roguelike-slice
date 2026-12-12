@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/drop_table.gd" id="1_sn1dr"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_sn1dr"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_sn1dr"]
+[ext_resource type="Resource" path="res://data/patterns/sniper_shot.tres" id="4_sn1dr"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="5_sn1dr"]
+
+[sub_resource type="Resource" id="Resource_sn_drop"]
+script = ExtResource("1_sn1dr")
+chance = 0.35
+weights = PackedFloat32Array(1)
+
+[sub_resource type="Resource" id="Resource_sn_move"]
+script = ExtResource("2_sn1dr")
+kind = 3
+velocity = Vector2(-200, 0)
+amplitude = 20.0
+frequency = 0.25
+stop_x = 1120.0
+hold_time = 8.0
+exit_velocity = Vector2(-220, 0)
+
+[resource]
+script = ExtResource("5_sn1dr")
+id = &"sniper"
+display_name = "Sniper"
+sprite_key = "enemy_weaver"
+size = Vector2(44, 44)
+hp = 6.0
+hitbox_radius = 14.0
+points = 250
+move = SubResource("Resource_sn_move")
+patterns = Array[ExtResource("3_sn1dr")]([ExtResource("4_sn1dr")])
+fire_interval = 2.4
+fire_delay = 1.2
+telegraph = 0.8
+drop = SubResource("Resource_sn_drop")
+death_vfx = &"explode_small"
