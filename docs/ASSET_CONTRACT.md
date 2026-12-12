@@ -22,7 +22,8 @@ that isn't listed here.
     `enemies/`, `bg/`...): the art set searches up to four levels deep, skipping
     folders whose names start with `.` or `_`.
   - Level 1's art set (`data/art/neon_synthwave.tres`) searches
-    `res://assets/level1` with the key map `data/art/level1_keys.tres`.
+    `res://assets/level1` and `res://assets/level1/extras` (new enemy and boss
+    art) with the key map `data/art/level1_keys.tres`.
   - Any key it can't find goes to its `fallback` art set,
     `data/art/neon_synthwave_audition.tres`. That set reads
     `res://assets/auditions/neon_synthwave` with the audition key map and the

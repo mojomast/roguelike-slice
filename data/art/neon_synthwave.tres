@@ -8,7 +8,7 @@
 script = ExtResource("3_skin")
 id = "neon_synthwave"
 display_name = "Neon Synthwave"
-search_dirs = PackedStringArray("res://assets/level1")
+search_dirs = PackedStringArray("res://assets/level1", "res://assets/level1/extras")
 key_map = ExtResource("1_l1km")
 fit_to_size = true
 key_scales = {
