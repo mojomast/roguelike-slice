@@ -4,8 +4,14 @@ extends RefCounted
 ## SkinnedSprite + Health + Hitbox + Mover + Emitter + DropOnDeath + Spawner.
 ## New enemies are new .tres files; no code changes.
 
+## Elites are a spawn-time stat/tint bump, never a separate EnemyDef.
+const ELITE_HP_MULT := 1.8
+const ELITE_POINTS_MULT := 2.5
+## Warm gold, multiplied into the sprite's base tint.
+const ELITE_TINT := Color(1.0, 0.84, 0.42)
 
-static func build(def: EnemyDef, at: Vector2, mirror: bool = false) -> Entity:
+
+static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool = false) -> Entity:
 	var e: Entity
 	if def.scene:
 		e = def.scene.instantiate()
@@ -67,6 +73,20 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false) -> Entity:
 	e.entity_id = def.id
 	e.team = Entity.Team.ENEMY
 	e.points = def.points
+	if elite:
+		_apply_elite(e, def)
 	e.def = def
 	e.position = at
 	return e
+
+
+## Elites only get more HP, more points and a warm gold tint.
+static func _apply_elite(e: Entity, def: EnemyDef) -> void:
+	var health := e.get_component(Health) as Health
+	if health:
+		health.max_hp = def.hp * ELITE_HP_MULT
+		health.hp = health.max_hp
+	e.points = int(round(float(def.points) * ELITE_POINTS_MULT))
+	var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
+	if sprite:
+		sprite.tint = sprite.tint * ELITE_TINT

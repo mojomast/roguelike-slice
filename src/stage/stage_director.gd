@@ -24,6 +24,10 @@ const PINCER_TELEGRAPH_VFX := &"pincer_telegraph"
 const PINCER_MIN_RIGHT_SPEED := 160.0
 const MIN_SNAKE_PERIOD := 0.05
 const V_DEPTH_RATIO := 0.8
+## Elite chance is ELITE_BASE_CHANCE * rank, capped so high-rank sectors
+## never turn into an all-elite slog. Rank 0 spawns none.
+const ELITE_BASE_CHANCE := 0.08
+const ELITE_CHANCE_CAP := 0.25
 
 var stage: StageDef
 var time := 0.0
@@ -56,11 +60,20 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	_telegraphs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
 
 
+## Per-spawn elite probability for a rank. Never negative, never above the cap.
+static func elite_chance_for_rank(rank: float) -> float:
+	return clampf(ELITE_BASE_CHANCE * rank, 0.0, ELITE_CHANCE_CAP)
+
+
 ## Expands waves into individual timed spawns. Pure, so tests can check
 ## that the same seed always gives the same sector.
 static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var formation := 0
+	## A child RNG keeps elite rolls from shifting the parent's jitter and
+	## mirror draws, so schedules without elites stay byte-identical.
+	var elite_rng := rng.child("elite")
+	var elite_chance := elite_chance_for_rank(rank)
 	for w in p_stage.waves:
 		if w.enemy == null:
 			continue
@@ -118,6 +131,8 @@ static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Ar
 				entry["telegraph_time"] = maxf(0.0, spawn_time - PINCER_TELEGRAPH_LEAD)
 				entry["telegraph_pos"] = Vector2(PINCER_TELEGRAPH_X, pos.y)
 				entry["telegraph_rotation"] = 0.0
+			if elite_rng.chance(elite_chance):
+				entry["elite"] = true
 			out.append(entry)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.time < b.time)
 	return out
