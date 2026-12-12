@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/vfx/shaders/dissolve.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/edge_color = Color(1, 0.62, 0.28, 1)
+shader_parameter/edge_width = 0.06
+shader_parameter/noise_scale = 18.0
+shader_parameter/edge_gain = 1.8
