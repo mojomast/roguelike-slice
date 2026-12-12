@@ -69,91 +69,94 @@ STYLE.update({
     "biomes": {
         "s01_neon_gate": {
             "biome": "neon city",
-            "bottom": (0.048, 0.008, 0.095, 1.0),
-            "horizon": (0.185, 0.022, 0.195, 1.0),
-            "mid": (0.048, 0.008, 0.138, 1.0),
-            "top": (0.007, 0.002, 0.032, 1.0),
-            "accent_a": (0.00, 0.88, 1.00, 1.0),
-            "accent_b": (0.98, 0.04, 0.68, 1.0),
-            "accent_c": (0.46, 0.08, 0.96, 1.0),
-            "haze": (0.20, 0.02, 0.22, 1.0),
+            "bottom": (0.014, 0.003, 0.030, 1.0),
+            "horizon": (0.062, 0.008, 0.072, 1.0),
+            "mid": (0.012, 0.003, 0.038, 1.0),
+            "top": (0.002, 0.001, 0.010, 1.0),
+            "accent_a": (0.00, 0.92, 1.00, 1.0),
+            "accent_b": (1.00, 0.02, 0.72, 1.0),
+            "accent_c": (0.46, 0.06, 1.00, 1.0),
+            "haze": (0.075, 0.008, 0.095, 1.0),
         },
         "s02_neon_boulevard": {
             "biome": "neon city",
-            "bottom": (0.046, 0.010, 0.092, 1.0),
-            "horizon": (0.175, 0.028, 0.188, 1.0),
-            "mid": (0.044, 0.010, 0.128, 1.0),
-            "top": (0.008, 0.003, 0.030, 1.0),
-            "accent_a": (0.05, 0.92, 1.00, 1.0),
-            "accent_b": (0.95, 0.08, 0.62, 1.0),
-            "accent_c": (0.42, 0.12, 0.92, 1.0),
-            "haze": (0.14, 0.04, 0.24, 1.0),
+            "bottom": (0.013, 0.003, 0.028, 1.0),
+            "horizon": (0.058, 0.010, 0.068, 1.0),
+            "mid": (0.011, 0.003, 0.036, 1.0),
+            "top": (0.002, 0.001, 0.009, 1.0),
+            "accent_a": (0.02, 0.92, 1.00, 1.0),
+            "accent_b": (0.98, 0.04, 0.68, 1.0),
+            "accent_c": (0.44, 0.08, 0.96, 1.0),
+            "haze": (0.060, 0.012, 0.095, 1.0),
         },
         "s03_foundry_intake": {
             "biome": "industrial",
-            "bottom": (0.068, 0.022, 0.014, 1.0),
-            "horizon": (0.215, 0.068, 0.022, 1.0),
-            "mid": (0.065, 0.028, 0.020, 1.0),
-            "top": (0.018, 0.009, 0.008, 1.0),
-            "accent_a": (1.00, 0.44, 0.10, 1.0),
-            "accent_b": (0.82, 0.24, 0.08, 1.0),
-            "accent_c": (0.46, 0.18, 0.12, 1.0),
-            "haze": (0.22, 0.08, 0.03, 1.0),
+            "bottom": (0.012, 0.003, 0.028, 1.0),
+            "horizon": (0.056, 0.008, 0.070, 1.0),
+            "mid": (0.011, 0.003, 0.036, 1.0),
+            "top": (0.002, 0.001, 0.010, 1.0),
+            "accent_a": (1.00, 0.02, 0.72, 1.0),
+            "accent_b": (0.00, 0.92, 1.00, 1.0),
+            "accent_c": (0.46, 0.06, 1.00, 1.0),
+            "furnace": (1.00, 0.32, 0.04, 1.0),
+            "haze": (0.070, 0.008, 0.090, 1.0),
         },
         "s04_foundry_stacks": {
             "biome": "industrial",
-            "bottom": (0.072, 0.020, 0.012, 1.0),
-            "horizon": (0.230, 0.072, 0.020, 1.0),
-            "mid": (0.070, 0.026, 0.018, 1.0),
-            "top": (0.016, 0.008, 0.007, 1.0),
-            "accent_a": (1.00, 0.50, 0.12, 1.0),
-            "accent_b": (0.90, 0.20, 0.06, 1.0),
-            "accent_c": (0.42, 0.16, 0.10, 1.0),
-            "haze": (0.25, 0.09, 0.03, 1.0),
+            "bottom": (0.012, 0.003, 0.028, 1.0),
+            "horizon": (0.060, 0.007, 0.074, 1.0),
+            "mid": (0.011, 0.003, 0.035, 1.0),
+            "top": (0.002, 0.001, 0.010, 1.0),
+            "accent_a": (1.00, 0.02, 0.72, 1.0),
+            "accent_b": (0.00, 0.92, 1.00, 1.0),
+            "accent_c": (0.44, 0.06, 0.96, 1.0),
+            "furnace": (1.00, 0.36, 0.04, 1.0),
+            "haze": (0.075, 0.008, 0.095, 1.0),
         },
         "s05_coolant_trench": {
             "biome": "industrial",
-            "bottom": (0.052, 0.024, 0.020, 1.0),
-            "horizon": (0.205, 0.084, 0.044, 1.0),
-            "mid": (0.058, 0.036, 0.038, 1.0),
-            "top": (0.012, 0.010, 0.014, 1.0),
-            "accent_a": (0.96, 0.42, 0.12, 1.0),
-            "accent_b": (0.24, 0.68, 0.64, 1.0),
-            "accent_c": (0.40, 0.20, 0.15, 1.0),
-            "haze": (0.12, 0.10, 0.09, 1.0),
+            "bottom": (0.007, 0.010, 0.028, 1.0),
+            "horizon": (0.018, 0.044, 0.074, 1.0),
+            "mid": (0.007, 0.012, 0.034, 1.0),
+            "top": (0.002, 0.002, 0.010, 1.0),
+            "accent_a": (0.00, 0.94, 1.00, 1.0),
+            "accent_b": (1.00, 0.03, 0.70, 1.0),
+            "accent_c": (0.08, 0.56, 0.88, 1.0),
+            "furnace": (1.00, 0.34, 0.04, 1.0),
+            "haze": (0.014, 0.055, 0.082, 1.0),
         },
         "s06_storm_front": {
             "biome": "data storm",
-            "bottom": (0.014, 0.042, 0.068, 1.0),
-            "horizon": (0.032, 0.128, 0.175, 1.0),
-            "mid": (0.012, 0.048, 0.088, 1.0),
-            "top": (0.004, 0.010, 0.026, 1.0),
-            "accent_a": (0.28, 0.96, 0.68, 1.0),
-            "accent_b": (0.12, 0.72, 0.92, 1.0),
-            "accent_c": (0.10, 0.34, 0.52, 1.0),
-            "haze": (0.04, 0.16, 0.22, 1.0),
+            "bottom": (0.005, 0.013, 0.028, 1.0),
+            "horizon": (0.012, 0.048, 0.072, 1.0),
+            "mid": (0.004, 0.015, 0.034, 1.0),
+            "top": (0.001, 0.003, 0.010, 1.0),
+            "accent_a": (0.16, 0.96, 0.80, 1.0),
+            "accent_b": (0.02, 0.86, 1.00, 1.0),
+            "accent_c": (0.08, 0.32, 0.58, 1.0),
+            "haze": (0.016, 0.062, 0.090, 1.0),
         },
         "s07_storm_eye": {
             "biome": "data storm",
-            "bottom": (0.024, 0.036, 0.062, 1.0),
-            "horizon": (0.056, 0.115, 0.162, 1.0),
-            "mid": (0.018, 0.042, 0.082, 1.0),
-            "top": (0.006, 0.009, 0.024, 1.0),
-            "accent_a": (0.34, 0.98, 0.70, 1.0),
-            "accent_b": (0.85, 0.16, 0.44, 1.0),
-            "accent_c": (0.14, 0.46, 0.62, 1.0),
-            "haze": (0.06, 0.14, 0.20, 1.0),
+            "bottom": (0.008, 0.011, 0.026, 1.0),
+            "horizon": (0.020, 0.042, 0.068, 1.0),
+            "mid": (0.006, 0.013, 0.032, 1.0),
+            "top": (0.002, 0.003, 0.010, 1.0),
+            "accent_a": (0.18, 0.96, 0.80, 1.0),
+            "accent_b": (0.94, 0.08, 0.56, 1.0),
+            "accent_c": (0.12, 0.42, 0.66, 1.0),
+            "haze": (0.024, 0.052, 0.085, 1.0),
         },
         "s08_core_arena": {
             "biome": "boss arena",
-            "bottom": (0.062, 0.006, 0.026, 1.0),
-            "horizon": (0.215, 0.014, 0.068, 1.0),
-            "mid": (0.068, 0.006, 0.034, 1.0),
-            "top": (0.018, 0.002, 0.012, 1.0),
-            "accent_a": (1.00, 0.22, 0.46, 1.0),
-            "accent_b": (0.88, 0.06, 0.24, 1.0),
-            "accent_c": (0.48, 0.05, 0.28, 1.0),
-            "haze": (0.22, 0.02, 0.08, 1.0),
+            "bottom": (0.020, 0.002, 0.016, 1.0),
+            "horizon": (0.072, 0.005, 0.040, 1.0),
+            "mid": (0.020, 0.002, 0.018, 1.0),
+            "top": (0.006, 0.001, 0.008, 1.0),
+            "accent_a": (1.00, 0.12, 0.54, 1.0),
+            "accent_b": (0.90, 0.04, 0.36, 1.0),
+            "accent_c": (0.46, 0.05, 0.34, 1.0),
+            "haze": (0.080, 0.008, 0.048, 1.0),
         },
     },
     "sheet": {
@@ -607,35 +610,48 @@ def build_s03_foundry_intake():
     spec = STYLE["biomes"][seg_id]
     width = cfg["width"]
     r = STYLE["materials"]["background_wire_radius"]
+    hz = cfg["horizon_z"]
 
     add_sky_backing(seg_id)
 
-    # Layered industrial smog strata
-    mat_smog_lo = alpha_emission_material("s03_smog_lo", spec["haze"], 0.30, 0.78)
-    mat_smog_hi = alpha_emission_material("s03_smog_hi", spec["accent_c"], 0.22, 0.62)
-    add_haze_band("s03_smog_0", cfg["horizon_z"] - 0.10, cfg["horizon_z"] + 1.35,
-                  (0.24, 0.12), (2.0, 5.0), (0.4, 1.8), mat_smog_lo, cfg["haze_y"])
-    add_haze_band("s03_smog_1", 1.10, 2.55,
-                  (0.28, 0.14), (1.0, 4.0), (2.1, 0.7), mat_smog_hi, cfg["haze_y"] - 0.06)
-    add_haze_band("s03_smog_2", 3.10, 4.45,
-                  (0.22, 0.10), (2.0, 3.0), (0.9, 2.5), mat_smog_hi, cfg["haze_y"] - 0.12)
+    # Neon synthwave night haze bands (magenta/violet/cyan — no brown smog)
+    mat_haze_lo = alpha_emission_material("s03_haze_lo", spec["haze"], 0.24, 0.78)
+    mat_haze_hi = alpha_emission_material("s03_haze_hi", scale_rgba(spec["accent_c"], 0.16), 0.18, 0.65)
+    add_haze_band("s03_haze_0", hz - 0.10, hz + 1.25,
+                  (0.24, 0.12), (2.0, 5.0), (0.4, 1.8), mat_haze_lo, cfg["haze_y"])
+    add_haze_band("s03_haze_1", 1.10, 2.55,
+                  (0.28, 0.14), (1.0, 4.0), (2.1, 0.7), mat_haze_hi, cfg["haze_y"] - 0.06)
+    add_haze_band("s03_haze_2", 3.10, 4.45,
+                  (0.22, 0.10), (2.0, 3.0), (0.9, 2.5), mat_haze_hi, cfg["haze_y"] - 0.12)
 
-    # Subtle contour lines tracing the smog layers
-    mat_trace = emission_material("s03_trace", spec["accent_b"], 0.95)
+    # Glowing magenta & cyan diagonal light shafts rising from industrial horizon
+    shaft_mag = alpha_emission_material("s03_shaft_m", spec["accent_a"], 0.055, 0.90)
+    shaft_cya = alpha_emission_material("s03_shaft_c", spec["accent_b"], 0.050, 0.85)
+    for idx, (bx, tilt, bw, mat_s) in enumerate((
+        (-7.4, 1.4, 0.44, shaft_mag),
+        (-1.8, -1.1, 0.40, shaft_cya),
+        (3.6, 1.5, 0.46, shaft_mag),
+        (8.1, -1.3, 0.38, shaft_cya),
+    )):
+        poly = [(bx - bw, hz), (bx + bw, hz), (bx + tilt + bw * 2.2, 5.65), (bx + tilt - bw * 2.2, 5.65)]
+        add_periodic_plate("s03_shaft_%d" % idx, poly, mat_s, cfg["haze_y"] - 0.10)
+
+    # Neon magenta/cyan contour traces
+    mat_trace = emission_material("s03_trace", spec["accent_b"], 1.05)
     traces = [
         wave_curve(width, 0.55 + i * 0.92, (0.20, 0.09), (2.0, 5.0), (i * 1.1, i * 2.3), cfg["curve_steps"])
         for i in range(5)
     ]
     add_periodic_wire("s03_smog_traces", traces, mat_trace, r * cfg["thin_line_scale"], cfg["wire_y"])
 
-    # Drifting warm embers (small, low intensity)
-    mat_emb_hi = emission_material("s03_emb_hi", spec["accent_a"], 1.9)
-    mat_emb_lo = emission_material("s03_emb_lo", spec["accent_b"], 1.0)
-    add_starfield(seg_id, 54, 33, mat_emb_hi, mat_emb_lo, z_min=-0.20, z_max=4.90)
+    # High-sky neon sparks + sparse amber furnace glints
+    mat_emb_hi = emission_material("s03_emb_hi", spec["accent_b"], 1.9)
+    mat_emb_lo = emission_material("s03_emb_lo", spec["furnace"], 1.4)
+    add_starfield(seg_id, 54, 33, mat_emb_hi, mat_emb_lo, z_min=0.10, z_max=5.20)
 
-    # Furnace horizon glow lines
-    mat_hor = emission_material("s03_hor", spec["accent_a"], 1.85)
-    mat_hor_sub = emission_material("s03_hor_sub", spec["accent_b"], 1.0)
+    # Neon magenta/cyan horizon ribbons
+    mat_hor = emission_material("s03_hor", spec["accent_a"], 2.1)
+    mat_hor_sub = emission_material("s03_hor_sub", spec["accent_b"], 1.4)
     add_horizon_ribbons(seg_id, mat_hor, mat_hor_sub, offsets=(0.0, 0.22, 0.48))
 
     return render_segment(seg_id)
@@ -648,29 +664,34 @@ def build_s04_foundry_stacks():
     spec = STYLE["biomes"][seg_id]
     width = cfg["width"]
     r = STYLE["materials"]["background_wire_radius"]
+    hz = cfg["horizon_z"]
 
     add_sky_backing(seg_id)
 
-    # Dense furnace glow plumes rising periodically from horizon
-    mat_plume = alpha_emission_material("s04_plume", spec["accent_a"], 0.11, 0.85)
-    hz = cfg["horizon_z"]
-    for idx, (px, pw, tilt) in enumerate(((-7.0, 1.25, 0.9), (-1.2, 1.50, 1.1), (4.8, 1.35, 0.8))):
+    # Glowing magenta/cyan light shafts rising periodically from horizon
+    mat_plume_m = alpha_emission_material("s04_plume_m", spec["accent_a"], 0.065, 0.95)
+    mat_plume_c = alpha_emission_material("s04_plume_c", spec["accent_b"], 0.055, 0.90)
+    for idx, (px, pw, tilt, mat_p) in enumerate((
+        (-7.0, 1.05, 0.9, mat_plume_m),
+        (-1.2, 1.25, 1.1, mat_plume_c),
+        (4.8, 1.15, 0.8, mat_plume_m),
+    )):
         poly = [(px - pw, hz - 0.1), (px + pw, hz - 0.1),
-                (px + tilt + pw * 1.9, 5.55), (px + tilt - pw * 1.6, 5.55)]
-        add_periodic_plate("s04_plume_%d" % idx, poly, mat_plume, cfg["haze_y"] + 0.05)
+                (px + tilt + pw * 1.8, 5.55), (px + tilt - pw * 1.5, 5.55)]
+        add_periodic_plate("s04_plume_%d" % idx, poly, mat_p, cfg["haze_y"] + 0.05)
 
-    # Billowing smoke banks
-    mat_smoke_dark = alpha_emission_material("s04_smoke_d", (0.04, 0.015, 0.012, 1.0), 0.36, 0.70)
-    mat_smoke_warm = alpha_emission_material("s04_smoke_w", spec["haze"], 0.26, 0.82)
-    add_haze_band("s04_smoke_0", hz, hz + 1.45,
-                  (0.28, 0.16), (2.0, 4.0), (0.8, 2.0), mat_smoke_warm, cfg["haze_y"])
+    # Deep night indigo vapor banks (no brown smoke)
+    mat_vapor_dark = alpha_emission_material("s04_vapor_d", (0.010, 0.004, 0.032, 1.0), 0.32, 0.65)
+    mat_vapor_neon = alpha_emission_material("s04_vapor_n", spec["haze"], 0.24, 0.80)
+    add_haze_band("s04_smoke_0", hz, hz + 1.35,
+                  (0.28, 0.16), (2.0, 4.0), (0.8, 2.0), mat_vapor_neon, cfg["haze_y"])
     add_haze_band("s04_smoke_1", 1.35, 3.05,
-                  (0.32, 0.14), (1.0, 3.0), (1.7, 0.6), mat_smoke_dark, cfg["haze_y"] - 0.08)
+                  (0.32, 0.14), (1.0, 3.0), (1.7, 0.6), mat_vapor_dark, cfg["haze_y"] - 0.08)
     add_haze_band("s04_smoke_2", 3.35, 5.10,
-                  (0.24, 0.12), (2.0, 5.0), (0.2, 2.9), mat_smoke_dark, cfg["haze_y"] - 0.14)
+                  (0.24, 0.12), (2.0, 5.0), (0.2, 2.9), mat_vapor_dark, cfg["haze_y"] - 0.14)
 
-    # Hot sodium wire contours + ember streaks
-    mat_line = emission_material("s04_line", spec["accent_b"], 1.10)
+    # Cyan & magenta neon wave contours + sparse amber furnace sparks
+    mat_line = emission_material("s04_line", spec["accent_b"], 1.15)
     lines = [
         wave_curve(width, 0.35 + i * 0.96, (0.24, 0.11), (2.0, 4.0), (i * 0.9 + 0.4, i * 1.7), cfg["curve_steps"])
         for i in range(5)
@@ -681,15 +702,15 @@ def build_s04_foundry_stacks():
     streaks = []
     for _ in range(36):
         x = float(rng.uniform(-width * 0.5, width * 0.5))
-        z = float(rng.uniform(-0.4, 4.8))
+        z = float(rng.uniform(0.2, 4.9))
         dx = float(rng.uniform(0.12, 0.34))
         dz = float(rng.uniform(0.08, 0.24))
         streaks.append([(x, z), (x + dx, z + dz)])
-    add_periodic_wire("s04_embers", streaks, emission_material("s04_emb", spec["accent_a"], 1.85),
-                      r * 0.28, cfg["detail_y"])
+    add_periodic_wire("s04_embers", streaks, emission_material("s04_emb", spec["furnace"], 1.9),
+                      r * 0.26, cfg["detail_y"])
 
-    mat_hor = emission_material("s04_hor", spec["accent_a"], 2.0)
-    mat_hor_sub = emission_material("s04_hor_sub", spec["accent_b"], 1.1)
+    mat_hor = emission_material("s04_hor", spec["accent_a"], 2.2)
+    mat_hor_sub = emission_material("s04_hor_sub", spec["accent_b"], 1.4)
     add_horizon_ribbons(seg_id, mat_hor, mat_hor_sub, offsets=(0.0, 0.19, 0.42))
 
     return render_segment(seg_id)
@@ -702,38 +723,50 @@ def build_s05_coolant_trench():
     spec = STYLE["biomes"][seg_id]
     width = cfg["width"]
     r = STYLE["materials"]["background_wire_radius"]
+    hz = cfg["horizon_z"]
 
     add_sky_backing(seg_id)
 
-    # Industrial furnace mist blending with cool teal coolant vapor (bridges to s06)
-    mat_warm = alpha_emission_material("s05_warm", spec["haze"], 0.26, 0.78)
-    mat_cool = alpha_emission_material("s05_cool", spec["accent_b"], 0.10, 0.72)
-    add_haze_band("s05_mist_low", cfg["horizon_z"] - 0.12, cfg["horizon_z"] + 1.20,
-                  (0.20, 0.10), (2.0, 5.0), (1.2, 0.4), mat_warm, cfg["haze_y"])
+    # Deep night indigo + cool cyan/teal coolant vapor haze bands (bridges to s06)
+    mat_cool_lo = alpha_emission_material("s05_cool_lo", spec["haze"], 0.24, 0.78)
+    mat_cool_hi = alpha_emission_material("s05_cool_hi", scale_rgba(spec["accent_a"], 0.08), 0.16, 0.72)
+    add_haze_band("s05_mist_low", hz - 0.12, hz + 1.20,
+                  (0.20, 0.10), (2.0, 5.0), (1.2, 0.4), mat_cool_lo, cfg["haze_y"])
     add_haze_band("s05_vapor_mid", 1.15, 2.70,
-                  (0.26, 0.12), (1.0, 4.0), (0.3, 2.2), mat_cool, cfg["haze_y"] - 0.06)
+                  (0.26, 0.12), (1.0, 4.0), (0.3, 2.2), mat_cool_hi, cfg["haze_y"] - 0.06)
     add_haze_band("s05_vapor_hi", 3.25, 4.65,
-                  (0.18, 0.09), (2.0, 6.0), (2.0, 1.0), mat_cool, cfg["haze_y"] - 0.12)
+                  (0.18, 0.09), (2.0, 6.0), (2.0, 1.0), mat_cool_hi, cfg["haze_y"] - 0.12)
 
-    # Subtle distant industrial grid / conduit lines in upper & lower bands
+    # Glowing cyan/magenta light shafts
+    shaft_c = alpha_emission_material("s05_shaft_c", spec["accent_a"], 0.055, 0.90)
+    shaft_m = alpha_emission_material("s05_shaft_m", spec["accent_b"], 0.040, 0.85)
+    for idx, (bx, tilt, bw, mat_s) in enumerate((
+        (-6.2, 1.2, 0.42, shaft_c),
+        (0.4, -1.0, 0.45, shaft_m),
+        (6.4, 1.3, 0.42, shaft_c),
+    )):
+        poly = [(bx - bw, hz), (bx + bw, hz), (bx + tilt + bw * 2.0, 5.65), (bx + tilt - bw * 2.0, 5.65)]
+        add_periodic_plate("s05_shaft_%d" % idx, poly, mat_s, cfg["haze_y"] - 0.10)
+
+    # Distant neon conduit grid in upper band
     grid = []
     for x in np.arange(-width * 0.5, width * 0.5, 2.5):
         grid.append([(float(x), 2.8), (float(x), 5.65)])
     for z in (3.3, 4.1, 4.9):
         grid.append([(-width * 0.5, z), (width * 0.5, z)])
-    add_periodic_wire("s05_upper_grid", grid, emission_material("s05_grid", spec["accent_c"], 0.70),
+    add_periodic_wire("s05_upper_grid", grid, emission_material("s05_grid", spec["accent_c"], 0.85),
                       r * 0.28, cfg["wire_y"])
 
-    # Vapor stream traces in coolant teal
+    # Vapor stream traces in bright coolant cyan
     streams = [
         wave_curve(width, 0.65 + i * 0.85, (0.16, 0.08), (2.0, 5.0), (i * 1.4, i * 0.8), cfg["curve_steps"])
         for i in range(4)
     ]
-    add_periodic_wire("s05_streams", streams, emission_material("s05_st", spec["accent_b"], 0.85),
+    add_periodic_wire("s05_streams", streams, emission_material("s05_st", spec["accent_a"], 1.05),
                       r * cfg["thin_line_scale"], cfg["detail_y"])
 
-    mat_hor = emission_material("s05_hor", spec["accent_a"], 1.75)
-    mat_hor_sub = emission_material("s05_hor_sub", spec["accent_b"], 1.15)
+    mat_hor = emission_material("s05_hor", spec["accent_a"], 2.1)
+    mat_hor_sub = emission_material("s05_hor_sub", spec["accent_b"], 1.35)
     add_horizon_ribbons(seg_id, mat_hor, mat_hor_sub, offsets=(0.0, 0.20, 0.44))
 
     return render_segment(seg_id)
