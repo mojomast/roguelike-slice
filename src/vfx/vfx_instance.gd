@@ -12,6 +12,11 @@ extends Node2D
 
 signal finished(instance: VfxInstance)
 
+const COLOR_ROLE_META := &"color_role"
+const COLOR_ROLE_OPT := "color_role"
+const COLOR_OPT := "color"
+const ROLE_TAG_PREFIX := "color_role:"
+
 var def: VfxDef
 var generation := 0
 var active := false
@@ -25,6 +30,45 @@ var _target: Node2D
 var _attached := false
 var _stopped := false
 var _since_stop := 0.0
+
+
+static func color_role_for(p_def: VfxDef, opts: Dictionary = {}) -> StringName:
+	var raw: Variant = null
+	if opts.has(COLOR_ROLE_OPT):
+		raw = opts[COLOR_ROLE_OPT]
+	elif opts.has(COLOR_ROLE_META):
+		raw = opts[COLOR_ROLE_META]
+	elif p_def != null and p_def.has_meta(COLOR_ROLE_META):
+		raw = p_def.get_meta(COLOR_ROLE_META)
+	if raw is StringName:
+		var sn: StringName = raw as StringName
+		if sn != &"":
+			return sn
+	elif raw is String:
+		var s: String = raw as String
+		if not s.is_empty():
+			return StringName(s)
+	if p_def != null:
+		for tag: String in p_def.tags:
+			if tag.begins_with(ROLE_TAG_PREFIX):
+				var suffix := tag.trim_prefix(ROLE_TAG_PREFIX)
+				if not suffix.is_empty():
+					return StringName(suffix)
+	return &""
+
+
+static func resolve_opts(p_def: VfxDef, opts: Dictionary) -> Dictionary:
+	var role := color_role_for(p_def, opts)
+	if role == &"":
+		return opts
+	var has_color := opts.has(COLOR_OPT)
+	var base := VfxBlock.color_param(opts.get(COLOR_OPT, Color.WHITE), Color.WHITE)
+	var resolved := VfxTintProfile.resolve_color_for(VfxBus.tint, role, base)
+	if resolved == base and not has_color:
+		return opts
+	var out := opts.duplicate()
+	out[COLOR_OPT] = resolved
+	return out
 
 
 func setup(p_def: VfxDef, profile: VfxProfile) -> void:
@@ -47,15 +91,15 @@ func setup(p_def: VfxDef, profile: VfxProfile) -> void:
 func play(at: Vector2, opts: Dictionary, target: Node2D = null) -> void:
 	active = true
 	visible = true
-	_opts = opts
+	_opts = resolve_opts(def, opts)
 	_elapsed = 0.0
 	_since_stop = 0.0
 	_stopped = false
 	_target = target
 	_attached = target != null
 	global_position = target.global_position if target else at
-	rotation = float(opts.get("rotation", 0.0))
-	z_index = int(opts.get("z_index", 30))
+	rotation = float(_opts.get("rotation", 0.0))
+	z_index = int(_opts.get("z_index", 30))
 	_started.fill(0)
 	set_process(true)
 	for i in blocks.size():

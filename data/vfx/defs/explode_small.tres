@@ -99,3 +99,4 @@ id = &"explode_small"
 blocks = Array[ExtResource("1_kb3mu")]([SubResource("Resource_ifin8"), SubResource("Resource_tief2"), SubResource("Resource_s7ike"), SubResource("Resource_34we7"), SubResource("Resource_gsfg6"), SubResource("Resource_4sjdu"), SubResource("Resource_45xlo"), SubResource("Resource_l1art0")])
 pool_size = 12
 tags = PackedStringArray()
+metadata/color_role = &"explosion"
