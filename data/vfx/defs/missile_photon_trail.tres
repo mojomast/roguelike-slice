@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_ptb"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_ptr"]
+
+[sub_resource type="Resource" id="Resource_trail"]
+script = ExtResource("1_ptb")
+block = &"line_trail"
+params = {
+"blend": "add",
+"colors": [Color(0.35, 0.75, 1.4, 0.6), Color(0.1, 0.15, 0.5, 0)],
+"core_color": Color(1.6, 2.4, 3, 1),
+"core_points": 8,
+"core_width": 4.0,
+"points": 28,
+"width": 12.0
+}
+
+[resource]
+script = ExtResource("2_ptr")
+id = &"missile_photon_trail"
+blocks = Array[ExtResource("1_ptb")]([SubResource("Resource_trail")])
+lifetime = 0.7
+pool_size = 12
+tags = PackedStringArray("attached")
