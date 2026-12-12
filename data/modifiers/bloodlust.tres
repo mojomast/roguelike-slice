@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"bloodlust"
+display_name = "Bloodlust"
+description = "Kills feed rank faster, bigger hitbox  ·  Score x1.35"
+color = Color(0.72, 0.04, 0.12, 1)
+effects = {
+"rank_rate": 1.2,
+"hitbox_mult": 1.15,
+"score_mult": 1.35
+}

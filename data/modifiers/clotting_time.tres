@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"clotting_time"
+display_name = "Clotting Time"
+description = "Slower enemy bullets and player fire  ·  Score x1.1"
+color = Color(0.62, 0.12, 0.16, 1)
+effects = {
+"bullet_speed_mult": 0.85,
+"fire_rate_mult": 0.85,
+"score_mult": 1.1
+}

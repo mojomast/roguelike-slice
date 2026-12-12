@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_lymph_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_lymph_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/lymph_burst.tres" id="3_lymph_burst"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_lymph_def"]
+
+[sub_resource type="Resource" id="Resource_lymph_move"]
+script = ExtResource("1_lymph_move")
+kind = 5
+velocity = Vector2(-140, 0)
+amplitude = 12.0
+frequency = 0.5
+stop_x = 1120.0
+
+[resource]
+script = ExtResource("4_lymph_def")
+id = &"lymph_node"
+display_name = "Lymph Node"
+sprite_key = "enemy_clotter"
+size = Vector2(64, 64)
+hp = 3.0
+hitbox_radius = 19.0
+points = 200
+move = SubResource("Resource_lymph_move")
+patterns = Array[ExtResource("2_lymph_pattern")]([ExtResource("3_lymph_burst")])
+fire_interval = 2.5
+fire_delay = 1.6
+death_vfx = &"explode_small"
