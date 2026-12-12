@@ -29,10 +29,19 @@ params = {
 "texture": "spark"
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_ee3vx")
+block = &"flipbook"
+params = {
+"duration": 0.18,
+"key": "hit_flash",
+"size": 48.0
+}
+
 [resource]
 script = ExtResource("2_mvoq7")
 id = &"capsule_collect"
-blocks = Array[ExtResource("1_ee3vx")]([SubResource("Resource_ghl3d"), SubResource("Resource_ui6in")])
+blocks = Array[ExtResource("1_ee3vx")]([SubResource("Resource_ghl3d"), SubResource("Resource_ui6in"), SubResource("Resource_l1art0")])
 lifetime = 0.5
 pool_size = 6
 max_alive = 12

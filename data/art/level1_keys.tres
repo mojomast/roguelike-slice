@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="ArtKeyMap" format=3]
+
+[ext_resource type="Script" path="res://src/skins/art_key_map.gd" id="1_l1km"]
+
+[resource]
+script = ExtResource("1_l1km")
+aliases = {
+"boss_core_warden": PackedStringArray("boss_final"),
+"boss_core_warden_core": PackedStringArray("boss_final_core"),
+"bullet_enemy_big": PackedStringArray("enemy_bullet_large"),
+"bullet_enemy_curve": PackedStringArray("enemy_bullet_small"),
+"bullet_enemy_needle": PackedStringArray("enemy_needle"),
+"bullet_enemy_round": PackedStringArray("enemy_bullet_large"),
+"bullet_enemy_violet": PackedStringArray("enemy_bullet_small"),
+"bullet_missile": PackedStringArray("missile_homing"),
+"bullet_player": PackedStringArray("bullet_vulcan"),
+"capsule": PackedStringArray("powerup_capsule"),
+"card_common": PackedStringArray("card_frame_common"),
+"card_icon_afterburner": PackedStringArray("mut_rapid_fire"),
+"card_icon_arc_coil": PackedStringArray("mut_chain_lightning"),
+"card_icon_bullet_time": PackedStringArray("mut_time_slow"),
+"card_icon_bulwark": PackedStringArray("mut_shield_regen"),
+"card_icon_capsule_rain": PackedStringArray("mut_magnet"),
+"card_icon_chain_reaction": PackedStringArray("mut_ricochet"),
+"card_icon_extra_ship": PackedStringArray("mut_bomb_plus"),
+"card_icon_fever_chain": PackedStringArray("mut_score_mult"),
+"card_icon_fifth_option": PackedStringArray("mut_extra_option"),
+"card_icon_glass_cannon": PackedStringArray("mut_glass_cannon"),
+"card_icon_graze_engine": PackedStringArray("mut_crit"),
+"card_icon_hair_trigger": PackedStringArray("mut_rapid_fire"),
+"card_icon_iron_options": PackedStringArray("mut_shield_regen"),
+"card_icon_orbit_formation": PackedStringArray("mut_extra_option"),
+"card_icon_phoenix_core": PackedStringArray("mut_overcharge"),
+"card_icon_rail_driver": PackedStringArray("mut_pierce"),
+"card_icon_sticky_cursor": PackedStringArray("mut_time_slow"),
+"card_icon_swarm_pods": PackedStringArray("mut_homing"),
+"card_icon_tractor_beam": PackedStringArray("mut_magnet"),
+"card_icon_twin_cursor": PackedStringArray("mut_spread_shot"),
+"card_icon_wide_beam": PackedStringArray("mut_wide_laser"),
+"card_rare": PackedStringArray("card_frame_legendary"),
+"card_uncommon": PackedStringArray("card_frame_rare"),
+"enemy_spinner": PackedStringArray("enemy_drone"),
+"enemy_weaver": PackedStringArray("enemy_gunship"),
+"option": PackedStringArray("option_orb"),
+"shield": PackedStringArray("shield_bubble")
+}
+frame_counts = {
+"boss_final": 3,
+"boss_mid": 2,
+"charge_orb": 4,
+"enemy_carrier": 3,
+"enemy_dart": 3,
+"enemy_drone": 3,
+"enemy_gunship": 3,
+"enemy_mine": 3,
+"enemy_turret": 3,
+"explosion_large": 10,
+"explosion_small": 8,
+"impact_spark": 4,
+"muzzle_flash": 3,
+"plasma_ball": 4,
+"player_ship_bank_down": 2,
+"player_ship_bank_up": 2,
+"player_ship_damage": 3,
+"player_ship_thrust": 4,
+"powerup_capsule": 2,
+"shockwave_ring": 6,
+"smoke_puff": 6
+}
+loop_frames = {
+"boss_final": 1,
+"boss_mid": 1,
+"enemy_carrier": 2,
+"enemy_dart": 2,
+"enemy_drone": 2,
+"enemy_gunship": 2,
+"enemy_mine": 2,
+"enemy_turret": 2,
+"player_ship_bank_down": 1,
+"player_ship_bank_up": 1,
+"player_ship_damage": 1
+}
+flash_frames = {
+"enemy_carrier": 2,
+"enemy_dart": 2,
+"enemy_drone": 2,
+"enemy_gunship": 2,
+"enemy_mine": 2,
+"enemy_turret": 2
+}

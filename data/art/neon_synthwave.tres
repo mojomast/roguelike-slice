@@ -1,18 +1,24 @@
 [gd_resource type="Resource" script_class="SkinDef" format=3]
 
-[ext_resource type="Resource" path="res://data/art/audition_keys.tres" id="1_1f1gf"]
-[ext_resource type="Script" path="res://src/skins/skin_def.gd" id="2_nnhuv"]
+[ext_resource type="Resource" path="res://data/art/level1_keys.tres" id="1_l1km"]
+[ext_resource type="Resource" path="res://data/art/neon_synthwave_audition.tres" id="2_aud"]
+[ext_resource type="Script" path="res://src/skins/skin_def.gd" id="3_skin"]
 
 [resource]
-script = ExtResource("2_nnhuv")
+script = ExtResource("3_skin")
 id = "neon_synthwave"
 display_name = "Neon Synthwave"
-search_dirs = PackedStringArray("res://assets/level1", "res://assets/auditions/neon_synthwave")
-key_map = ExtResource("1_1f1gf")
-only_keys = PackedStringArray()
+search_dirs = PackedStringArray("res://assets/level1")
+key_map = ExtResource("1_l1km")
 fit_to_size = true
-fit_scale = 1.4
 key_scales = {
-"boss_core_warden": 0.78
+"boss_core_warden": 1.15,
+"boss_core_warden_core": 1.25,
+"capsule": 1.6,
+"enemy_dart": 1.4,
+"enemy_spinner": 1.2,
+"enemy_turret": 1.3,
+"enemy_weaver": 1.6
 }
-anim_fps = 14.0
+anim_fps = 10.0
+fallback = ExtResource("2_aud")

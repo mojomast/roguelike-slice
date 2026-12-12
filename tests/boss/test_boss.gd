@@ -68,3 +68,11 @@ func test_beam_phase_registers_a_hazard_before_firing() -> void:
 		if not world.hazards.is_empty():
 			break
 	assert_false(world.hazards.is_empty(), "telegraphed beam shows up as a hazard for the autopilot")
+
+
+func test_boss_hull_flashes_softly_on_hits() -> void:
+	assert_lt(BOSS.hit_flash, EnemyDef.new().hit_flash, "a constantly hit hull must not white out")
+	var s: SkinnedSprite = add_child_autofree(SkinnedSprite.new())
+	s.flash(0.08, BOSS.hit_flash)
+	assert_almost_eq(float(s.get_instance_shader_parameter(&"flash")), BOSS.hit_flash, 0.001)
+	assert_eq(s.flash_amount(), 1.0, "the flash timer (and flash frame) still runs at full")

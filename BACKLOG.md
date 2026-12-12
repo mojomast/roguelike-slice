@@ -42,7 +42,7 @@ needs a change writes a progress note asking that ticket's owner.
 
 | ID | Title | Route | Status |
 |---|---|---|---|
-| LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | todo |
+| LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Level 2: hard-surface pixel | SWE-2.1 | todo |
 | LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
@@ -89,7 +89,14 @@ needs a change writes a progress note asking that ticket's owner.
 
 ### LVL-1: Adopt the full level 1 neon set from assets/level1 (DeepSeek Flash)
 
-Starts when the art workers' `assets/level1/` lands on main.
+Done. Level 1 now draws the hero, enemies, bosses, projectiles, effects, pickups,
+both parallax sets (`bg_l1a_*`, and `bg_l1b_*` from the boss warning on), the HUD
+frame and widgets, the glyph score fonts and the draft cards from `assets/level1/`.
+`neon_synthwave_audition.tres` is the fallback set. Layout fractions live in
+`data/ui/hud_neon_synthwave.tres` (`HudLayoutDef`). Strip metadata (poses, idle
+loops, hit flash) is in `data/art/level1_keys.tres`. The shell also gained flipbook
+and sprite beam VFX blocks, plus `VfxBlockDef.skip_if_art`. Note for REL-1: the
+glyph fonts read `*_map.json` sidecars, so the export filter needs `*.json`.
 
 - **Owns:**
   - `data/art/neon_synthwave.tres`, `data/art/protagonist_neon.tres`,

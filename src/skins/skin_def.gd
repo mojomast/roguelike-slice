@@ -5,10 +5,11 @@ extends Resource
 ##   <key>.png                 static sprite, faces right
 ##   <key>_strip<N>.png        N frames laid out horizontally
 ##   <key>_n.png / <key>_strip<N>_n.png   optional normal map
-## Folders are searched recursively and in order, so an art set can point at
-## a level folder that is still being filled (assets/level1/) and fall back to
-## an audition folder; the folder layout inside is up to the art workers.
-## Missing assets return {} and callers draw placeholder art instead.
+## Folders are searched recursively and in order; the folder layout inside is
+## up to the art workers. Keys this set can't resolve go to `fallback` (e.g.
+## the level 1 set falls back to the neon audition set, which has its own
+## file names, key map and scales). Missing everywhere returns {} and callers
+## draw placeholder art instead.
 
 const MAX_DEPTH := 4
 
@@ -33,6 +34,8 @@ const MAX_DEPTH := 4
 ## Art is authored at 2x the 1280x720 logical size, so draw at 0.5.
 @export var pixel_scale: float = 0.5
 @export var anim_fps: float = 12.0
+## Art set asked for keys this one has no file for (its only_keys still apply).
+@export var fallback: SkinDef
 
 var _cache: Dictionary = {}
 ## file name ("player_ship.png") -> res:// path, first folder wins.
@@ -40,14 +43,17 @@ var _files: Dictionary = {}
 var _scanned := false
 
 
-## Returns {texture, frames, frame_size, fit, fit_scale, pixel_scale, fps,
-## path} or {} if absent.
+## Returns {texture, frames, frame_size, loop, flash_frame, fit, fit_scale,
+## pixel_scale, fps, path} or {} if absent. `loop` frames make one pose;
+## SkinnedSprite.frame_at() picks the frame to draw.
 func lookup(key: String) -> Dictionary:
 	if not covers(key) or not has_folders():
 		return {}
 	if _cache.has(key):
 		return _cache[key]
 	var entry := _resolve(key)
+	if entry.is_empty() and fallback != null:
+		entry = fallback.lookup(key)
 	_cache[key] = entry
 	return entry
 
@@ -57,15 +63,24 @@ func covers(key: String) -> bool:
 
 
 func has_folders() -> bool:
-	return root_dir != "" or not search_dirs.is_empty()
+	return root_dir != "" or not search_dirs.is_empty() or (fallback != null and fallback.has_folders())
 
 
 func has_asset(key: String) -> bool:
 	return not lookup(key).is_empty()
 
 
-## Folders in search order.
+## Folders in search order, then the fallback set's.
 func folders() -> PackedStringArray:
+	var out := own_folders()
+	if fallback != null:
+		for dir in fallback.folders():
+			if not out.has(dir):
+				out.append(dir)
+	return out
+
+
+func own_folders() -> PackedStringArray:
 	var out := PackedStringArray()
 	if root_dir != "":
 		out.append(root_dir)
@@ -73,7 +88,7 @@ func folders() -> PackedStringArray:
 	return out
 
 
-## Number of PNGs visible across all folders (0 = nothing landed yet).
+## Number of PNGs visible in this set's own folders (0 = nothing landed yet).
 func file_count() -> int:
 	_scan()
 	return _files.size()
@@ -83,6 +98,8 @@ func clear_cache() -> void:
 	_cache.clear()
 	_files.clear()
 	_scanned = false
+	if fallback != null:
+		fallback.clear_cache()
 
 
 func _resolve(key: String) -> Dictionary:
@@ -128,8 +145,10 @@ func _resolve_stem(stem: String) -> Dictionary:
 			ct.normal_texture = normal
 			texture = ct
 	var size := Vector2(diffuse.get_width() / float(frames), diffuse.get_height())
-	return {"texture": texture, "frames": frames, "frame_size": size, "fit": fit_to_size,
-		"fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps, "path": path}
+	var loop := key_map.loop_for(stem, frames) if key_map else frames
+	var flash := key_map.flash_frame_for(stem, frames) if key_map else -1
+	return {"texture": texture, "frames": frames, "frame_size": size, "loop": loop, "flash_frame": flash,
+		"fit": fit_to_size, "fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps, "path": path}
 
 
 func _scan() -> void:
@@ -137,7 +156,7 @@ func _scan() -> void:
 		return
 	_scanned = true
 	_files.clear()
-	for dir in folders():
+	for dir in own_folders():
 		_scan_dir(dir, 0)
 
 

@@ -13,3 +13,6 @@ extends Resource
 @export var texture: Texture2D
 ## Used instead of this block when the renderer profile is Compatibility.
 @export var compat_override: VfxBlockDef
+## Art key that replaces this block: when the active art set has it (e.g. a
+## flipbook strip in the same effect), this procedural block is skipped.
+@export var skip_if_art: String = ""

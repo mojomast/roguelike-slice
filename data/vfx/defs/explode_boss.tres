@@ -167,10 +167,29 @@ params = {
 "pitch": 0.9
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_u7j73")
+block = &"flipbook"
+params = {
+"duration": 1.1,
+"key": "explosion_large",
+"size": 340.0
+}
+
+[sub_resource type="Resource" id="Resource_l1art1"]
+script = ExtResource("1_u7j73")
+block = &"flipbook"
+params = {
+"duration": 0.8,
+"fade": "end",
+"key": "shockwave_ring",
+"size": 520.0
+}
+
 [resource]
 script = ExtResource("3_5v0kw")
 id = &"explode_boss"
-blocks = Array[ExtResource("1_u7j73")]([SubResource("Resource_lyluk"), SubResource("Resource_p3w0t"), SubResource("Resource_v42xg"), SubResource("Resource_o12yy"), SubResource("Resource_wjdpj"), SubResource("Resource_y4hxm"), SubResource("Resource_sd1ts"), SubResource("Resource_0kc81"), SubResource("Resource_57vet"), SubResource("Resource_wq16l"), SubResource("Resource_eyium"), SubResource("Resource_0txu4"), SubResource("Resource_2s0qj"), SubResource("Resource_dkpwb"), SubResource("Resource_labdu")])
+blocks = Array[ExtResource("1_u7j73")]([SubResource("Resource_lyluk"), SubResource("Resource_p3w0t"), SubResource("Resource_v42xg"), SubResource("Resource_o12yy"), SubResource("Resource_wjdpj"), SubResource("Resource_y4hxm"), SubResource("Resource_sd1ts"), SubResource("Resource_0kc81"), SubResource("Resource_57vet"), SubResource("Resource_wq16l"), SubResource("Resource_eyium"), SubResource("Resource_0txu4"), SubResource("Resource_2s0qj"), SubResource("Resource_dkpwb"), SubResource("Resource_labdu"), SubResource("Resource_l1art0"), SubResource("Resource_l1art1")])
 lifetime = 2.4
 pool_size = 1
 max_alive = 2

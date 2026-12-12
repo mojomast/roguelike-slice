@@ -2,7 +2,7 @@ class_name BossFactory
 extends RefCounted
 ## Composes a boss Entity: hull sprite, core sprite, an armored hull
 ## hitbox per circle, a weak-point core hitbox, Health, Mover, one Emitter
-## per gun and a BossBrain.
+## per gun and a BossBrain. The hull holds one art pose per phase.
 
 
 static func build(def: BossDef) -> Entity:
@@ -64,4 +64,5 @@ static func build(def: BossDef) -> Entity:
 	brain.name = "Brain"
 	brain.def = def
 	e.add_child(brain)
+	brain.phase_changed.connect(func(i: int) -> void: hull.pose = i)
 	return e

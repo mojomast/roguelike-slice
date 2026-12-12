@@ -22,10 +22,19 @@ params = {
 "pitch_jitter": 0.06
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_14kq5")
+block = &"flipbook"
+params = {
+"duration": 0.1,
+"key": "muzzle_flash",
+"size": 30.0
+}
+
 [resource]
 script = ExtResource("2_vtfmp")
 id = &"muzzle_shot"
-blocks = Array[ExtResource("1_14kq5")]([SubResource("Resource_vynmx"), SubResource("Resource_g0mka")])
+blocks = Array[ExtResource("1_14kq5")]([SubResource("Resource_vynmx"), SubResource("Resource_g0mka"), SubResource("Resource_l1art0")])
 lifetime = 0.1
 pool_size = 16
 max_alive = 32

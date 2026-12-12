@@ -21,6 +21,10 @@ func setup(p_def: VfxBlockDef, p_profile: VfxProfile) -> void:
 
 func start(p_opts: Dictionary) -> void:
 	opts = p_opts
+	if def.skip_if_art != "" and not SkinLibrary.lookup(def.skip_if_art).is_empty():
+		running = false
+		visible = false
+		return
 	running = true
 	elapsed = 0.0
 	visible = true

@@ -15,6 +15,9 @@ const RESPAWN_DELAY := 1.1
 const RESPAWN_INVULN := 2.5
 const SPAWN_POINT := Vector2(170, 360)
 const MARGIN := Vector2(24, 20)
+const BANK_UP_KEY := "player_ship_bank_up"
+const BANK_DOWN_KEY := "player_ship_bank_down"
+const BANK_FULL := 0.15
 
 ## Anything with read(world, can_activate) -> PlayerIntent.
 var intent_source: Variant
@@ -24,6 +27,8 @@ var shield_hp := 0
 var last_intent := PlayerIntent.new()
 var _respawn_timer := 0.0
 var _blink := 0.0
+var _bank_dir := 0
+var _bank_time := 0.0
 
 @onready var body: Entity = get_parent()
 @onready var receiver: PowerUpReceiver = body.get_component(PowerUpReceiver)
@@ -81,7 +86,18 @@ func tick(dt: float, world: WorldContext) -> void:
 	var origins: Array[Vector2] = [p + Vector2(26, 0)]
 	origins.append_array(options.positions())
 	weapons.update(dt, world, intent.fire, origins, bar)
+	_update_bank(dt, move.y)
 	_update_blink(dt)
+
+
+## Banks the sprite while moving vertically: the slight pose first, the full
+## pose after BANK_FULL seconds. Art sets without bank strips keep the ship.
+func _update_bank(dt: float, vertical: float) -> void:
+	var dir := 0 if absf(vertical) < 0.3 else int(signf(vertical))
+	_bank_time = _bank_time + dt if dir == _bank_dir and dir != 0 else 0.0
+	_bank_dir = dir
+	sprite.variant = "" if dir == 0 else (BANK_UP_KEY if dir < 0 else BANK_DOWN_KEY)
+	sprite.pose = 1 if _bank_time >= BANK_FULL else 0
 
 
 func _activate(world: WorldContext) -> void:

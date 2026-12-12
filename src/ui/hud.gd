@@ -4,9 +4,13 @@ extends Control
 ## base x chain, lives, sector, stage progress, segmented boss bar, the
 ## Gradius power bar (cursor + levels), banners, upgrade chips, a style
 ## toast for skin auditions, and a debug line hidden in film mode.
+## Placement and art keys come from the active level's HudLayoutDef; every
+## widget whose art the level's art set lacks is drawn procedurally.
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
-const BAR_BOX := Vector2(118, 34)
+const BAR_GAP := 6.0
+
+var layout := HudLayoutDef.new()
 
 var _score := 0
 var _shown_score := 0.0
@@ -34,6 +38,9 @@ var _film := false
 var _seed := 0
 var _time := 0.0
 var _cursor_pulse := 0.0
+var _score_font: GlyphSheet
+var _mult_font: GlyphSheet
+var _art: Dictionary = {}
 
 
 func _ready() -> void:
@@ -74,13 +81,39 @@ func _ready() -> void:
 	EventBus.upgrades_changed.connect(func(a: Array) -> void: _upgrades = a)
 	EventBus.skin_changed.connect(func(_id: String, n: String) -> void:
 		_toast = "STYLE: " + n.to_upper()
-		_toast_t = 2.2)
+		_toast_t = 2.2
+		refresh_art())
+	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: refresh_art())
 	EventBus.film_mode_changed.connect(func(on: bool) -> void: _film = on)
 	EventBus.run_started.connect(func(s: int) -> void:
 		_seed = s
 		_score = 0
 		_shown_score = 0.0)
 	EventBus.state_changed.connect(func(s: String) -> void: visible = s != "title")
+	refresh_art()
+
+
+## Re-reads the level's HUD layout and art (level or style change).
+func refresh_art() -> void:
+	var level := LevelLibrary.current()
+	layout = level.hud if level != null and level.hud != null else HudLayoutDef.new()
+	_art.clear()
+	_score_font = GlyphSheet.from_key(layout.score_font_key)
+	_mult_font = GlyphSheet.from_key(layout.mult_font_key)
+	queue_redraw()
+
+
+## Art set entry for a HUD key ({} = draw it procedurally).
+func art(key: String) -> Dictionary:
+	if key == "":
+		return {}
+	if not _art.has(key):
+		_art[key] = SkinLibrary.lookup(key)
+	return _art[key]
+
+
+func uses_art() -> bool:
+	return not art(layout.frame_key).is_empty()
 
 
 func _show_banner(text: String, sub: String, color: Color, duration: float = 1.6) -> void:
@@ -103,23 +136,29 @@ func _draw() -> void:
 	var font := DISPLAY_FONT
 	var fallback := ThemeDB.fallback_font
 	var w := size.x
-	draw_string(font, Vector2(28, 46), "%08d" % int(round(_shown_score)), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Palette.TEXT)
+	var frame := art(layout.frame_key)
+	if not frame.is_empty():
+		_draw_entry(frame, Rect2(Vector2.ZERO, size), 0, layout.frame_tint)
+	_draw_text(_score_font, font, layout.score_rect, "%08d" % int(round(_shown_score)), Palette.TEXT,
+		layout.score_align_right)
 	if _chain > 1:
-		draw_string(font, Vector2(28, 74), "CHAIN %d  x%.1f" % [_chain, _mult], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)
-	for i in maxi(_lives, 0):
-		PlaceholderArt.draw(self, "player_ship", Vector2(30, 15), _time, false, Color.WHITE, Vector2(w - 40 - i * 38, 34))
-	draw_set_transform(Vector2.ZERO)
-	draw_string(font, Vector2(w - 260, 74), "SECTOR %d/%d" % [_sector + 1, _sectors], HORIZONTAL_ALIGNMENT_RIGHT, 230, 18, Palette.TEXT_DIM)
-	var pr := Rect2(w * 0.5 - 160, 26, 320, 6)
+		_draw_chain(font)
+	_draw_lives()
+	_draw_aligned(font, layout.sector_rect, "SECTOR %d/%d" % [_sector + 1, _sectors], Palette.TEXT_DIM,
+		layout.sector_align_right)
+	var pr := layout.progress_rect
 	draw_rect(pr, Color(1, 1, 1, 0.12))
 	draw_rect(Rect2(pr.position, Vector2(pr.size.x * _progress, pr.size.y)), Palette.PLAYER)
 	if _boss_frac >= 0.0:
-		_draw_boss_bar(font, w)
-	_draw_power_bar(fallback, w)
+		_draw_boss_bar(font)
+	_draw_power_bar(fallback)
 	_draw_upgrades(fallback)
 	if _banner_t > 0.0:
 		var a := minf(1.0, _banner_t * 3.0)
-		draw_string(font, Vector2(0, 300), _banner, HORIZONTAL_ALIGNMENT_CENTER, w, 56, Color(_banner_color, a))
+		if _score_font:
+			_score_font.draw_text(self, Rect2(0, 250, w, 56), _banner, Color(_banner_color, a), HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			draw_string(font, Vector2(0, 300), _banner, HORIZONTAL_ALIGNMENT_CENTER, w, 56, Color(_banner_color, a))
 		if _banner_sub != "":
 			draw_string(fallback, Vector2(0, 340), _banner_sub, HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color(Palette.TEXT_DIM, a))
 	if _toast_t > 0.0:
@@ -130,25 +169,115 @@ func _draw() -> void:
 			_seed, Engine.get_frames_per_second()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.TEXT_DIM, 0.7))
 
 
-func _draw_boss_bar(font: Font, w: float) -> void:
-	var r := Rect2(w * 0.5 - 300, 52, 600, 12)
-	draw_string(font, Vector2(r.position.x, r.position.y - 4), _boss_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.BOSS)
-	draw_rect(r.grow(2), Color(0, 0, 0, 0.5))
-	draw_rect(Rect2(r.position, Vector2(r.size.x * _boss_frac, r.size.y)), Palette.BOSS)
+## Frame `frame` of an art entry stretched over `rect`.
+func _draw_entry(entry: Dictionary, rect: Rect2, frame: int = 0, color: Color = Color.WHITE) -> void:
+	var fs: Vector2 = entry.frame_size
+	draw_texture_rect_region(entry.texture, rect, Rect2(Vector2(fs.x * frame, 0), fs), color)
+
+
+## Art entry fitted (aspect kept) and centred inside `rect`.
+func _draw_fitted(entry: Dictionary, rect: Rect2, color: Color = Color.WHITE) -> void:
+	var fs: Vector2 = entry.frame_size
+	var s := minf(rect.size.x / fs.x, rect.size.y / fs.y)
+	var d := fs * s
+	_draw_entry(entry, Rect2(rect.get_center() - d * 0.5, d), 0, color)
+
+
+func _draw_text(sheet: GlyphSheet, font: Font, rect: Rect2, text: String, color: Color, right: bool) -> void:
+	if sheet:
+		sheet.draw_text(self, rect, text, color, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT)
+	else:
+		_draw_aligned(font, rect, text, color, right)
+
+
+func _draw_aligned(font: Font, rect: Rect2, text: String, color: Color, right: bool) -> void:
+	var px := int(rect.size.y)
+	draw_string(font, Vector2(rect.position.x, rect.position.y + rect.size.y * 0.93), text,
+		HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT, rect.size.x, px, color)
+
+
+func _draw_chain(font: Font) -> void:
+	var r := layout.chain_rect
+	var mult := "x%.1f" % _mult
+	if _score_font and _mult_font:
+		var count := "+%d" % _chain
+		var cw := _mult_font.text_width(count, r.size.y)
+		var mw := _score_font.text_width(mult, r.size.y * 0.7)
+		var x := r.end.x - cw - mw - 6.0 if layout.chain_align_right else r.position.x
+		_mult_font.draw_text(self, Rect2(x, r.position.y, cw, r.size.y), count, Palette.glow(Palette.GOLD, 1.3))
+		_score_font.draw_text(self, Rect2(x + cw + 6.0, r.position.y + r.size.y * 0.3, mw, r.size.y * 0.7), mult, Palette.GOLD)
+	else:
+		_draw_aligned(font, r, "CHAIN %d  %s" % [_chain, mult], Palette.GOLD, layout.chain_align_right)
+
+
+func _draw_lives() -> void:
+	var r := layout.lives_rect
+	var icon := art(layout.life_icon_key)
+	var step := r.size.y * 1.3
+	for i in maxi(_lives, 0):
+		var x := r.end.x - (i + 1) * step if layout.lives_align_right else r.position.x + i * step
+		if x < r.position.x - 0.5 or x + r.size.y > r.end.x + 0.5:
+			break
+		var cell := Rect2(x, r.position.y, step, r.size.y)
+		if icon.is_empty():
+			PlaceholderArt.draw(self, "player_ship", Vector2(r.size.y * 1.25, r.size.y * 0.62), _time, false,
+				Color.WHITE, cell.get_center())
+			draw_set_transform(Vector2.ZERO)
+		else:
+			_draw_fitted(icon, cell)
+
+
+func _draw_boss_bar(font: Font) -> void:
+	var r := layout.boss_bar_rect
+	var frame := art(layout.boss_bar_frame_key)
+	var fill := art(layout.boss_bar_fill_key)
+	var title := _boss_name.to_upper()
+	if _score_font:
+		_score_font.draw_text(self, Rect2(r.position.x, r.end.y + 4, r.size.x, 14), title, Palette.BOSS)
+	else:
+		draw_string(font, Vector2(r.position.x, r.position.y - 4), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.BOSS)
+	var bar := r
+	if frame.is_empty():
+		draw_rect(r.grow(2), Color(0, 0, 0, 0.5))
+	else:
+		_draw_entry(frame, r)
+		var f := layout.boss_fill_area
+		bar = Rect2(r.position + r.size * f.position, r.size * f.size)
+	var filled := Rect2(bar.position, Vector2(bar.size.x * _boss_frac, bar.size.y))
+	if fill.is_empty():
+		draw_rect(filled, Palette.BOSS)
+	else:
+		_draw_tiled(fill, filled)
 	for b in _boss_breaks:
-		var x := r.position.x + r.size.x * b
-		draw_line(Vector2(x, r.position.y - 3), Vector2(x, r.end.y + 3), Palette.TEXT, 2.0)
+		var x := bar.position.x + bar.size.x * b
+		draw_line(Vector2(x, bar.position.y - 3), Vector2(x, bar.end.y + 3), Palette.TEXT, 2.0)
 
 
-func _draw_power_bar(font: Font, w: float) -> void:
+## Horizontally tiles a segment (kept at its aspect) across `rect`.
+func _draw_tiled(entry: Dictionary, rect: Rect2) -> void:
+	var fs: Vector2 = entry.frame_size
+	var seg := fs.x * rect.size.y / fs.y
+	var x := 0.0
+	while x < rect.size.x - 0.01:
+		var wpx := minf(seg, rect.size.x - x)
+		draw_texture_rect_region(entry.texture, Rect2(rect.position + Vector2(x, 0), Vector2(wpx, rect.size.y)),
+			Rect2(Vector2.ZERO, Vector2(fs.x * wpx / seg, fs.y)))
+		x += seg
+
+
+func _draw_power_bar(font: Font) -> void:
 	if _slots.is_empty():
 		return
 	var n := _slots.size()
-	var total := n * BAR_BOX.x + (n - 1) * 6.0
-	var origin := Vector2(w * 0.5 - total * 0.5, size.y - 58)
+	var bar_art := art(layout.power_bar_key)
+	if not bar_art.is_empty() and n == layout.power_bar_art_slots:
+		_draw_power_bar_art(font, bar_art)
+		return
+	var r0 := layout.power_bar_rect
+	var box := Vector2((r0.size.x - (n - 1) * BAR_GAP) / n, r0.size.y)
 	for i in n:
 		var slot: PowerSlotDef = _slots[i]
-		var r := Rect2(origin + Vector2(i * (BAR_BOX.x + 6.0), 0), BAR_BOX)
+		var r := Rect2(r0.position + Vector2(i * (box.x + BAR_GAP), 0), box)
 		var lvl := int(_levels.get(slot.id, 0))
 		var lit := i == _cursor
 		var bg := Color(0.05, 0.07, 0.15, 0.85)
@@ -165,12 +294,56 @@ func _draw_power_bar(font: Font, w: float) -> void:
 			draw_rect(Rect2(r.position + Vector2(6 + k * 9, r.size.y - 6), Vector2(6, 3)), slot.color)
 
 
+func _draw_power_bar_art(font: Font, bar_art: Dictionary) -> void:
+	var r0 := layout.power_bar_rect
+	var n := _slots.size()
+	if layout.power_bar_plate.a > 0.0:
+		draw_rect(r0, layout.power_bar_plate)
+	_draw_entry(bar_art, r0)
+	var lit_art := art(layout.power_slot_lit_key)
+	var cell_w := r0.size.x / n
+	for i in n:
+		var slot: PowerSlotDef = _slots[i]
+		var cell := Rect2(r0.position + Vector2(i * cell_w, 0), Vector2(cell_w, r0.size.y))
+		var lvl := int(_levels.get(slot.id, 0))
+		var lit := i == _cursor
+		if lit:
+			var pulse := 0.8 + 0.2 * sin(_time * 10.0)
+			var lr := cell.grow(_cursor_pulse * 3.0)
+			if lit_art.is_empty():
+				draw_rect(lr.grow(-cell.size.y * 0.18), Color(Palette.CAPSULE, 0.9 * pulse))
+			else:
+				_draw_entry(lit_art, lr, 0, Color(pulse, pulse, pulse, 1.0))
+		var inner := cell.grow_individual(-cell.size.x * 0.12, -cell.size.y * 0.2, -cell.size.x * 0.1, -cell.size.y * 0.2)
+		var icon := art(layout.slot_icon_prefix + String(slot.id))
+		var text_x := inner.position.x
+		if not icon.is_empty():
+			var isz := inner.size.y * 1.05
+			_draw_fitted(icon, Rect2(inner.position.x - 2, inner.get_center().y - isz * 0.5, isz, isz),
+				Color(1, 1, 1, 1.0 if lvl > 0 or lit else 0.55))
+			text_x += isz + 1.0
+		var label := _labels[i] if i < _labels.size() else slot.label
+		var col := Palette.BG if lit and not lit_art.is_empty() else (Palette.TEXT if lit else (slot.color if lvl > 0 else Palette.TEXT_DIM))
+		var room := inner.end.x - text_x + 4.0
+		var fs := int(clampf(inner.size.y * 0.62, 10.0, 15.0))
+		while fs > 8 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+			fs -= 1
+		draw_string(font, Vector2(text_x, inner.get_center().y + fs * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER,
+			room, fs, col)
+		for k in mini(lvl, 6):
+			draw_rect(Rect2(Vector2(inner.end.x - 6 - k * 7, inner.end.y + 1), Vector2(5, 2)), slot.color)
+
+
 func _draw_upgrades(font: Font) -> void:
-	var x := 28.0
+	var x := layout.upgrades_origin.x
 	for u in _upgrades:
 		var def: UpgradeDef = u
-		var r := Rect2(x, 92, 34, 34)
+		var r := Rect2(x, layout.upgrades_origin.y, 34, 34)
 		draw_rect(r, Color(0.05, 0.07, 0.15, 0.8))
 		draw_rect(r, def.color, false, 2.0)
-		draw_string(font, r.position + Vector2(0, 23), def.glyph, HORIZONTAL_ALIGNMENT_CENTER, 34, 15, def.color)
+		var icon := art(layout.upgrade_icon_prefix + String(def.id))
+		if icon.is_empty():
+			draw_string(font, r.position + Vector2(0, 23), def.glyph, HORIZONTAL_ALIGNMENT_CENTER, 34, 15, def.color)
+		else:
+			_draw_fitted(icon, r.grow(-3))
 		x += 40.0

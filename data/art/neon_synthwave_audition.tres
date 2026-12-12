@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkinDef" format=3]
+
+[ext_resource type="Resource" path="res://data/art/audition_keys.tres" id="1_aukm"]
+[ext_resource type="Script" path="res://src/skins/skin_def.gd" id="2_skin"]
+
+[resource]
+script = ExtResource("2_skin")
+id = "neon_synthwave_audition"
+display_name = "Neon Synthwave (audition)"
+search_dirs = PackedStringArray("res://assets/auditions/neon_synthwave")
+key_map = ExtResource("1_aukm")
+fit_to_size = true
+fit_scale = 1.4
+key_scales = {
+"boss_core_warden": 0.78
+}
+anim_fps = 14.0

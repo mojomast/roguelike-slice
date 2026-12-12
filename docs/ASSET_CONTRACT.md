@@ -8,7 +8,9 @@ Blender. Art arrives in two ways:
   folders to read.
 - **Style auditions.** These are folders you can switch to live.
 
-Code never hard-codes a PNG path. Paths live only in those `.tres` files.
+Code never hard-codes a PNG path. Paths live only in those `.tres` files. Code
+asks for **keys** (`player_ship`, `hud_frame`, `explosion_small`...), and the
+level's art set and its key map turn a key into a file.
 
 `tests/skins/test_asset_contract.gd` fails if the game ever asks for a sprite key
 that isn't listed here.
@@ -20,14 +22,18 @@ that isn't listed here.
     `enemies/`, `bg/`...): the art set searches up to four levels deep, skipping
     folders whose names start with `.` or `_`.
   - Level 1's art set (`data/art/neon_synthwave.tres`) searches
-    `res://assets/level1` first, then `res://assets/auditions/neon_synthwave`.
-    Every file that lands in `assets/level1/` replaces the audition version, and
-    anything still missing falls back to the audition, then to the built-in
+    `res://assets/level1` with the key map `data/art/level1_keys.tres`.
+  - Any key it can't find goes to its `fallback` art set,
+    `data/art/neon_synthwave_audition.tres`. That set reads
+    `res://assets/auditions/neon_synthwave` with the audition key map and the
+    audition's own scales. Anything missing there too gets the built-in
     placeholder.
 - **The protagonist.** The neon player ship is the hero in every level.
-  `data/art/protagonist_neon.tres` answers `player_ship`, `option`,
-  `bullet_player` and `bullet_missile` before the level's own art set, from the
-  same two folders. A later level's art set may include a ship; it's ignored.
+  `data/art/protagonist_neon.tres` answers the hero's keys before the level's own
+  art set: `player_ship`, `player_ship_bank_up`, `player_ship_bank_down`,
+  `player_ship_hero`, `option`, `bullet_player`, `bullet_missile` and `shield`.
+  It reads the same folders and falls back the same way. A later level's art set
+  may include a ship; it's ignored.
 - **Later levels** (hard-surface pixel, low-poly flat, toon, biomech) each get an
   `assets/level<N>/` folder and their own art set. That needs a new
   `data/levels/level_<N>.tres` and no code (see BACKLOG LVL tickets).
@@ -41,8 +47,37 @@ that isn't listed here.
 
 ### Names: contract keys or your own
 
-Name files after the keys below, or keep the shared audition names. The key map
-`data/art/audition_keys.tres` (`ArtKeyMap`) translates those names:
+Name files after the keys below, or keep your own names and add them to the art
+set's key map (`ArtKeyMap`). The key itself is always tried first, then its
+aliases in order. A list that names the key itself is used exactly as written.
+
+Level 1 (`data/art/level1_keys.tres`) translates the art workers' names:
+
+| Level 1 file | Used for game key(s) |
+|---|---|
+| `option_orb` | `option` |
+| `bullet_vulcan` | `bullet_player` |
+| `missile_homing` | `bullet_missile` |
+| `shield_bubble` | `shield` |
+| `enemy_drone` | `enemy_spinner` |
+| `enemy_gunship` | `enemy_weaver` |
+| `boss_final` / `boss_final_core` | `boss_core_warden` / `boss_core_warden_core` |
+| `powerup_capsule` | `capsule` |
+| `enemy_bullet_large` | `bullet_enemy_round`, `bullet_enemy_big` |
+| `enemy_bullet_small` | `bullet_enemy_violet`, `bullet_enemy_curve` |
+| `enemy_needle` | `bullet_enemy_needle` |
+| `card_frame_common` / `_rare` / `_legendary` | `card_common` / `card_uncommon` / `card_rare` |
+| `mut_*` | `card_icon_<upgrade id>` (one row per upgrade) |
+
+`enemy_dart`, `enemy_turret`, the backgrounds, HUD, fonts, slot icons, FX,
+beam segments and the player's bank and hero sprites already use their game
+keys. `boss_mid`, `enemy_mine`, `enemy_carrier`, `pickup_*`, `icon_bomb`,
+`card_frame_epic`, `charge_orb`, `plasma_ball`, `torpedo_photon`,
+`laser_pulse`, `wavy_beam_segment`, `lightning_segment` and the player's
+`_thrust` and `_damage` strips are in the set but no gameplay uses them yet.
+
+The audition key map (`data/art/audition_keys.tres`) does the same for the
+shared audition names:
 
 | Audition name | Used for game key(s) |
 |---|---|
@@ -52,10 +87,7 @@ Name files after the keys below, or keep the shared audition names. The key map
 | `boss_core` | `boss_core_warden` |
 | `bullet_player` | `bullet_player` |
 | `bullet_enemy` | `bullet_enemy_round`, `_violet`, `_big`, `_curve` |
-| `bg_layer_far` / `_mid` / `_near` | level 1 background layers (and `bg_layer_0..2`) |
-
-The exact key always wins over an alias. So once the full level 1 set ships
-`enemy_turret.png`, turrets stop borrowing the gunship.
+| `bg_layer_far` / `_mid` / `_near` | level 1 background layers (`bg_l1a_*`, `bg_l1b_*`) and `bg_layer_0..2` |
 
 ### Size: fitted, not fixed
 
@@ -83,6 +115,16 @@ stays crisp at 1440p and 4K. Folders without a `skin.tres` are also fitted.
 - **Animated strip:** `<key>_strip<N>.png`, with N frames of equal width laid out
   left to right in one row. Example: `enemy_dart_strip4.png` at 352x56 is four
   88x56 frames. Plays at `anim_fps` and loops.
+- **Strips without the suffix** (the level 1 set keeps its own names) are declared
+  in the art set's key map:
+  - `frame_counts`: frames in the file.
+  - `loop_frames`: how many leading frames make one looping pose.
+  - `flash_frames`: the frame shown while the sprite flashes from a hit.
+  - Level 1 enemies are 3 frames, `loop_frames` 2 and flash frame 2: idle A and
+    idle B loop, and the whitened third frame shows on hits.
+- **Poses:** a strip with `loop_frames` 1 holds one frame per pose. The boss hull
+  shows pose = boss phase (`boss_final`: shields up, shields shattered,
+  overload). The bank strips show pose 0 (slight) then pose 1 (full).
 - **Normal map (optional):** the same name plus `_n` (`player_ship_n.png`,
   `enemy_dart_strip4_n.png`), same size, tangent space, OpenGL convention (green
   up). With a normal map, 2D lights (explosions, beams, engine glow) light the
@@ -98,7 +140,10 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | Key | Logical size | PNG at 2x | Frames | Notes |
 |---|---|---|---|---|
 | `player_ship` | 64x32 | 128x64 | 1 or strip 2–4 (engine flicker) | Nose at the right edge. The engine sits at the left edge; the game adds a light there. |
+| `player_ship_bank_up` / `player_ship_bank_down` | 64x32 | 128x64 per pose | 2 poses (slight, full) | Shown while the ship climbs or dives. Optional: without them the neutral ship is used. |
+| `player_ship_hero` | 160x80 | 320x160 or more | 1 | Menu-resolution ship for the title screen. |
 | `option` | 22x22 | 44x44 | strip 4–8 recommended | Gradius "Multiple" orb, which trails the ship. Should look hot and round. |
+| `shield` | 68x68 | 136x136 | 1 | Shield bubble drawn around the ship under the ripple shader. |
 
 ### Enemies
 
@@ -113,8 +158,8 @@ Sizes are **logical** pixels. The PNG is 2x this.
 
 | Key | Logical size | PNG at 2x | Frames | Notes |
 |---|---|---|---|---|
-| `boss_core_warden` | 300x220 | 600x440 | 1 | Armoured hull. Leave a socket at the **front-centre (left of centre)**: logical offset (-74, 0) from the sprite centre, radius about 26. The core is drawn there separately. |
-| `boss_core_warden_core` | 53x53 | 106x106 | strip 4–8 (pulse) | The glowing weak point (Gradius "core"). Make it the brightest thing on screen. |
+| `boss_core_warden` | 300x220 | 600x440 | 1, or one pose per phase (3) | Armoured hull facing right; the game mirrors it so it faces the player. The weak point sits at logical offset (44, 0) from the mirrored centre (radius about 24): in the art, put the eye **left of centre** (about 70 px of a 512 px frame), with the cannons at the right reaching forward above and below an open lane to the eye. The hitboxes in `data/bosses/core_warden.tres` are fitted to the level 1 art. |
+| `boss_core_warden_core` | 53x53 | 106x106 | strip 4–8 (pulse) | The glowing weak point (Gradius "core"), drawn over the eye. Make it the brightest thing on screen. |
 
 ### Pickups
 
@@ -138,17 +183,42 @@ the tint and glow do the colouring.
 | `bullet_enemy_big` | 34x34 | 68x68 | Slow, large orb. |
 | `bullet_enemy_curve` | 14x14 | 28x28 | Small orb used in curving spirals. |
 
+### Effects (flipbooks and beams)
+
+Effects (`data/vfx/defs/*.tres`) name art keys in their `flipbook` and
+`sprite_beam` blocks. Each strip plays once over the block's duration, additively,
+on top of the procedural blocks, so an art set without them still gets the
+procedural effect. A procedural block can set `skip_if_art` to step aside when a
+key exists.
+
+| Key | Frames | Used by |
+|---|---|---|
+| `explosion_small` | strip (8) | `explode_small`, `explode_missile` |
+| `explosion_large` | strip (10) | `explode_medium`, `explode_boss`, `player_death` |
+| `impact_spark` | strip (4) | `hit_spark`, `armor_spark` |
+| `shockwave_ring` | strip (6) | `explode_boss`, `player_death`, `boss_phase` |
+| `hit_flash` | 1 | `shield_hit`, `capsule_collect` |
+| `muzzle_flash` | strip (3) | `muzzle_shot` |
+| `laser_beam_segment` | 1, tiles horizontally | `laser_beam` |
+| `railgun_beam_segment` | 1, tiles horizontally | `rail_shot` |
+
 ### Background layers (parallax)
 
 A level lists its own layers, back to front, in `LevelDef.backgrounds`. Each
 `BackgroundLayerDef` has an art key, a speed, a tint, and a `front` flag (drawn in
-front of ships). Level 1 uses:
+front of ships). `LevelDef.boss_backgrounds` is an optional second list that
+crossfades in on the boss warning and stays until the next sector. Level 1 uses:
 
 | Key | Speed (px/s) | Notes |
 |---|---|---|
-| `bg_layer_far` | 8 | Deep space or sky. The only layer allowed to be opaque. |
-| `bg_layer_mid` | 24 | Far structures. Transparent where there's nothing. Dimmed by its tint. |
-| `bg_layer_near` | 60 | Mid-ground terrain or skyline. Dimmed further. |
+| `bg_l1a_sky` | 6 | Synthwave horizon and sun. The only kind of layer allowed to be opaque. |
+| `bg_l1a_far` | 16 | Wireframe mountain ridges. Transparent where there's nothing. Dimmed by its tint. |
+| `bg_l1a_mid` | 34 | Neon city skyline. Dimmed further. |
+| `bg_l1a_near` | 72 | Floor grid, rails and pylons, still behind the ships. |
+| `bg_l1b_sky` | 6 | Boss approach: data storm sky. |
+| `bg_l1b_far` | 16 | Broken arches. |
+| `bg_l1b_mid` | 34 | Industrial towers. |
+| `bg_l1b_near` | 72 | Heavy cables and conduits. |
 | `bg_layer_front` | 150, front | Optional foreground girders at the top and bottom edges only. Keep the middle 70% empty. |
 
 - Any resolution with a 16:9 aspect works. 1920x1080 and 2560x1440 are both fine.
@@ -165,6 +235,29 @@ front of ships). Level 1 uses:
 - Keep backgrounds darker and less saturated than anything you can collide with.
   The research notes (docs/SHMUP_RESEARCH.md, readability) explain why.
 
+### HUD, fonts and draft cards
+
+The level's `HudLayoutDef` (`LevelDef.hud`, level 1:
+`data/ui/hud_neon_synthwave.tres`) names these keys and places the live widgets
+over the frame art (score, chain, lives, sector, progress, boss bar, power bar,
+upgrade chips, and the card regions). Each widget whose key is missing is drawn
+procedurally.
+
+| Key | Size (PNG) | Notes |
+|---|---|---|
+| `hud_frame` | 1920x1080 | Full-screen overlay with a transparent centre. Widgets sit on its panels. |
+| `hud_power_bar` | 768x64 | Six empty slots in equal cells (`power_bar_art_slots`). Other bar lengths draw boxes. |
+| `hud_power_slot_lit` | 128x64 | One cell, drawn over the cursor slot. |
+| `hud_life_icon` | 32x32 | One spare life. |
+| `hud_boss_bar_frame` | 1024x48 | Boss health frame; the layout's `boss_fill_area` marks the fill area. |
+| `hud_boss_bar_fill` | 64x32 | Tiles horizontally inside the frame. |
+| `font_score` | glyph sheet | Score, chain multiplier and banners. Needs `font_score_map.json` next to it: `{"cell": [w, h], "cols": n, "chars": "..."}`. |
+| `font_multiplier` | glyph sheet | The chain count ("+12"). Needs `font_multiplier_map.json`. |
+| `icon_<slot id>` | 64x64 | Power bar slot icons: `icon_speed`, `icon_missile`, `icon_double`, `icon_laser`, `icon_option`, `icon_shield`. |
+| `card_common`, `card_uncommon`, `card_rare` | 256x384 | Draft card frame for each upgrade rarity. |
+| `card_back` | 256x384 | Shown face down, then flipped over, when the cards are dealt. |
+| `card_icon_<upgrade id>` | 96x96 | Card and HUD chip icon for each upgrade in `data/upgrades/`. |
+
 ## Checklist for a level or style folder
 
 1. Provide `player_ship.png`, `option*.png`, the four `enemy_*` keys, both
@@ -172,7 +265,9 @@ front of ships). Level 1 uses:
    background layers.
    - That's 19 keys plus backgrounds. Audition names from the table above count.
    - The protagonist keys come from the neon set in every level.
-2. Every file faces right and has a transparent background (except the far
+   - Effects, HUD, fonts and cards are optional per level: without them the
+     procedural versions are drawn.
+2. Every file faces right and has a transparent background (except the sky
    layer), and strips have equal frame widths.
 3. Check it in game:
    - Level art: `film.bat -Autoplay -Seed 7 -Level level_1` (or

@@ -5,13 +5,18 @@ extends Node2D
 ## none. Art comes from the level's art set; if no layer has art yet, the
 ## generated placeholder layers stand in. Depth comes from per-layer
 ## autoscroll speeds. Re-skins live on skin_changed / level_changed.
+## From the boss warning until the next sector, the level's
+## boss_backgrounds (if any) crossfade in over the normal layers.
 
 const FRONT_Z := 35
 ## Extra pixels above and below so camera shake never reveals the clear colour.
 const OVERSCAN := 48.0
+const CROSSFADE := 2.0
 
 var stage: StageDef
 var layers: Array[Parallax2D] = []
+## True while the boss-approach layers are showing.
+var boss_set := false
 var _sprites: Array[Sprite2D] = []
 
 
@@ -23,11 +28,15 @@ func setup(p_stage: StageDef) -> void:
 func _ready() -> void:
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _apply())
 	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: _apply())
+	EventBus.boss_warning.connect(func(_n: String) -> void: show_boss_set(true))
+	EventBus.sector_started.connect(func(_i: int, _n: int, _s: String) -> void: show_boss_set(false, false))
 
 
-## The layer list in effect (level first, then the stage defaults).
+## The layer list in effect (boss set, level, then the stage defaults).
 func layer_defs() -> Array[BackgroundLayerDef]:
 	var level := LevelLibrary.current()
+	if level != null and boss_set and not level.boss_backgrounds.is_empty():
+		return level.boss_backgrounds
 	if level != null and not level.backgrounds.is_empty():
 		return level.backgrounds
 	var out: Array[BackgroundLayerDef] = []
@@ -42,6 +51,36 @@ func layer_defs() -> Array[BackgroundLayerDef]:
 		d.front = i == 3
 		out.append(d)
 	return out
+
+
+func has_boss_set() -> bool:
+	var level := LevelLibrary.current()
+	return level != null and not level.boss_backgrounds.is_empty()
+
+
+## Switches between the normal and boss-approach layers. With `fade`, the new
+## layers fade in over the old ones, which are freed once covered.
+func show_boss_set(on: bool, fade: bool = true) -> void:
+	if on == boss_set:
+		return
+	var changes := has_boss_set()
+	boss_set = on
+	if not changes or stage == null:
+		return
+	if not fade:
+		_apply()
+		return
+	var old := layers.duplicate()
+	layers.clear()
+	_sprites.clear()
+	_apply()
+	for px: Parallax2D in layers:
+		px.modulate.a = 0.0
+		create_tween().tween_property(px, "modulate:a", 1.0, CROSSFADE)
+	for px: Parallax2D in old:
+		var tw := create_tween()
+		tw.tween_interval(CROSSFADE)
+		tw.tween_callback(px.queue_free)
 
 
 func _ensure_layers(count: int) -> void:

@@ -94,10 +94,19 @@ params = {
 "pitch": 1.2
 }
 
+[sub_resource type="Resource" id="Resource_l1art0"]
+script = ExtResource("1_2wqul")
+block = &"flipbook"
+params = {
+"duration": 0.6,
+"key": "explosion_large",
+"size": 130.0
+}
+
 [resource]
 script = ExtResource("3_531la")
 id = &"explode_medium"
-blocks = Array[ExtResource("1_2wqul")]([SubResource("Resource_wx070"), SubResource("Resource_vbo70"), SubResource("Resource_ejxi5"), SubResource("Resource_erenv"), SubResource("Resource_q1j87"), SubResource("Resource_wcsc5"), SubResource("Resource_fi3lo"), SubResource("Resource_vf5t6")])
+blocks = Array[ExtResource("1_2wqul")]([SubResource("Resource_wx070"), SubResource("Resource_vbo70"), SubResource("Resource_ejxi5"), SubResource("Resource_erenv"), SubResource("Resource_q1j87"), SubResource("Resource_wcsc5"), SubResource("Resource_fi3lo"), SubResource("Resource_vf5t6"), SubResource("Resource_l1art0")])
 lifetime = 1.4
 pool_size = 6
 max_alive = 12
