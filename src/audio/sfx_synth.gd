@@ -2,8 +2,11 @@ class_name SfxSynth
 extends RefCounted
 ## Tiny procedural synth: builds AudioStreamWAV blips in code so the game has
 ## sound with zero audio assets. Deterministic (noise uses a fixed seed).
+## AudioDirector only uses these when a rendered assets/audio file is missing.
 
 const MIX_RATE := 22050
+## One-pole low-pass coefficient (about 4 kHz at MIX_RATE).
+const SMOOTH := 0.68
 
 
 ## notes: Array of [start_s, freq_from, freq_to, duration_s]
@@ -31,10 +34,13 @@ static func make(notes: Array, wave: String = "square", volume: float = 0.35, no
 			var idx := start + i
 			if idx < frames:
 				buf[idx] += s * env * volume
+	# One-pole low-pass and a soft clip take the fizz off raw squares and saws.
+	var lp := 0.0
 	var data := PackedByteArray()
 	data.resize(frames * 2)
 	for i in frames:
-		data.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32767.0))
+		lp += (buf[i] - lp) * SMOOTH
+		data.encode_s16(i * 2, int(tanh(lp * 1.2) * 32767.0))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = MIX_RATE
