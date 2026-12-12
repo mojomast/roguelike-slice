@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_needle.tres" id="1_rubber_needle"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_rubber_pattern"]
+
+[resource]
+script = ExtResource("2_rubber_pattern")
+id = &"rubber_drone_shot"
+bullet = ExtResource("1_rubber_needle")
+shape = 1
+count = 2
+spread_deg = 16.0
+speed = 260.0
+aimed = true

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_ink_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_ink_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/ink_blot_shot.tres" id="3_ink_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_ink_def"]
+
+[sub_resource type="Resource" id="Resource_ink_move"]
+script = ExtResource("1_ink_move")
+kind = 0
+velocity = Vector2(-120, 0)
+
+[resource]
+script = ExtResource("4_ink_def")
+id = &"ink_blot"
+display_name = "Ink Blot"
+sprite_key = "enemy_clotter"
+size = Vector2(56, 52)
+hp = 2.0
+hitbox_radius = 20.0
+points = 175
+move = SubResource("Resource_ink_move")
+patterns = Array[ExtResource("2_ink_pattern")]([ExtResource("3_ink_shot")])
+fire_interval = 2.6
+fire_delay = 1.0
