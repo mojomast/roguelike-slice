@@ -21,6 +21,8 @@
 [ext_resource type="Resource" path="res://data/enemies/pulsar.tres" id="19_pulsar"]
 [ext_resource type="Resource" path="res://data/enemies/swarmling.tres" id="20_swarmling"]
 [ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
+[ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="22_orbiter"]
+[ext_resource type="Resource" path="res://data/enemies/sentinel.tres" id="23_sentinel"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -267,11 +269,25 @@ interval = 0.9
 y = 0.2
 mirrorable = false
 
+[sub_resource type="Resource" id="Resource_orbiter_a"]
+script = ExtResource("3_wave")
+time = 47.5
+enemy = ExtResource("22_orbiter")
+count = 1
+y = 0.35
+
+[sub_resource type="Resource" id="Resource_sentinel_a"]
+script = ExtResource("3_wave")
+time = 47.7
+enemy = ExtResource("23_sentinel")
+count = 1
+y = 0.65
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_2"
 display_name = "Iron Lattice"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a")])
 duration = 48.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
