@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_plt"]
+
+[resource]
+script = ExtResource("1_plt")
+id = &"platelet_plating"
+display_name = "Platelet Plating"
+description = "Gain 1 shield hit and a 10% smaller hitbox. Move one speed level slower."
+rarity = 1
+color = Color(1, 0.5, 0.55, 1)
+glyph = "PP"
+tags = PackedStringArray()
+effects = {
+"shield_hits": 1,
+"hitbox_mult": 0.9,
+"speed_bonus": -1
+}
