@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"thick_blood"
+display_name = "Thick Blood"
+description = "Slower bullets, tougher enemies  ·  Score x1.2"
+color = Color(0.45, 0.06, 0.1, 1)
+effects = {
+"bullet_speed_mult": 0.8,
+"damage_mult": 0.9,
+"score_mult": 1.2
+}

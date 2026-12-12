@@ -12,7 +12,7 @@ const EXPECTED_EFFECTS := {
 
 func test_modifier_defs_load_and_validate() -> void:
 	var defs := ModifierDef.load_all()
-	assert_eq(defs.size(), EXPECTED_EFFECTS.size(), "all three modifier resources load")
+	assert_true(defs.size() >= EXPECTED_EFFECTS.size(), "the three original modifier resources load (RUN-6 adds more)")
 	var by_id := {}
 	for def in defs:
 		assert_ne(def.id, &"", "modifier has an id")
