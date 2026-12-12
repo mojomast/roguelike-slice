@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/player_shot.tres" id="1_rguard"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_rgdef"]
+
+[resource]
+script = ExtResource("2_rgdef")
+id = &"player_rear_guard"
+bullet = ExtResource("1_rguard")
+shape = 1
+count = 3
+spread_deg = 330.0
+speed = 980.0
+angle_deg = 0.0
