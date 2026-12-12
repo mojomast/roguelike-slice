@@ -18,6 +18,8 @@ signal quit_requested
 ## RunController emits `pause_toggled(true)`.
 const CANCEL_SUPPRESS_MSEC := 150
 const PERCENT := 100.0
+## OptionButton index maps straight to `Settings.gore_intensity` (0..3).
+const GORE_LABELS: Array[String] = ["Off", "Low", "Medium", "High"]
 
 @onready var menu: VBoxContainer = %Menu
 @onready var resume_button: Button = %ResumeButton
@@ -30,6 +32,7 @@ const PERCENT := 100.0
 @onready var sfx_slider: HSlider = %SfxSlider
 @onready var music_slider: HSlider = %MusicSlider
 @onready var shake_slider: HSlider = %ShakeSlider
+@onready var gore_option: OptionButton = %GoreOption
 @onready var reduced_motion_toggle: CheckButton = %ReducedMotionToggle
 @onready var crt_toggle: CheckButton = %CrtToggle
 @onready var auto_fire_toggle: CheckButton = %AutoFireToggle
@@ -48,6 +51,9 @@ func _ready() -> void:
 	_settings = Settings.instance()
 	_buttons = [resume_button, restart_button, settings_button, quit_button]
 
+	for label in GORE_LABELS:
+		gore_option.add_item(label)
+
 	resume_button.pressed.connect(resume)
 	restart_button.pressed.connect(restart_seed)
 	settings_button.pressed.connect(_show_settings)
@@ -58,6 +64,7 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_changed)
 	music_slider.value_changed.connect(_on_music_changed)
 	shake_slider.value_changed.connect(_on_shake_changed)
+	gore_option.item_selected.connect(_on_gore_selected)
 	reduced_motion_toggle.toggled.connect(_on_reduced_motion_toggled)
 	crt_toggle.toggled.connect(_on_crt_toggled)
 	auto_fire_toggle.toggled.connect(_on_auto_fire_toggled)
@@ -154,6 +161,12 @@ func _on_shake_changed(value: float) -> void:
 	_settings.screen_shake = value / PERCENT
 
 
+func _on_gore_selected(index: int) -> void:
+	if _syncing:
+		return
+	_settings.gore_intensity = index
+
+
 func _on_reduced_motion_toggled(toggled_on: bool) -> void:
 	if _syncing:
 		return
@@ -183,6 +196,7 @@ func _sync_controls() -> void:
 	sfx_slider.value = _settings.sfx_volume
 	music_slider.value = _settings.music_volume
 	shake_slider.value = _settings.screen_shake * PERCENT
+	gore_option.select(_settings.gore_intensity)
 	reduced_motion_toggle.button_pressed = _settings.reduced_motion_enabled
 	crt_toggle.button_pressed = _settings.crt
 	auto_fire_toggle.button_pressed = _settings.auto_fire
