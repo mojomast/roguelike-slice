@@ -18,6 +18,8 @@ const MARGIN := Vector2(24, 20)
 const BANK_UP_KEY := "player_ship_bank_up"
 const BANK_DOWN_KEY := "player_ship_bank_down"
 const BANK_FULL := 0.15
+## Speed level from which the ship trails afterimages (cosmetic).
+const AFTERIMAGE_SPEED_LEVEL := 2
 
 ## Anything with read(world, can_activate) -> PlayerIntent.
 var intent_source: Variant
@@ -30,6 +32,7 @@ var _regen_timer := 0.0
 var _blink := 0.0
 var _bank_dir := 0
 var _bank_time := 0.0
+var _afterimage := 0
 
 @onready var body: Entity = get_parent()
 @onready var receiver: PowerUpReceiver = body.get_component(PowerUpReceiver)
@@ -64,6 +67,7 @@ func apply_rules(rules: RuleSet) -> void:
 
 
 func tick(dt: float, world: WorldContext) -> void:
+	_update_afterimage()
 	if not alive:
 		_respawn_timer -= dt
 		if _respawn_timer <= 0.0 and can_respawn:
@@ -180,3 +184,19 @@ func _update_blink(dt: float) -> void:
 		sprite.modulate.a = 0.35 if int(_blink * 16.0) % 2 == 0 else 1.0
 	else:
 		sprite.modulate.a = 1.0
+
+
+## Cosmetic speed trail: ghosts of the ship sprite once Speed is high enough.
+func _update_afterimage() -> void:
+	var fast := alive and receiver.bar.level(&"speed") >= AFTERIMAGE_SPEED_LEVEL
+	if fast and _afterimage == 0:
+		_afterimage = VFX.attach(&"ship_afterimage", body, {"sprite": sprite})
+	elif not fast and _afterimage != 0:
+		VFX.stop(_afterimage)
+		_afterimage = 0
+
+
+func _exit_tree() -> void:
+	if _afterimage != 0:
+		VFX.stop(_afterimage)
+		_afterimage = 0

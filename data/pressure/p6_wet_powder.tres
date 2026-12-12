@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_press"]
+
+[resource]
+script = ExtResource("1_press")
+id = &"pressure_6_wet_powder"
+display_name = "Wet Powder"
+description = "Your guns deal 15% less damage."
+color = Color(1, 0.35, 0.45, 1)
+glyph = "P6"
+stackable = false
+tags = PackedStringArray("pressure")
+effects = {
+"damage_mult": 0.85,
+"score_mult": 1.15
+}

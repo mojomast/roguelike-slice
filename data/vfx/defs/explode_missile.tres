@@ -93,10 +93,31 @@ params = {
 "size": 64.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_d5n5l")
+block = &"glow_sprite"
+params = {
+"color": Color(3, 3, 3, 1),
+"duration": 0.06,
+"scale_from": 1.0,
+"scale_to": 0.6,
+"size": 44.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_d5n5l")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.65, 0.3, 1),
+"duration": 0.18,
+"energy": 1.4,
+"radius": 120.0
+}
+
 [resource]
 script = ExtResource("3_7wp8t")
 id = &"explode_missile"
-blocks = Array[ExtResource("1_d5n5l")]([SubResource("Resource_3cqag"), SubResource("Resource_jaoo5"), SubResource("Resource_oka0t"), SubResource("Resource_xxl22"), SubResource("Resource_b542v"), SubResource("Resource_tts28"), SubResource("Resource_ycr2w"), SubResource("Resource_l1art0")])
+blocks = Array[ExtResource("1_d5n5l")]([SubResource("Resource_3cqag"), SubResource("Resource_jaoo5"), SubResource("Resource_oka0t"), SubResource("Resource_xxl22"), SubResource("Resource_b542v"), SubResource("Resource_tts28"), SubResource("Resource_ycr2w"), SubResource("Resource_l1art0"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01")])
 pool_size = 10
 max_alive = 20
 tags = PackedStringArray()

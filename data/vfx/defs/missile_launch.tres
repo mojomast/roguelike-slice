@@ -37,10 +37,26 @@ params = {
 "pitch_jitter": 0.08
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_hki4g")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 3,
+"angle": 180.0,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.2, 1, 0.35, 0)],
+"damping": [150.0, 300.0],
+"lifetime": 0.14,
+"size_px": 7.0,
+"speed": [140.0, 300.0],
+"spread": 30.0,
+"texture": "spark"
+}
+
 [resource]
 script = ExtResource("2_rsijh")
 id = &"missile_launch"
-blocks = Array[ExtResource("1_hki4g")]([SubResource("Resource_sqttd"), SubResource("Resource_3cwx8"), SubResource("Resource_aikfv")])
+blocks = Array[ExtResource("1_hki4g")]([SubResource("Resource_sqttd"), SubResource("Resource_3cwx8"), SubResource("Resource_aikfv"), SubResource("Resource_gfx00")])
 lifetime = 0.6
 max_alive = 16
 tags = PackedStringArray()

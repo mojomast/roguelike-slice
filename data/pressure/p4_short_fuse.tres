@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_press"]
+
+[resource]
+script = ExtResource("1_press")
+id = &"pressure_4_short_fuse"
+display_name = "Short Fuse"
+description = "Chains break 0.3 s sooner."
+color = Color(1, 0.5, 0.32, 1)
+glyph = "P4"
+stackable = false
+tags = PackedStringArray("pressure")
+effects = {
+"chain_window": -0.3,
+"score_mult": 1.15
+}

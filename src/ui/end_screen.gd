@@ -1,6 +1,8 @@
 class_name EndScreen
 extends Control
-## Win / lose summary with retry (same seed) and new run.
+## Win / lose summary with retry (same seed) and new run, plus the meta
+## line: the run's mode (Normal / Pressure N / Daily date), a NEW BEST! flair
+## when new_best fired for this run, and fusions discovered this run.
 
 @onready var title: Label = %Title
 @onready var subtitle: Label = %Subtitle
@@ -9,6 +11,9 @@ extends Control
 @onready var retry_button: Button = %RetryButton
 @onready var new_button: Button = %NewButton
 @onready var panel: Control = %Panel
+@onready var mode_label: Label = %Mode
+@onready var new_best_label: Label = %NewBest
+@onready var discoveries_label: Label = %Discoveries
 
 var _seed := 0
 
@@ -18,6 +23,7 @@ func _ready() -> void:
 	retry_button.pressed.connect(func() -> void: EventBus.start_requested.emit(_seed))
 	new_button.pressed.connect(func() -> void: EventBus.restart_requested.emit())
 	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.new_best.connect(func(_score: int, _mode: String) -> void: _show_new_best())
 	EventBus.state_changed.connect(func(s: String) -> void:
 		if s != "ended":
 			visible = false)
@@ -33,6 +39,13 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 		stats.score, stats.kills, stats.max_chain, stats.grazes, stats.capsules, stats.seed]
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
+	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()
+	new_best_label.visible = false
+	if bool(stats.get("new_best", false)):
+		_show_new_best()
+	var found: Array = stats.get("discovered", [])
+	discoveries_label.visible = not found.is_empty()
+	discoveries_label.text = "New fusions discovered: " + ", ".join(found)
 	visible = true
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
@@ -40,6 +53,16 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "modulate:a", 1.0, 0.3)
 	tw.tween_property(panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _show_new_best() -> void:
+	if new_best_label.visible:
+		return
+	new_best_label.visible = true
+	new_best_label.pivot_offset = new_best_label.size * 0.5
+	var tw := new_best_label.create_tween().set_loops(3)
+	tw.tween_property(new_best_label, "scale", Vector2(1.15, 1.15), 0.18).from(Vector2.ONE)
+	tw.tween_property(new_best_label, "scale", Vector2.ONE, 0.18)
 
 
 func _unhandled_input(event: InputEvent) -> void:

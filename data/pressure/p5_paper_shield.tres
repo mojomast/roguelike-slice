@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_press"]
+
+[resource]
+script = ExtResource("1_press")
+id = &"pressure_5_paper_shield"
+display_name = "Paper Shield"
+description = "Shields soak one hit less."
+color = Color(1, 0.42, 0.38, 1)
+glyph = "P5"
+stackable = false
+tags = PackedStringArray("pressure")
+effects = {
+"shield_hits": -1,
+"score_mult": 1.15
+}

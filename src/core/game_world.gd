@@ -7,6 +7,8 @@ extends Node2D
 ##   -> pickups -> cleanup
 ## On a level track, the TrackRuntime sets the scroll speed, fires set
 ## pieces, and its terrain kills the player and stops player shots.
+## Elites (rolled by the StageDirector) wear a gold aura and drop an Essence
+## Orb that infuses its essence into the Fusion Core when collected.
 ## Systems never call each other directly; outcomes go out on the EventBus.
 
 signal sector_finished(won: bool)
@@ -26,6 +28,9 @@ const DEATH_SALVAGE := [Vector2(560, 300), Vector2(620, 420)]
 ## A bomb pickup cancels every enemy bullet and chips every on-screen enemy.
 const BOMB_DAMAGE := 6.0
 const VFX_OVERLAY_PATH := "../VfxOverlay"
+## Elite telegraphs sit just inside the screen edge their elite enters from.
+const ELITE_TELEGRAPH_MIN_X := 40.0
+const ELITE_TELEGRAPH_MAX_X := 1240.0
 
 var ctx := WorldContext.new()
 var combat: CombatSpace
@@ -60,6 +65,8 @@ var _finish_won := false
 var _hit_vfx_tick: Dictionary = {}
 var _boss_time := 0.0
 var _boss_next_salvage := 1.0
+## Picks each elite's Essence Orb; its own salt keeps every other draw intact.
+var _essence_rng := SeededRng.new()
 
 
 func _init() -> void:
@@ -88,6 +95,7 @@ func _init() -> void:
 	ctx.damage_handler = _on_damage
 	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
 	director.spawn_requested.connect(_spawn_enemy)
+	director.elite_spawn_requested.connect(_spawn_elite)
 	director.boss_requested.connect(_spawn_boss)
 	director.mid_boss_requested.connect(_spawn_mid_boss)
 	pickups.collected.connect(_on_pickup)
@@ -148,6 +156,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	sector_index = index
 	ctx.rules = rules
 	ctx.rng = rng
+	_essence_rng = rng.child("essence")
 	ctx.scroll_speed = stage.scroll_speed
 	ctx.time = 0.0
 	ctx.hazards.clear()
@@ -230,10 +239,19 @@ func _update_rank() -> void:
 
 # --- Spawning ------------------------------------------------------------
 
-func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool) -> void:
-	var e := EnemyFactory.build(def, at, mirror)
+func _spawn_elite(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, drop: bool) -> void:
+	_spawn_enemy(def, at, mirror, formation_id, drop, true)
+
+
+func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool,
+		elite: bool = false) -> void:
+	var e := EnemyFactory.build(def, at, mirror, elite)
 	e.formation_id = formation_id
 	_add_entity(e)
+	if elite:
+		VFX.attach(&"elite_aura", e)
+		VFX.play(&"elite_telegraph", Vector2(clampf(at.x, ELITE_TELEGRAPH_MIN_X, ELITE_TELEGRAPH_MAX_X), at.y))
+		EventBus.elite_spawned.emit(at)
 
 
 func _spawn_boss(def: BossDef) -> void:
@@ -272,7 +290,7 @@ func _on_segment_entered(index: int) -> void:
 
 func _on_set_piece(index: int, piece: SetPieceDef, at: Vector2) -> void:
 	if piece.enemy != null and not finished:
-		_spawn_enemy(piece.enemy, at, false, -1, false)
+		_spawn_enemy(piece.enemy, at, false, -1, false, false)
 	if piece.vfx != &"":
 		VFX.play(piece.vfx, at)
 	if piece.event != &"":
@@ -337,6 +355,8 @@ func _kill(e: Entity, at: Vector2) -> void:
 		if f.killed >= f.total and not f.broken:
 			pickups.spawn(&"capsule", e.global_position)
 			EventBus.formation_cleared.emit(e.global_position)
+	if EnemyFactory.is_elite(e):
+		_drop_essence_orb(e.global_position)
 	if e == boss or e == mid_boss:
 		var cancelled_all := bullets.cancel_all(BulletField.Team.ENEMY)
 		EventBus.bullets_cancelled.emit(e.global_position, cancelled_all.size())
@@ -347,6 +367,19 @@ func _kill(e: Entity, at: Vector2) -> void:
 			mid_boss = null
 	ctx.enemies.erase(e)
 	e.despawn()
+
+
+## Every elite drops an Essence Orb carrying an essence the core lacks.
+func _drop_essence_orb(at: Vector2) -> void:
+	var present: Array[StringName] = []
+	if controller:
+		present = controller.weapons.fusion.essences()
+	var essence := FusionCore.choose_essence(_essence_rng, present)
+	if essence == &"":
+		return
+	pickups.spawn(PickupField.essence_pickup_id(essence), at)
+	var e := FusionLibrary.essence(essence)
+	VFX.play(&"essence_drop", at, {"color": e.color if e != null else Color.WHITE})
 
 
 func _boss_escape() -> void:
@@ -482,6 +515,12 @@ func _player_hit(at: Vector2) -> void:
 
 
 func _on_pickup(id: StringName, at: Vector2) -> void:
+	var essence := PickupField.essence_of(id)
+	if essence != &"":
+		# An orb is not a capsule: it skips the power bar and feeds the core.
+		controller.weapons.infuse(essence)
+		EventBus.essence_infused.emit(essence, at)
+		return
 	stats.capsules += 1
 	controller.receiver.collect(ctx.rules.i("cursor_step"))
 	if id == PickupField.BOMB_ID:

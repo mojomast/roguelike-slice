@@ -15,7 +15,7 @@ const PATH := "user://settings.cfg"
 const SECTION := "settings"
 ## MusicDirector plays on this bus (it creates it when the layout lacks one).
 const MUSIC_BUS := &"Music"
-## AudioDirector does not use a dedicated bus yet; skip silently when absent.
+## AudioDirector creates the SFX bus at runtime (SfxMix); skip silently when absent.
 const SFX_BUS := &"SFX"
 const MASTER_BUS := &"Master"
 
@@ -157,8 +157,8 @@ func load() -> Error:
 	return OK
 
 
-## Applies the three volume sliders to their buses. Missing buses (SFX today,
-## Music before MusicDirector creates it) are skipped, never an error.
+## Applies the three volume sliders to their buses. Missing buses (SFX and Music
+## before their directors create them) are skipped, never an error.
 func apply_audio() -> void:
 	_apply_bus_volume(MASTER_BUS, master_volume)
 	_apply_bus_volume(SFX_BUS, sfx_volume)

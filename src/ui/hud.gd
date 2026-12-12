@@ -3,7 +3,9 @@ extends Control
 ## In-game HUD, built in code and fed only by EventBus signals: score with
 ## base x chain, lives, sector, stage progress, segmented boss bar, the
 ## Gradius power bar (cursor + levels), banners, upgrade chips, a style
-## toast for skin auditions, and a debug line hidden in film mode.
+## toast for skin auditions, and a debug line hidden in film mode. Edge
+## overlays (FeverOverlay for the chain, DangerOverlay for hits and the last
+## life) sit behind the widgets.
 ## Placement and art keys come from the active level's HudLayoutDef; every
 ## widget whose art the level's art set lacks is drawn procedurally.
 
@@ -12,6 +14,8 @@ const BAR_GAP := 6.0
 
 var layout := HudLayoutDef.new()
 var popups: ScorePopups
+var fever: FeverOverlay
+var danger: DangerOverlay
 
 var _score := 0
 var _shown_score := 0.0
@@ -47,6 +51,15 @@ var _art: Dictionary = {}
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Edge overlays draw behind the HUD's own widgets so text stays crisp.
+	fever = FeverOverlay.new()
+	fever.name = "FeverOverlay"
+	fever.show_behind_parent = true
+	add_child(fever)
+	danger = DangerOverlay.new()
+	danger.name = "DangerOverlay"
+	danger.show_behind_parent = true
+	add_child(danger)
 	popups = ScorePopups.new()
 	add_child(popups)
 	var fusion := FusionHud.new()

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_essence_drop_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.4,
+"radius_from": 10.0,
+"radius_to": 110.0,
+"width": 6.0
+}
+
+[sub_resource type="Resource" id="Resource_essence_drop_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.2, 2.2, 2.2, 1),
+"duration": 0.4,
+"fade": "in_out",
+"scale_from": 0.3,
+"scale_to": 1.3,
+"size": 120.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_essence_drop_2"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 18,
+"colors": [Color(2.6, 2.6, 2.6, 1), Color(2.0, 2.0, 2.0, 1), Color(1, 1, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.45,
+"size_px": 9.0,
+"speed": [120.0, 420.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_essence_drop_3"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(1, 1, 1, 1),
+"duration": 0.3,
+"energy": 1.6,
+"radius": 200.0
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"essence_drop"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_essence_drop_0"), SubResource("Resource_essence_drop_1"), SubResource("Resource_essence_drop_2"), SubResource("Resource_essence_drop_3")])
+lifetime = 0.6
+pool_size = 3
+max_alive = 6
+priority = 2
+tags = PackedStringArray()

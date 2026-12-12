@@ -52,10 +52,30 @@ params = {
 "size": 44.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_1pve7")
+block = &"post_pulse"
+params = {
+"chroma": 0.008,
+"duration": 0.18,
+"flash": 0.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_1pve7")
+block = &"glow_sprite"
+params = {
+"color": Color(1.2, 1.8, 2.8, 1),
+"duration": 0.1,
+"scale_from": 0.6,
+"scale_to": 1.2,
+"size": 60.0
+}
+
 [resource]
 script = ExtResource("2_16pn3")
 id = &"shield_hit"
-blocks = Array[ExtResource("1_1pve7")]([SubResource("Resource_xochi"), SubResource("Resource_jywfr"), SubResource("Resource_402c1"), SubResource("Resource_0h7hi"), SubResource("Resource_l1art0")])
+blocks = Array[ExtResource("1_1pve7")]([SubResource("Resource_xochi"), SubResource("Resource_jywfr"), SubResource("Resource_402c1"), SubResource("Resource_0h7hi"), SubResource("Resource_l1art0"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01")])
 lifetime = 0.6
 pool_size = 4
 max_alive = 6

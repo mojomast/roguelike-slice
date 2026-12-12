@@ -186,7 +186,12 @@ func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 				var spread := (k - (n - 1) * 0.5) * 0.35
 				missiles.launch(w, origins[0] + Vector2(0, 10), Vector2.from_angle(0.6 + spread))
 	if w.muzzle_vfx != &"":
-		VFX.play(w.muzzle_vfx, origins[0] + Vector2(18, 0))
+		# The flash takes the recipe colour (lifted toward white, like the
+		# tinted bullets) so the fused build reads at the muzzle too.
+		var opts := {}
+		if fusion.recipe != null and w.id == fusion.primary:
+			opts = {"color": fusion.recipe.color.lerp(Color.WHITE, 0.4) * 1.15}
+		VFX.play(w.muzzle_vfx, origins[0] + Vector2(18, 0), opts)
 	if w.id == fusion.primary:
 		fusion_view.accent(fusion, origins[0] + Vector2(18, 0))
 	if w.sound != "":
@@ -395,6 +400,12 @@ func _fire_chain(w: WeaponDef, world: WorldContext, o: Vector2, damage_scale: fl
 ## GameWorld resolves player-bullet hits and reports them here.
 func on_projectile_hit(hb: Hitbox, at: Vector2, damage: float) -> void:
 	payloads.report(hb, at, damage, FusionCore.essence_of(fusion.primary))
+
+
+## An elite's Essence Orb was collected: its essence goes straight into the
+## core. FusionPresenter picks the change up on the next update.
+func infuse(essence_id: StringName) -> void:
+	fusion.infuse(essence_id)
 
 
 func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName) -> void:
