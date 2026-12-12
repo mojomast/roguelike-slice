@@ -44,6 +44,7 @@ static func build(def: BossDef) -> Entity:
 	core_box.radius = def.core_radius
 	core_box.position = def.core_offset
 	core_box.damage_mult = def.core_damage_mult
+	core_box.armored = _has_exposing_part(def)
 	e.add_child(core_box)
 	for i in def.hull_circles.size():
 		var c := def.hull_circles[i]
@@ -60,9 +61,27 @@ static func build(def: BossDef) -> Entity:
 		em.telegraph_vfx = &"telegraph"
 		e.add_child(em)
 		em.telegraphed.connect(core.flash.bind(0.15))
+	for part_def in def.parts:
+		var part_box := BossPart.PartHitbox.new()
+		part_box.name = "PartHitbox_%s" % part_def.id
+		part_box.radius = part_def.hitbox_radius
+		part_box.position = part_def.offset
+		part_box.armored = part_def.armored
+		e.add_child(part_box)
+		var part := BossPart.new()
+		part.name = "Part_%s" % part_def.id
+		part.setup(part_def, part_box)
+		e.add_child(part)
 	var brain := BossBrain.new()
 	brain.name = "Brain"
 	brain.def = def
 	e.add_child(brain)
 	brain.phase_changed.connect(func(i: int) -> void: hull.pose = i)
 	return e
+
+
+static func _has_exposing_part(def: BossDef) -> bool:
+	for part in def.parts:
+		if part.exposes_core:
+			return true
+	return false
