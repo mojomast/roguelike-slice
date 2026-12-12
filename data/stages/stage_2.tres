@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/walker.tres" id="10_walker"]
 [ext_resource type="Resource" path="res://data/enemies/mine.tres" id="11_mine"]
 [ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="12_sniper"]
+[ext_resource type="Resource" path="res://data/bosses/gatekeeper.tres" id="13_gatekeeper"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -202,6 +203,8 @@ display_name = "Iron Lattice"
 waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b")])
 duration = 48.0
 boss = ExtResource("1_boss")
+mid_boss = ExtResource("13_gatekeeper")
+mid_boss_time = 31.5
 scroll_speed = 95.0
 layer_speeds = PackedFloat32Array(8, 24, 62, 160)
 layer_tints = PackedColorArray(0.72, 0.78, 0.88, 1, 0.8, 0.84, 0.92, 1, 0.85, 0.88, 0.94, 1, 1, 1, 1, 1)
