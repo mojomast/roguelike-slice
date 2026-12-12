@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="7_ra5rl"]
 [ext_resource type="Resource" path="res://data/enemies/mine.tres" id="8_mine"]
 [ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="9_sniper"]
+[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="10_splitter"]
+[ext_resource type="Resource" path="res://data/enemies/lancer.tres" id="11_lancer"]
 [ext_resource type="Resource" path="res://data/bosses/gatekeeper.tres" id="12_gatekeeper"]
 
 [sub_resource type="Resource" id="Resource_whijc"]
@@ -173,11 +175,29 @@ interval = 1.2
 y = 0.25
 mirrorable = false
 
+[sub_resource type="Resource" id="Resource_splitter1"]
+script = ExtResource("3_2gqev")
+time = 32.5
+enemy = ExtResource("10_splitter")
+count = 1
+y = 0.2
+mirrorable = false
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_lancer1"]
+script = ExtResource("3_2gqev")
+time = 33.5
+enemy = ExtResource("11_lancer")
+count = 1
+y = 0.15
+mirrorable = false
+formation_drop = true
+
 [resource]
 script = ExtResource("2_sarqn")
 id = &"stage_1"
 display_name = "Neon Reef"
-waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk"), SubResource("Resource_mine1"), SubResource("Resource_mine2"), SubResource("Resource_sniper1"), SubResource("Resource_mine3")])
+waves = Array[ExtResource("3_2gqev")]([SubResource("Resource_whijc"), SubResource("Resource_321nl"), SubResource("Resource_b3fdd"), SubResource("Resource_yeuyh"), SubResource("Resource_3n45v"), SubResource("Resource_nf8g8"), SubResource("Resource_hhsxp"), SubResource("Resource_g5i4f"), SubResource("Resource_rmkpl"), SubResource("Resource_n68bw"), SubResource("Resource_1nfbb"), SubResource("Resource_cpx4s"), SubResource("Resource_pwcpk"), SubResource("Resource_wpy4e"), SubResource("Resource_p5dcg"), SubResource("Resource_dbgpk"), SubResource("Resource_mine1"), SubResource("Resource_mine2"), SubResource("Resource_sniper1"), SubResource("Resource_mine3"), SubResource("Resource_splitter1"), SubResource("Resource_lancer1")])
 duration = 46.0
 boss = ExtResource("1_upm34")
 mid_boss = ExtResource("12_gatekeeper")
