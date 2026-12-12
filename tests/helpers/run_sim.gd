@@ -11,6 +11,8 @@ var parent: Node
 var world: GameWorld
 var run: RunState
 var registry := UpgradeRegistry.load_dir()
+## Level track to play the stage on (null = the plain timeline).
+var track: LevelTrackDef
 var _result: Variant = null
 
 
@@ -30,8 +32,8 @@ func start(run_seed: int) -> void:
 ## Plays one sector to its end (or the tick cap). Returns true/false/null.
 func play_sector() -> Variant:
 	_result = null
-	world.begin_sector(STAGE, run.rules(), run.sector_rng(), run.sector)
-	for i in MAX_SECTOR_TICKS:
+	world.begin_sector(STAGE, run.rules(), run.sector_rng(), run.sector, track)
+	for i in MAX_SECTOR_TICKS * (3 if track else 1):
 		world.step(GameWorld.DT)
 		if _result != null:
 			break

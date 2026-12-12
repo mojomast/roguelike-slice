@@ -10,6 +10,8 @@ const DIRS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LE
 const LOOKAHEAD: Array[float] = [0.05, 0.12, 0.22]
 const SCAN_RADIUS := 200.0
 const HOME_X := 250.0
+const TERRAIN_MARGIN := 46.0
+const TERRAIN_AHEAD := 36.0
 
 var bar: PowerBar
 var speed_fn: Callable
@@ -86,6 +88,21 @@ func _danger(world: WorldContext, near: Array[int], p: Vector2, v: Vector2) -> f
 			var rect: Rect2 = h
 			if rect.grow(14.0).has_point(me):
 				danger += weight * 1500.0
+		danger += weight * _terrain_danger(world, me, t)
+	return danger
+
+
+## Terrain scrolls towards the ship, so look up the heights where they will
+## be after `t` seconds, at the ship and a little ahead of it.
+func _terrain_danger(world: WorldContext, me: Vector2, t: float) -> float:
+	if world.track == null:
+		return 0.0
+	var danger := 0.0
+	for ahead in [0.0, TERRAIN_AHEAD]:
+		var h := world.terrain_height_at(me.x + ahead + world.scroll_speed * t)
+		var room := minf(me.y - h.x, h.y - me.y)
+		if room < TERRAIN_MARGIN:
+			danger += 900.0 + (TERRAIN_MARGIN - room) * 40.0
 	return danger
 
 

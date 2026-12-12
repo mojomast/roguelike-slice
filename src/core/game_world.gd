@@ -3,7 +3,10 @@ extends Node2D
 ## The fixed-step playfield orchestrator for one sector. Owns the combat
 ## space, bullet field, pickups, enemies and player, and advances them in a
 ## fixed order every 1/60 s physics tick (step() is callable from tests):
-##   stage director -> player -> enemies -> bullets -> hits -> pickups -> cleanup
+##   track scroll -> stage director -> player -> enemies -> bullets -> hits
+##   -> pickups -> cleanup
+## On a level track, the TrackRuntime sets the scroll speed, fires set
+## pieces, and its terrain kills the player and stops player shots.
 ## Systems never call each other directly; outcomes go out on the EventBus.
 
 signal sector_finished(won: bool)
@@ -29,6 +32,8 @@ var spawn_root: Node2D
 var player: Entity
 var controller: PlayerController
 var director := StageDirector.new()
+## The level track being played this sector, or null.
+var track: TrackRuntime
 var hitstop := HitStop.new()
 var score := ScoreKeeper.new()
 var stage: StageDef
@@ -106,7 +111,16 @@ func set_intent_source(source: Variant) -> void:
 	controller.intent_source = source
 
 
-func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int) -> void:
+## Starts a sector. With a track, the director plays the stage composed with
+## the track's segment waves (LevelTrackDef.compose_stage).
+func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null) -> void:
+	track = null
+	if p_track != null and not p_track.segments.is_empty():
+		track = TrackRuntime.new(p_track, p_stage.scroll_speed)
+		track.segment_entered.connect(_on_segment_entered)
+		track.set_piece_triggered.connect(_on_set_piece)
+		p_stage = p_track.compose_stage(p_stage)
+	ctx.track = track
 	stage = p_stage
 	sector_index = index
 	ctx.rules = rules
@@ -127,7 +141,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int)
 			var f: Dictionary = _formations.get(s.formation, {"total": 0, "killed": 0, "broken": false})
 			f.total += 1
 			_formations[s.formation] = f
-	backdrop.setup(stage)
+	backdrop.setup(stage, track)
 	running = true
 
 
@@ -155,6 +169,9 @@ func step(dt: float) -> void:
 	ctx.dt = dt
 	ctx.player_alive = controller.alive
 	_update_rank()
+	if track != null:
+		track.step(dt)
+		ctx.scroll_speed = track.speed()
 	if not finished:
 		director.tick(dt, ctx.enemies.size())
 	player.tick(dt, ctx)
@@ -162,6 +179,8 @@ func step(dt: float) -> void:
 		if not e.dead:
 			e.tick(dt, ctx)
 	bullets.step(dt)
+	if track != null:
+		_stop_shots_on_terrain()
 	_resolve_player_shots()
 	_resolve_player_hits()
 	pickups.tick(dt, ctx)
@@ -198,10 +217,29 @@ func _spawn_boss(def: BossDef) -> void:
 	_boss_time = 0.0
 	_boss_next_salvage = 1.0 - BOSS_SALVAGE_STEP
 	_add_entity(boss)
+	if track != null:
+		track.lock_for_boss()
+		EventBus.scroll_locked.emit(true)
 	var brain := boss.get_component(BossBrain) as BossBrain
 	brain.beam_hit_player.connect(_player_hit)
 	EventBus.boss_spawned.emit(def.display_name)
 	EventBus.boss_health_changed.emit(1.0)
+
+
+func _on_segment_entered(index: int) -> void:
+	var seg := track.track.segments[index]
+	EventBus.track_segment_entered.emit(index, seg.id, seg.display_name)
+	if seg.enter_event != &"":
+		EventBus.track_event.emit(seg.enter_event, index)
+
+
+func _on_set_piece(index: int, piece: SetPieceDef, at: Vector2) -> void:
+	if piece.enemy != null and not finished:
+		_spawn_enemy(piece.enemy, at, false, -1, false)
+	if piece.vfx != &"":
+		VFX.play(piece.vfx, at)
+	if piece.event != &"":
+		EventBus.track_event.emit(piece.event, index)
 
 
 func _add_entity(e: Entity) -> void:
@@ -293,6 +331,12 @@ func _finish(won: bool, delay: float) -> void:
 
 # --- Collision resolution -----------------------------------------------
 
+func _stop_shots_on_terrain() -> void:
+	var stopped := bullets.remove_where(BulletField.Team.PLAYER, track.inside_terrain)
+	for i in mini(stopped.size(), 2):
+		VFX.play(&"armor_spark", stopped[i], {"rotation": PI})
+
+
 func _resolve_player_shots() -> void:
 	var dmg_mult := ctx.rules.f("damage_mult")
 	for e in ctx.enemies.duplicate():
@@ -328,6 +372,9 @@ func _resolve_player_hits() -> void:
 		if every > 0 and stats.grazes % every < grazes:
 			controller.receiver.collect(1)
 	if not controller.is_vulnerable():
+		return
+	if track != null and track.touches_terrain(p, hb.radius):
+		_player_hit(p)
 		return
 	var hits := bullets.take_hits(BulletField.Team.ENEMY, p, hb.radius, player.get_instance_id())
 	if not hits.is_empty():

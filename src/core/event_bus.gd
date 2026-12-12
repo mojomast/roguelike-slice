@@ -24,6 +24,12 @@ signal boss_defeated(boss_name: String, position: Vector2)
 signal enemy_destroyed(enemy_id: StringName, position: Vector2, points: int)
 signal enemy_damaged(enemy_id: StringName, position: Vector2)
 signal formation_cleared(position: Vector2)
+## A level track's camera centre crossed into a segment (LevelTrackDef).
+signal track_segment_entered(segment_index: int, segment_id: StringName, display_name: String)
+## A segment's enter_event or a set piece's event fired.
+signal track_event(event_id: StringName, segment_index: int)
+## The boss locked the track's scroll (true) for the rest of the sector.
+signal scroll_locked(locked: bool)
 
 # --- Player (player/core -> all) -------------------------------------------
 signal player_fired(weapon_id: StringName, position: Vector2)
