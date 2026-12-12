@@ -51,6 +51,19 @@ func _ready() -> void:
 	particles.name = "GoreParticles"
 	add_child(particles)
 	_instance = self
+	# GORE-2/GORE-3 layers: each gates itself on GoreSystem.active()/scale().
+	var decals := GoreDecals.new()
+	decals.name = "GoreDecals"
+	add_child(decals)
+	var drips := GoreDrips.new()
+	drips.name = "GoreDrips"
+	add_child(drips)
+	var vignette := GoreVignette.new()
+	vignette.name = "GoreVignette"
+	add_child(vignette)
+	var fluid := GoreFluid.new()
+	fluid.name = "GoreFluid"
+	add_child(fluid)
 	EventBus.enemy_damaged.connect(_on_enemy_damaged)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.shield_hit.connect(_on_shield_hit)
