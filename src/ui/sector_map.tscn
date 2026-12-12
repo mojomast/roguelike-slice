@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/sector_map.gd" id="1_map"]
+[ext_resource type="FontFile" path="res://assets/fonts/Bungee-Regular.ttf" id="2_display"]
+
+[node name="SectorMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.06, 0.84)
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("2_display")
+theme_override_font_sizes/font_size = 48
+theme_override_constants/outline_size = 12
+text = "CHOOSE NEXT ROUTE"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.6, 0.8, 1)
+theme_override_font_sizes/font_size = 20
+text = "Click a route or press 1 / 2"
+horizontal_alignment = 1
+
+[node name="MapGraph" type="Control" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(720, 210)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Choices" type="HBoxContainer" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 32
