@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_pistonweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+## Draft weight kept low so the themed card rarely shifts the seeded draft.
+func rarity_weight() -> float:
+	return 0.05
+"
+
+[resource]
+script = SubResource("Script_pistonweight")
+id = &"piston_surge"
+display_name = "Piston Surge"
+description = "Fire 30% faster. Lose 1 shield hit to the surging pistons."
+rarity = 2
+color = Color(0.85, 0.5, 0.35, 1)
+glyph = "PS"
+tags = PackedStringArray()
+effects = {
+"fire_rate_mult": 1.3,
+"shield_hits": -1
+}
