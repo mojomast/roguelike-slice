@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_spread"]
+
+[resource]
+script = ExtResource("1_spread")
+id = &"spread_formation"
+display_name = "Spread Formation"
+description = "Options fan out ahead of your ship and fire along the fan."
+rarity = 1
+color = Color(1, 0.45, 0.85, 1)
+glyph = "SF"
+tags = PackedStringArray()
+effects = {
+"option_formation": "spread"
+}

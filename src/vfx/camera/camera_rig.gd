@@ -28,10 +28,13 @@ func _ready() -> void:
 
 
 func add_trauma(amount: float) -> void:
-	trauma = clampf(trauma + amount, 0.0, 1.0)
+	var scale := 0.0 if Settings.reduced_motion() else Settings.shake_scale()
+	trauma = clampf(trauma + amount * scale, 0.0, 1.0)
 
 
 func zoom_punch(amount: float) -> void:
+	if Settings.reduced_motion():
+		return
 	_zoom_kick = maxf(_zoom_kick, amount)
 
 
@@ -43,7 +46,8 @@ func advance(delta: float) -> void:
 	_time += delta
 	trauma = maxf(0.0, trauma - decay_per_second * delta)
 	_zoom_kick = maxf(0.0, _zoom_kick - delta * 0.5)
-	var k := trauma * trauma * (0.35 if reduced_motion else 1.0)
+	var k := trauma * trauma * (0.0 if reduced_motion or Settings.reduced_motion() else 1.0) \
+		* Settings.shake_scale()
 	offset = Vector2(max_offset.x * k * _noise.get_noise_2d(_time * 30.0, 0.0),
 		max_offset.y * k * _noise.get_noise_2d(0.0, _time * 30.0))
 	rotation = deg_to_rad(max_roll_deg) * k * _noise.get_noise_2d(_time * 30.0, 100.0)

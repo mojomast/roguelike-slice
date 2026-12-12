@@ -13,6 +13,7 @@ const DEFAULTS := {
 	# Options
 	"max_options": 3,
 	"option_mode": "trail", # "trail" (follow the ship's path) or "orbit"
+	"option_formation": "", # "trail", "orbit", "fixed" or "spread" ("" = legacy mode)
 	"options_block": false, # options erase enemy bullets they touch
 	# Weapons: which WeaponDef each power slot grants (upgrades rewire these)
 	"shot_weapon": "shot",

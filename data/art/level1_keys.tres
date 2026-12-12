@@ -17,6 +17,8 @@ aliases = {
 "capsule": PackedStringArray("powerup_capsule"),
 "card_common": PackedStringArray("card_frame_common"),
 "card_icon_afterburner": PackedStringArray("mut_rapid_fire"),
+"card_icon_ripple_laser": PackedStringArray("mut_wide_laser"),
+"card_icon_spread_formation": PackedStringArray("mut_spread_shot"),
 "card_icon_arc_coil": PackedStringArray("mut_chain_lightning"),
 "card_icon_bullet_time": PackedStringArray("mut_time_slow"),
 "card_icon_bulwark": PackedStringArray("mut_shield_regen"),
