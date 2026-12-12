@@ -83,6 +83,27 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | done |
 | VFX-14 | Event binder | SWE-2.1 | done |
 | VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | todo |
+| ENM-3 | Sniper enemy (parks, telegraphs, one fast aimed shot) | DeepSeek Flash | done (#57) |
+| ENM-4 | Mine enemy and DeathBurst component (EnemyDef.death_pattern) | DeepSeek Flash | done (#58) |
+| SCR-1 | Overflow power-ups score through ScoreKeeper | DeepSeek Flash | done (#60) |
+| UPG-3 | Trade-off cards: gamblers_bar, siege_mode, hot_wire | DeepSeek Flash | done (#59) |
+| WPN-3 | Scatter weapon and scatter_rounds card | DeepSeek Flash | done (#64) |
+| BOS-3 | Gatekeeper mid-boss (data) | DeepSeek Flash | done (#61); sprite key fixed to boss_gatekeeper here |
+| ART-L2 | Level 2 enemy art: carrier, mine, sniper, Gatekeeper (fixes magenta carrier) | Gemini Neon | done (#62) |
+| ART-L1X | Level 1 neon extras: sniper, Gatekeeper | Gemini Neon | done (#63) |
+| HOOK-2A | Sniper and mine waves in stage_1 and stage_2 | DeepSeek Flash | done (#66) |
+| HOOK-2B | Mid-boss mechanism (StageDef.mid_boss, default off) | DeepSeek Flash | done (#65) |
+| HOOK-3 | Gatekeeper as mid-boss in stage waves (after HOOK-2B) | DeepSeek Flash | in progress |
+| ENM-5 | Splitter enemy and DeathSpawn component | DeepSeek Flash | done (#68); sprite key fixed to enemy_splitter here |
+| OPT-1 | Seek option formation and seeker_drones card | DeepSeek Flash | done (#67) |
+| UPG-4 | Spin-Up rule-bender (spin_up_max, spin_up_time) | DeepSeek Flash | done (#69) |
+| ART-SPL | Splitter art for level 1 and level 2 | Gemini Neon | done (#70) |
+| ENM-6 | Lancer enemy and MoveDef.Kind.DASH | DeepSeek Flash | in progress |
+| ENM-7 | Bomber enemy (data) | DeepSeek Flash | in progress |
+| WPN-4 | Helix weapon (BulletDef wave motion) and helix_coil card | DeepSeek Flash | in progress |
+| UPG-5 | Second Wind rule-bender (shield_regen_time) | DeepSeek Flash | in progress |
+| BOS-4 | Dreadnought boss (data) | DeepSeek Flash | in progress |
+| ART-B13N / ART-B13P | Lancer, bomber, Dreadnought art (level 1 neon, level 2 pixel) | Gemini Neon | in progress |
 
 ---
 
@@ -275,6 +296,26 @@ so write a short spec in `docs/progress/STG-2.md` first.
   - `test_v_formation_is_symmetric`
   - `test_pincer_spawns_half_from_left`
   - `test_existing_formations_unchanged`
+
+## Batches 11 and 12: new elements
+
+Small, data-driven tickets. Each one owns its files and named tests; details live in
+`docs/progress/<ID>.md`.
+
+- **ENM-3 Sniper:** `data/enemies/sniper.tres`, `data/patterns/sniper_shot.tres`. Art key `enemy_sniper`.
+- **ENM-4 Mine:** `src/components/death_burst.gd`, `EnemyDef.death_pattern`, `data/enemies/mine.tres`.
+- **SCR-1:** `PowerUpReceiver.overflow_scored` reaches `ScoreKeeper`.
+- **UPG-3 / WPN-3:** data-only cards and the Scatter weapon. Each new card needs a
+  `card_icon_<id>` alias in `data/art/level1_keys.tres`.
+- **BOS-3 Gatekeeper:** `data/bosses/gatekeeper.tres` plus three `gatekeeper_*` patterns. Art key `boss_gatekeeper`.
+- **ART-L2 / ART-L1X:** `assets/level2/` and `assets/level1/extras/`.
+- **HOOK-2A:** sniper and mine waves appended to `stage_1` and `stage_2`. The bosses stay unchanged.
+- **HOOK-2B:** `StageDef.mid_boss` and `mid_boss_time`. Defeating a mid-boss does not clear the stage.
+- **HOOK-3 (todo):** assign the Gatekeeper as a mid-boss once HOOK-2B lands.
+- **ENM-5 Splitter:** `src/components/death_spawn.gd`. On death it bursts into three darts.
+- **OPT-1:** `option_formation = "seek"`: options hunt nearby enemies on a leash.
+- **UPG-4 Spin-Up:** the fire rate ramps up while you hold fire.
+- **Batch 13 (in progress):** Lancer (dash mover), Bomber, Helix weapon, Second Wind, Dreadnought boss, plus their art.
 
 ## Enemies
 

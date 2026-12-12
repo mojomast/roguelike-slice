@@ -94,8 +94,8 @@ func test_enemies_without_death_spawn_unchanged() -> void:
 
 func test_splitter_def_is_data_driven() -> void:
 	assert_eq(SPLITTER.id, &"splitter")
-	# Fallback art until enemy_splitter lands; see docs/progress/ENM-5.md.
-	assert_eq(SPLITTER.sprite_key, "enemy_mine")
+	# enemy_splitter art landed in ART-SPL (#70).
+	assert_eq(SPLITTER.sprite_key, "enemy_splitter")
 	assert_almost_eq(SPLITTER.hp, 3.0 * DART.hp, 0.001, "about three darts' hp")
 	assert_gt(SPLITTER.points, DART.points, "it scores more than a dart")
 	assert_true(SPLITTER.patterns.is_empty(), "the splitter has no fire pattern of its own")

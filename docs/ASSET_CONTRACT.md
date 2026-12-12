@@ -154,6 +154,9 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_weaver` | 44x44 | 88x88 | 1 or strip 4 | Sine-wave flyer that fires aimed shots. |
 | `enemy_turret` | 44x40 | 88x80 | 1 | Sits on the floor. Draw the base at the bottom edge with the barrel up and left. |
 | `enemy_spinner` | 60x60 | 120x120 | strip 8 (rotation) | Parks and sprays spirals. A rotating rim reads best. |
+| `enemy_sniper` | 96x48 | 192x96 | 1 | Parks at the right edge, telegraphs, then fires one fast aimed shot. Long barrel. (ENM-3) |
+| `enemy_splitter` | 96x64 | 192x128 | 1 | A pod of three clamped darts that bursts into three darts when killed. (ENM-5) |
+| `boss_gatekeeper` | 384x256 | 768x512 | 1 | Mid-boss: two gate pods around a core slit. Hitboxes in `data/bosses/gatekeeper.tres`. (BOS-3) |
 
 ### Boss
 
