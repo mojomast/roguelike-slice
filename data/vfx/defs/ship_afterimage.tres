@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_after"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_after"]
+
+[sub_resource type="Resource" id="Resource_after"]
+script = ExtResource("1_after")
+block = &"afterimage"
+params = {
+"blend": "add",
+"color": Color(0.6, 0.9, 1.4, 0.55),
+"interval": 0.035,
+"lifetime": 0.3,
+"max_ghosts": 12
+}
+
+[resource]
+script = ExtResource("2_after")
+id = &"ship_afterimage"
+blocks = Array[ExtResource("1_after")]([SubResource("Resource_after")])
+lifetime = 0.5
+pool_size = 8
+max_alive = 16
+priority = 1
+tags = PackedStringArray("attached", "trail")
