@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_wave.tres" id="1_wwavepat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_wavewdef"]
+
+[resource]
+script = ExtResource("2_wavewdef")
+id = &"wave"
+display_name = "Wave Shot"
+pattern = ExtResource("1_wwavepat")
+cooldown = 0.18
+damage = 1.25
+max_range = 900.0
+options_fire = true
+muzzle_vfx = &"muzzle_shot"

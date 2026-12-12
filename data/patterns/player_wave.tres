@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_wavemat"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_wavebdef"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_wavepdef"]
+
+[sub_resource type="Resource" id="Resource_wave_shot"]
+script = ExtResource("2_wavebdef")
+id = &"player_wave_shot"
+radius = 7.0
+visual_size = Vector2(34, 10)
+sprite_key = "bullet_player"
+color = Color(0.55, 1, 1, 1)
+material = ExtResource("1_wavemat")
+damage = 1.25
+lifetime = 2.2
+grazeable = false
+wave_amplitude = 40.0
+wave_frequency = 2.0
+
+[resource]
+script = ExtResource("3_wavepdef")
+id = &"player_wave"
+bullet = SubResource("Resource_wave_shot")
+shape = 0
+count = 1
+spread_deg = 0.0
+speed = 900.0
+angle_deg = 0.0
