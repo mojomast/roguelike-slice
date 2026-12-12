@@ -1,0 +1,127 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build and release Windows executable
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Read pinned Godot version
+        id: godot_version
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Path "tools/godot_version.txt" -Raw).Trim()
+          if (-not $version) {
+            Write-Error "tools/godot_version.txt is empty."
+            exit 1
+          }
+          $templateFolder = $version -replace '-', '.'
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "template_folder=$templateFolder" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Cache Godot binary
+        uses: actions/cache@v4
+        with:
+          path: .godot-bin
+          key: godot-win64-${{ hashFiles('tools/godot_version.txt') }}
+
+      - name: Download Godot win64 editor
+        shell: pwsh
+        env:
+          GODOT_VERSION: ${{ steps.godot_version.outputs.version }}
+        run: |
+          $binDir = ".godot-bin"
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          $exePath = Join-Path $binDir "Godot_v${env:GODOT_VERSION}_win64.exe"
+          if (-not (Test-Path $exePath)) {
+            $zipPath = Join-Path $binDir "Godot_v${env:GODOT_VERSION}_win64.exe.zip"
+            $url = "https://github.com/godotengine/godot-builds/releases/download/${env:GODOT_VERSION}/Godot_v${env:GODOT_VERSION}_win64.exe.zip"
+            $ProgressPreference = 'SilentlyContinue'
+            Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+            Expand-Archive -Path $zipPath -DestinationPath $binDir -Force
+            Remove-Item -Path $zipPath -Force
+          }
+          if (-not (Test-Path $exePath)) {
+            Write-Error "Expected Godot editor at $exePath."
+            exit 1
+          }
+          $fullExePath = (Resolve-Path $exePath).Path
+          "GODOT=$fullExePath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download and install Godot export templates
+        shell: pwsh
+        env:
+          GODOT_VERSION: ${{ steps.godot_version.outputs.version }}
+          TEMPLATE_FOLDER: ${{ steps.godot_version.outputs.template_folder }}
+        run: |
+          $destDir = Join-Path $env:APPDATA "Godot\export_templates\${env:TEMPLATE_FOLDER}"
+          New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+          $tmpDir = Join-Path $env:RUNNER_TEMP "godot_templates"
+          if (Test-Path $tmpDir) { Remove-Item -Path $tmpDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+          $tpzName = "Godot_v${env:GODOT_VERSION}_export_templates.tpz"
+          $zipPath = Join-Path $tmpDir "export_templates.zip"
+          $url = "https://github.com/godotengine/godot-builds/releases/download/${env:GODOT_VERSION}/$tpzName"
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+          Expand-Archive -Path $zipPath -DestinationPath $tmpDir -Force
+          $templatesSrc = Join-Path $tmpDir "templates"
+          Copy-Item -Path (Join-Path $templatesSrc "*") -Destination $destDir -Recurse -Force
+          Remove-Item -Path $tmpDir -Recurse -Force
+          $releaseTemplate = Join-Path $destDir "windows_release_x86_64.exe"
+          if (-not (Test-Path $releaseTemplate)) {
+            Write-Error "Expected export template at $releaseTemplate."
+            exit 1
+          }
+
+      - name: Export Windows Desktop build
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\export.ps1
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Verify exported executable and smoke-run
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "build\CapsuleDrive.exe")) {
+            Write-Error "Expected build\CapsuleDrive.exe to exist after export."
+            exit 1
+          }
+          & build\CapsuleDrive.exe --headless --quit-after 120 -- --autoplay --seed=7
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Smoke run failed with exit code $LASTEXITCODE."
+            exit $LASTEXITCODE
+          }
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          $zipPath = "build\CapsuleDrive-windows-x86_64.zip"
+          if (Test-Path $zipPath) { Remove-Item -Path $zipPath -Force }
+          Compress-Archive -Path "build\CapsuleDrive.exe" -DestinationPath $zipPath -Force
+          if (-not (Test-Path $zipPath)) {
+            Write-Error "Expected release zip at $zipPath."
+            exit 1
+          }
+
+      - name: Attach zip to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/CapsuleDrive-windows-x86_64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
