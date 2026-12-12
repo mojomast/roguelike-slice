@@ -55,6 +55,10 @@ signal score_changed(score: int, base_points: int, chain_mult: float, chain: int
 signal upgrades_offered(options: Array)
 signal upgrades_changed(active: Array)
 
+# --- Sector map (core -> ui) -------------------------------------------------
+## Emitted after a draft with the selectable RouteNodes for the next sector.
+signal route_offered(options: Array)
+
 # --- Presentation requests (any -> vfx/audio) -------------------------------
 ## Any system may request an effect by VfxDef id; VfxSpawner owns the pools.
 signal vfx_requested(vfx_id: StringName, position: Vector2, rotation: float)
@@ -81,6 +85,7 @@ signal level_changed(level_id: StringName, display_name: String)
 ## run_seed < 0 means "pick a random seed".
 signal start_requested(run_seed: int)
 signal upgrade_chosen(upgrade_id: StringName)
+signal route_chosen(route_id: StringName)
 signal restart_requested
 signal skin_cycle_requested(direction: int)
 signal pause_toggled(paused: bool)

@@ -1,18 +1,24 @@
 class_name RunController
 extends Node
-## Owns the run state machine: title -> sector -> draft -> sector ... -> end.
+## Owns the run state machine: title -> sector -> draft -> route -> sector ... -> end.
 ## Drives the GameWorld and talks to UI, audio and VFX only through EventBus.
 ##
 ## Levels (data/levels/*.tres) supply each sector's stage and look.
+## Starting decks (data/power_bar/*.tres) supply the power bar layout (default: classic).
 ##
 ## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
 
-enum State { TITLE, PLAYING, DRAFT, ENDED }
+enum State { TITLE, PLAYING, DRAFT, ROUTE, ENDED }
 
+const POWER_BAR_DIR := "res://data/power_bar"
 const POWER_BAR_PATH := "res://data/power_bar/classic.tres"
+const DEFAULT_DECK_ID := &"classic"
 const DRAFT_PICKER_PATH := "../UI/DraftPicker"
+const UI_LAYER_PATH := "../UI"
+const SECTOR_MAP_SCENE := preload("res://src/ui/sector_map.tscn")
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
+const AUTOPLAY_ROUTE_DELAY := 1.4
 const AUTOPLAY_RESTART_DELAY := 5.0
 
 @export var world: GameWorld
@@ -23,11 +29,15 @@ var registry: UpgradeRegistry
 var level: LevelDef
 var stage: StageDef
 var power_layout: PowerBarDef
+var starting_decks: Dictionary = {}
+var selected_deck_id: StringName = DEFAULT_DECK_ID
 var autoplay := false
 var film_mode := false
 
 var _draft_picker: DraftPicker = null
+var _sector_map: SectorMap = null
 var _offer: Array[UpgradeDef] = []
+var _route_offer: Array[RunState.RouteNode] = []
 var _state_timer := 0.0
 var _cli_seed := -1
 var _start_level: StringName = &""
@@ -37,7 +47,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputSetup.ensure_actions()
 	registry = UpgradeRegistry.load_dir()
-	power_layout = load(POWER_BAR_PATH)
+	_load_starting_decks()
 	var cli := CliArgs.from_os()
 	_cli_seed = cli.seed
 	autoplay = cli.autoplay
@@ -52,14 +62,53 @@ func _ready() -> void:
 		_draft_picker.reroll_requested.connect(_on_draft_reroll)
 		_draft_picker.skip_requested.connect(_on_draft_skip)
 		_draft_picker.banish_requested.connect(_on_draft_banish)
+	_ensure_sector_map()
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
+	EventBus.route_chosen.connect(_on_route_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_set_state(State.TITLE, AUTOPLAY_TITLE_DELAY)
 	if film_mode:
 		EventBus.film_mode_changed.emit.call_deferred(true)
+
+
+func _load_starting_decks() -> void:
+	starting_decks.clear()
+	for res in ResourceDirectory.load_all(POWER_BAR_DIR):
+		if res is PowerBarDef:
+			var bar: PowerBarDef = res
+			var id: StringName = bar.id
+			if id == &"":
+				id = StringName(bar.resource_path.get_file().get_basename())
+			starting_decks[id] = bar
+	if starting_decks.has(DEFAULT_DECK_ID):
+		selected_deck_id = DEFAULT_DECK_ID
+		power_layout = starting_decks[DEFAULT_DECK_ID] as PowerBarDef
+	else:
+		power_layout = load(POWER_BAR_PATH) as PowerBarDef
+		selected_deck_id = DEFAULT_DECK_ID
+
+
+func select_starting_deck(deck_id: StringName) -> bool:
+	if not starting_decks.has(deck_id):
+		return false
+	selected_deck_id = deck_id
+	power_layout = starting_decks[deck_id] as PowerBarDef
+	return true
+
+
+func _ensure_sector_map() -> void:
+	var ui_layer := get_node_or_null(UI_LAYER_PATH)
+	if ui_layer == null:
+		return
+	_sector_map = ui_layer.get_node_or_null("SectorMap") as SectorMap
+	if _sector_map == null and SECTOR_MAP_SCENE != null:
+		_sector_map = SECTOR_MAP_SCENE.instantiate() as SectorMap
+		if _sector_map != null:
+			_sector_map.name = "SectorMap"
+			ui_layer.add_child(_sector_map)
 
 
 static func random_seed() -> int:
@@ -71,7 +120,9 @@ func start_run(run_seed: int = -1) -> void:
 		run_seed = _cli_seed if _cli_seed >= 0 else random_seed()
 		_cli_seed = -1
 	get_tree().paused = false
-	run = RunState.new(run_seed)
+	run = RunState.new(run_seed, _start_level, selected_deck_id)
+	_offer = []
+	_route_offer = []
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent())
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit([])
@@ -85,7 +136,10 @@ func _make_intent() -> Variant:
 ## Activates the level for a sector (only when it changes, so re-skins and
 ## palette swaps happen at level boundaries).
 func _use_level(sector: int) -> void:
-	var next := LevelLibrary.for_sector(sector, _start_level)
+	var desired_id := run.current_level_id() if run != null else &""
+	var next: LevelDef = LevelLibrary.by_id(desired_id) if desired_id != &"" else null
+	if next == null:
+		next = LevelLibrary.for_sector(sector, _start_level)
 	if next == null:
 		push_error("No LevelDef in %s" % LevelLibrary.DIR)
 		return
@@ -97,7 +151,7 @@ func _use_level(sector: int) -> void:
 
 func _begin_sector() -> void:
 	_use_level(run.sector)
-	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector, level.track if level else null)
+	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector_rank(), level.track if level else null)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	_set_state(State.PLAYING)
 
@@ -113,7 +167,7 @@ func _on_sector_finished(won: bool) -> void:
 		return
 	_offer = run.roll_draft(registry)
 	if _offer.is_empty():
-		_next_sector()
+		_offer_routes()
 		return
 	if _draft_picker:
 		_draft_picker.setup(registry, run._draft_rng, run.upgrade_ids)
@@ -135,6 +189,28 @@ func _on_upgrade_chosen(id: StringName) -> void:
 		world.lives += gained
 		EventBus.lives_changed.emit(world.lives)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_offer_routes()
+
+
+func _offer_routes() -> void:
+	_route_offer = run.offered_routes()
+	if _route_offer.is_empty():
+		_next_sector()
+		return
+	if _sector_map != null:
+		var cur_id := run.current_route.id if run.current_route != null else &""
+		_sector_map.setup(run.sector_map, cur_id, run.visited_route_ids)
+	_set_state(State.ROUTE, AUTOPLAY_ROUTE_DELAY)
+	EventBus.route_offered.emit(_route_offer)
+
+
+func _on_route_chosen(route_id: StringName) -> void:
+	if state != State.ROUTE:
+		return
+	var chosen := run.choose_route(route_id)
+	if chosen == null and not _route_offer.is_empty():
+		run.choose_route(_route_offer[0].id)
+	_route_offer = []
 	_next_sector()
 
 
@@ -172,6 +248,9 @@ func _on_draft_skip() -> void:
 		EventBus.lives_changed.emit(world.lives)
 	_offer = []
 	_draft_picker.visible = false
+	var routes := run.offered_routes()
+	if not routes.is_empty():
+		run.choose_route(routes[0].id)
 	_next_sector()
 
 
@@ -190,6 +269,11 @@ static func autoplay_pick(offer: Array[UpgradeDef]) -> UpgradeDef:
 			best_score = s
 			best = def
 	return best
+
+
+## Autoplay always takes the first offered route.
+static func autoplay_pick_route(offer: Array[RunState.RouteNode]) -> RunState.RouteNode:
+	return offer[0] if not offer.is_empty() else null
 
 
 func _end_run(won: bool) -> void:
@@ -216,6 +300,9 @@ func _process(delta: float) -> void:
 		State.DRAFT:
 			if autoplay and _tick_timer(delta) and not _offer.is_empty():
 				EventBus.upgrade_chosen.emit(autoplay_pick(_offer).id)
+		State.ROUTE:
+			if autoplay and _tick_timer(delta) and not _route_offer.is_empty():
+				EventBus.route_chosen.emit(autoplay_pick_route(_route_offer).id)
 		State.ENDED:
 			if autoplay and _tick_timer(delta):
 				start_run(run.run_seed + 1)
