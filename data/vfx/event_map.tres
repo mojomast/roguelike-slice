@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_lt0lk")
 bindings = {
+"boss_spawned": "boss_engine_haze",
 "bullets_cancelled": "bullet_cancel",
 "formation_cleared": "formation_bonus",
 "grazed": "graze_spark",
