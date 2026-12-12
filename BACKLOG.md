@@ -48,25 +48,25 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
 | LVL-5 | Level 5: biomech | SWE-2.1 | todo |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | todo |
-| STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | todo |
-| ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | todo |
+| STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
+| ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | done |
 | ENM-2 | Ground hatch and walker enemies (bespoke scenes) | SWE-2.1 | todo |
 | BOS-1 | Second boss "Twin Lattice" with destructible parts | Gemini Neon | todo |
-| BOS-2 | Boss entrance, retreat and death choreography | SWE-2.1 | todo |
-| PWR-1 | Alternate power bars as starting decks | SWE-2.1 | todo |
-| PWR-2 | Option formations: fixed, rotate, spread | SWE-2.1 | todo |
-| WPN-1 | Ripple laser and charge shot | SWE-2.1 | todo |
-| WPN-2 | Missile variants: two-way, photon torpedo, spread bomb | SWE-2.1 | todo |
+| BOS-2 | Boss entrance, retreat and death choreography | SWE-2.1 | done |
+| PWR-1 | Alternate power bars as starting decks | SWE-2.1 | done |
+| PWR-2 | Option formations: fixed, rotate, spread | SWE-2.1 | done |
+| WPN-1 | Ripple laser and charge shot | SWE-2.1 | done |
+| WPN-2 | Missile variants: two-way, photon torpedo, spread bomb | SWE-2.1 | done |
 | UPG-1 | Ten more rule-benders (new rule keys) | Opus | todo |
-| UPG-2 | Draft reroll, skip and banish | SWE-2.1 | todo |
+| UPG-2 | Draft reroll, skip and banish | SWE-2.1 | done |
 | RUN-1 | Branching sector map between stages | Opus | todo |
-| UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | todo |
-| UI-2 | Score popups and chain callouts | DeepSeek Flash | todo |
+| UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | done |
+| UI-2 | Score popups and chain callouts | DeepSeek Flash | done |
 | AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | todo |
 | AUD-2 | Chiptune soundtrack and data-driven MusicDirector | Opus | done |
-| SKN-1 | Skin validator for art auditions | DeepSeek Flash | todo |
-| BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | todo |
-| REL-1 | Windows export preset and release workflow | DeepSeek Flash | todo |
+| SKN-1 | Skin validator for art auditions | DeepSeek Flash | done |
+| BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | done |
+| REL-1 | Windows export preset and release workflow | DeepSeek Flash | partial |
 | VFX-01 | Pooled spawner and data model | Opus spec, then SWE-2.1 | done |
 | VFX-02 | Shared shader include library | SWE-2.1 | done |
 | VFX-03 | Glow, renderer profiles and level tints | DeepSeek Flash | partial |
