@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_sp_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sp_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/crayon_sprinter_shot.tres" id="3_sp_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_sp_def"]
+
+[sub_resource type="Resource" id="Resource_sp_move"]
+script = ExtResource("1_sp_move")
+kind = 3
+velocity = Vector2(-220, 0)
+stop_x = 1180.0
+hold_time = 10.0
+exit_velocity = Vector2(-240, 0)
+
+[resource]
+script = ExtResource("4_sp_def")
+id = &"stamp_press"
+display_name = "Stamp Press"
+sprite_key = "enemy_turret"
+size = Vector2(52, 52)
+hp = 3.0
+hitbox_radius = 18.0
+points = 220
+move = SubResource("Resource_sp_move")
+patterns = Array[ExtResource("2_sp_pattern")]([ExtResource("3_sp_shot")])
+fire_interval = 3.0
+fire_delay = 1.2
+telegraph = 0.6

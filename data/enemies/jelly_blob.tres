@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_jb_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_jb_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/jelly_blob_shot.tres" id="3_jb_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_jb_def"]
+
+[sub_resource type="Resource" id="Resource_jb_move"]
+script = ExtResource("1_jb_move")
+kind = 1
+velocity = Vector2(-150, 0)
+amplitude = 44.0
+frequency = 1.1
+
+[resource]
+script = ExtResource("4_jb_def")
+id = &"jelly_blob"
+display_name = "Jelly Blob"
+sprite_key = "enemy_clotter"
+size = Vector2(40, 36)
+hp = 1.6
+hitbox_radius = 13.0
+points = 120
+move = SubResource("Resource_jb_move")
+patterns = Array[ExtResource("2_jb_pattern")]([ExtResource("3_jb_shot")])
+fire_interval = 2.2
+fire_delay = 1.0
+telegraph = 0.4
