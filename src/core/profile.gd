@@ -10,14 +10,24 @@ extends RefCounted
 ## through the explicit run options (the pressure unlock).
 
 const PATH := "user://profile.cfg"
+## Used whenever the GUT runner is driving the engine, so suites that boot
+## main.tscn without overriding default_path never touch the player's file.
+const TEST_PATH := "user://profile_under_test.cfg"
 const SECTION := "profile"
 const BESTS := "bests"
 const DAILY := "daily"
 
 ## Where load_default() reads and new profiles save. Tests override this.
-static var default_path: String = PATH
+static var default_path: String = _initial_path()
 
 var path: String = PATH
+
+
+static func _initial_path() -> String:
+	for arg in OS.get_cmdline_args():
+		if arg.ends_with("gut_cmdln.gd"):
+			return TEST_PATH
+	return PATH
 ## Bot runs (--autoplay) load a read-only profile: save() does nothing.
 var read_only := false
 
