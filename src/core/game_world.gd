@@ -21,6 +21,7 @@ const BOSS_TIME_LIMIT := 75.0
 const BOSS_SALVAGE_STEP := 0.12
 ## Capsules dropped ahead of the respawn point after a death.
 const DEATH_SALVAGE := [Vector2(560, 300), Vector2(620, 420)]
+const VFX_OVERLAY_PATH := "../VfxOverlay"
 
 var ctx := WorldContext.new()
 var combat: CombatSpace
@@ -84,6 +85,12 @@ func _init() -> void:
 	director.boss_requested.connect(_spawn_boss)
 	pickups.collected.connect(_on_pickup)
 	EventBus.hitstop_requested.connect(hitstop.request)
+
+
+func _ready() -> void:
+	var overlay: VfxOverlay = get_node_or_null(VFX_OVERLAY_PATH) as VfxOverlay
+	if overlay != null:
+		overlay.bullet_field = bullets
 
 
 ## Creates the player once per run; power and lives persist across sectors.
