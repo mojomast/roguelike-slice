@@ -8,14 +8,22 @@ signal collected(pickup_id: StringName, at: Vector2)
 
 const COLLECT_RADIUS := 26.0
 const DRIFT := Vector2(-70, 0)
+## Medals chain their value and use their own art key, with a gold fallback
+## placeholder until the sprite lands in the art sets.
+const MEDAL_ID := &"medal"
+const MEDAL_SPRITE_KEY := "pickup_medal"
+const MEDAL_TINT := Color(1.0, 0.82, 0.25)
 
 var live: Array[Node2D] = []
 var total_collected := 0
+var medal_chain: MedalChain = MedalChain.new()
 
 
 func spawn(pickup_id: StringName, at: Vector2) -> Node2D:
 	var c := SkinnedSprite.new()
-	c.asset_key = String(pickup_id)
+	c.asset_key = MEDAL_SPRITE_KEY if pickup_id == MEDAL_ID else String(pickup_id)
+	if pickup_id == MEDAL_ID:
+		c.tint = MEDAL_TINT
 	c.size = Vector2(22, 22)
 	c.position = at
 	c.set_meta("pickup_id", pickup_id)
@@ -43,11 +51,15 @@ func tick(dt: float, world: WorldContext) -> void:
 				total_collected += 1
 				collected.emit(id, p)
 				EventBus.pickup_collected.emit(id, p)
+				if id == MEDAL_ID:
+					EventBus.overflow_scored.emit(medal_chain.collect(), p)
 				c.queue_free()
 				live.remove_at(i)
 				continue
 		c.position = p
 		if p.x < -40.0:
+			if c.get_meta("pickup_id") == MEDAL_ID:
+				medal_chain.miss()
 			c.queue_free()
 			live.remove_at(i)
 			continue
