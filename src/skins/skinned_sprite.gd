@@ -43,6 +43,7 @@ func refresh() -> void:
 		_entry = SkinLibrary.lookup(variant)
 	if _entry.is_empty() and asset_key != "":
 		_entry = SkinLibrary.lookup(asset_key)
+	texture_filter = int(_entry.get("texture_filter", CanvasItem.TEXTURE_FILTER_LINEAR)) as CanvasItem.TextureFilter
 	queue_redraw()
 
 
