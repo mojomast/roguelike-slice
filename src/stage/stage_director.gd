@@ -17,6 +17,7 @@ const MIN_Y := 40.0
 const MAX_Y := 680.0
 const PINCER_TELEGRAPH_LEAD := 0.8
 const PINCER_TELEGRAPH_X := 48.0
+const PINCER_TELEGRAPH_VFX := &"pincer_telegraph"
 const PINCER_MIN_RIGHT_SPEED := 160.0
 const MIN_SNAKE_PERIOD := 0.05
 const V_DEPTH_RATIO := 0.8
@@ -161,7 +162,7 @@ func tick(dt: float, enemies_alive: int) -> void:
 		Phase.WAVES:
 			while _telegraph_cursor < _telegraphs.size() and _telegraphs[_telegraph_cursor].time <= time:
 				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
-				EventBus.vfx_requested.emit(&"telegraph", telegraph.pos, telegraph.rotation)
+				EventBus.vfx_requested.emit(PINCER_TELEGRAPH_VFX, telegraph.pos, telegraph.rotation)
 				_telegraph_cursor += 1
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
 				var s: Dictionary = _schedule[_cursor]

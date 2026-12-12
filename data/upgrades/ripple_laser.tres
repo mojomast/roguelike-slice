@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_ripple"]
+
+[resource]
+script = ExtResource("1_ripple")
+id = &"ripple_laser"
+display_name = "Ripple Laser"
+description = "Your LASER slot becomes widening rings that sweep the screen."
+rarity = 2
+color = Color(0.35, 0.95, 0.85, 1)
+glyph = "RL"
+tags = PackedStringArray("weapon")
+effects = {
+"laser_weapon": "ripple"
+}
