@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageDef" format=3]
 
-[ext_resource type="Resource" path="res://data/bosses/dreadnought.tres" id="1_boss"]
+[ext_resource type="Resource" path="res://data/bosses/ink_tyrant.tres" id="1_boss"]
 [ext_resource type="Script" path="res://src/stage/stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/stage/wave_def.gd" id="3_wave"]
 [ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_dart"]
@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/walker.tres" id="10_walker"]
 [ext_resource type="Resource" path="res://data/enemies/mine.tres" id="11_mine"]
 [ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="12_sniper"]
-[ext_resource type="Resource" path="res://data/bosses/gatekeeper.tres" id="13_gatekeeper"]
+[ext_resource type="Resource" path="res://data/bosses/windup_giant.tres" id="13_gatekeeper"]
 [ext_resource type="Resource" path="res://data/enemies/bomber.tres" id="14_bomber"]
 [ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="15_shieldbearer"]
 [ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="16_splitter"]
@@ -23,6 +23,15 @@
 [ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
 [ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="22_orbiter"]
 [ext_resource type="Resource" path="res://data/enemies/sentinel.tres" id="23_sentinel"]
+[ext_resource type="Resource" path="res://data/enemies/rubber_drone.tres" id="24_rubber"]
+[ext_resource type="Resource" path="res://data/enemies/ink_blot.tres" id="25_ink"]
+[ext_resource type="Resource" path="res://data/enemies/windup_toy.tres" id="26_windup"]
+[ext_resource type="Resource" path="res://data/enemies/paint_can.tres" id="27_paint"]
+[ext_resource type="Resource" path="res://data/enemies/comic_bubble.tres" id="28_bubble"]
+[ext_resource type="Resource" path="res://data/enemies/balloon_bomber.tres" id="29_balloon"]
+[ext_resource type="Resource" path="res://data/enemies/jelly_blob.tres" id="30_jelly"]
+[ext_resource type="Resource" path="res://data/enemies/crayon_sprinter.tres" id="31_crayon"]
+[ext_resource type="Resource" path="res://data/enemies/stamp_press.tres" id="32_stamp"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -283,15 +292,214 @@ enemy = ExtResource("23_sentinel")
 count = 1
 y = 0.65
 
+[sub_resource type="Resource" id="Resource_toon_01"]
+script = ExtResource("3_wave")
+time = 55.0
+enemy = ExtResource("24_rubber")
+count = 5
+interval = 0.22
+y = 0.28
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_toon_02"]
+script = ExtResource("3_wave")
+time = 58.5
+enemy = ExtResource("28_bubble")
+count = 3
+interval = 0.8
+y = 0.68
+
+[sub_resource type="Resource" id="Resource_toon_03"]
+script = ExtResource("3_wave")
+time = 62.0
+enemy = ExtResource("25_ink")
+count = 2
+interval = 1.1
+y = 0.42
+
+[sub_resource type="Resource" id="Resource_toon_04"]
+script = ExtResource("3_wave")
+time = 65.5
+enemy = ExtResource("26_windup")
+count = 3
+interval = 0.8
+y = 0.72
+
+[sub_resource type="Resource" id="Resource_toon_05"]
+script = ExtResource("3_wave")
+time = 69.0
+enemy = ExtResource("31_crayon")
+count = 4
+interval = 0.45
+y = 0.3
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_toon_06"]
+script = ExtResource("3_wave")
+time = 72.0
+enemy = ExtResource("27_paint")
+count = 1
+y = 0.65
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_toon_07"]
+script = ExtResource("3_wave")
+time = 75.5
+enemy = ExtResource("30_jelly")
+count = 3
+interval = 0.5
+y = 0.35
+
+[sub_resource type="Resource" id="Resource_toon_08"]
+script = ExtResource("3_wave")
+time = 86.0
+enemy = ExtResource("29_balloon")
+count = 2
+interval = 1.4
+y = 0.25
+
+[sub_resource type="Resource" id="Resource_toon_09"]
+script = ExtResource("3_wave")
+time = 90.0
+enemy = ExtResource("32_stamp")
+count = 1
+y = 0.7
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_toon_10"]
+script = ExtResource("3_wave")
+time = 94.0
+enemy = ExtResource("24_rubber")
+count = 6
+interval = 0.18
+y = 0.6
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_toon_11"]
+script = ExtResource("3_wave")
+time = 98.0
+enemy = ExtResource("25_ink")
+count = 2
+interval = 1.0
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_toon_12"]
+script = ExtResource("3_wave")
+time = 102.0
+enemy = ExtResource("28_bubble")
+count = 4
+interval = 0.65
+y = 0.7
+
+[sub_resource type="Resource" id="Resource_toon_13"]
+script = ExtResource("3_wave")
+time = 106.0
+enemy = ExtResource("27_paint")
+count = 1
+y = 0.3
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_toon_14"]
+script = ExtResource("3_wave")
+time = 110.0
+enemy = ExtResource("31_crayon")
+count = 5
+interval = 0.35
+y = 0.55
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_toon_15"]
+script = ExtResource("3_wave")
+time = 114.0
+enemy = ExtResource("29_balloon")
+count = 2
+interval = 1.2
+y = 0.72
+
+[sub_resource type="Resource" id="Resource_toon_16"]
+script = ExtResource("3_wave")
+time = 118.0
+enemy = ExtResource("32_stamp")
+count = 1
+y = 0.25
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_toon_17"]
+script = ExtResource("3_wave")
+time = 122.0
+enemy = ExtResource("30_jelly")
+count = 5
+interval = 0.4
+y = 0.65
+
+[sub_resource type="Resource" id="Resource_toon_18"]
+script = ExtResource("3_wave")
+time = 126.0
+enemy = ExtResource("26_windup")
+count = 4
+interval = 0.65
+y = 0.35
+
+[sub_resource type="Resource" id="Resource_toon_19"]
+script = ExtResource("3_wave")
+time = 130.0
+enemy = ExtResource("24_rubber")
+count = 6
+interval = 0.18
+y = 0.5
+formation_drop = true
+
+[sub_resource type="Resource" id="Resource_toon_20"]
+script = ExtResource("3_wave")
+time = 133.0
+enemy = ExtResource("25_ink")
+count = 3
+interval = 0.9
+y = 0.7
+
+[sub_resource type="Resource" id="Resource_toon_21"]
+script = ExtResource("3_wave")
+time = 136.0
+enemy = ExtResource("28_bubble")
+count = 4
+interval = 0.6
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_toon_22"]
+script = ExtResource("3_wave")
+time = 139.0
+enemy = ExtResource("27_paint")
+count = 1
+y = 0.65
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_toon_23"]
+script = ExtResource("3_wave")
+time = 142.0
+enemy = ExtResource("29_balloon")
+count = 2
+interval = 1.0
+y = 0.4
+
+[sub_resource type="Resource" id="Resource_toon_24"]
+script = ExtResource("3_wave")
+time = 145.0
+enemy = ExtResource("31_crayon")
+count = 5
+interval = 0.3
+y = 0.65
+formation_drop = true
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_4"
 display_name = "Cel Shock"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a"), SubResource("Resource_toon_01"), SubResource("Resource_toon_02"), SubResource("Resource_toon_03"), SubResource("Resource_toon_04"), SubResource("Resource_toon_05"), SubResource("Resource_toon_06"), SubResource("Resource_toon_07"), SubResource("Resource_toon_08"), SubResource("Resource_toon_09"), SubResource("Resource_toon_10"), SubResource("Resource_toon_11"), SubResource("Resource_toon_12"), SubResource("Resource_toon_13"), SubResource("Resource_toon_14"), SubResource("Resource_toon_15"), SubResource("Resource_toon_16"), SubResource("Resource_toon_17"), SubResource("Resource_toon_18"), SubResource("Resource_toon_19"), SubResource("Resource_toon_20"), SubResource("Resource_toon_21"), SubResource("Resource_toon_22"), SubResource("Resource_toon_23"), SubResource("Resource_toon_24")])
 duration = 180.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
-mid_boss_time = 31.5
+mid_boss_time = 80.0
+boss_warning_time = 2.5
 scroll_speed = 95.0
 layer_speeds = PackedFloat32Array(8, 24, 62, 160)
 layer_tints = PackedColorArray(0.72, 0.78, 0.88, 1, 0.8, 0.84, 0.92, 1, 0.85, 0.88, 0.94, 1, 1, 1, 1, 1)
