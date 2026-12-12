@@ -34,6 +34,7 @@ aliases = {
 "card_icon_bulwark": PackedStringArray("mut_shield_regen"),
 "card_icon_capsule_rain": PackedStringArray("mut_magnet"),
 "card_icon_chain_reaction": PackedStringArray("mut_ricochet"),
+"card_icon_spin_up": PackedStringArray("mut_rapid_fire"),
 "card_icon_extra_ship": PackedStringArray("mut_bomb_plus"),
 "card_icon_fever_chain": PackedStringArray("mut_score_mult"),
 "card_icon_fifth_option": PackedStringArray("mut_extra_option"),
