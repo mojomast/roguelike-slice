@@ -88,6 +88,9 @@ func _ready() -> void:
 	var fluid := GoreFluid.new()
 	fluid.name = "GoreFluid"
 	add_child(fluid)
+	var pulse := HeartbeatPulse.new()
+	pulse.name = "HeartbeatPulse"
+	add_child(pulse)
 	EventBus.enemy_damaged.connect(_on_enemy_damaged)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.shield_hit.connect(_on_shield_hit)
