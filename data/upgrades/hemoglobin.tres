@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_hemo"]
+
+[resource]
+script = ExtResource("1_hemo")
+id = &"hemoglobin"
+display_name = "Hemoglobin"
+description = "Capsules drift to you from nearby, and drop a little more often."
+color = Color(0.9, 0.3, 0.4, 1)
+glyph = "HG"
+tags = PackedStringArray()
+effects = {
+"capsule_magnet": 90.0,
+"capsule_drop_bonus": 0.08
+}
