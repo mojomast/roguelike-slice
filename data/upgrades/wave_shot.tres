@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_waveshot"]
+
+[resource]
+script = ExtResource("1_waveshot")
+id = &"wave_shot"
+display_name = "Wave Shot"
+description = "Your SHOT slot becomes one wide bullet that weaves in a large sine."
+rarity = 1
+color = Color(0.4, 0.9, 1, 1)
+glyph = "WS"
+effects = {
+"shot_weapon": "wave"
+}
