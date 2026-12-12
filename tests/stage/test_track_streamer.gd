@@ -85,7 +85,10 @@ func test_chunks_sit_in_their_layer_space_and_crossfade() -> void:
 
 
 func test_missing_art_draws_a_labelled_placeholder() -> void:
-	var s := _streamer()
+	# Point the track at a folder with no art so the test holds once real art lands.
+	var t: LevelTrackDef = (load(TRACK_PATH) as LevelTrackDef).duplicate()
+	t.art_root = "res://assets/level1/_missing_track_art"
+	var s := _streamer(t)
 	s.update(0.0)
 	var c := s.strip_chunk(0, &"far")
 	assert_true(c.is_placeholder())
