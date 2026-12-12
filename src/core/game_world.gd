@@ -42,6 +42,8 @@ var power_layout: PowerBarDef
 var lives := 3
 var sector_index := 0
 var boss: Entity
+## The optional mid-boss. Defeating it does not end the sector.
+var mid_boss: Entity
 var running := false
 var finished := false
 var tick_count := 0
@@ -83,6 +85,7 @@ func _init() -> void:
 	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
 	director.spawn_requested.connect(_spawn_enemy)
 	director.boss_requested.connect(_spawn_boss)
+	director.mid_boss_requested.connect(_spawn_mid_boss)
 	pickups.collected.connect(_on_pickup)
 	EventBus.hitstop_requested.connect(hitstop.request)
 
@@ -148,6 +151,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	finished = false
 	_finish_timer = -1.0
 	boss = null
+	mid_boss = null
 	controller.apply_rules(rules)
 	_update_rank()
 	director.start(stage, rng.child("director"), ctx.rank)
@@ -229,17 +233,30 @@ func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _
 
 
 func _spawn_boss(def: BossDef) -> void:
-	boss = BossFactory.build(def)
+	boss = _build_boss(def)
 	_boss_time = 0.0
 	_boss_next_salvage = 1.0 - BOSS_SALVAGE_STEP
-	_add_entity(boss)
 	if track != null:
 		track.lock_for_boss()
 		EventBus.scroll_locked.emit(true)
-	var brain := boss.get_component(BossBrain) as BossBrain
-	brain.beam_hit_player.connect(_player_hit)
 	EventBus.boss_spawned.emit(def.display_name)
 	EventBus.boss_health_changed.emit(1.0)
+
+
+## The mid-boss shares the factory, health bar and events with the real boss,
+## but its death leaves the wave phase running.
+func _spawn_mid_boss(def: BossDef) -> void:
+	mid_boss = _build_boss(def)
+	EventBus.boss_spawned.emit(def.display_name)
+	EventBus.boss_health_changed.emit(1.0)
+
+
+func _build_boss(def: BossDef) -> Entity:
+	var e := BossFactory.build(def)
+	_add_entity(e)
+	var brain := e.get_component(BossBrain) as BossBrain
+	brain.beam_hit_player.connect(_player_hit)
+	return e
 
 
 func _on_segment_entered(index: int) -> void:
@@ -277,7 +294,7 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 	if health == null:
 		return
 	var killed := health.damage(amount)
-	if e == boss:
+	if e == boss or e == mid_boss:
 		EventBus.boss_health_changed.emit(health.fraction())
 		while health.fraction() <= _boss_next_salvage and _boss_next_salvage > 0.0:
 			_boss_next_salvage -= BOSS_SALVAGE_STEP
@@ -316,11 +333,14 @@ func _kill(e: Entity, at: Vector2) -> void:
 		if f.killed >= f.total and not f.broken:
 			pickups.spawn(&"capsule", e.global_position)
 			EventBus.formation_cleared.emit(e.global_position)
-	if e == boss:
+	if e == boss or e == mid_boss:
 		var cancelled_all := bullets.cancel_all(BulletField.Team.ENEMY)
 		EventBus.bullets_cancelled.emit(e.global_position, cancelled_all.size())
 		EventBus.boss_defeated.emit(e.def.display_name if e.def else "", e.global_position)
-		_finish(true, BOSS_CLEAR_DELAY)
+		if e == boss:
+			_finish(true, BOSS_CLEAR_DELAY)
+		else:
+			mid_boss = null
 	ctx.enemies.erase(e)
 	e.despawn()
 

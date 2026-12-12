@@ -6,6 +6,9 @@ extends RefCounted
 
 signal spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool)
 signal boss_requested(boss: BossDef)
+## Fires once, mid-WAVES, when the stage's optional mid-boss is due. The
+## stage keeps running afterwards, unlike the end-of-stage boss request.
+signal mid_boss_requested(boss: BossDef)
 
 enum Phase { WAVES, WARNING, BOSS }
 
@@ -31,6 +34,7 @@ var _cursor := 0
 var _telegraph_cursor := 0
 var _warning_left := 0.0
 var _formation_seq := 0
+var _mid_boss_fired := false
 
 
 func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
@@ -39,6 +43,7 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	phase = Phase.WAVES
 	_cursor = 0
 	_telegraph_cursor = 0
+	_mid_boss_fired = false
 	_telegraphs.clear()
 	_schedule = build_schedule(stage, rng, rank)
 	for s in _schedule:
@@ -160,6 +165,9 @@ func tick(dt: float, enemies_alive: int) -> void:
 	time += dt
 	match phase:
 		Phase.WAVES:
+			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
+				_mid_boss_fired = true
+				mid_boss_requested.emit(stage.mid_boss)
 			while _telegraph_cursor < _telegraphs.size() and _telegraphs[_telegraph_cursor].time <= time:
 				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
 				EventBus.vfx_requested.emit(PINCER_TELEGRAPH_VFX, telegraph.pos, telegraph.rotation)
