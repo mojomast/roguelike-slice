@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_marmove"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_marpat"]
+[ext_resource type="Resource" path="res://data/patterns/marrow_shards.tres" id="3_marshards"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_mardef"]
+
+[sub_resource type="Resource" id="Resource_marrow_move"]
+script = ExtResource("1_marmove")
+kind = 4
+
+[resource]
+script = ExtResource("4_mardef")
+id = &"marrow_turret"
+display_name = "Marrow Turret"
+sprite_key = "enemy_turret"
+size = Vector2(44, 40)
+hp = 3.0
+hitbox_radius = 18.0
+points = 200
+move = SubResource("Resource_marrow_move")
+patterns = Array[ExtResource("2_marpat")]([ExtResource("3_marshards")])
+fire_interval = 1.6
+fire_delay = 0.8
+telegraph = 0.3
+death_vfx = &"explode_medium"
