@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="1_paint_bullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_paint_pattern"]
+
+[sub_resource type="Resource" id="Resource_paint_splat"]
+script = ExtResource("1_paint_bullet")
+id = &"paint_splat"
+radius = 6.0
+visual_size = Vector2(22, 22)
+sprite_key = "bullet_enemy_round"
+color = Color(0.25, 0.95, 0.4, 1)
+lifetime = 6.0
+
+[resource]
+script = ExtResource("2_paint_pattern")
+id = &"paint_can_shot"
+bullet = SubResource("Resource_paint_splat")
+shape = 1
+count = 7
+spread_deg = 70.0
+speed = 165.0
+aimed = true
