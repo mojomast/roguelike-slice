@@ -135,6 +135,15 @@ func test_hue_warms_from_gold_toward_cyan() -> void:
 	assert_true(FeverOverlay.color_for(1.0).is_equal_approx(Palette.PLAYER))
 
 
+func test_hud_adds_overlays_behind_its_widgets() -> void:
+	var hud: Hud = add_child_autofree(Hud.new())
+	assert_not_null(hud.fever)
+	assert_not_null(hud.danger)
+	assert_eq(hud.fever.get_parent(), hud)
+	assert_true(hud.fever.show_behind_parent)
+	assert_true(hud.danger.show_behind_parent)
+
+
 func test_draws_edges_without_errors() -> void:
 	var o := _overlay()
 	_chain(49)
@@ -143,3 +152,7 @@ func test_draws_edges_without_errors() -> void:
 	o.set_process(true)
 	await wait_physics_frames(3)
 	assert_gt(o.edge_alpha(), 0.0)
+	var d: DangerOverlay = add_child_autofree(DangerOverlay.new())
+	EventBus.player_died.emit(Vector2.ZERO, 1)
+	await wait_physics_frames(3)
+	assert_true(d.last_life)
