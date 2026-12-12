@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_clotcard"]
+
+[resource]
+script = ExtResource("1_clotcard")
+id = &"clot_bomb"
+display_name = "Clot Bomb"
+description = "Your MISSILE slot lobs a slow, heavy homing glob with a huge blast instead of missiles."
+rarity = 1
+color = Color(0.85, 0.35, 0.45, 1)
+glyph = "CB"
+tags = PackedStringArray()
+effects = {
+"missile_weapon": "clot_bomb"
+}
