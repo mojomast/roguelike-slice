@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_lancr"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_lancr"]
+
+[sub_resource type="Resource" id="Resource_lancr_move"]
+script = ExtResource("1_lancr")
+kind = 6
+velocity = Vector2(-300, 0)
+stop_x = 900.0
+dash_speed = 700.0
+dash_delay = 0.6
+
+[resource]
+script = ExtResource("2_lancr")
+id = &"lancer"
+display_name = "Lancer"
+sprite_key = "enemy_dart"
+size = Vector2(44, 28)
+hp = 1.5
+hitbox_radius = 14.0
+points = 200
+move = SubResource("Resource_lancr_move")
