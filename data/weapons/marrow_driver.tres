@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_marrow_driver.tres" id="1_mdpat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_mdwdef"]
+
+[resource]
+script = ExtResource("2_mdwdef")
+id = &"marrow_driver"
+display_name = "Marrow Driver"
+essence = &"pierce"
+pattern = ExtResource("1_mdpat")
+cooldown = 0.16
+damage = 1.45
+muzzle_vfx = &"muzzle_shot"

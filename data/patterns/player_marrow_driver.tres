@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_mdmat"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_mdbullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_mdpat"]
+
+[sub_resource type="Resource" id="Resource_marrow_driver"]
+script = ExtResource("2_mdbullet")
+id = &"player_marrow_driver_bullet"
+radius = 7.0
+visual_size = Vector2(34, 14)
+sprite_key = "bullet_player"
+color = Color(1, 0.82, 0.55, 1)
+material = ExtResource("1_mdmat")
+damage = 1.45
+pierce = true
+lifetime = 3.0
+grazeable = false
+
+[resource]
+script = ExtResource("3_mdpat")
+id = &"player_marrow_driver"
+bullet = SubResource("Resource_marrow_driver")
+speed = 560.0
+angle_deg = 0.0
