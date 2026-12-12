@@ -10,3 +10,6 @@ overbright_mult = 1.05
 glow_intensity_mult = 1.0
 glow_strength_mult = 1.0
 glow_bloom_add = 0.01
+color_roles = {
+&"explosion": Color(1.6, 1.2, 0.85, 1)
+}

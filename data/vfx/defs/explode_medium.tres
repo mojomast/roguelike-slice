@@ -111,3 +111,4 @@ lifetime = 1.4
 pool_size = 6
 max_alive = 12
 tags = PackedStringArray()
+metadata/color_role = &"explosion"
