@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_scat"]
+
+[resource]
+script = ExtResource("1_scat")
+id = &"scatter_rounds"
+display_name = "Scatter Rounds"
+description = "Your DOUBLE slot becomes a close-range shotgun blast."
+rarity = 2
+color = Color(1, 0.75, 0.35, 1)
+glyph = "SR"
+tags = PackedStringArray("weapon")
+effects = {
+"double_weapon": "scatter"
+}
