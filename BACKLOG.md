@@ -33,8 +33,8 @@ needs a change writes a progress note asking that ticket's owner.
 | File | Owner |
 |---|---|
 | `src/core/event_bus.gd` | RUN-1 |
-| `src/core/game_world.gd` | STG-2 |
-| `src/components/world_context.gd` | STG-2 |
+| `src/core/game_world.gd` | LVL-2 |
+| `src/components/world_context.gd` | LVL-2 |
 | `src/core/main.tscn` | UI-1 |
 | `src/upgrades/rule_set.gd` | UPG-1 |
 
@@ -43,11 +43,12 @@ needs a change writes a progress note asking that ticket's owner.
 | ID | Title | Route | Status |
 |---|---|---|---|
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
-| LVL-2 | Level 2: hard-surface pixel | SWE-2.1 | todo |
+| LVL-2 | Full-length horizontally scrolling level tracks | Opus | review |
 | LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
 | LVL-5 | Level 5: biomech | SWE-2.1 | todo |
-| STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | todo |
+| LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | todo |
+| STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | todo |
 | ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | todo |
 | ENM-2 | Ground hatch and walker enemies (bespoke scenes) | SWE-2.1 | todo |
@@ -116,7 +117,36 @@ glyph fonts read `*_map.json` sidecars, so the export filter needs `*.json`.
   - `test_backgrounds_resolve_from_level1`
   - `test_protagonist_ship_comes_from_level1`
 
-### LVL-2: Level 2: hard-surface pixel (SWE-2.1)
+### LVL-2: Full-length horizontally scrolling level tracks (Opus)
+
+In review. A level can point at a `LevelTrackDef`
+(`data/levels/tracks/*.tres`): an ordered list of `SegmentDef`s, each with its
+own parallax layers, optional terrain strip, set pieces, waves, stage event and
+music cue. The `TrackStreamer` loads segments ahead of the camera and frees the
+ones behind, with overlapping chunks that crossfade. The boss arena eases the
+scroll to a stop when the boss spawns. Levels without a track keep the tiled
+`ParallaxBackdrop`. Level 1 is 8 segments of 2048 px (16384 px, about 3 minutes),
+running neon city, industrial, data storm, then the Core Warden arena, on
+labelled placeholder art until the renders land. The render spec is
+`docs/art/LEVEL_TRACK_SPEC.md`. Notes are in `docs/progress/LVL-2.md`.
+
+- **Owns:**
+  - `src/stage/track/` (new), `src/stage/parallax_backdrop.gd`
+  - `src/levels/level_def.gd`, `src/core/game_world.gd`,
+    `src/components/world_context.gd`
+  - `data/levels/tracks/` (new), `docs/art/LEVEL_TRACK_SPEC.md` (new),
+    `tools/print_track_spec.gd` (new)
+  - `tests/stage/test_level_track.gd`, `tests/stage/test_track_streamer.gd`,
+    `tests/stage/test_track_world.gd` (new)
+- **Done when:**
+  - Level 1 plays its full track end to end with placeholder art, and real art
+    drops in by path with no data edits.
+  - All existing tests stay green on both CI runners.
+- **Tests:** track loading, segment order and distance math, streaming load
+  and unload, the boss scroll lock, the no-track fallback, terrain (the STG-2
+  tests below), set pieces, segment music, and the spec document.
+
+### LVL-6: Level 2: hard-surface pixel (SWE-2.1)
 
 Art from `assets/level2/` (art workers), falling back to
 `assets/auditions/hardsurface_pixel`.
@@ -143,7 +173,7 @@ Art from `assets/level2/` (art workers), falling back to
 
 ### LVL-3: Level 3: low-poly flat (SWE-2.1)
 
-The same shape as LVL-2.
+The same shape as LVL-6.
 
 - **Owns:**
   - `data/levels/level_3.tres`
@@ -197,6 +227,12 @@ The same shape as LVL-2.
   - `test_stage_5_waves_name_known_enemies`
 
 ### STG-2: Scrolling cave terrain that kills on contact (Gemini Neon)
+
+Done as part of LVL-2. Terrain lives on track segments (`SegmentDef.terrain`)
+instead of `StageDef.terrain`, so ceilings and floors vary per segment and are
+drawn by the track streamer. Collision is a polyline query, not CombatSpace
+segments. The named tests live in `tests/stage/test_level_track.gd` and
+`tests/stage/test_track_world.gd`.
 
 This is Gradius's ceiling and floor caves. It touches the shared world contract,
 so write a short spec in `docs/progress/STG-2.md` first.
