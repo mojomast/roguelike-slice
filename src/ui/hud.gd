@@ -11,11 +11,20 @@ extends Control
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const BAR_GAP := 6.0
+## BloodMeter placement: top-right, below the lives/sector rows (which end
+## near y 76 in the default layout), clear of the power bar (bottom centre)
+## and the fusion HUD (bottom right).
+const BLOOD_METER_TOP := 84.0
+const BLOOD_METER_RIGHT_MARGIN := 28.0
 
 var layout := HudLayoutDef.new()
 var popups: ScorePopups
 var fever: FeverOverlay
 var danger: DangerOverlay
+## WIRE-8: gore readout, fed from the run's GoreStats tally (owned here the
+## same way the end screen owns one: a private listener on EventBus facts).
+var blood_meter: BloodMeter
+var _gore: GoreStats
 
 var _score := 0
 var _shown_score := 0.0
@@ -65,6 +74,16 @@ func _ready() -> void:
 	var fusion := FusionHud.new()
 	fusion.name = "FusionHud"
 	add_child(fusion)
+	_gore = GoreStats.new()
+	_gore.name = "GoreStats"
+	add_child(_gore)
+	blood_meter = BloodMeter.new()
+	blood_meter.name = "BloodMeter"
+	add_child(blood_meter)
+	blood_meter.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	blood_meter.position = Vector2(-BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN, BLOOD_METER_TOP)
+	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
+	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
 	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
 		_score = s
 		_mult = mult
@@ -108,7 +127,8 @@ func _ready() -> void:
 	EventBus.run_started.connect(func(s: int) -> void:
 		_seed = s
 		_score = 0
-		_shown_score = 0.0)
+		_shown_score = 0.0
+		refresh_blood_meter())
 	EventBus.state_changed.connect(func(s: String) -> void: visible = s != "title")
 	refresh_art()
 
@@ -162,7 +182,17 @@ func _on_enemy_destroyed(_enemy_id: StringName, at: Vector2, points: int) -> voi
 		popups.show_callout(chain)
 
 
+## Pushes the current run's gore tally into the meter. The tally resets with
+## each run and only counts kills on levels where the gore gate is open, so
+## the meter hides itself whenever nothing has been spilled.
+func refresh_blood_meter() -> void:
+	if blood_meter == null or _gore == null:
+		return
+	blood_meter.set_summary(_gore.summary())
+
+
 func _process(delta: float) -> void:
+	refresh_blood_meter()
 	_time += delta
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_toast_t = maxf(0.0, _toast_t - delta)
