@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelPalette" format=3]
+
+[ext_resource type="Script" path="res://src/levels/level_palette.gd" id="1_pal"]
+
+[resource]
+script = ExtResource("1_pal")
+id = &"toon_cel"
+bg = Color(0.05, 0.02, 0.1, 1)
+player = Color(0.2, 0.95, 1, 1)
+player_accent = Color(1, 0.85, 0.15, 1)
+option = Color(1, 0.85, 0.15, 1)
+player_bullet = Color(0.3, 1, 1, 1)
+laser = Color(0.15, 0.9, 1, 1)
+missile = Color(1, 0.9, 0.2, 1)
+enemy = Color(1, 0.2, 0.6, 1)
+enemy_alt = Color(0.65, 0.35, 1, 1)
+enemy_bullet = Color(1, 0.9, 0.2, 1)
+enemy_bullet_alt = Color(0.2, 0.95, 1, 1)
+boss = Color(0.6, 0.25, 0.95, 1)
+core = Color(1, 0.9, 0.25, 1)
+capsule = Color(1, 0.25, 0.65, 1)
+shield = Color(0.25, 0.9, 1, 1)
+gold = Color(1, 0.86, 0.2, 1)
+danger = Color(1, 0.15, 0.35, 1)
+text = Color(0.98, 0.97, 0.9, 1)
+text_dim = Color(0.68, 0.6, 0.85, 1)

@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="LevelTrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_layer"]
+[ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_track"]
+[ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_segment"]
+
+[sub_resource type="Resource" id="Resource_sky"]
+script = ExtResource("1_layer")
+name = &"sky"
+factor = 0.1
+mode = 1
+
+[sub_resource type="Resource" id="Resource_far"]
+script = ExtResource("1_layer")
+
+[sub_resource type="Resource" id="Resource_mid"]
+script = ExtResource("1_layer")
+name = &"mid"
+factor = 0.5
+
+[sub_resource type="Resource" id="Resource_near"]
+script = ExtResource("1_layer")
+name = &"near"
+factor = 0.75
+
+[sub_resource type="Resource" id="Resource_s01"]
+script = ExtResource("3_segment")
+id = &"s01_ink_gate"
+display_name = "Ink Gate"
+biome = "toon cel"
+enter_event = &"opening"
+sky_top = Color(0.08, 0.03, 0.18, 1)
+sky_bottom = Color(0.55, 0.1, 0.55, 1)
+silhouette = Color(0.32, 0.14, 0.58, 1)
+accent = Color(0.15, 0.9, 1, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s02"]
+script = ExtResource("3_segment")
+id = &"s02_cel_boulevard"
+display_name = "Cel Boulevard"
+biome = "toon cel"
+sky_top = Color(0.2, 0.06, 0.42, 1)
+sky_bottom = Color(0.15, 0.7, 0.95, 1)
+silhouette = Color(0.32, 0.14, 0.58, 1)
+accent = Color(1, 0.86, 0.16, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s03"]
+script = ExtResource("3_segment")
+id = &"s03_comic_city"
+display_name = "Comic City"
+biome = "toon cel"
+sky_top = Color(0.9, 0.12, 0.5, 1)
+sky_bottom = Color(1, 0.78, 0.2, 1)
+silhouette = Color(0.4, 0.12, 0.5, 1)
+accent = Color(0.15, 0.9, 1, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s04"]
+script = ExtResource("3_segment")
+id = &"s04_candy_chasm"
+display_name = "Candy Chasm"
+biome = "toon cel"
+sky_top = Color(0.95, 0.3, 0.7, 1)
+sky_bottom = Color(0.62, 0.36, 1, 1)
+silhouette = Color(0.32, 0.1, 0.45, 1)
+accent = Color(1, 0.86, 0.16, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s05"]
+script = ExtResource("3_segment")
+id = &"s05_balloon_sky"
+display_name = "Balloon Sky"
+biome = "toon cel"
+sky_top = Color(0.1, 0.8, 1, 1)
+sky_bottom = Color(1, 0.86, 0.3, 1)
+silhouette = Color(0.45, 0.2, 0.7, 1)
+accent = Color(1, 0.2, 0.6, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s06"]
+script = ExtResource("3_segment")
+id = &"s06_paint_factory"
+display_name = "Paint Factory"
+biome = "toon cel"
+sky_top = Color(0.35, 0.1, 0.65, 1)
+sky_bottom = Color(1, 0.2, 0.6, 1)
+silhouette = Color(0.08, 0.03, 0.14, 1)
+accent = Color(0.15, 0.9, 1, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s07"]
+script = ExtResource("3_segment")
+id = &"s07_pop_canyon"
+display_name = "Pop Canyon"
+biome = "toon cel"
+sky_top = Color(1, 0.75, 0.15, 1)
+sky_bottom = Color(1, 0.25, 0.6, 1)
+silhouette = Color(0.38, 0.12, 0.55, 1)
+accent = Color(0.15, 0.9, 1, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[sub_resource type="Resource" id="Resource_s08"]
+script = ExtResource("3_segment")
+id = &"s08_toon_arena"
+display_name = "Toon Arena"
+biome = "toon cel"
+enter_event = &"arena"
+boss_arena = true
+sky_top = Color(0.1, 0.03, 0.2, 1)
+sky_bottom = Color(0.7, 0.1, 0.5, 1)
+silhouette = Color(0.32, 0.14, 0.58, 1)
+accent = Color(1, 0.86, 0.16, 1)
+terrain_color = Color(0.05, 0.03, 0.09, 1)
+layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])
+
+[resource]
+script = ExtResource("2_track")
+id = &"level_4_track"
+art_root = "res://assets/level4/track"
+segments = Array[ExtResource("3_segment")]([SubResource("Resource_s01"), SubResource("Resource_s02"), SubResource("Resource_s03"), SubResource("Resource_s04"), SubResource("Resource_s05"), SubResource("Resource_s06"), SubResource("Resource_s07"), SubResource("Resource_s08")])
+default_layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])

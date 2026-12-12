@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VfxTintProfile" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_tint_profile.gd" id="1_tint"]
+
+[resource]
+script = ExtResource("1_tint")
+id = &"toon_cel"
+tint = Color(1.05, 0.97, 1.08, 1)
+overbright_mult = 1.12
+glow_intensity_mult = 0.9
+glow_strength_mult = 0.95
+glow_bloom_add = 0.015
+color_roles = {
+&"ink": Color(0.05, 0.03, 0.09, 1),
+&"halftone": Color(1, 0.65, 0.9, 1),
+&"pop": Color(1, 0.85, 0.15, 1)
+}
