@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_gambler"]
+
+[resource]
+script = ExtResource("1_gambler")
+id = &"gamblers_bar"
+display_name = "Gambler's Bar"
+description = "Every second capsule steps twice as far, but the ? shield absorbs only one hit."
+rarity = 1
+color = Color(1, 0.55, 0.25, 1)
+glyph = "GB"
+tags = PackedStringArray("power")
+effects = {
+"capsule_double_every": 2,
+"shield_hits": -2
+}
