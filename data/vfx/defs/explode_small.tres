@@ -93,10 +93,49 @@ params = {
 "size": 84.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_kb3mu")
+block = &"glow_sprite"
+params = {
+"color": Color(3, 3, 3, 1),
+"duration": 0.07,
+"scale_from": 1.0,
+"scale_to": 0.6,
+"size": 46.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_kb3mu")
+block = &"emitter"
+params = {
+"amount": 8,
+"colors": [Color(2.6, 2.0, 0.9, 1), Color(2.2, 0.8, 0.25, 1), Color(0.8, 0.15, 0.05, 0)],
+"damping": [30.0, 70.0],
+"lifetime": 0.75,
+"scale": [0.5, 1.0],
+"size_px": 6.0,
+"speed": [50.0, 160.0],
+"spread": 180.0,
+"texture": "soft"
+}
+
+[sub_resource type="Resource" id="Resource_gfx02"]
+script = ExtResource("1_kb3mu")
+block = &"ring"
+delay = 0.05
+params = {
+"color": Color(2.6, 2.2, 1.6, 1),
+"duration": 0.22,
+"radius_from": 4.0,
+"radius_to": 40.0,
+"segments": 32,
+"width": 2.5
+}
+
 [resource]
 script = ExtResource("3_gox7t")
 id = &"explode_small"
-blocks = Array[ExtResource("1_kb3mu")]([SubResource("Resource_ifin8"), SubResource("Resource_tief2"), SubResource("Resource_s7ike"), SubResource("Resource_34we7"), SubResource("Resource_gsfg6"), SubResource("Resource_4sjdu"), SubResource("Resource_45xlo"), SubResource("Resource_l1art0")])
+blocks = Array[ExtResource("1_kb3mu")]([SubResource("Resource_ifin8"), SubResource("Resource_tief2"), SubResource("Resource_s7ike"), SubResource("Resource_34we7"), SubResource("Resource_gsfg6"), SubResource("Resource_4sjdu"), SubResource("Resource_45xlo"), SubResource("Resource_l1art0"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01"), SubResource("Resource_gfx02")])
 pool_size = 12
 tags = PackedStringArray()
 metadata/color_role = &"explosion"
