@@ -2,19 +2,35 @@ class_name PostStack
 extends CanvasLayer
 ## The one ordered post-processing stack, drawn above the world and below
 ## the HUD (so the glow still sees it and the HUD stays crisp):
-##   1. distortion  - shockwave rings + rail-gun line warps (hidden when idle)
-##   2. grade       - chromatic pulse, screen flash, vignette (always on)
-##   3. crt         - scanlines/curvature (F6, off by default)
+##   1. heat_haze   - screen-space heat shimmer rects behind engines/beams (hidden when idle)
+##   2. distortion  - shockwave rings + rail-gun line warps (hidden when idle)
+##   3. grade       - chromatic pulse, screen flash, vignette (always on)
+##   4. crt         - scanlines/curvature (F6, off by default)
 ## A BackBufferCopy sits between passes so each reads the previous result.
 
-const ORDER: Array[StringName] = [&"distortion", &"grade", &"crt"]
+const ORDER: Array[StringName] = [&"heat_haze", &"distortion", &"grade", &"crt"]
 const MAX_RINGS := 4
 const MAX_LINES := 2
+const MAX_HAZE_SLOTS := 8
+const DEFAULT_MAX_HAZE_REGIONS := 4
+const DEFAULT_HAZE_STRENGTH := 0.008
+const DEFAULT_HAZE_SPEED := 2.4
+const DEFAULT_HAZE_SCALE := 14.0
+const DEFAULT_HAZE_FEATHER := 0.22
+
+static var _instances: Array[PostStack] = []
+
+## Cap on concurrent heat-haze regions drawn by the haze pass (0..MAX_HAZE_SLOTS).
+@export_range(0, MAX_HAZE_SLOTS) var max_haze_regions: int = DEFAULT_MAX_HAZE_REGIONS
 
 var profile: VfxProfile
 var passes: Dictionary = {}
 var crt_enabled := false
 
+var _copies: Dictionary = {}
+var _haze_regions: Array[Dictionary] = []
+var _next_haze_id := 0
+var _haze_time := 0.0
 var _rings: Array[Dictionary] = []
 var _lines: Array[Dictionary] = []
 var _chroma := 0.0
@@ -25,6 +41,24 @@ var _flash := 0.0
 var _flash_peak := 0.0
 var _flash_time := 0.0
 var _flash_dur := 0.0
+
+
+static func active() -> PostStack:
+	for i in range(_instances.size() - 1, -1, -1):
+		var inst: PostStack = _instances[i]
+		if is_instance_valid(inst) and inst.is_inside_tree():
+			return inst
+		_instances.remove_at(i)
+	return null
+
+
+func _enter_tree() -> void:
+	if not _instances.has(self):
+		_instances.append(self)
+
+
+func _exit_tree() -> void:
+	_instances.erase(self)
 
 
 func _ready() -> void:
@@ -39,6 +73,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var shaders := {
+		&"heat_haze": preload("res://assets/vfx/shaders/heat_haze.gdshader"),
 		&"distortion": preload("res://assets/vfx/shaders/post_distortion.gdshader"),
 		&"grade": preload("res://assets/vfx/shaders/post_grade.gdshader"),
 		&"crt": preload("res://assets/vfx/shaders/post_crt.gdshader"),
@@ -50,6 +85,7 @@ func _build() -> void:
 			copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 			copy.name = "CopyBefore_%s" % id
 			add_child(copy)
+			_copies[id] = copy
 		var rect := ColorRect.new()
 		rect.name = String(id).capitalize()
 		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -59,8 +95,10 @@ func _build() -> void:
 		rect.material = mat
 		add_child(rect)
 		passes[id] = rect
+	passes[&"heat_haze"].visible = false
 	passes[&"distortion"].visible = false
 	passes[&"crt"].visible = false
+	_sync_copy_visibility()
 
 
 func pass_order() -> Array[StringName]:
@@ -87,6 +125,59 @@ func set_crt(enabled: bool) -> void:
 
 func active_rings() -> int:
 	return _rings.size()
+
+
+func active_haze_regions() -> int:
+	return _haze_regions.size()
+
+
+func haze_region_cap() -> int:
+	return clampi(max_haze_regions, 0, MAX_HAZE_SLOTS)
+
+
+func register_heat_haze(rect: Rect2, params: Dictionary = {}) -> int:
+	var cap := haze_region_cap()
+	if cap <= 0:
+		return 0
+	_next_haze_id += 1
+	var entry := {
+		"id": _next_haze_id,
+		"rect": rect,
+		"strength": maxf(0.0, float(params.get("strength", DEFAULT_HAZE_STRENGTH))),
+		"speed": float(params.get("speed", DEFAULT_HAZE_SPEED)),
+		"scale": maxf(0.1, float(params.get("scale", DEFAULT_HAZE_SCALE))),
+		"feather": clampf(float(params.get("feather", DEFAULT_HAZE_FEATHER)), 0.001, 0.5),
+		"screen_space": bool(params.get("screen_space", false)),
+	}
+	_haze_regions.append(entry)
+	while _haze_regions.size() > cap:
+		_haze_regions.pop_front()
+	_sync_haze_visibility()
+	return _next_haze_id
+
+
+func update_heat_haze(handle: int, rect: Rect2, strength: float = -1.0) -> void:
+	for r in _haze_regions:
+		if int(r["id"]) == handle:
+			r["rect"] = rect
+			if strength >= 0.0:
+				r["strength"] = strength
+			return
+
+
+func unregister_heat_haze(handle: int) -> void:
+	if handle <= 0:
+		return
+	for i in _haze_regions.size():
+		if int(_haze_regions[i]["id"]) == handle:
+			_haze_regions.remove_at(i)
+			break
+	_sync_haze_visibility()
+
+
+func clear_heat_haze() -> void:
+	_haze_regions.clear()
+	_sync_haze_visibility()
 
 
 func _on_distortion(shape: StringName, pos: Vector2, data: Dictionary) -> void:
@@ -124,6 +215,8 @@ func _process(delta: float) -> void:
 
 func advance(delta: float) -> void:
 	var size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+	_advance_heat_haze(delta, size)
+
 	var dist: ShaderMaterial = passes[&"distortion"].material
 	var ring_data: Array[Vector4] = []
 	for r in _rings:
@@ -156,14 +249,84 @@ func advance(delta: float) -> void:
 	dist.set_shader_parameter("line_strength", strengths)
 	dist.set_shader_parameter("aspect", size.x / size.y)
 	passes[&"distortion"].visible = not _rings.is_empty() or not _lines.is_empty()
+	_sync_copy_visibility()
 
-	_chroma_time += delta
-	_chroma = _chroma_peak * maxf(0.0, 1.0 - _chroma_time / maxf(_chroma_dur, 0.01))
-	_flash_time += delta
-	_flash = _flash_peak * maxf(0.0, 1.0 - _flash_time / maxf(_flash_dur, 0.01))
+	if Settings.reduced_motion():
+		_chroma = 0.0
+		_chroma_peak = 0.0
+		_flash = 0.0
+		_flash_peak = 0.0
+	else:
+		_chroma_time += delta
+		_chroma = _chroma_peak * maxf(0.0, 1.0 - _chroma_time / maxf(_chroma_dur, 0.01))
+		_flash_time += delta
+		_flash = _flash_peak * maxf(0.0, 1.0 - _flash_time / maxf(_flash_dur, 0.01))
 	var grade: ShaderMaterial = passes[&"grade"].material
 	grade.set_shader_parameter("chroma", _chroma)
 	grade.set_shader_parameter("flash", _flash)
+
+
+func _advance_heat_haze(delta: float, size: Vector2) -> void:
+	var cap := haze_region_cap()
+	while _haze_regions.size() > cap:
+		_haze_regions.pop_front()
+	var haze_mat: ShaderMaterial = passes[&"heat_haze"].material
+	var haze_vis := _should_draw_haze()
+	passes[&"heat_haze"].visible = haze_vis
+	if not haze_vis:
+		haze_mat.set_shader_parameter("region_count", 0)
+		return
+	_haze_time += delta
+	var rects: Array[Vector4] = []
+	var params: Array[Vector4] = []
+	var count := mini(_haze_regions.size(), MAX_HAZE_SLOTS)
+	for i in MAX_HAZE_SLOTS:
+		if i < count:
+			var r: Dictionary = _haze_regions[i]
+			rects.append(_rect_to_uv(r["rect"] as Rect2, size, bool(r["screen_space"])))
+			params.append(Vector4(float(r["strength"]), float(r["speed"]), float(r["scale"]), float(r["feather"])))
+		else:
+			rects.append(Vector4.ZERO)
+			params.append(Vector4.ZERO)
+	haze_mat.set_shader_parameter("region_rects", rects)
+	haze_mat.set_shader_parameter("region_params", params)
+	haze_mat.set_shader_parameter("region_count", count)
+	haze_mat.set_shader_parameter("haze_time", _haze_time)
+	haze_mat.set_shader_parameter("aspect", size.x / size.y)
+
+
+func _should_draw_haze() -> bool:
+	if _haze_regions.is_empty():
+		return false
+	if Settings.reduced_motion():
+		return false
+	if profile != null and not profile.post_distortion:
+		return false
+	if haze_region_cap() <= 0:
+		return false
+	return true
+
+
+func _sync_haze_visibility() -> void:
+	if not passes.has(&"heat_haze"):
+		return
+	passes[&"heat_haze"].visible = _should_draw_haze()
+	_sync_copy_visibility()
+
+
+func _sync_copy_visibility() -> void:
+	if _copies.has(&"distortion"):
+		var haze_vis: bool = passes.has(&"heat_haze") and (passes[&"heat_haze"] as CanvasItem).visible
+		var dist_vis: bool = passes.has(&"distortion") and (passes[&"distortion"] as CanvasItem).visible
+		(_copies[&"distortion"] as BackBufferCopy).visible = haze_vis and dist_vis
+
+
+func _rect_to_uv(rect: Rect2, size: Vector2, screen_space: bool) -> Vector4:
+	var a: Vector2 = rect.position / size if screen_space else _to_uv(rect.position, size)
+	var b: Vector2 = rect.end / size if screen_space else _to_uv(rect.end, size)
+	var tl := Vector2(minf(a.x, b.x), minf(a.y, b.y))
+	var br := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
+	return Vector4(tl.x, tl.y, maxf(0.0, br.x - tl.x), maxf(0.0, br.y - tl.y))
 
 
 func _to_uv(world: Vector2, size: Vector2) -> Vector2:
