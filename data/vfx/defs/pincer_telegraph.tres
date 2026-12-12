@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_pinc"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_pinc"]
+
+[sub_resource type="Resource" id="Resource_ring"]
+script = ExtResource("1_pinc")
+block = &"ring"
+params = {
+"color": Color(2.8, 0.55, 0.9, 1),
+"duration": 0.4,
+"radius_from": 6.0,
+"radius_to": 54.0,
+"width": 5.0
+}
+
+[sub_resource type="Resource" id="Resource_glow"]
+script = ExtResource("1_pinc")
+block = &"glow_sprite"
+params = {
+"color": Color(2.8, 0.55, 0.9, 1),
+"duration": 0.4,
+"fade": "in_out",
+"scale_from": 1.3,
+"scale_to": 0.6,
+"size": 42.0
+}
+
+[resource]
+script = ExtResource("2_pinc")
+id = &"pincer_telegraph"
+blocks = Array[ExtResource("1_pinc")]([SubResource("Resource_ring"), SubResource("Resource_glow")])
+lifetime = 0.5
+max_alive = 16
+priority = 1
+tags = PackedStringArray()

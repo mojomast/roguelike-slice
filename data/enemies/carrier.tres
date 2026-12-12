@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/drop_table.gd" id="1_carrier_drop"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_carrier_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_carrier_def"]
+
+[sub_resource type="Resource" id="Resource_carrier_drop"]
+script = ExtResource("1_carrier_drop")
+chance = 1.0
+pickups = Array[StringName]([&"capsule"])
+weights = PackedFloat32Array(1)
+
+[sub_resource type="Resource" id="Resource_carrier_move"]
+script = ExtResource("2_carrier_move")
+kind = 0
+velocity = Vector2(-70, 0)
+
+[resource]
+script = ExtResource("3_carrier_def")
+id = &"carrier"
+display_name = "Carrier"
+sprite_key = "enemy_carrier"
+size = Vector2(100, 76)
+hp = 30.0
+hitbox_radius = 36.0
+points = 600
+move = SubResource("Resource_carrier_move")
+drop = SubResource("Resource_carrier_drop")
+spawn_id = &"dart"
+spawn_interval = 2.5
+spawn_max = 4
+death_vfx = &"explode_medium"

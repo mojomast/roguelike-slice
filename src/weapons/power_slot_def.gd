@@ -12,3 +12,12 @@ extends Resource
 ## Rule key naming the WeaponDef this slot grants ("" = not a weapon slot).
 @export var weapon_rule: String = ""
 @export var color: Color = Color(0.4, 0.9, 1.0)
+## Existing icon art key to reuse. Empty = the HUD's "<prefix><id>" convention.
+## Alternate decks point at a shipped icon (icon_missile, icon_shield...) so a
+## new slot never asks the art contract for a file that does not exist.
+@export var icon_key: String = ""
+
+
+## Icon art key for this slot; `prefix` is HudLayoutDef.slot_icon_prefix.
+func icon_art_key(prefix: String = "icon_") -> String:
+	return icon_key if icon_key != "" else prefix + String(id)

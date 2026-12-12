@@ -11,6 +11,7 @@ const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const BAR_GAP := 6.0
 
 var layout := HudLayoutDef.new()
+var popups: ScorePopups
 
 var _score := 0
 var _shown_score := 0.0
@@ -46,6 +47,8 @@ var _art: Dictionary = {}
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popups = ScorePopups.new()
+	add_child(popups)
 	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
 		_score = s
 		_mult = mult
@@ -84,7 +87,8 @@ func _ready() -> void:
 		_toast_t = 2.2
 		refresh_art())
 	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: refresh_art())
-	EventBus.film_mode_changed.connect(func(on: bool) -> void: _film = on)
+	EventBus.film_mode_changed.connect(_on_film_mode_changed)
+	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.run_started.connect(func(s: int) -> void:
 		_seed = s
 		_score = 0
@@ -100,6 +104,8 @@ func refresh_art() -> void:
 	_art.clear()
 	_score_font = GlyphSheet.from_key(layout.score_font_key)
 	_mult_font = GlyphSheet.from_key(layout.mult_font_key)
+	if popups != null:
+		popups.set_score_font(_score_font)
 	queue_redraw()
 
 
@@ -121,6 +127,23 @@ func _show_banner(text: String, sub: String, color: Color, duration: float = 1.6
 	_banner_sub = sub
 	_banner_color = color
 	_banner_t = duration
+
+
+func _on_film_mode_changed(on: bool) -> void:
+	_film = on
+	if popups != null:
+		popups.set_film(on)
+
+
+## A kill pays base points x chain; pop its value at the kill and call out
+## chain milestones. score_changed arrives first, so `_chain` is current.
+func _on_enemy_destroyed(_enemy_id: StringName, at: Vector2, points: int) -> void:
+	if popups == null:
+		return
+	var chain := maxi(_chain, 1)
+	popups.spawn(at, points, chain)
+	if ScorePopups.CHAIN_MILESTONES.has(chain):
+		popups.show_callout(chain)
 
 
 func _process(delta: float) -> void:

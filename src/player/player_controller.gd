@@ -85,7 +85,7 @@ func tick(dt: float, world: WorldContext) -> void:
 	options.update(dt, world, p)
 	var origins: Array[Vector2] = [p + Vector2(26, 0)]
 	origins.append_array(options.positions())
-	weapons.update(dt, world, intent.fire, origins, bar)
+	weapons.update(dt, world, intent.fire, origins, bar, options.option_angles())
 	_update_bank(dt, move.y)
 	_update_blink(dt)
 

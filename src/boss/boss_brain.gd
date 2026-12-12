@@ -8,14 +8,37 @@ extends Node
 signal phase_changed(index: int)
 ## The player overlapped an active beam this tick.
 signal beam_hit_player(at: Vector2)
+## The retreat move carried the boss fully off-screen.
+signal retreat_finished
+## The staged death chain finished (emitted just before defeat).
+signal death_finished
+
+enum Mode { ENTRANCE, FIGHT, RETREAT, DYING, GONE }
 
 var def: BossDef
 var phase_index := -1
 var beams_fired := 0
 
+## Choreography state. Entrance starts on the first tick; retreat and death
+## are requested by the owner (GameWorld) so the boss never pops out of play.
+var mode := Mode.ENTRANCE
+var entrance_left := 0.0
+var retreat_left := 0.0
+var death_left := 0.0
+var retreat_done := false
+var death_done := false
+var explosions_emitted := 0
+
 var _beam_timer := 0.0
 var _beams: Array[Dictionary] = []
 var _transition := 0.0
+var _entrance_started := false
+var _core: Hitbox
+var _retreat_target_x := 0.0
+var _retreat_velocity := Vector2.ZERO
+var _death_total := 0.0
+var _death_interval := 0.0
+var _death_explosions := 0
 
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
@@ -30,6 +53,19 @@ func emitters() -> Array[Emitter]:
 
 
 func tick(dt: float, world: WorldContext) -> void:
+	if not _entrance_started:
+		_begin_entrance()
+	match mode:
+		Mode.RETREAT:
+			_tick_retreat(dt)
+			return
+		Mode.DYING:
+			_tick_death(dt)
+			return
+		Mode.GONE:
+			return
+	if mode == Mode.ENTRANCE:
+		_tick_entrance(dt)
 	var want := _phase_for(health.fraction())
 	if want != phase_index:
 		_enter_phase(want, world)
@@ -38,6 +74,158 @@ func tick(dt: float, world: WorldContext) -> void:
 		for e in emitters():
 			e.enabled = _transition <= 0.0
 	_tick_beams(dt, world)
+
+
+## Once true the boss cannot be hurt; the weak-point hitbox is armored.
+func is_invulnerable() -> bool:
+	return mode == Mode.ENTRANCE
+
+
+func is_entering() -> bool:
+	return mode == Mode.ENTRANCE
+
+
+func is_retreating() -> bool:
+	return mode == Mode.RETREAT
+
+
+func is_dying() -> bool:
+	return mode == Mode.DYING
+
+
+## Start the time-limit retreat. The boss glides off-screen, then frees.
+func begin_retreat(world: WorldContext) -> void:
+	if mode == Mode.RETREAT or mode == Mode.DYING or mode == Mode.GONE:
+		return
+	_entrance_started = true
+	mode = Mode.RETREAT
+	_set_core_protected(false)
+	_stop_attacks(world)
+	var ph := _choreo()
+	retreat_left = maxf(ph.retreat_time if ph else 1.2, 0.001)
+	retreat_done = false
+	var margin := def.size.x * 0.5 + 60.0 if def else 200.0
+	_retreat_target_x = world.bounds.end.x + margin
+	var dx := maxf(_retreat_target_x - body.position.x, 1.0)
+	_retreat_velocity = Vector2(dx / retreat_left, 0.0)
+	if def and VFX.has_def(def.phase_vfx):
+		VFX.play(def.phase_vfx, body.global_position, {"rotation": PI})
+
+
+## Start the staged death chain. boss_defeated fires after the last burst.
+func begin_death(world: WorldContext) -> void:
+	if mode == Mode.DYING or mode == Mode.GONE:
+		return
+	_entrance_started = true
+	mode = Mode.DYING
+	_set_core_protected(false)
+	_stop_attacks(world)
+	var ph := _choreo()
+	_death_total = maxf(ph.death_time if ph else 1.5, 0.0)
+	death_left = _death_total
+	_death_explosions = maxi(ph.death_explosions if ph else 1, 0)
+	_death_interval = _death_total / float(maxi(_death_explosions, 1))
+	explosions_emitted = 0
+	death_done = false
+
+
+func _begin_entrance() -> void:
+	_entrance_started = true
+	var ph := _choreo()
+	entrance_left = maxf(ph.entrance_time if ph else 0.0, 0.0)
+	if entrance_left <= 0.0:
+		mode = Mode.FIGHT
+		return
+	mode = Mode.ENTRANCE
+	_set_core_protected(true)
+
+
+func _tick_entrance(dt: float) -> void:
+	entrance_left = maxf(0.0, entrance_left - dt)
+	if entrance_left <= 0.0:
+		mode = Mode.FIGHT
+		_set_core_protected(false)
+
+
+func _tick_retreat(dt: float) -> void:
+	retreat_left = maxf(0.0, retreat_left - dt)
+	body.position += _retreat_velocity * dt
+	if retreat_done:
+		return
+	if body.position.x >= _retreat_target_x - 0.5:
+		_complete_retreat()
+	elif retreat_left <= 0.0:
+		body.position.x = maxf(body.position.x, _retreat_target_x)
+		_complete_retreat()
+
+
+func _complete_retreat() -> void:
+	if retreat_done:
+		return
+	retreat_done = true
+	mode = Mode.GONE
+	retreat_finished.emit()
+
+
+func _tick_death(dt: float) -> void:
+	death_left = maxf(0.0, death_left - dt)
+	if _death_total <= 0.0:
+		_finish_death()
+		return
+	var elapsed := _death_total - death_left
+	while (explosions_emitted < _death_explosions
+			and elapsed >= float(explosions_emitted) * _death_interval):
+		_play_death_explosion(explosions_emitted)
+	if death_left <= 0.0:
+		_finish_death()
+
+
+func _play_death_explosion(index: int) -> void:
+	var id: StringName = &"explode_medium"
+	var ph := _choreo()
+	if ph and not ph.death_vfx_ids.is_empty():
+		id = ph.death_vfx_ids[index % ph.death_vfx_ids.size()]
+	var spread := def.size.length() * 0.18 if def else 40.0
+	var angle := float(index) * 2.399963
+	var at := body.global_position + Vector2(cos(angle), sin(angle)) * spread
+	if VFX.has_def(id):
+		VFX.play(id, at)
+	explosions_emitted += 1
+
+
+func _finish_death() -> void:
+	if death_done:
+		return
+	death_done = true
+	mode = Mode.GONE
+	var id: StringName = def.death_vfx if def else &"explode_boss"
+	if VFX.has_def(id):
+		VFX.play(id, body.global_position)
+	explosions_emitted += 1
+	death_finished.emit()
+	EventBus.boss_defeated.emit(def.display_name if def else "", body.global_position)
+
+
+func _choreo() -> BossPhaseDef:
+	return def.phases[0] if def and not def.phases.is_empty() else null
+
+
+func _set_core_protected(protected: bool) -> void:
+	if _core == null:
+		for hb in body.get_components(Hitbox):
+			var h := hb as Hitbox
+			if not h.armored:
+				_core = h
+				break
+	if _core:
+		_core.armored = protected
+
+
+func _stop_attacks(world: WorldContext) -> void:
+	for e in emitters():
+		e.enabled = false
+	if world:
+		_clear_beams(world)
 
 
 func _phase_for(frac: float) -> int:

@@ -59,7 +59,8 @@ func missile_weapon(bar: PowerBar) -> WeaponDef:
 	return WeaponLibrary.get_weapon(StringName(bar.rules.s("missile_weapon")))
 
 
-func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar) -> void:
+func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar,
+		option_fire_angles: Array[float] = []) -> void:
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
 	_tick_ripples(dt, world)
@@ -74,12 +75,12 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		elif _supports_charge(main):
 			_tick_charge(dt, main, _origins_for(main, origins))
 		elif _ready_to_fire(main, world):
-			_fire(main, world, _origins_for(main, origins))
+			_fire(main, world, _origins_for(main, origins), 1.0, 1, 0.0, option_fire_angles)
 		var missile := missile_weapon(bar)
 		if missile and _ready_to_fire(missile, world):
 			_fire(missile, world, [origins[0]])
 	elif _charging:
-		_release_charge(main, world, _origins_for(main, origins))
+		_release_charge(main, world, _origins_for(main, origins), option_fire_angles)
 	if not beam_active:
 		stop_beams()
 	if missiles:
@@ -107,13 +108,18 @@ func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 
 
 func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
-		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0) -> void:
+		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0,
+		option_fire_angles: Array[float] = []) -> void:
 	shots_fired += 1
 	match w.kind:
 		WeaponDef.Kind.PROJECTILE:
-			for o in origins:
+			for i in origins.size():
+				var o := origins[i]
+				var heading := 0.0
+				if i > 0 and i - 1 < option_fire_angles.size():
+					heading = rad_to_deg(option_fire_angles[i - 1])
 				for k in volleys:
-					var spin := (float(k) - float(volleys - 1) * 0.5) * spin_step
+					var spin := (float(k) - float(volleys - 1) * 0.5) * spin_step + heading
 					PatternRunner.fire(w.pattern, world.bullets, BulletField.Team.PLAYER, o, o + Vector2.RIGHT * 100.0, spin)
 		WeaponDef.Kind.RAIL:
 			for o in origins:
@@ -154,11 +160,13 @@ func _tick_charge(dt: float, w: WeaponDef, origins: Array[Vector2]) -> void:
 		VFX.set_param(_charge_handle, &"position", origins[0])
 
 
-func _release_charge(w: WeaponDef, world: WorldContext, origins: Array[Vector2]) -> void:
+func _release_charge(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
+		option_fire_angles: Array[float] = []) -> void:
 	var full := w != null and _charge >= w.charge_time - CHARGE_EPSILON
 	_cancel_charge()
 	if full and w != null:
-		_fire(w, world, origins, w.charge_damage_mult, maxi(1, w.charge_pattern_mult), w.charge_spread_deg)
+		_fire(w, world, origins, w.charge_damage_mult, maxi(1, w.charge_pattern_mult), w.charge_spread_deg,
+			option_fire_angles)
 
 
 func _cancel_charge() -> void:

@@ -21,6 +21,12 @@ extends Resource
 @export var fire_delay: float = 0.6
 @export var telegraph: float = 0.0
 @export var drop: DropTable
+## Child enemy id released by a Spawner; empty = no spawner.
+@export var spawn_id: StringName
+## Seconds between spawner releases (0 = Spawner default).
+@export var spawn_interval: float = 0.0
+## Live children allowed at once (0 = no cap).
+@export var spawn_max: int = 0
 @export var death_vfx: StringName = &"explode_small"
 @export var hit_vfx: StringName = &"hit_spark"
 ## How white the sprite flashes on a hit (0..1).

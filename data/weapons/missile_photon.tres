@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_pho"]
+
+[resource]
+script = ExtResource("1_pho")
+id = &"missile_photon"
+display_name = "Photon Torpedo"
+kind = 4
+cooldown = 1.3
+damage = 9.0
+missile_speed = 260.0
+missile_turn = 2.5
+missile_lifetime = 4.0
+missile_blast_radius = 34.0
+options_fire = false
+muzzle_vfx = &"missile_launch"
+impact_vfx = &"missile_photon_impact"
+trail_vfx = &"missile_photon_trail"

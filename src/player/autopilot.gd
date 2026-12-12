@@ -7,8 +7,16 @@ extends RefCounted
 
 const DIRS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT,
 	Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]
-const LOOKAHEAD: Array[float] = [0.05, 0.12, 0.22]
-const SCAN_RADIUS := 200.0
+## Longer horizon so the bot commits to leaving a beam band before it fires.
+const LOOKAHEAD: Array[float] = [0.05, 0.12, 0.22, 0.34, 0.48]
+const LOOKAHEAD_MAX := 0.48
+const SCAN_RADIUS := 260.0
+const BULLET_DANGER_RADIUS := 42.0
+const HAZARD_MARGIN := 24.0
+## Optional terrain rects a stage owner may expose on WorldContext (STG-2).
+const TERRAIN_KEYS: Array[StringName] = [&"terrain", &"terrain_rects", &"danger_zones"]
+## Draft taste: a weapon rewiring makes the best footage; then options/power.
+const DRAFT_TAG_ORDER: Array[String] = ["weapon", "option", "power"]
 const HOME_X := 250.0
 const TERRAIN_MARGIN := 46.0
 const TERRAIN_AHEAD := 36.0
@@ -66,15 +74,20 @@ func _nearby_bullets(world: WorldContext, p: Vector2) -> Array[int]:
 func _danger(world: WorldContext, near: Array[int], p: Vector2, v: Vector2) -> float:
 	var danger := 0.0
 	var pool := world.bullets.pools[BulletField.Team.ENEMY] if world.bullets else null
+	var terrain := _terrain_rects(world)
+	if pool:
+		for i in near:
+			var rel := pool.pos[i] - p
+			var relv := pool.vel[i] - v
+			var vv := relv.length_squared()
+			var closest_t := 0.0 if vv < 0.0001 else clampf(-rel.dot(relv) / vv, 0.0, LOOKAHEAD_MAX)
+			var d := (rel + relv * closest_t).length()
+			if d < BULLET_DANGER_RADIUS:
+				var weight := 1.0 / (1.0 + closest_t * 6.0)
+				danger += weight * (3200.0 / (d + 4.0) + (700.0 if d < 16.0 else 0.0))
 	for t in LOOKAHEAD:
 		var me := p + v * t
 		var weight := 1.0 / (1.0 + t * 6.0)
-		if pool:
-			for i in near:
-				var b := pool.pos[i] + pool.vel[i] * t
-				var d := b.distance_to(me)
-				if d < 34.0:
-					danger += weight * (2600.0 / (d + 4.0) + (400.0 if d < 12.0 else 0.0))
 		for e in world.enemies:
 			if e.dead:
 				continue
@@ -85,9 +98,11 @@ func _danger(world: WorldContext, near: Array[int], p: Vector2, v: Vector2) -> f
 			if de < r:
 				danger += weight * 600.0 * (1.0 - de / r) + 200.0
 		for h in world.hazards:
-			var rect: Rect2 = h
-			if rect.grow(14.0).has_point(me):
-				danger += weight * 1500.0
+			if h is Rect2 and (h as Rect2).grow(HAZARD_MARGIN).has_point(me):
+				danger += weight * 4200.0
+		for rect in terrain:
+			if rect.grow(HAZARD_MARGIN).has_point(me):
+				danger += weight * 3400.0
 		danger += weight * _terrain_danger(world, me, t)
 	return danger
 
@@ -104,6 +119,18 @@ func _terrain_danger(world: WorldContext, me: Vector2, t: float) -> float:
 		if room < TERRAIN_MARGIN:
 			danger += 900.0 + (TERRAIN_MARGIN - room) * 40.0
 	return danger
+
+
+## Terrain is optional until STG-2 lands; only plain Rect2 arrays are read.
+func _terrain_rects(world: WorldContext) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for key in TERRAIN_KEYS:
+		var value: Variant = world.get(key)
+		if value is Array:
+			for item in value:
+				if item is Rect2:
+					out.append(item)
+	return out
 
 
 func _edge_penalty(world: WorldContext, p: Vector2) -> float:
@@ -143,6 +170,27 @@ func _nearest_capsule(world: WorldContext, p: Vector2) -> Vector2:
 			continue
 		if best == Vector2.INF or c.global_position.distance_squared_to(p) < best.distance_squared_to(p):
 			best = c.global_position
+	return best
+
+
+## Deterministic draft taste: weapon cards first, then option and power cards.
+## RunController.autoplay_pick can call this to use the bot's ordering.
+static func pick(offer: Array) -> UpgradeDef:
+	var best: UpgradeDef = null
+	var best_score := -INF
+	for item in offer:
+		var def := item as UpgradeDef
+		if def == null:
+			continue
+		var tag_rank := 0
+		for i in DRAFT_TAG_ORDER.size():
+			if DRAFT_TAG_ORDER[i] in def.tags:
+				tag_rank = DRAFT_TAG_ORDER.size() - i
+				break
+		var s := tag_rank * 10.0 + float(def.rarity)
+		if s > best_score:
+			best_score = s
+			best = def
 	return best
 
 

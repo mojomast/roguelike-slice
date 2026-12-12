@@ -10,6 +10,7 @@ extends Node
 enum State { TITLE, PLAYING, DRAFT, ENDED }
 
 const POWER_BAR_PATH := "res://data/power_bar/classic.tres"
+const DRAFT_PICKER_PATH := "../UI/DraftPicker"
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
 const AUTOPLAY_RESTART_DELAY := 5.0
@@ -25,6 +26,7 @@ var power_layout: PowerBarDef
 var autoplay := false
 var film_mode := false
 
+var _draft_picker: DraftPicker = null
 var _offer: Array[UpgradeDef] = []
 var _state_timer := 0.0
 var _cli_seed := -1
@@ -45,6 +47,11 @@ func _ready() -> void:
 		push_warning("Unknown level '%s'" % _start_level)
 		_start_level = &""
 	_use_level(0)
+	_draft_picker = get_node_or_null(DRAFT_PICKER_PATH) as DraftPicker
+	if _draft_picker:
+		_draft_picker.reroll_requested.connect(_on_draft_reroll)
+		_draft_picker.skip_requested.connect(_on_draft_skip)
+		_draft_picker.banish_requested.connect(_on_draft_banish)
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
@@ -108,6 +115,8 @@ func _on_sector_finished(won: bool) -> void:
 	if _offer.is_empty():
 		_next_sector()
 		return
+	if _draft_picker:
+		_draft_picker.setup(registry, run._draft_rng, run.upgrade_ids)
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
 	EventBus.upgrades_offered.emit(_offer)
 
@@ -126,6 +135,43 @@ func _on_upgrade_chosen(id: StringName) -> void:
 		world.lives += gained
 		EventBus.lives_changed.emit(world.lives)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_next_sector()
+
+
+## The picker rerolls/banishes its own offer; mirror it so the next chosen id
+## resolves against the cards actually on screen.
+func _mirror_picker_offer() -> void:
+	if _draft_picker == null:
+		return
+	_offer.clear()
+	for card in _draft_picker.current_offer():
+		if card is UpgradeDef:
+			var def: UpgradeDef = card
+			_offer.append(def)
+
+
+func _on_draft_reroll() -> void:
+	if state == State.DRAFT:
+		_mirror_picker_offer()
+
+
+func _on_draft_banish(_index: int) -> void:
+	if state == State.DRAFT:
+		_mirror_picker_offer()
+
+
+## Skip is a real choice: spend shards on extra ships and move on without a
+## card. Autoplay never calls the picker, so the bot still only ever picks.
+func _on_draft_skip() -> void:
+	if state != State.DRAFT or _draft_picker == null:
+		return
+	var ships := _draft_picker.shards_to_lives()
+	if ships > 0:
+		_draft_picker.shards -= ships * DraftPicker.SHARDS_PER_SHIP
+		world.lives += ships
+		EventBus.lives_changed.emit(world.lives)
+	_offer = []
+	_draft_picker.visible = false
 	_next_sector()
 
 
