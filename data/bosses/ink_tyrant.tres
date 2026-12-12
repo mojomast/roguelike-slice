@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/ink_tyrant_a.tres" id="4_ink_a"]
+[ext_resource type="Resource" path="res://data/patterns/ink_tyrant_b.tres" id="5_ink_b"]
+[ext_resource type="Resource" path="res://data/patterns/ink_tyrant_c.tres" id="6_ink_c"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="7_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="8_part"]
+
+[sub_resource type="Resource" id="Move_wash"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-120, 0)
+amplitude = 110.0
+frequency = 0.2
+stop_x = 1010.0
+
+[sub_resource type="Resource" id="Phase_wash"]
+script = ExtResource("1_phase")
+display_name = "Ink Wash"
+move = SubResource("Move_wash")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a")])
+fire_interval = 1.2
+telegraph = 0.35
+entrance_time = 1.4
+retreat_time = 1.2
+death_time = 1.8
+death_explosions = 8
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_brush"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-130, 0)
+amplitude = 140.0
+frequency = 0.24
+stop_x = 1000.0
+
+[sub_resource type="Resource" id="Phase_brush"]
+script = ExtResource("1_phase")
+display_name = "Brush Burst"
+starts_below = 0.66
+move = SubResource("Move_brush")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a"), ExtResource("5_ink_b")])
+fire_interval = 1.35
+telegraph = 0.3
+
+[sub_resource type="Resource" id="Move_overpaint"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-145, 0)
+amplitude = 175.0
+frequency = 0.3
+stop_x = 985.0
+
+[sub_resource type="Resource" id="Phase_overpaint"]
+script = ExtResource("1_phase")
+display_name = "Overpaint"
+starts_below = 0.33
+move = SubResource("Move_overpaint")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a"), ExtResource("5_ink_b"), ExtResource("6_ink_c")])
+fire_interval = 0.85
+telegraph = 0.2
+
+[sub_resource type="Resource" id="Part_cannon_top"]
+script = ExtResource("8_part")
+id = &"paint_cannon_top"
+offset = Vector2(-30, -120)
+hp = 60.0
+hitbox_radius = 32.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_ink_b")])
+death_vfx = &"explode_medium"
+art_key = "enemy_turret"
+art_size = Vector2(64, 64)
+fire_interval = 1.6
+telegraph = 0.25
+
+[sub_resource type="Resource" id="Part_cannon_bottom"]
+script = ExtResource("8_part")
+id = &"paint_cannon_bottom"
+offset = Vector2(-30, 120)
+hp = 60.0
+hitbox_radius = 32.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_ink_b")])
+death_vfx = &"explode_medium"
+art_key = "enemy_turret"
+art_size = Vector2(64, 64)
+fire_interval = 1.8
+telegraph = 0.25
+
+[resource]
+script = ExtResource("7_boss")
+id = &"ink_tyrant"
+display_name = "Ink Tyrant"
+sprite_key = "boss_overseer"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(352, 320)
+hp = 380.0
+points = 60000
+core_offset = Vector2(-40, 0)
+core_radius = 30.0
+hull_circles = Array[Vector3]([Vector3(-70, -95, 50), Vector3(-70, 95, 50), Vector3(85, -70, 44), Vector3(85, 70, 44)])
+enter_from = Vector2(1600, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_wash"), SubResource("Phase_brush"), SubResource("Phase_overpaint")])
+gun_offsets = Array[Vector2]([Vector2(0, -90), Vector2(0, 100)])
+parts = Array[ExtResource("8_part")]([SubResource("Part_cannon_top"), SubResource("Part_cannon_bottom")])
