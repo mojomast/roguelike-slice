@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bpact"]
+
+[resource]
+script = ExtResource("1_bpact")
+id = &"blood_pact"
+display_name = "Blood Pact"
+description = "+25% damage. Your shield absorbs one fewer hit."
+rarity = 2
+color = Color(1, 0.3, 0.4, 1)
+glyph = "BP"
+tags = PackedStringArray()
+effects = {
+"damage_mult": 1.25,
+"shield_hits": -1
+}
