@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VfxTintProfile" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_tint_profile.gd" id="1_tint"]
+
+[resource]
+script = ExtResource("1_tint")
+id = &"hardsurface_pixel"
+tint = Color(1.12, 0.86, 0.66, 1)
+overbright_mult = 1.05
+glow_intensity_mult = 1.0
+glow_strength_mult = 1.0
+glow_bloom_add = 0.01

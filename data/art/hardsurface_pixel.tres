@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkinDef" format=3]
+
+[ext_resource type="Resource" path="res://data/art/audition_keys.tres" id="1_aukm"]
+[ext_resource type="Script" path="res://src/skins/skin_def.gd" id="2_skin"]
+
+[resource]
+script = ExtResource("2_skin")
+id = "hardsurface_pixel"
+display_name = "Hard-Surface Pixel"
+search_dirs = PackedStringArray("res://assets/auditions/hardsurface_pixel")
+key_map = ExtResource("1_aukm")
+fit_to_size = false
+pixel_scale = 0.5
+anim_fps = 12.0
