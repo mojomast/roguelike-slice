@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_2wind"]
+
+[resource]
+script = ExtResource("1_2wind")
+id = &"second_wind"
+display_name = "Second Wind"
+description = "After 9 seconds without a hit, your ? shield regains one hit. Scores 10% less."
+rarity = 1
+color = Color(0.55, 0.95, 0.8, 1)
+glyph = "SW"
+effects = {
+"shield_regen_time": 9.0,
+"score_mult": 0.9
+}
