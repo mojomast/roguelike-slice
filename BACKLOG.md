@@ -47,8 +47,8 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
 | LVL-3 | Level 3: blood (Crimson Vein) | DeepSeek Flash | done (#123, plus the blood stage, enemies, bosses and gore tickets below) |
-| LVL-4 | Level 4: toon | SWE-2.1 | held |
-| LVL-5 | Level 5: biomech | SWE-2.1 | held |
+| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | todo (unheld Dec 12; contract written) |
+| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | todo (unheld Dec 12; contract written) |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
@@ -84,7 +84,7 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | done |
 | VFX-14 | Event binder | SWE-2.1 | done |
-| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | held (stub only) |
+| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Kimi 3.1 Pro, SWE-2.1 review | todo (unheld Dec 12; T4 capture pending) |
 | ENM-3 | Sniper enemy (parks, telegraphs, one fast aimed shot) | DeepSeek Flash | done (#57) |
 | ENM-4 | Mine enemy and DeathBurst component (EnemyDef.death_pattern) | DeepSeek Flash | done (#58) |
 | SCR-1 | Overflow power-ups score through ScoreKeeper | DeepSeek Flash | done (#60) |
@@ -349,40 +349,111 @@ procedural placeholders and the art set falls back to level 2, then level 1.
   - `test_level_3_tint_enables_blood_role`
   - `test_level_3_track_has_six_blood_segments`
 
-### LVL-4: Level 4: toon (SWE-2.1)
+### LVL-4: Level 4: Cel Shock (DeepSeek Flash)
 
-- **Owns:**
+Unheld on Dec 12, 2026 (Kyle). A full level like levels 1 to 3: the neon ship stays the
+protagonist, **eight** full-length horizontal segments (about three minutes), a
+dedicated enemy set, a mid-boss and an end boss, and stage hooks. The order is: this
+data ticket first (it fixes the segment names), then the art and enemy tickets in
+parallel, then the hook ticket.
+
+- **Owns (LVL-4, data only):**
   - `data/levels/level_4.tres`
   - `data/art/toon_cel.tres`
   - `data/levels/palettes/toon_cel.tres`
   - `data/vfx/tints/toon_cel.tres`
   - `data/stages/stage_4.tres`
-  - `tests/levels/test_level_4.gd` (new)
+  - `data/levels/tracks/level_4_track.tres`
+  - `tests/levels/test_level_4.gd` (new), `docs/progress/LVL-4.md`
 - **Done when:**
-  - `order = 4`, with art from `assets/level4/`, then `assets/auditions/toon_cel`.
-  - Bold, saturated palette.
-- **Tests:**
-  - `test_level_4_validates`
-  - `test_level_4_keeps_neon_protagonist`
-  - `test_stage_4_waves_name_known_enemies`
+  - `order = 4`, display name "Cel Shock", art rooted at `assets/level4/` with a
+    fallback chain through the earlier levels so every sprite key still resolves.
+  - Bold, saturated cel palette: thick black outlines, flat colour fills, hot pink, sunny yellow, cyan and violet; the VFX tint is bright and punchy with the glow kept low.
+  - `stage_4` starts as a copy of `stage_2`'s waves with `duration` about 180 s (the
+    hook ticket replaces the waves later), so every seeded autopilot run keeps winning.
+  - `level_4_track` has eight visual-only segments (no waves, no colliding terrain),
+    each with `sky`, `far`, `mid` and `near` layers at the same pixel size and
+    parallax roles as `assets/level1/track` (check the size there; the plan is eight
+    segments of about 2048 px of scroll width each):
+    - `s01_ink_gate` "Ink Gate"
+    - `s02_cel_boulevard` "Cel Boulevard"
+    - `s03_comic_city` "Comic City"
+    - `s04_candy_chasm` "Candy Chasm"
+    - `s05_balloon_sky` "Balloon Sky"
+    - `s06_paint_factory` "Paint Factory"
+    - `s07_pop_canyon` "Pop Canyon"
+    - `s08_toon_arena` "Toon Arena (boss arena)"
+- **Tests:** `test_level_4_validates`, `test_level_4_keeps_neon_protagonist`,
+  `test_level_4_track_has_eight_segments`, `test_stage_4_waves_name_known_enemies`.
 
-### LVL-5: Level 5: biomech (SWE-2.1)
+**Level 4 tickets** (each owns only its new files):
 
-- **Owns:**
+| Ticket | What | Route |
+|---|---|---|
+| ART-L4A | Backgrounds, segments 1-2 (`sky`/`far`/`mid`/`near` PNGs, one `build.py`, contact sheet, unittest) | Gemini Neon |
+| ART-L4B | Backgrounds, segments 3-4 | SWE-2.1 (Blender) |
+| ART-L4C | Backgrounds, segments 5-6 | Gemini Neon |
+| ART-L4D | Backgrounds, segments 7-8 (boss arena) | SWE-2.1 (Blender) |
+| ENM-L4A, ENM-L4B | Six toon enemies (bouncy rubber drones, ink blots, windup toys, paint cans, comic bubbles, balloon bombers) (data only, three enemies each, not wired) | DeepSeek Flash |
+| ART-L4E1, ART-L4E2 | Sprites for those six enemies | Gemini Neon (E1) and SWE-2.1 Blender (E2) |
+| BOS-L4M, ART-BOS-L4M | Toon mid-boss (a giant windup robot) | DeepSeek Flash, Gemini Neon |
+| BOS-L4E, ART-BOS-L4E | Toon end boss (a runaway cartoon steamroller circus) | DeepSeek Flash, Gemini Neon |
+| HOOK-L4 | Replace stage_4's copied waves with the new enemy set and place the mid-boss and end boss; every autopilot seed keeps winning | SWE-2.1 |
+
+Look: a flat-shaded toon world with heavy ink outlines, cel shading, saturated fills and halftone dots. The neon ship stays as it is.
+
+### LVL-5: Level 5: Hive Forge (DeepSeek Flash)
+
+Unheld on Dec 12, 2026 (Kyle). A full level like levels 1 to 3: the neon ship stays the
+protagonist, **eight** full-length horizontal segments (about three minutes), a
+dedicated enemy set, a mid-boss and an end boss, and stage hooks. The order is: this
+data ticket first (it fixes the segment names), then the art and enemy tickets in
+parallel, then the hook ticket.
+
+- **Owns (LVL-5, data only):**
   - `data/levels/level_5.tres`
   - `data/art/biomech.tres`
   - `data/levels/palettes/biomech.tres`
   - `data/vfx/tints/biomech.tres`
   - `data/stages/stage_5.tres`
-  - `tests/levels/test_level_5.gd` (new)
+  - `data/levels/tracks/level_5_track.tres`
+  - `tests/levels/test_level_5.gd` (new), `docs/progress/LVL-5.md`
 - **Done when:**
-  - `order = 5`, with art from `assets/level5/`, then `assets/auditions/biomech`.
-  - The flesh palette and a green-amber VFX tint. The run length (sector count) is
-    RUN-1's call.
-- **Tests:**
-  - `test_level_5_validates`
-  - `test_level_5_keeps_neon_protagonist`
-  - `test_stage_5_waves_name_known_enemies`
+  - `order = 5`, display name "Hive Forge", art rooted at `assets/level5/` with a
+    fallback chain through the earlier levels so every sprite key still resolves.
+  - A flesh-and-metal palette (bone, wet sinew, chrome, oxidised copper) with a green-amber VFX tint. The run length (sector count) stays RUN-1's call.
+  - `stage_5` starts as a copy of `stage_2`'s waves with `duration` about 180 s (the
+    hook ticket replaces the waves later), so every seeded autopilot run keeps winning.
+  - `level_5_track` has eight visual-only segments (no waves, no colliding terrain),
+    each with `sky`, `far`, `mid` and `near` layers at the same pixel size and
+    parallax roles as `assets/level1/track` (check the size there; the plan is eight
+    segments of about 2048 px of scroll width each):
+    - `s01_bone_gate` "Bone Gate"
+    - `s02_sinew_corridor` "Sinew Corridor"
+    - `s03_piston_heart` "Piston Heart"
+    - `s04_coolant_veins` "Coolant Veins"
+    - `s05_hive_forge` "Hive Forge"
+    - `s06_neural_spire` "Neural Spire"
+    - `s07_chrome_gullet` "Chrome Gullet"
+    - `s08_core_arena` "Core Arena (boss arena)"
+- **Tests:** `test_level_5_validates`, `test_level_5_keeps_neon_protagonist`,
+  `test_level_5_track_has_eight_segments`, `test_stage_5_waves_name_known_enemies`.
+
+**Level 5 tickets** (each owns only its new files):
+
+| Ticket | What | Route |
+|---|---|---|
+| ART-L5A | Backgrounds, segments 1-2 (`sky`/`far`/`mid`/`near` PNGs, one `build.py`, contact sheet, unittest) | Gemini Neon |
+| ART-L5B | Backgrounds, segments 3-4 | SWE-2.1 (Blender) |
+| ART-L5C | Backgrounds, segments 5-6 | Gemini Neon |
+| ART-L5D | Backgrounds, segments 7-8 (boss arena) | SWE-2.1 (Blender) |
+| ENM-L5A, ENM-L5B | Six biomechanical enemies (piston crawlers, sinew whips, chrome wasps, nerve spitters, bone turrets, forge drones) (data only, three enemies each, not wired) | DeepSeek Flash |
+| ART-L5E1, ART-L5E2 | Sprites for those six enemies | Gemini Neon (E1) and SWE-2.1 Blender (E2) |
+| BOS-L5M, ART-BOS-L5M | Biomech mid-boss (a piston-limbed hive guardian) | DeepSeek Flash, Gemini Neon |
+| BOS-L5E, ART-BOS-L5E | Biomech end boss (the forge heart) | DeepSeek Flash, Gemini Neon |
+| HOOK-L5 | Replace stage_5's copied waves with the new enemy set and place the mid-boss and end boss; every autopilot seed keeps winning | SWE-2.1 |
+
+Look: a biomechanical world of ribbed bone and sinew fused with chrome pistons, steam and green-amber glow. The neon ship stays as it is.
 
 ### STG-2: Scrolling cave terrain that kills on contact (Gemini Neon)
 
@@ -1029,10 +1100,14 @@ only the remaining scope.
 - **Remaining:** add `test_gameplay_never_instances_vfx_nodes`, a grep test that
   `src/` outside `src/vfx/` has no `VfxInstance.new` or `GPUParticles2D.new`.
 
-### VFX-15: Cloud GPU: "Neon Storm" compute field with CPU fallback (Gemini Neon): todo
+### VFX-15: Cloud GPU: "Neon Storm" compute field with CPU fallback (Kimi 3.1 Pro, reviewed by SWE-2.1)
 
-The flagship cloud-GPU feature. Full plan and exact T4 build and verify steps are in
-ARCHITECTURE.md §10. Review by Opus (rule 7).
+Unheld on Dec 12, 2026 (Kyle). A multi-file architecture ticket: Kimi 3.1 Pro builds it
+and a different model (a SWE-2.1 bee) reviews the diff, never the author. The full plan
+is in ARCHITECTURE.md section 10. The bee builds everything that can be proven headless:
+the `GpuField` compute path, the shader, the CPU fallback, the bench scene and the
+headless tests. The T4 build and 1080p capture needs the cloud GPU session (Kyle's), so
+it stays listed as pending until it has run.
 
 - **Owns:**
   - `src/gpu_fx/*`
@@ -1047,8 +1122,8 @@ ARCHITECTURE.md §10. Review by Opus (rule 7).
   - Explosion impulses match the CPU backend's semantics.
   - `gpu_implemented()` returns true.
   - The CPU fallback is unchanged on Compatibility and headless.
-  - On a T4 at 1080p, p95 frame time is ≤ 16.7 ms (`captures/gpu_bench.json`), and
-    both CPU and GPU captures are attached to the PR.
+  - On a T4 at 1080p, p95 frame time is at most 16.7 ms (`captures/gpu_bench.json`), and
+    both CPU and GPU captures are attached to the PR (the T4 run is the pending step).
 - **Tests (headless):**
   - `test_falls_back_to_cpu_without_rendering_device`
   - `test_impulse_semantics_match_cpu` (pending without RD)
