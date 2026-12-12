@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_prweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+## Draft weight of a Rare, while the card still reads as Uncommon.
+func rarity_weight() -> float:
+	return 1.0
+"
+
+[resource]
+script = SubResource("Script_prweight")
+id = &"piston_ram"
+display_name = "Piston Ram"
+description = "Your SHOT slot fires one fast, heavy slug that punches through two enemies."
+rarity = 1
+color = Color(1, 0.62, 0.3, 1)
+glyph = "PR"
+tags = PackedStringArray()
+effects = {
+"shot_weapon": "piston_ram"
+}
