@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_l1km")
 aliases = {
+"bg_l1b_far": PackedStringArray("far"),
+"bg_l1b_mid": PackedStringArray("mid"),
+"bg_l1b_near": PackedStringArray("near"),
 "boss_core_warden": PackedStringArray("boss_final"),
 "boss_core_warden_core": PackedStringArray("boss_final_core"),
 "bullet_enemy_big": PackedStringArray("enemy_bullet_large"),
