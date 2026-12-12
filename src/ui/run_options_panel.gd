@@ -122,7 +122,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or event.is_echo() or not event.is_pressed():
+	# Stick motion repeats while held; the d-pad and arrow keys step cleanly.
+	if not is_visible_in_tree() or event is InputEventJoypadMotion or event.is_echo() or not event.is_pressed():
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
@@ -158,7 +159,7 @@ func _gui_input(event: InputEvent) -> void:
 		open_codex()
 	elif p.y >= LADDER_Y and p.y < LADDER_Y + ROW_H * RunOptions.MAX_PRESSURE:
 		var level := int((p.y - LADDER_Y) / ROW_H) + 1
-		set_pressure(0 if level == pressure else level)
+		set_pressure(level)
 	accept_event()
 
 
