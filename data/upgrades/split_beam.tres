@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_sbcard"]
+
+[resource]
+script = ExtResource("1_sbcard")
+id = &"split_beam"
+display_name = "Split Beam"
+description = "Your LASER slot splits into two thin beams angled apart."
+rarity = 1
+color = Color(0.45, 0.9, 1, 1)
+glyph = "SB"
+tags = PackedStringArray()
+effects = {
+"laser_weapon": "split_beam"
+}
