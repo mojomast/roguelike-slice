@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_transf"]
+
+[resource]
+script = ExtResource("1_transf")
+id = &"transfusion"
+display_name = "Transfusion"
+description = "Gain 1 shield hit. Deal 10% less damage."
+rarity = 1
+color = Color(0.95, 0.35, 0.4, 1)
+glyph = "TF"
+tags = PackedStringArray()
+effects = {
+"shield_hits": 1,
+"damage_mult": 0.9
+}
