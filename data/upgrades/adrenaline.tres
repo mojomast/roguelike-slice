@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_adr"]
+
+[resource]
+script = ExtResource("1_adr")
+id = &"adrenaline"
+display_name = "Adrenaline"
+description = "+50% damage and +50% fire rate. Your hitbox grows 40%."
+rarity = 2
+color = Color(1, 0.35, 0.45, 1)
+glyph = "AD"
+tags = PackedStringArray()
+effects = {
+"damage_mult": 1.5,
+"fire_rate_mult": 1.5,
+"hitbox_mult": 1.4
+}
