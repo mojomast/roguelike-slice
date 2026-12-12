@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"sonic_spear"
+display_name = "SONIC SPEAR"
+tagline = "Pierces the line, then rings its bell."
+requires = PackedStringArray("pierce", "wave")
+color = Color(0.6, 0.9, 1, 1)
+potency_mult = 1.35
+fire_rate_mult = 1.05
+recursion = 0
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray()
+overload = false
+priority = 0
+aura_vfx = &"fusion_aura"
+ignite_vfx = &"fusion_ignite"
