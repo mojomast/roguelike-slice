@@ -24,28 +24,36 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="VBox"]
 unique_name_in_owner = true
+self_modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(0, 250)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 1.4, 1.6, 1)
 theme_override_fonts/font = ExtResource("2_display")
 theme_override_font_sizes/font_size = 112
 theme_override_constants/outline_size = 22
-text = "CAPSULE DRIVE"
+text = "SHOTTY PEW PEW 2"
 horizontal_alignment = 1
 
 [node name="Tagline" type="Label" parent="VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "A Gradius-style shooter where the power bar is your deck."
+theme_override_colors/font_color = Color(1, 0.55, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0, 0.08, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+text = "Every gun you grab fuses into the one you're holding. No refunds."
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 
 [node name="Prompt" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0, 0.08, 1)
+theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("2_display")
 theme_override_font_sizes/font_size = 30
 text = "PRESS ENTER"
