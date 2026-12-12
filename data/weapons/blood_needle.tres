@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_blood_needle.tres" id="1_bnpat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_bndef"]
+
+[resource]
+script = ExtResource("2_bndef")
+id = &"blood_needle"
+display_name = "Blood Needle"
+essence = &"pierce"
+pattern = ExtResource("1_bnpat")
+cooldown = 0.08
+damage = 0.24
+muzzle_vfx = &"muzzle_shot"
