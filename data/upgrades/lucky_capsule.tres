@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_lucky"]
+
+[resource]
+script = ExtResource("1_lucky")
+id = &"lucky_capsule"
+display_name = "Lucky Capsule"
+description = "Every fourth capsule collected advances the cursor twice as far."
+color = Color(1, 0.7, 0.85, 1)
+glyph = "LC"
+tags = PackedStringArray("power")
+effects = {
+"capsule_double_every": 4
+}

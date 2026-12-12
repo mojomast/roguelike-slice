@@ -4,6 +4,10 @@ extends Node
 ## activating buys the highlighted slot. Broadcasts every change on the
 ## EventBus so the HUD never needs a reference to the player.
 
+## Emitted when the overflow rule banks a capsule as points instead of
+## advancing the cursor. ScoreKeeper hookup is a follow-up ticket.
+signal overflow_scored(points: int)
+
 var bar: PowerBar
 
 
@@ -18,7 +22,9 @@ func set_rules(rules: RuleSet) -> void:
 
 
 func collect(step: int = 1) -> void:
-	bar.collect(step)
+	var overflow := bar.collect(step)
+	if overflow > 0:
+		overflow_scored.emit(overflow)
 	announce()
 
 

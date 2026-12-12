@@ -10,6 +10,16 @@ const DEFAULTS := {
 	"capsule_magnet": 0.0, # px radius at which capsules drift to the ship
 	"capsule_drop_bonus": 0.0, # extra drop chance added to every DropTable
 	"graze_cursor_every": 0, # every N grazes advances the cursor (0 = off)
+	"cursor_wraps_back": false, # cursor bounces at the ends instead of wrapping
+	"slot_merge": false, # buying a slot also levels the next non-maxed slot
+	"capsule_overflow_score": 0, # points for a capsule past the last slot (0 = off)
+	"buy_keeps_cursor_every": 0, # every Nth buy leaves the cursor in place (0 = off)
+	"start_cursor": 0, # cursor starts N slots in on setup and after power loss
+	"death_keeps_levels": 0, # lose_power keeps up to N total levels (0 = classic wipe)
+	"cursor_skips_maxed": false, # collecting skips maxed slots
+	"capsule_double_every": 0, # every Nth capsule steps twice (0 = off)
+	"slot_cap_bonus": 0, # every slot's max level gains this many levels
+	"cursor_back_on_buy": false, # a buy steps the cursor back one slot
 	# Options
 	"max_options": 3,
 	"option_mode": "trail", # "trail" (follow the ship's path) or "orbit"
