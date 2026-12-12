@@ -11,10 +11,15 @@ extends Control
 @onready var panel: Control = %Panel
 
 var _seed := 0
+## ACH-1 tally, shown on the results screen only when blood was spilled.
+var _gore: GoreStats
 
 
 func _ready() -> void:
 	visible = false
+	_gore = GoreStats.new()
+	_gore.name = "GoreStats"
+	add_child(_gore)
 	retry_button.pressed.connect(func() -> void: EventBus.start_requested.emit(_seed))
 	new_button.pressed.connect(func() -> void: EventBus.restart_requested.emit())
 	EventBus.run_ended.connect(_on_run_ended)
@@ -31,6 +36,7 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 		"Shot down in sector %d of %d." % [stats.sector, stats.total_sectors]
 	stats_label.text = "Score  %d\nKills  %d\nBest chain  %d\nGrazes  %d\nCapsules  %d\nSeed  %d" % [
 		stats.score, stats.kills, stats.max_chain, stats.grazes, stats.capsules, stats.seed]
+	stats_label.text += gore_lines(_gore.summary())
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	visible = true
@@ -51,3 +57,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("confirm"):
 		EventBus.restart_requested.emit()
 		get_viewport().set_input_as_handled()
+
+
+## Extra results lines for the blood level; empty when nothing was spilled.
+static func gore_lines(summary: Dictionary) -> String:
+	var litres: float = summary.get("blood_litres", 0.0)
+	if litres <= 0.0:
+		return ""
+	return "\nBlood spilled  %.2f L\nGibs  %d" % [litres, int(summary.get("gibs", 0))]
