@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_bnmat"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_bnbullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_bnpat"]
+
+[sub_resource type="Resource" id="Resource_blood_needle"]
+script = ExtResource("2_bnbullet")
+id = &"player_blood_needle_bullet"
+radius = 3.0
+visual_size = Vector2(24, 4)
+sprite_key = "bullet_player"
+color = Color(1, 0.35, 0.45, 1)
+material = ExtResource("1_bnmat")
+damage = 0.24
+lifetime = 2.0
+grazeable = false
+
+[resource]
+script = ExtResource("3_bnpat")
+id = &"player_blood_needle"
+bullet = SubResource("Resource_blood_needle")
+shape = 1
+count = 3
+spread_deg = 6.0
+speed = 1300.0
+angle_deg = 0.0
