@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_hive_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_hive_def"]
+[ext_resource type="Resource" path="res://data/patterns/scatterling_ring.tres" id="3_hive_ring"]
+
+[sub_resource type="Resource" id="Resource_hive_move"]
+script = ExtResource("1_hive_move")
+kind = 0
+velocity = Vector2(-110, 0)
+
+[resource]
+script = ExtResource("2_hive_def")
+id = &"hive_cell"
+display_name = "Hive Cell"
+sprite_key = "enemy_brood_pod"
+size = Vector2(48, 48)
+hp = 1.8
+hitbox_radius = 18.0
+points = 200
+move = SubResource("Resource_hive_move")
+death_pattern = ExtResource("3_hive_ring")
+death_vfx = &"explode_small"

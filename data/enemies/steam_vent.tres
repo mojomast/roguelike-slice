@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_vent_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_vent_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/steam_vent_shot.tres" id="3_vent_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_vent_def"]
+
+[sub_resource type="Resource" id="Resource_vent_move"]
+script = ExtResource("1_vent_move")
+kind = 4
+
+[resource]
+script = ExtResource("4_vent_def")
+id = &"steam_vent"
+display_name = "Steam Vent"
+sprite_key = "enemy_turret"
+size = Vector2(44, 40)
+hp = 2.0
+hitbox_radius = 16.0
+points = 150
+move = SubResource("Resource_vent_move")
+patterns = Array[ExtResource("2_vent_pattern")]([ExtResource("3_vent_shot")])
+fire_interval = 2.5
+fire_delay = 0.8

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_round.tres" id="1_steam_round"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_steam_pattern"]
+
+[resource]
+script = ExtResource("2_steam_pattern")
+id = &"steam_vent_shot"
+bullet = ExtResource("1_steam_round")
+shape = 1
+count = 3
+spread_deg = 18.0
+speed = 150.0
+angle_deg = -90.0
