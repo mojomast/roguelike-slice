@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_orbiter_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_orbiter_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/orbiter_cross.tres" id="3_orbiter_cross"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_orbiter_def"]
+
+[sub_resource type="Resource" id="Resource_orbiter_move"]
+script = ExtResource("1_orbiter_move")
+kind = 3
+velocity = Vector2(-170, 0)
+amplitude = 24.0
+frequency = 0.25
+stop_x = 990.0
+hold_time = 5.0
+exit_velocity = Vector2(-230, 0)
+
+[resource]
+script = ExtResource("4_orbiter_def")
+id = &"orbiter"
+display_name = "Orbiter"
+sprite_key = "enemy_pulsar"
+size = Vector2(64, 64)
+hp = 4.0
+hitbox_radius = 26.0
+points = 900
+move = SubResource("Resource_orbiter_move")
+patterns = Array[ExtResource("2_orbiter_pattern")]([ExtResource("3_orbiter_cross")])
+fire_interval = 0.35
+fire_delay = 1.0
+telegraph = 0.4
+death_vfx = &"explode_medium"
