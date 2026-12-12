@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_pulsar_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_pulsar_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/pulsar_ring.tres" id="3_pulsar_ring"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_pulsar_def"]
+
+[sub_resource type="Resource" id="Resource_pulsar_move"]
+script = ExtResource("1_pulsar_move")
+kind = 3
+velocity = Vector2(-240, 0)
+amplitude = 30.0
+frequency = 0.35
+stop_x = 1000.0
+hold_time = 6.0
+exit_velocity = Vector2(-240, 0)
+
+[resource]
+script = ExtResource("4_pulsar_def")
+id = &"pulsar"
+display_name = "Pulsar"
+sprite_key = "enemy_spinner"
+size = Vector2(56, 56)
+hp = 5.0
+hitbox_radius = 22.0
+points = 600
+move = SubResource("Resource_pulsar_move")
+patterns = Array[ExtResource("2_pulsar_pattern")]([ExtResource("3_pulsar_ring")])
+fire_interval = 2.2
+fire_delay = 1.2
+telegraph = 0.7
+death_vfx = &"explode_medium"
