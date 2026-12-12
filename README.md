@@ -1,4 +1,16 @@
-# Capsule Drive (roguelike-slice)
+# Shotty Pew Pew 2 (roguelike-slice)
+
+*Formerly "Capsule Drive".*
+
+**Every gun you pick up fuses into the one you're holding.** Buy DOUBLE, then
+LASER, and the Double isn't thrown away: it melts into the Fusion Core, so your
+laser now sprays shrapnel on every hit. Add missiles and the shrapnel explodes.
+Stack the right essences and you get named fusions like THUNDERCLAP, PRISM
+CANNON or the extremely unbalanced OMEGA SHOTTY. See
+[docs/FUSION.md](docs/FUSION.md) for the full recipe book.
+
+Boot the game for a skippable intro cinematic and the new animated title
+sequence (`--skip-intro` jumps straight to the title).
 
 **A Gradius-style shooter where the power bar is your deck.** Capsules walk the
 cursor along SPEED / MISSILE / DOUBLE / LASER / OPTION / ?, as usual. Between
