@@ -68,4 +68,4 @@ func test_clot_bomb_card_rewires_missile_slot() -> void:
 	assert_not_null(keys, "the level 1 key map exists")
 	if keys != null:
 		var icon := PackedStringArray(keys.aliases.get("card_icon_clot_bomb", PackedStringArray()))
-		assert_has(icon, "mut_scatter_rounds", "the card reuses the scatter rounds icon")
+		assert_has(icon, "mut_clot_bomb", "the card uses its own Clot Bomb icon")
