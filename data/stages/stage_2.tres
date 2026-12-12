@@ -17,6 +17,10 @@
 [ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="15_shieldbearer"]
 [ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="16_splitter"]
 [ext_resource type="Resource" path="res://data/enemies/lancer.tres" id="17_lancer"]
+[ext_resource type="Resource" path="res://data/enemies/stalker.tres" id="18_stalker"]
+[ext_resource type="Resource" path="res://data/enemies/pulsar.tres" id="19_pulsar"]
+[ext_resource type="Resource" path="res://data/enemies/swarmling.tres" id="20_swarmling"]
+[ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -231,11 +235,43 @@ count = 2
 interval = 0.4
 y = 0.55
 
+[sub_resource type="Resource" id="Resource_stalker_a"]
+script = ExtResource("3_wave")
+time = 11.2
+enemy = ExtResource("18_stalker")
+count = 2
+interval = 0.8
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_pulsar_a"]
+script = ExtResource("3_wave")
+time = 22.5
+enemy = ExtResource("19_pulsar")
+count = 1
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_swarmling_a"]
+script = ExtResource("3_wave")
+time = 45.5
+enemy = ExtResource("20_swarmling")
+count = 7
+interval = 0.12
+y = 0.7
+
+[sub_resource type="Resource" id="Resource_hornet_a"]
+script = ExtResource("3_wave")
+time = 28.4
+enemy = ExtResource("21_hornet")
+count = 2
+interval = 0.9
+y = 0.2
+mirrorable = false
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_2"
 display_name = "Iron Lattice"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a")])
 duration = 48.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
