@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_sentmove"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sentpat"]
+[ext_resource type="Resource" path="res://data/patterns/sentinel_triple.tres" id="3_senttriple"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_sentdef"]
+
+[sub_resource type="Resource" id="Resource_sent_move"]
+script = ExtResource("1_sentmove")
+kind = 3
+velocity = Vector2(-180, 0)
+amplitude = 160.0
+frequency = 0.14
+stop_x = 1000.0
+hold_time = 7.0
+exit_velocity = Vector2(-220, 0)
+
+[resource]
+script = ExtResource("4_sentdef")
+id = &"sentinel"
+display_name = "Sentinel"
+sprite_key = "enemy_sniper"
+size = Vector2(64, 56)
+hp = 8.0
+hitbox_radius = 24.0
+points = 800
+move = SubResource("Resource_sent_move")
+patterns = Array[ExtResource("2_sentpat")]([ExtResource("3_senttriple")])
+fire_interval = 1.4
+fire_delay = 1.0
+telegraph = 0.5
+death_vfx = &"explode_medium"
