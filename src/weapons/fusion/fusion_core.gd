@@ -10,8 +10,14 @@ extends RefCounted
 ##
 ## Pure state: WeaponSystem feeds it once per tick and announces changes.
 
+## Infused essences (from elite Essence Orbs) the core holds at most; the
+## oldest is pushed out first. Deliberately not a RuleSet key.
+const MAX_INFUSED := 2
+
 ## Absorbed weapon ids, oldest first.
 var absorbed: Array[StringName] = []
+## Essence ids infused straight into the core by Essence Orbs, oldest first.
+var infused: Array[StringName] = []
 var primary: StringName = &""
 var missile: StringName = &""
 var recipe: FusionRecipeDef
@@ -19,6 +25,8 @@ var recipe: FusionRecipeDef
 var revision := 0
 ## How many guns have ever been absorbed this run (stat for the end screen).
 var total_absorbed := 0
+## How many essences have ever been infused this run.
+var total_infused := 0
 
 
 ## Feeds the current loadout. Returns true when the core changed.
@@ -50,10 +58,44 @@ func _absorb(id: StringName, slots: int) -> void:
 		absorbed.pop_front()
 
 
+## Infuses an essence straight into the core (an elite's Essence Orb). It
+## rides along like an absorbed gun's essence until it is pushed out by a
+## newer infusion or the core empties on death.
+func infuse(essence_id: StringName) -> void:
+	if essence_id == &"":
+		return
+	infused.append(essence_id)
+	while infused.size() > MAX_INFUSED:
+		infused.pop_front()
+	total_infused += 1
+	_resolve()
+
+
+## Which essence an Essence Orb carries: a seeded pick among the essences the
+## core lacks, so orbs open combos the power bar alone would not; any essence
+## when the core already holds them all. Sorted first so the pick only
+## depends on the RNG state.
+static func choose_essence(rng: SeededRng, present: Array[StringName]) -> StringName:
+	var all := PackedStringArray()
+	for id: Variant in FusionLibrary.essence_ids():
+		all.append(String(id))
+	all.sort()
+	var missing: Array = []
+	for id in all:
+		if not present.has(StringName(id)):
+			missing.append(id)
+	var pool: Array = missing if not missing.is_empty() else Array(all)
+	if pool.is_empty():
+		return &""
+	var picked: String = rng.pick(pool)
+	return StringName(picked)
+
+
 ## Gradius death penalty: the core empties along with the power bar.
 func clear() -> void:
-	var had := not absorbed.is_empty() or recipe != null
+	var had := not absorbed.is_empty() or not infused.is_empty() or recipe != null
 	absorbed.clear()
+	infused.clear()
 	primary = &""
 	missile = &""
 	recipe = null
@@ -66,17 +108,22 @@ func _resolve() -> void:
 	revision += 1
 
 
-## Every essence in the loadout: primary first, then absorbed, then missile.
+## Every essence in the loadout: primary first, then absorbed, then
+## infused, then missile.
 func essences() -> Array[StringName]:
-	var ids: Array[StringName] = [primary]
-	ids.append_array(absorbed)
-	ids.append(missile)
 	var out: Array[StringName] = []
-	for id: StringName in ids:
-		var e := essence_of(id)
-		if e != &"":
-			out.append(e)
+	_append_essence(out, primary)
+	for id in absorbed:
+		_append_essence(out, id)
+	out.append_array(infused)
+	_append_essence(out, missile)
 	return out
+
+
+static func _append_essence(out: Array[StringName], weapon_id: StringName) -> void:
+	var e := essence_of(weapon_id)
+	if e != &"":
+		out.append(e)
 
 
 ## Essences that fire as payloads: everything, plus the recipe's bonus. A

@@ -397,6 +397,12 @@ func on_projectile_hit(hb: Hitbox, at: Vector2, damage: float) -> void:
 	payloads.report(hb, at, damage, FusionCore.essence_of(fusion.primary))
 
 
+## An elite's Essence Orb was collected: its essence goes straight into the
+## core. FusionPresenter picks the change up on the next update.
+func infuse(essence_id: StringName) -> void:
+	fusion.infuse(essence_id)
+
+
 func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName) -> void:
 	payloads.report(hb, at, damage, essence)
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## Keeps the payload runner in step with the FusionCore and presents core
 ## changes: the absorb flash, recipe ignition, the ship aura, muzzle
 ## accents, and the EventBus announcements the HUD listens to.
+## Infusions (elite Essence Orbs) get their own implosion flash.
 ## Owned by WeaponSystem; the VFX side is cosmetic and never feeds back.
 
 var _rules: RuleSet = null
@@ -11,6 +12,7 @@ var _recipe_id: StringName = &""
 var _aura_handle := 0
 var _accent := 0
 var _absorbed_seen := 0
+var _infused_seen := 0
 
 
 ## Called every tick before the guns fire.
@@ -30,6 +32,10 @@ func _present(core: FusionCore, at: Vector2, body: Node2D) -> void:
 	if core.total_absorbed > _absorbed_seen:
 		VFX.play(&"fusion_absorb", at)
 	_absorbed_seen = core.total_absorbed
+	if core.total_infused > _infused_seen and not core.infused.is_empty():
+		var e := FusionLibrary.essence(core.infused[-1])
+		VFX.play(&"essence_collect", at, {"color": e.color if e != null else Color.WHITE})
+	_infused_seen = core.total_infused
 	var recipe := core.recipe
 	var id: StringName = recipe.id if recipe != null else &""
 	if id != _recipe_id:
