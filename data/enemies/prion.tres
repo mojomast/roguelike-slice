@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_prion_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_prion_def"]
+
+[sub_resource type="Resource" id="Resource_prion_move"]
+script = ExtResource("1_prion_move")
+kind = 1
+velocity = Vector2(-320, 0)
+amplitude = 20.0
+frequency = 1.6
+
+[resource]
+script = ExtResource("2_prion_def")
+id = &"prion"
+display_name = "Prion"
+sprite_key = "enemy_swarmling"
+size = Vector2(26, 22)
+hp = 1.0
+hitbox_radius = 7.0
+points = 60
+move = SubResource("Resource_prion_move")
+death_vfx = &"explode_small"
