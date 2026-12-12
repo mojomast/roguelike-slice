@@ -47,7 +47,7 @@ func test_new_cards_compile_expected_rules() -> void:
 func test_new_cards_are_draftable() -> void:
 	var reg := _reg()
 	var seen := {}
-	for seed: int in 200:
+	for seed: int in 800:
 		for def in reg.roll_offer(SeededRng.new(seed), [], 3):
 			seen[def.id] = true
 	for id: StringName in CARD_IDS:
