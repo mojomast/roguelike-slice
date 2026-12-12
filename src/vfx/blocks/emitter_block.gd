@@ -77,7 +77,7 @@ func _build() -> void:
 		cpu.material = def.material
 	else:
 		cpu.material = mat
-	if profile.gpu_particles and not bool(p("cpu_only", false)):
+	if profile.gpu_particles and not profile.compat and not bool(p("cpu_only", false)):
 		var gpu := GPUParticles2D.new()
 		gpu.convert_from_particles(cpu)
 		gpu.local_coords = false
