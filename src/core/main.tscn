@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://src/vfx/vfx_event_binder.gd" id="12_binder"]
 [ext_resource type="Script" path="res://src/core/run_controller.gd" id="13_run"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="14_pause"]
+[ext_resource type="Script" path="res://src/vfx/debug/vfx_overlay.gd" id="15_vfx_overlay"]
 
 [node name="Main" type="Node2D"]
 
@@ -64,3 +65,7 @@ script = ExtResource("12_binder")
 [node name="RunController" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("13_run")
 world = NodePath("../World")
+
+[node name="VfxOverlay" type="CanvasLayer" parent="."]
+visible = false
+script = ExtResource("15_vfx_overlay")
