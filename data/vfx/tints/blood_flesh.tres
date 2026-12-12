@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VfxTintProfile" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_tint_profile.gd" id="1_tint"]
+
+[resource]
+script = ExtResource("1_tint")
+id = &"blood_flesh"
+tint = Color(1.15, 0.82, 0.8, 1)
+overbright_mult = 1.05
+glow_intensity_mult = 0.95
+glow_strength_mult = 0.95
+glow_bloom_add = 0.015
+color_roles = {
+&"bile": Color(0.9, 0.75, 0.2, 1),
+&"blood": Color(0.78, 0.03, 0.06, 1),
+&"blood_dark": Color(0.32, 0, 0.03, 1)
+}

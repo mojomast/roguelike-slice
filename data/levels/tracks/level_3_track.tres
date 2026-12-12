@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="LevelTrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_layer"]
+[ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_track"]
+[ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_segment"]
+
+[sub_resource type="Resource" id="Resource_sky"]
+script = ExtResource("1_layer")
+name = &"sky"
+factor = 0.1
+mode = 1
+
+[sub_resource type="Resource" id="Resource_far"]
+script = ExtResource("1_layer")
+
+[sub_resource type="Resource" id="Resource_mid"]
+script = ExtResource("1_layer")
+name = &"mid"
+factor = 0.5
+
+[sub_resource type="Resource" id="Resource_near"]
+script = ExtResource("1_layer")
+name = &"near"
+factor = 0.75
+
+[sub_resource type="Resource" id="Resource_s01"]
+script = ExtResource("3_segment")
+id = &"s01_vein_gate"
+display_name = "Vein Gate"
+biome = "blood vessel"
+enter_event = &"opening"
+sky_top = Color(0.09, 0, 0.02, 1)
+sky_bottom = Color(0.42, 0.03, 0.08, 1)
+silhouette = Color(0.82, 0.42, 0.46, 1)
+accent = Color(1, 0.08, 0.14, 1)
+terrain_color = Color(0.2, 0.01, 0.03, 1)
+
+[sub_resource type="Resource" id="Resource_s02"]
+script = ExtResource("3_segment")
+id = &"s02_artery_tunnel"
+display_name = "Artery Tunnel"
+biome = "blood vessel"
+sky_top = Color(0.09, 0, 0.02, 1)
+sky_bottom = Color(0.42, 0.03, 0.08, 1)
+silhouette = Color(0.82, 0.42, 0.46, 1)
+accent = Color(1, 0.08, 0.14, 1)
+terrain_color = Color(0.2, 0.01, 0.03, 1)
+
+[sub_resource type="Resource" id="Resource_s03"]
+script = ExtResource("3_segment")
+id = &"s03_heart_chamber"
+display_name = "Heart Chamber"
+biome = "heart"
+sky_top = Color(0.09, 0, 0.02, 1)
+sky_bottom = Color(0.42, 0.03, 0.08, 1)
+silhouette = Color(0.82, 0.42, 0.46, 1)
+accent = Color(1, 0.08, 0.14, 1)
+terrain_color = Color(0.2, 0.01, 0.03, 1)
+
+[sub_resource type="Resource" id="Resource_s04"]
+script = ExtResource("3_segment")
+id = &"s04_marrow_falls"
+display_name = "Marrow Falls"
+biome = "marrow"
+sky_top = Color(0.09, 0, 0.02, 1)
+sky_bottom = Color(0.42, 0.03, 0.08, 1)
+silhouette = Color(0.82, 0.42, 0.46, 1)
+accent = Color(1, 0.08, 0.14, 1)
+terrain_color = Color(0.2, 0.01, 0.03, 1)
+
+[sub_resource type="Resource" id="Resource_s05"]
+script = ExtResource("3_segment")
+id = &"s05_clot_fields"
+display_name = "Clot Fields"
+biome = "clot"
+sky_top = Color(0.09, 0, 0.02, 1)
+sky_bottom = Color(0.42, 0.03, 0.08, 1)
+silhouette = Color(0.82, 0.42, 0.46, 1)
+accent = Color(1, 0.08, 0.14, 1)
+terrain_color = Color(0.2, 0.01, 0.03, 1)
+
+[sub_resource type="Resource" id="Resource_s06"]
+script = ExtResource("3_segment")
+id = &"s06_womb_arena"
+display_name = "Womb Arena"
+biome = "boss arena"
+enter_event = &"arena"
+boss_arena = true
+sky_top = Color(0.12, 0, 0.03, 1)
+sky_bottom = Color(0.55, 0.02, 0.1, 1)
+silhouette = Color(0.88, 0.45, 0.5, 1)
+accent = Color(1, 0.12, 0.2, 1)
+terrain_color = Color(0.25, 0.01, 0.04, 1)
+
+[resource]
+script = ExtResource("2_track")
+id = &"level_3_track"
+art_root = "res://assets/level3/track"
+segments = Array[ExtResource("3_segment")]([SubResource("Resource_s01"), SubResource("Resource_s02"), SubResource("Resource_s03"), SubResource("Resource_s04"), SubResource("Resource_s05"), SubResource("Resource_s06")])
+default_layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])

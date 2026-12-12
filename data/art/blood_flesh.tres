@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkinDef" format=3]
+
+[ext_resource type="Resource" path="res://data/art/level1_keys.tres" id="1_keys"]
+[ext_resource type="Resource" path="res://data/art/neon_synthwave.tres" id="2_fallback"]
+[ext_resource type="Script" path="res://src/skins/skin_def.gd" id="3_skin"]
+
+[resource]
+script = ExtResource("3_skin")
+id = "blood_flesh"
+display_name = "Blood Flesh"
+root_dir = "res://assets/level3"
+search_dirs = PackedStringArray("res://assets/level2")
+key_map = ExtResource("1_keys")
+fit_to_size = true
+anim_fps = 12.0
+fallback = ExtResource("2_fallback")

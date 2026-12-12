@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Resource" path="res://data/art/blood_flesh.tres" id="1_art"]
+[ext_resource type="Script" path="res://src/levels/background_layer_def.gd" id="2_bg"]
+[ext_resource type="Resource" path="res://data/levels/palettes/blood_flesh.tres" id="3_pal"]
+[ext_resource type="Resource" path="res://data/art/protagonist_neon.tres" id="4_hero"]
+[ext_resource type="Script" path="res://src/levels/level_def.gd" id="5_lvl"]
+[ext_resource type="Resource" path="res://data/stages/stage_3.tres" id="6_stage"]
+[ext_resource type="Resource" path="res://data/vfx/tints/blood_flesh.tres" id="7_tint"]
+[ext_resource type="Resource" path="res://data/music/stage_hardsurface_pixel.tres" id="8_music"]
+[ext_resource type="Resource" path="res://data/levels/tracks/level_3_track.tres" id="9_track"]
+
+[sub_resource type="Resource" id="Resource_bg_far"]
+script = ExtResource("2_bg")
+key = "bg_layer_0"
+placeholder = "bg_layer_0"
+speed = 8.0
+tint = Color(0.55, 0.16, 0.2, 1)
+
+[sub_resource type="Resource" id="Resource_bg_mid"]
+script = ExtResource("2_bg")
+key = "bg_layer_1"
+placeholder = "bg_layer_1"
+speed = 24.0
+tint = Color(0.66, 0.22, 0.26, 0.95)
+
+[sub_resource type="Resource" id="Resource_bg_near"]
+script = ExtResource("2_bg")
+key = "bg_layer_2"
+placeholder = "bg_layer_2"
+speed = 62.0
+tint = Color(0.78, 0.3, 0.34, 0.9)
+
+[resource]
+script = ExtResource("5_lvl")
+id = &"level_3"
+display_name = "Crimson Vein"
+order = 3
+stage = ExtResource("6_stage")
+art = ExtResource("1_art")
+protagonist = ExtResource("4_hero")
+palette = ExtResource("3_pal")
+vfx_tint = ExtResource("7_tint")
+backgrounds = Array[ExtResource("2_bg")]([SubResource("Resource_bg_far"), SubResource("Resource_bg_mid"), SubResource("Resource_bg_near")])
+music = ExtResource("8_music")
+track = ExtResource("9_track")
