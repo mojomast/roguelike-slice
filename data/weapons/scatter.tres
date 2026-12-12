@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_scatter.tres" id="1_pscat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_wdef"]
+
+[resource]
+script = ExtResource("2_wdef")
+id = &"scatter"
+display_name = "Scatter"
+pattern = ExtResource("1_pscat")
+cooldown = 0.55
+damage = 0.7
+max_range = 840.0
+options_fire = true
+muzzle_vfx = &"muzzle_shot"
