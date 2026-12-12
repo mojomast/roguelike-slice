@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_macro_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_macro_def"]
+
+[sub_resource type="Resource" id="Resource_macro_move"]
+script = ExtResource("1_macro_move")
+kind = 0
+velocity = Vector2(-60, 0)
+
+[resource]
+script = ExtResource("2_macro_def")
+id = &"macrophage"
+display_name = "Macrophage"
+sprite_key = "enemy_clotter"
+size = Vector2(96, 96)
+hp = 5.0
+hitbox_radius = 34.0
+points = 500
+move = SubResource("Resource_macro_move")
+death_vfx = &"explode_medium"
