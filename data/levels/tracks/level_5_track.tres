@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="LevelTrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_layer"]
+[ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_track"]
+[ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_segment"]
+
+[sub_resource type="Resource" id="Resource_sky"]
+script = ExtResource("1_layer")
+name = &"sky"
+factor = 0.1
+mode = 1
+
+[sub_resource type="Resource" id="Resource_far"]
+script = ExtResource("1_layer")
+
+[sub_resource type="Resource" id="Resource_mid"]
+script = ExtResource("1_layer")
+name = &"mid"
+factor = 0.5
+
+[sub_resource type="Resource" id="Resource_near"]
+script = ExtResource("1_layer")
+name = &"near"
+factor = 0.75
+
+[sub_resource type="Resource" id="Resource_s01"]
+script = ExtResource("3_segment")
+id = &"s01_bone_gate"
+display_name = "Bone Gate"
+biome = "biomech bone"
+enter_event = &"opening"
+sky_top = Color(0.02, 0.05, 0.03, 1)
+sky_bottom = Color(0.18, 0.28, 0.12, 1)
+silhouette = Color(0.62, 0.58, 0.42, 1)
+accent = Color(0.72, 1, 0.35, 1)
+terrain_color = Color(0.1, 0.12, 0.07, 1)
+
+[sub_resource type="Resource" id="Resource_s02"]
+script = ExtResource("3_segment")
+id = &"s02_sinew_corridor"
+display_name = "Sinew Corridor"
+biome = "biomech sinew"
+sky_top = Color(0.03, 0.06, 0.02, 1)
+sky_bottom = Color(0.24, 0.3, 0.1, 1)
+silhouette = Color(0.7, 0.42, 0.32, 1)
+accent = Color(0.85, 1, 0.4, 1)
+terrain_color = Color(0.13, 0.1, 0.05, 1)
+
+[sub_resource type="Resource" id="Resource_s03"]
+script = ExtResource("3_segment")
+id = &"s03_piston_heart"
+display_name = "Piston Heart"
+biome = "biomech piston"
+sky_top = Color(0.04, 0.05, 0.02, 1)
+sky_bottom = Color(0.32, 0.24, 0.08, 1)
+silhouette = Color(0.55, 0.44, 0.28, 1)
+accent = Color(1, 0.8, 0.3, 1)
+terrain_color = Color(0.16, 0.12, 0.06, 1)
+
+[sub_resource type="Resource" id="Resource_s04"]
+script = ExtResource("3_segment")
+id = &"s04_coolant_veins"
+display_name = "Coolant Veins"
+biome = "biomech coolant"
+sky_top = Color(0.01, 0.05, 0.04, 1)
+sky_bottom = Color(0.08, 0.28, 0.22, 1)
+silhouette = Color(0.3, 0.52, 0.4, 1)
+accent = Color(0.45, 1, 0.7, 1)
+terrain_color = Color(0.06, 0.14, 0.11, 1)
+
+[sub_resource type="Resource" id="Resource_s05"]
+script = ExtResource("3_segment")
+id = &"s05_hive_forge"
+display_name = "Hive Forge"
+biome = "biomech forge"
+sky_top = Color(0.03, 0.05, 0.02, 1)
+sky_bottom = Color(0.28, 0.3, 0.08, 1)
+silhouette = Color(0.62, 0.56, 0.3, 1)
+accent = Color(0.95, 1, 0.3, 1)
+terrain_color = Color(0.18, 0.14, 0.05, 1)
+
+[sub_resource type="Resource" id="Resource_s06"]
+script = ExtResource("3_segment")
+id = &"s06_neural_spire"
+display_name = "Neural Spire"
+biome = "biomech neural"
+sky_top = Color(0.02, 0.03, 0.05, 1)
+sky_bottom = Color(0.12, 0.22, 0.18, 1)
+silhouette = Color(0.36, 0.5, 0.44, 1)
+accent = Color(0.6, 1, 0.55, 1)
+terrain_color = Color(0.08, 0.12, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_s07"]
+script = ExtResource("3_segment")
+id = &"s07_chrome_gullet"
+display_name = "Chrome Gullet"
+biome = "biomech chrome"
+sky_top = Color(0.03, 0.04, 0.04, 1)
+sky_bottom = Color(0.2, 0.24, 0.18, 1)
+silhouette = Color(0.5, 0.58, 0.52, 1)
+accent = Color(0.75, 1, 0.55, 1)
+terrain_color = Color(0.12, 0.15, 0.13, 1)
+
+[sub_resource type="Resource" id="Resource_s08"]
+script = ExtResource("3_segment")
+id = &"s08_core_arena"
+display_name = "Core Arena"
+biome = "boss arena"
+enter_event = &"arena"
+boss_arena = true
+sky_top = Color(0.04, 0.03, 0.01, 1)
+sky_bottom = Color(0.4, 0.26, 0.06, 1)
+silhouette = Color(0.6, 0.42, 0.22, 1)
+accent = Color(1, 0.78, 0.25, 1)
+terrain_color = Color(0.2, 0.14, 0.06, 1)
+
+[resource]
+script = ExtResource("2_track")
+id = &"level_5_track"
+art_root = "res://assets/level5/track"
+segments = Array[ExtResource("3_segment")]([SubResource("Resource_s01"), SubResource("Resource_s02"), SubResource("Resource_s03"), SubResource("Resource_s04"), SubResource("Resource_s05"), SubResource("Resource_s06"), SubResource("Resource_s07"), SubResource("Resource_s08")])
+default_layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])

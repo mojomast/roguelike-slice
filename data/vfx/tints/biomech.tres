@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VfxTintProfile" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/vfx_tint_profile.gd" id="1_tint"]
+
+[resource]
+script = ExtResource("1_tint")
+id = &"biomech"
+tint = Color(0.82, 1.08, 0.68, 1)
+overbright_mult = 1.08
+glow_intensity_mult = 1.05
+glow_strength_mult = 1.02
+glow_bloom_add = 0.02
+color_roles = {
+&"bile": Color(0.82, 0.95, 0.25, 1),
+&"explosion": Color(1.1, 0.82, 0.32, 1),
+&"steam": Color(0.78, 0.95, 0.85, 1)
+}
