@@ -68,6 +68,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "SETTINGS"
 
+[node name="CodexButton" type="Button" parent="Center/Panel/VBox/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FUSION CODEX"
+
 [node name="QuitButton" type="Button" parent="Center/Panel/VBox/Menu"]
 unique_name_in_owner = true
 layout_mode = 2

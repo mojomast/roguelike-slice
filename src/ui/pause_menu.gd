@@ -1,6 +1,9 @@
 class_name PauseMenu
 extends Control
-## Pause overlay: Resume / Restart seed / Settings / Quit.
+## Pause overlay: Resume / Restart seed / Settings / Fusion Codex / Quit.
+##
+## WIRE-5: FUSION CODEX opens the same CodexPanel the title screen uses (SPP-2),
+## reading the saved Profile, so discoveries made earlier in this run show up.
 ##
 ## RunController owns the Esc toggle: it flips `get_tree().paused` and emits
 ## `EventBus.pause_toggled`. This menu mirrors that contract when the player
@@ -25,7 +28,9 @@ const GORE_LABELS: Array[String] = ["Off", "Low", "Medium", "High"]
 @onready var resume_button: Button = %ResumeButton
 @onready var restart_button: Button = %RestartButton
 @onready var settings_button: Button = %SettingsButton
+@onready var codex_button: Button = %CodexButton
 @onready var quit_button: Button = %QuitButton
+@onready var center: Control = $Center
 
 @onready var settings_panel: VBoxContainer = %SettingsPanel
 @onready var master_slider: HSlider = %MasterSlider
@@ -43,13 +48,14 @@ var _buttons: Array[Button] = []
 var _syncing := false
 var _suppress_cancel_until := 0
 var _run_seed := -1
+var codex: CodexPanel
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_settings = Settings.instance()
-	_buttons = [resume_button, restart_button, settings_button, quit_button]
+	_buttons = [resume_button, restart_button, settings_button, codex_button, quit_button]
 
 	for label in GORE_LABELS:
 		gore_option.add_item(label)
@@ -57,8 +63,14 @@ func _ready() -> void:
 	resume_button.pressed.connect(resume)
 	restart_button.pressed.connect(restart_seed)
 	settings_button.pressed.connect(_show_settings)
+	codex_button.pressed.connect(show_codex)
 	quit_button.pressed.connect(_quit)
 	back_button.pressed.connect(_show_main)
+
+	codex = CodexPanel.new()
+	codex.name = "Codex"
+	add_child(codex)
+	codex.closed.connect(_on_codex_closed)
 
 	master_slider.value_changed.connect(_on_master_changed)
 	sfx_slider.value_changed.connect(_on_sfx_changed)
@@ -106,6 +118,7 @@ func _on_pause_toggled(paused: bool) -> void:
 
 
 func _open() -> void:
+	_hide_codex()
 	menu.visible = true
 	settings_panel.visible = false
 	_sync_controls()
@@ -116,6 +129,7 @@ func _open() -> void:
 
 func _close() -> void:
 	visible = false
+	_hide_codex()
 	settings_panel.visible = false
 	menu.visible = true
 	_settings.save()
@@ -125,6 +139,28 @@ func _show_settings() -> void:
 	menu.visible = false
 	settings_panel.visible = true
 	master_slider.grab_focus.call_deferred()
+
+
+## Opens the Fusion Codex over the pause menu with the saved profile.
+func show_codex(p_profile: Profile = null) -> void:
+	center.visible = false
+	codex.open(p_profile if p_profile != null else Profile.load_default())
+
+
+func codex_open() -> bool:
+	return codex != null and codex.visible
+
+
+func _on_codex_closed() -> void:
+	center.visible = true
+	if visible:
+		codex_button.grab_focus.call_deferred()
+
+
+func _hide_codex() -> void:
+	if codex != null and codex.visible:
+		codex.visible = false
+	center.visible = true
 
 
 func _show_main() -> void:
@@ -204,7 +240,7 @@ func _sync_controls() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or codex_open():
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if Time.get_ticks_msec() < _suppress_cancel_until:
