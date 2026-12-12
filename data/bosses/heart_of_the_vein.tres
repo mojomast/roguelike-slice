@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/heart_pulse.tres" id="4_pulse"]
+[ext_resource type="Resource" path="res://data/patterns/heart_artery_lash.tres" id="5_lash"]
+[ext_resource type="Resource" path="res://data/patterns/heart_bleed.tres" id="6_bleed"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="7_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="8_part"]
+
+[sub_resource type="Resource" id="Move_pulse"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-120, 0)
+amplitude = 110.0
+frequency = 0.2
+stop_x = 1010.0
+
+[sub_resource type="Resource" id="Phase_pulse"]
+script = ExtResource("1_phase")
+display_name = "Pulse"
+move = SubResource("Move_pulse")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_pulse")])
+fire_interval = 1.2
+telegraph = 0.35
+entrance_time = 1.4
+retreat_time = 1.2
+death_time = 1.8
+death_explosions = 8
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_arteries"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-130, 0)
+amplitude = 140.0
+frequency = 0.24
+stop_x = 1000.0
+
+[sub_resource type="Resource" id="Phase_arteries"]
+script = ExtResource("1_phase")
+display_name = "Arteries"
+starts_below = 0.66
+move = SubResource("Move_arteries")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash"), ExtResource("4_pulse")])
+fire_interval = 1.4
+telegraph = 0.3
+
+[sub_resource type="Resource" id="Move_bleed"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-145, 0)
+amplitude = 170.0
+frequency = 0.3
+stop_x = 980.0
+
+[sub_resource type="Resource" id="Phase_bleed"]
+script = ExtResource("1_phase")
+display_name = "Bleed-out"
+starts_below = 0.3
+move = SubResource("Move_bleed")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_pulse"), ExtResource("6_bleed")])
+fire_interval = 0.6
+telegraph = 0.18
+
+[sub_resource type="Resource" id="Part_artery_top"]
+script = ExtResource("8_part")
+id = &"artery_top"
+offset = Vector2(-30, -120)
+hp = 70.0
+hitbox_radius = 34.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash")])
+death_vfx = &"explode_medium"
+art_key = "enemy_brood_pod"
+art_size = Vector2(72, 72)
+fire_interval = 1.7
+telegraph = 0.25
+
+[sub_resource type="Resource" id="Part_artery_bottom"]
+script = ExtResource("8_part")
+id = &"artery_bottom"
+offset = Vector2(-30, 120)
+hp = 70.0
+hitbox_radius = 34.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash")])
+death_vfx = &"explode_medium"
+art_key = "enemy_brood_pod"
+art_size = Vector2(72, 72)
+fire_interval = 1.9
+telegraph = 0.25
+
+[sub_resource type="Resource" id="Part_artery_side"]
+script = ExtResource("8_part")
+id = &"artery_side"
+offset = Vector2(110, 0)
+hp = 70.0
+hitbox_radius = 30.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash")])
+death_vfx = &"explode_medium"
+art_key = "enemy_brood_pod"
+art_size = Vector2(64, 64)
+fire_interval = 1.6
+telegraph = 0.25
+
+[resource]
+script = ExtResource("7_boss")
+id = &"heart_of_the_vein"
+display_name = "Heart of the Vein"
+sprite_key = "boss_overseer"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(352, 320)
+hp = 380.0
+points = 60000
+core_offset = Vector2(-40, 0)
+core_radius = 30.0
+hull_circles = Array[Vector3]([Vector3(-70, -95, 50), Vector3(-70, 95, 50), Vector3(80, -80, 42), Vector3(80, 80, 42)])
+enter_from = Vector2(1600, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_pulse"), SubResource("Phase_arteries"), SubResource("Phase_bleed")])
+gun_offsets = Array[Vector2]([Vector2(0, -90), Vector2(0, 100)])
+parts = Array[ExtResource("8_part")]([SubResource("Part_artery_top"), SubResource("Part_artery_bottom"), SubResource("Part_artery_side")])
