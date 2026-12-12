@@ -171,6 +171,9 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_hornet` | 80x48 | 160x96 | 1 | Wasp-like striker; sprays a short fan, then dashes at the player. (ENM-12) |
 | `enemy_sower` | 80x56 | 160x112 | 1 | Seeder craft that leaves slow lingering seed bullets behind it. (ENM-13) |
 | `enemy_brood_pod` | 96x96 | 192x192 | 1 | Slow bulbous pod that releases swarmlings when killed. (ENM-14) |
+| `enemy_orbiter` | 64x64 | 128x128 | 1 | Four-armed emitter drone; holds and fires a rotating 4-way cross. (ENM-15) |
+| `enemy_sentinel` | 96x72 | 192x144 | 1 | Heavy mini-gunship; hovers and fires aimed triples. (ENM-16) |
+| `boss_hive_mother` | 288x224 | 576x448 | 1 | Insectoid mid-boss mothership with two egg sacs. Hitboxes in `data/bosses/hive_mother.tres`. (BOS-6) |
 
 ### Boss
 
