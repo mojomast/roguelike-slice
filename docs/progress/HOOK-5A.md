@@ -61,3 +61,6 @@
   under `assets/level1` and `assets/level2`; they were removed after the runs,
   so only the assigned files are changed.
 - Files are left uncommitted for the launcher (`git diff HEAD`).
+
+## Reviewer follow-up (MR.INDIA)
+CI on PR #102 failed: with the two new waves, the seed-7 autopilot v2 run loses in sector 3 (also with Hive Mind removed from the pool, and with the waves moved after the mid-boss a different seed lost). The Gatekeeper mid-boss alone keeps seeds 0..7 winning, so the splitter and lancer waves are held back and their named test is pending until the autopilot or the waves are tuned.
