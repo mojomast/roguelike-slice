@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_pd_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_pd_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/pencil_dart_shot.tres" id="3_pd_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_pd_def"]
+
+[sub_resource type="Resource" id="Resource_pd_move"]
+script = ExtResource("1_pd_move")
+kind = 2
+velocity = Vector2(-440, 0)
+homing_rate = 4.6
+
+[resource]
+script = ExtResource("4_pd_def")
+id = &"pencil_dart"
+display_name = "Pencil Dart"
+sprite_key = "enemy_dart"
+size = Vector2(54, 20)
+tint = Color(1, 0.86, 0.35, 1)
+hp = 1.1
+hitbox_radius = 10.0
+points = 120
+move = SubResource("Resource_pd_move")
+patterns = Array[ExtResource("2_pd_pattern")]([ExtResource("3_pd_shot")])
+fire_interval = 2.5
+fire_delay = 0.4
+death_vfx = &"explode_small"
