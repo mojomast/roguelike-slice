@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_scat_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_scat_def"]
+[ext_resource type="Resource" path="res://data/patterns/scatterling_ring.tres" id="3_scat_ring"]
+
+[sub_resource type="Resource" id="Resource_scat_move"]
+script = ExtResource("1_scat_move")
+kind = 1
+velocity = Vector2(-200, 0)
+amplitude = 60.0
+frequency = 1.0
+
+[resource]
+script = ExtResource("2_scat_def")
+id = &"scatterling"
+display_name = "Scatterling"
+sprite_key = "enemy_weaver"
+size = Vector2(40, 36)
+hp = 1.5
+hitbox_radius = 14.0
+points = 120
+move = SubResource("Resource_scat_move")
+death_pattern = ExtResource("3_scat_ring")
+death_vfx = &"explode_small"
