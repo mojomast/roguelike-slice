@@ -9,6 +9,8 @@ const ELITE_HP_MULT := 1.8
 const ELITE_POINTS_MULT := 2.5
 ## Warm gold, multiplied into the sprite's base tint.
 const ELITE_TINT := Color(1.0, 0.84, 0.42)
+## Entity meta flag set on elites, read through is_elite().
+const ELITE_META := &"elite"
 
 
 static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool = false) -> Entity:
@@ -80,8 +82,13 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool 
 	return e
 
 
+static func is_elite(e: Entity) -> bool:
+	return e != null and e.has_meta(ELITE_META)
+
+
 ## Elites only get more HP, more points and a warm gold tint.
 static func _apply_elite(e: Entity, def: EnemyDef) -> void:
+	e.set_meta(ELITE_META, true)
 	var health := e.get_component(Health) as Health
 	if health:
 		health.max_hp = def.hp * ELITE_HP_MULT
