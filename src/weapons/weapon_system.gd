@@ -7,6 +7,8 @@ extends Node
 
 const BEAM_PROBE_OFFSETS: Array[float] = [-0.33, 0.0, 0.33]
 const CHARGE_EPSILON := 0.0001
+## A gap longer than this in seconds drops the sustained-fire ramp back to cold.
+const SPIN_UP_RELEASE_RESET := 0.25
 
 
 ## One live ripple ring. `hit` holds the entities this ring already damaged,
@@ -41,6 +43,8 @@ var _charging := false
 var _charge := 0.0
 var _charge_weapon: StringName = &""
 var _charge_handle := 0
+var _spin_up := 0.0
+var _fire_release := 0.0
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -63,6 +67,7 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		option_fire_angles: Array[float] = []) -> void:
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
+	_tick_spin_up(dt, firing, world)
 	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
 	if _charging and (main == null or not _supports_charge(main) or main.id != _charge_weapon):
@@ -100,10 +105,39 @@ func _origins_for(w: WeaponDef, origins: Array[Vector2]) -> Array[Vector2]:
 	return [origins[0]]
 
 
+## Sustained-fire ramp: grows while the trigger is held, forgiving short gaps,
+## and falls back to zero after SPIN_UP_RELEASE_RESET seconds of release.
+func _tick_spin_up(dt: float, firing: bool, world: WorldContext) -> void:
+	var max_spin := world.rules.f("spin_up_max")
+	if max_spin <= 0.0:
+		_spin_up = 0.0
+		_fire_release = 0.0
+		return
+	if firing:
+		_fire_release = 0.0
+		_spin_up = minf(_spin_up + dt, maxf(0.0, world.rules.f("spin_up_time")))
+		return
+	_fire_release += dt
+	if _fire_release > SPIN_UP_RELEASE_RESET:
+		_spin_up = 0.0
+
+
+## Cooldown multiplier from sustained fire: 1.0 at rest, 1/(1+spin_up_max) at
+## full ramp. Exactly 1.0 (classic) when spin_up_max is zero.
+func _cooldown_scale(world: WorldContext) -> float:
+	var max_spin := world.rules.f("spin_up_max")
+	if max_spin <= 0.0:
+		return 1.0
+	var span := world.rules.f("spin_up_time")
+	var t := 1.0 if span <= 0.0 else clampf(_spin_up / span, 0.0, 1.0)
+	return 1.0 / (1.0 + max_spin * t)
+
+
 func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 	if float(_cooldowns.get(w.id, 0.0)) > 0.0:
 		return false
-	_cooldowns[w.id] = w.cooldown / maxf(0.1, world.rules.f("fire_rate_mult"))
+	var cooldown := w.cooldown / maxf(0.1, world.rules.f("fire_rate_mult"))
+	_cooldowns[w.id] = cooldown * _cooldown_scale(world)
 	return true
 
 
