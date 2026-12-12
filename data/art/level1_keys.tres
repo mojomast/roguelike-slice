@@ -44,6 +44,7 @@ aliases = {
 "card_icon_siege_mode": PackedStringArray("mut_wide_laser"),
 "card_icon_graze_engine": PackedStringArray("mut_crit"),
 "card_icon_hair_trigger": PackedStringArray("mut_rapid_fire"),
+"card_icon_helix_coil": PackedStringArray("mut_wide_laser"),
 "card_icon_iron_options": PackedStringArray("mut_shield_regen"),
 "card_icon_orbit_formation": PackedStringArray("mut_extra_option"),
 "card_icon_phoenix_core": PackedStringArray("mut_overcharge"),

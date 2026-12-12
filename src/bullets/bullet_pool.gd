@@ -11,6 +11,8 @@ var pos := PackedVector2Array()
 var vel := PackedVector2Array()
 var age := PackedFloat32Array()
 var def_index := PackedInt32Array()
+## Weave phase in radians, fixed per bullet at spawn.
+var phase := PackedFloat32Array()
 var grazed := PackedByteArray()
 ## Instance id of the last target a piercing bullet hit (hit each target once).
 var last_hit := PackedInt64Array()
@@ -29,6 +31,7 @@ func _init(p_team: int, p_capacity: int, combat: CombatSpace, layer: int, owner_
 		arr.resize(capacity)
 	age.resize(capacity)
 	def_index.resize(capacity)
+	phase.resize(capacity)
 	grazed.resize(capacity)
 	last_hit.resize(capacity)
 	_shape_of_slot.resize(capacity)
@@ -47,7 +50,7 @@ func ensure_shape(slot: int, shape: RID) -> void:
 		_shape_of_slot[slot] = shape
 
 
-func add(def_idx: int, shape: RID, p: Vector2, v: Vector2) -> int:
+func add(def_idx: int, shape: RID, p: Vector2, v: Vector2, wave_phase: float = 0.0) -> int:
 	if count >= capacity:
 		return -1
 	var i := count
@@ -56,6 +59,7 @@ func add(def_idx: int, shape: RID, p: Vector2, v: Vector2) -> int:
 	vel[i] = v
 	age[i] = 0.0
 	def_index[i] = def_idx
+	phase[i] = wave_phase
 	grazed[i] = 0
 	last_hit[i] = 0
 	ensure_shape(i, shape)
@@ -72,6 +76,7 @@ func remove(i: int) -> void:
 		vel[i] = vel[last]
 		age[i] = age[last]
 		def_index[i] = def_index[last]
+		phase[i] = phase[last]
 		grazed[i] = grazed[last]
 		last_hit[i] = last_hit[last]
 		ensure_shape(i, _shape_of_slot[last])

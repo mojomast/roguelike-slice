@@ -27,3 +27,12 @@ extends Resource
 @export var hit_vfx: StringName = &"hit_spark"
 ## Only enemy bullets can be grazed.
 @export var grazeable: bool = true
+## Sine-wave weave across the travel line: peak offset in px. 0 turns it off.
+@export var wave_amplitude: float = 0.0
+## Weave frequency in Hz.
+@export var wave_frequency: float = 0.0
+## Phase offset in radians for a shot's weave.
+@export var wave_phase: float = 0.0
+## Phase advanced per shot fired from this def, so paired shots can weave in
+## opposite phase (pi).
+@export var wave_phase_step: float = 0.0
