@@ -41,10 +41,22 @@ params = {
 "width": 20.0
 }
 
+[sub_resource type="Resource" id="Resource_haze0"]
+script = ExtResource("1_5737v")
+block = &"heat_haze"
+params = {
+"feather": 0.25,
+"offset": Vector2(180, 0),
+"scale": 18.0,
+"size": Vector2(360, 48),
+"speed": 3.2,
+"strength": 0.006
+}
+
 [resource]
 script = ExtResource("3_88ws1")
 id = &"laser_beam"
-blocks = Array[ExtResource("1_5737v")]([SubResource("Resource_iyu8p"), SubResource("Resource_7a0tn"), SubResource("Resource_71eij"), SubResource("Resource_l1art0")])
+blocks = Array[ExtResource("1_5737v")]([SubResource("Resource_iyu8p"), SubResource("Resource_7a0tn"), SubResource("Resource_71eij"), SubResource("Resource_l1art0"), SubResource("Resource_haze0")])
 lifetime = 0.3
 pool_size = 6
 max_alive = 8
