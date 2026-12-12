@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_bm_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_bm_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/bomber_drop.tres" id="3_bm_drop"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_bm_def"]
+
+[sub_resource type="Resource" id="Resource_bm_move"]
+script = ExtResource("1_bm_move")
+kind = 0
+velocity = Vector2(-160, 0)
+
+[resource]
+script = ExtResource("4_bm_def")
+id = &"bomber"
+display_name = "Bomber"
+sprite_key = "enemy_weaver"
+size = Vector2(44, 40)
+hp = 4.0
+hitbox_radius = 16.0
+points = 200
+move = SubResource("Resource_bm_move")
+patterns = Array[ExtResource("2_bm_pattern")]([ExtResource("3_bm_drop")])
+fire_interval = 1.1
+fire_delay = 0.5
+death_vfx = &"explode_small"
