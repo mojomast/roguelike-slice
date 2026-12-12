@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/components/entity.gd" id="1_entity"]
+[ext_resource type="Script" path="res://src/skins/skinned_sprite.gd" id="2_sprite"]
+[ext_resource type="Script" path="res://src/components/health.gd" id="3_health"]
+[ext_resource type="Script" path="res://src/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="Script" path="res://src/components/ground_walker.gd" id="5_walker"]
+
+[node name="Walker" type="Node2D"]
+script = ExtResource("1_entity")
+entity_id = &"walker"
+team = 1
+points = 200
+
+[node name="Sprite" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+asset_key = "enemy_turret"
+size = Vector2(44, 40)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_health")
+max_hp = 8.0
+
+[node name="Hitbox" type="Node2D" parent="."]
+script = ExtResource("4_hitbox")
+radius = 16.0
+team = 1
+
+[node name="Walker" type="Node" parent="."]
+script = ExtResource("5_walker")
+floor_y = 640.0
