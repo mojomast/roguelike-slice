@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TypingDifficultyDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_difficulty_def.gd" id="1_tdd"]
+
+[resource]
+script = ExtResource("1_tdd")
+id = &"super_easy"
+display_name = "Super Easy"
+any_key_counts = true
+min_word_len = 3
+max_word_len = 5
+phrase_min_words = 2
+phrase_max_words = 3
+case_sensitive = false
+require_punctuation = false
+approach_speed_mult = 0.5
+glyph_shot_rate_mult = 0.4
+mistake_rule = 0
+mistake_resets_word = false
+combo_tiers = PackedInt32Array(5, 10, 20, 35, 50)
+target_wpm = 10.0
