@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_ns_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_ns_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/nerve_spitter_shot.tres" id="3_ns_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_ns_def"]
+
+[sub_resource type="Resource" id="Resource_ns_move"]
+script = ExtResource("1_ns_move")
+kind = 2
+velocity = Vector2(-170, 0)
+homing_rate = 0.9
+
+[resource]
+script = ExtResource("4_ns_def")
+id = &"nerve_spitter"
+display_name = "Nerve Spitter"
+sprite_key = "enemy_stalker"
+size = Vector2(44, 44)
+hp = 2.0
+hitbox_radius = 14.0
+points = 150
+move = SubResource("Resource_ns_move")
+patterns = Array[ExtResource("2_ns_pattern")]([ExtResource("3_ns_shot")])
+fire_interval = 1.8
+fire_delay = 0.9
+death_vfx = &"explode_small"
