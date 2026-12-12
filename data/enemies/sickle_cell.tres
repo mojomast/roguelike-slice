@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_sickle_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sickle_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/sickle_slash.tres" id="3_sickle_slash"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_sickle_def"]
+
+[sub_resource type="Resource" id="Resource_sickle_move"]
+script = ExtResource("1_sickle_move")
+kind = 1
+velocity = Vector2(-190, 0)
+amplitude = 72.0
+frequency = 0.6
+
+[resource]
+script = ExtResource("4_sickle_def")
+id = &"sickle_cell"
+display_name = "Sickle Cell"
+sprite_key = "enemy_hornet"
+size = Vector2(52, 36)
+tint = Color(1, 0.55, 0.65, 1)
+hp = 1.5
+hitbox_radius = 12.0
+points = 125
+move = SubResource("Resource_sickle_move")
+patterns = Array[ExtResource("2_sickle_pattern")]([ExtResource("3_sickle_slash")])
+fire_interval = 2.0
+fire_delay = 0.8
+death_vfx = &"explode_small"

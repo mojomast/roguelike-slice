@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_para_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_para_def"]
+
+[sub_resource type="Resource" id="Resource_para_move"]
+script = ExtResource("1_para_move")
+kind = 2
+velocity = Vector2(-300, 0)
+homing_rate = 0.35
+
+[resource]
+script = ExtResource("2_para_def")
+id = &"parasite"
+display_name = "Parasite"
+sprite_key = "enemy_swarmling"
+size = Vector2(24, 20)
+tint = Color(1, 0.5, 0.6, 1)
+hp = 0.6
+hitbox_radius = 7.0
+points = 40
+move = SubResource("Resource_para_move")
+death_vfx = &"explode_small"
