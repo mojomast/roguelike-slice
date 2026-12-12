@@ -23,6 +23,12 @@
 [ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
 [ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="22_orbiter"]
 [ext_resource type="Resource" path="res://data/enemies/sentinel.tres" id="23_sentinel"]
+[ext_resource type="Resource" path="res://data/enemies/bile_spitter.tres" id="24_bile"]
+[ext_resource type="Resource" path="res://data/enemies/platelet_mine.tres" id="25_platelet"]
+[ext_resource type="Resource" path="res://data/enemies/antibody.tres" id="26_antibody"]
+[ext_resource type="Resource" path="res://data/enemies/tapeworm_head.tres" id="27_tapeworm"]
+[ext_resource type="Resource" path="res://data/enemies/sickle_cell.tres" id="28_sickle"]
+[ext_resource type="Resource" path="res://data/enemies/parasite.tres" id="29_parasite"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -283,11 +289,125 @@ enemy = ExtResource("23_sentinel")
 count = 1
 y = 0.65
 
+[sub_resource type="Resource" id="Resource_blood_01"]
+script = ExtResource("3_wave")
+time = 55.0
+enemy = ExtResource("29_parasite")
+count = 10
+interval = 0.1
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_blood_02"]
+script = ExtResource("3_wave")
+time = 58.5
+enemy = ExtResource("28_sickle")
+count = 3
+interval = 0.6
+y = 0.62
+
+[sub_resource type="Resource" id="Resource_blood_03"]
+script = ExtResource("3_wave")
+time = 62.0
+enemy = ExtResource("24_bile")
+count = 2
+interval = 0.9
+y = 0.25
+
+[sub_resource type="Resource" id="Resource_blood_04"]
+script = ExtResource("3_wave")
+time = 65.5
+enemy = ExtResource("26_antibody")
+count = 4
+interval = 0.4
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_blood_05"]
+script = ExtResource("3_wave")
+time = 69.0
+enemy = ExtResource("25_platelet")
+count = 3
+interval = 0.7
+y = 0.72
+
+[sub_resource type="Resource" id="Resource_blood_06"]
+script = ExtResource("3_wave")
+time = 72.5
+enemy = ExtResource("29_parasite")
+count = 12
+interval = 0.1
+y = 0.62
+
+[sub_resource type="Resource" id="Resource_blood_07"]
+script = ExtResource("3_wave")
+time = 76.0
+enemy = ExtResource("27_tapeworm")
+count = 1
+interval = 0.25
+y = 0.45
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_blood_08"]
+script = ExtResource("3_wave")
+time = 80.0
+enemy = ExtResource("28_sickle")
+count = 4
+interval = 0.55
+y = 0.3
+
+[sub_resource type="Resource" id="Resource_blood_09"]
+script = ExtResource("3_wave")
+time = 84.0
+enemy = ExtResource("24_bile")
+count = 2
+interval = 0.9
+y = 0.75
+
+[sub_resource type="Resource" id="Resource_blood_10"]
+script = ExtResource("3_wave")
+time = 85.5
+enemy = ExtResource("26_antibody")
+count = 4
+interval = 0.4
+y = 0.35
+
+[sub_resource type="Resource" id="Resource_blood_11"]
+script = ExtResource("3_wave")
+time = 89.0
+enemy = ExtResource("29_parasite")
+count = 10
+interval = 0.1
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_blood_12"]
+script = ExtResource("3_wave")
+time = 90.5
+enemy = ExtResource("25_platelet")
+count = 2
+interval = 0.8
+y = 0.25
+
+[sub_resource type="Resource" id="Resource_blood_13"]
+script = ExtResource("3_wave")
+time = 94.0
+enemy = ExtResource("27_tapeworm")
+count = 1
+interval = 0.25
+y = 0.6
+mirrorable = false
+
+[sub_resource type="Resource" id="Resource_blood_14"]
+script = ExtResource("3_wave")
+time = 97.0
+enemy = ExtResource("28_sickle")
+count = 3
+interval = 0.6
+y = 0.4
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_3"
 display_name = "Crimson Vein"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a"), SubResource("Resource_blood_01"), SubResource("Resource_blood_02"), SubResource("Resource_blood_03"), SubResource("Resource_blood_04"), SubResource("Resource_blood_05"), SubResource("Resource_blood_06"), SubResource("Resource_blood_07"), SubResource("Resource_blood_08"), SubResource("Resource_blood_09"), SubResource("Resource_blood_10"), SubResource("Resource_blood_11"), SubResource("Resource_blood_12"), SubResource("Resource_blood_13"), SubResource("Resource_blood_14")])
 duration = 48.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
