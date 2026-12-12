@@ -4,11 +4,10 @@ extends RefCounted
 ## boss. Each sector remixes the timeline from a seeded RNG: small timing
 ## jitter, vertical mirroring and extra members as rank rises.
 
-## elite: the spawn rolled elite (see build_schedule). It is a trailing
-## optional argument, passed only when true, so five-argument listeners keep
-## working for ordinary spawns; listeners that care default it to false.
-signal spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool,
-		elite: bool)
+signal spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool)
+## Same as spawn_requested, for entries that rolled elite (see build_schedule).
+## A separate signal keeps spawn_requested's shape stable for its listeners.
+signal elite_spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool)
 signal boss_requested(boss: BossDef)
 ## Fires once, mid-WAVES, when the stage's optional mid-boss is due. The
 ## stage keeps running afterwards, unlike the end-of-stage boss request.
@@ -194,7 +193,7 @@ func tick(dt: float, enemies_alive: int) -> void:
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
 				var s: Dictionary = _schedule[_cursor]
 				if bool(s.get("elite", false)):
-					spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop, true)
+					elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
 				else:
 					spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
 				_cursor += 1

@@ -47,6 +47,7 @@ func test_an_elite_flagged_entry_spawns_an_elite() -> void:
 			expected += 1
 	var d := StageDirector.new()
 	d.spawn_requested.connect(world._spawn_enemy)
+	d.elite_spawn_requested.connect(world._spawn_elite)
 	watch_signals(EventBus)
 	d.start(STAGE, SeededRng.new(seed_value), RANK)
 	var elites: Array[Entity] = []
@@ -63,14 +64,14 @@ func test_an_elite_flagged_entry_spawns_an_elite() -> void:
 		assert_almost_eq(e.health().max_hp, def.hp * EnemyFactory.ELITE_HP_MULT, 0.001, "%s has elite HP" % def.id)
 
 
-func test_spawn_signal_without_the_elite_flag_spawns_a_plain_enemy() -> void:
+func test_plain_and_elite_spawn_signals_spawn_the_right_kind() -> void:
 	watch_signals(EventBus)
 	world.director.spawn_requested.emit(SPINNER, Vector2(900, 300), false, -1, false)
 	var e: Entity = world.ctx.enemies[-1]
 	assert_false(EnemyFactory.is_elite(e))
 	assert_almost_eq(e.health().max_hp, SPINNER.hp, 0.001)
 	assert_signal_not_emitted(EventBus, "elite_spawned")
-	world.director.spawn_requested.emit(SPINNER, Vector2(900, 300), false, -1, false, true)
+	world.director.elite_spawn_requested.emit(SPINNER, Vector2(900, 300), false, -1, false)
 	var elite: Entity = world.ctx.enemies[-1]
 	assert_true(EnemyFactory.is_elite(elite))
 	assert_signal_emitted_with_parameters(EventBus, "elite_spawned", [Vector2(900, 300)])

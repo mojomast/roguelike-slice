@@ -95,6 +95,7 @@ func _init() -> void:
 	ctx.damage_handler = _on_damage
 	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
 	director.spawn_requested.connect(_spawn_enemy)
+	director.elite_spawn_requested.connect(_spawn_elite)
 	director.boss_requested.connect(_spawn_boss)
 	director.mid_boss_requested.connect(_spawn_mid_boss)
 	pickups.collected.connect(_on_pickup)
@@ -237,6 +238,10 @@ func _update_rank() -> void:
 
 
 # --- Spawning ------------------------------------------------------------
+
+func _spawn_elite(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, drop: bool) -> void:
+	_spawn_enemy(def, at, mirror, formation_id, drop, true)
+
 
 func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool,
 		elite: bool = false) -> void:
