@@ -89,7 +89,7 @@ func test_stage_3_waves_name_known_enemies() -> void:
 	var stage := level.stage
 	assert_not_null(stage, "level_3 has a stage")
 	assert_eq(stage.id, STAGE_ID)
-	assert_eq(stage.waves.size(), STAGE_2.waves.size(), "stage_3 copies stage_2's waves")
+	assert_gte(stage.waves.size(), STAGE_2.waves.size(), "stage_3 starts with stage_2's waves")
 	assert_almost_eq(stage.duration, STAGE_2.duration, 0.001, "stage_3 copies stage_2's duration")
 	assert_not_null(stage.boss, "stage_3 ends with a boss")
 	assert_eq(stage.boss.id, &"heart_of_the_vein", "stage_3 ends with the blood level boss (HOOK-8)")
@@ -107,6 +107,10 @@ func test_stage_3_waves_name_known_enemies() -> void:
 		assert_not_null(wave.enemy, "wave %d names an enemy" % i)
 		assert_true(known_ids.has(wave.enemy.id),
 			"wave %d enemy '%s' exists in %s" % [i, wave.enemy.id, ENEMIES_DIR])
+		if i >= STAGE_2.waves.size():
+			# HOOK-9: extra blood waves fill the track stretch after stage_2's mirror ends.
+			assert_gt(wave.time, STAGE_2.duration, "extra wave %d comes after the mirrored waves" % i)
+			continue
 		var source: WaveDef = STAGE_2.waves[i]
 		# HOOK-8: stage_2's swarmlings, spinners and walkers become blood enemies.
 		var swapped := {&"swarmling": &"leech", &"spinner": &"clotter", &"walker": &"vein_crawler", &"turret": &"marrow_turret", &"dart": &"plasma_cell"}
