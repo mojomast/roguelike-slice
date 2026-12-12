@@ -4,7 +4,8 @@ extends Node2D
 ## history of ship positions that only records while the ship moves, so
 ## options never collapse onto a parked ship. "orbit" mode (an upgrade):
 ## options circle the ship. The newer option_formation rule can also pin
-## them above and below the ship or fan them ahead of it. Options with the
+## them above and below the ship, fan them ahead of it, or make them seek the
+## nearest enemy on a leash before easing back to the trail. Options with the
 ## "options_block" rule erase enemy bullets they touch.
 
 const SPACING := 14
@@ -16,6 +17,12 @@ const SPREAD_RADIUS := 56.0
 const FORMATION_BLEND_TIME := 0.25
 const FORMATION_HOLD_TIME := 0.5
 const FORMATION_ORDER: Array[String] = ["trail", "orbit", "fixed", "spread"]
+const SEEK_FORMATION := "seek"
+const SEEK_RADIUS := 260.0
+const SEEK_STANDOFF := 90.0
+const SEEK_LEASH := 220.0
+const SEEK_SPEED := 340.0
+const SEEK_RETURN_SPEED := 240.0
 
 @export var spread_angle_step := PI / 10.0
 
@@ -38,6 +45,7 @@ var _cycled_this_hold := false
 var _last_ship_pos := Vector2.ZERO
 var _blend_timer := FORMATION_BLEND_TIME
 var _blend_from: Array[Vector2] = []
+var _seek_positions: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -87,6 +95,8 @@ func update(dt: float, world: WorldContext, ship_pos: Vector2) -> void:
 		if _blend_timer >= FORMATION_BLEND_TIME:
 			_blend_from.clear()
 	_orbit_angle += dt * 3.2
+	if _active_formation() == SEEK_FORMATION:
+		_update_seek(dt, world, ship_pos)
 	for i in options.size():
 		options[i].global_position = option_position(i, ship_pos)
 	if world != null and world.rules != null and world.rules.b("options_block") and world.bullets:
@@ -162,6 +172,8 @@ func _set_formation(p_next: String) -> void:
 		return
 	_capture_positions()
 	formation = next
+	if next == SEEK_FORMATION:
+		_seek_positions.clear()
 
 
 func _capture_positions() -> void:
@@ -178,6 +190,8 @@ func _active_formation() -> String:
 
 
 func _valid_formation(value: String) -> String:
+	if value == SEEK_FORMATION:
+		return SEEK_FORMATION
 	return value if FORMATION_ORDER.has(value) else "trail"
 
 
@@ -192,9 +206,59 @@ func _formation_position(i: int, ship_pos: Vector2, which: String) -> Vector2:
 			return ship_pos + Vector2(0.0, side * FIXED_VERTICAL_STEP * float(tier))
 		"spread":
 			return ship_pos + Vector2.from_angle(_spread_angle(i)) * SPREAD_RADIUS
+		"seek":
+			return _seek_positions[i] if i < _seek_positions.size() else _trail_position(i)
 		_:
-			var back := mini((i + 1) * SPACING, _filled - 1)
-			return _history[posmod(_head - back, HISTORY)]
+			return _trail_position(i)
+
+
+func _trail_position(i: int) -> Vector2:
+	var back := mini((i + 1) * SPACING, _filled - 1)
+	return _history[posmod(_head - back, HISTORY)]
+
+
+func _update_seek(dt: float, world: WorldContext, ship_pos: Vector2) -> void:
+	_ensure_seek_positions()
+	for i in _seek_positions.size():
+		var current := _seek_positions[i]
+		var desired := _trail_position(i)
+		var speed := SEEK_RETURN_SPEED
+		var target := _nearest_enemy(current, world)
+		if target != null:
+			var away := current - target.global_position
+			if away.length_squared() < 0.0001:
+				away = ship_pos - target.global_position
+			if away.length_squared() < 0.0001:
+				away = Vector2.LEFT
+			desired = target.global_position + away.normalized() * SEEK_STANDOFF
+			var offset := desired - ship_pos
+			if offset.length() > SEEK_LEASH:
+				desired = ship_pos + offset.normalized() * SEEK_LEASH
+			speed = SEEK_SPEED
+		_seek_positions[i] = current.move_toward(desired, speed * dt)
+
+
+func _ensure_seek_positions() -> void:
+	if _seek_positions.size() == options.size():
+		return
+	_seek_positions.clear()
+	for i in options.size():
+		_seek_positions.append(_trail_position(i))
+
+
+func _nearest_enemy(from: Vector2, world: WorldContext) -> Entity:
+	if world == null:
+		return null
+	var best: Entity = null
+	var best_distance := SEEK_RADIUS * SEEK_RADIUS
+	for e in world.enemies:
+		if e == null or not is_instance_valid(e) or e.dead:
+			continue
+		var distance := from.distance_squared_to(e.global_position)
+		if distance <= best_distance:
+			best_distance = distance
+			best = e
+	return best
 
 
 func _spread_angle(i: int) -> float:
