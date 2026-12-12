@@ -39,6 +39,15 @@ func add_cancel(n: int, rules: RuleSet) -> void:
 	_announce(CANCEL_POINTS)
 
 
+## Overflow capsules pay their rule value times score_mult (no chain, like
+## grazes). Returns the points awarded.
+func add_overflow(points: int, rules: RuleSet) -> int:
+	var pts := int(points * rules.f("score_mult"))
+	score += pts
+	_announce(points)
+	return pts
+
+
 func tick(dt: float) -> void:
 	if chain > 0:
 		_chain_timer -= dt
