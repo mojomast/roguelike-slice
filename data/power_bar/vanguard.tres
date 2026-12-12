@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PowerBarDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/power_bar_def.gd" id="1_vngrd"]
+[ext_resource type="Script" path="res://src/weapons/power_slot_def.gd" id="2_vngrd"]
+
+[sub_resource type="Resource" id="Resource_speed"]
+script = ExtResource("2_vngrd")
+id = &"speed"
+label = "SPEED"
+max_level = 5
+color = Color(0.45, 1, 0.7, 1)
+
+[sub_resource type="Resource" id="Resource_double"]
+script = ExtResource("2_vngrd")
+id = &"double"
+label = "DOUBLE"
+exclusive_group = &"main"
+weapon_rule = "double_weapon"
+color = Color(0.5, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="Resource_laser"]
+script = ExtResource("2_vngrd")
+id = &"laser"
+label = "LASER"
+exclusive_group = &"main"
+weapon_rule = "laser_weapon"
+color = Color(0.45, 0.75, 1, 1)
+
+[sub_resource type="Resource" id="Resource_option"]
+script = ExtResource("2_vngrd")
+id = &"option"
+label = "OPTION"
+max_level = 0
+max_rule = "max_options"
+color = Color(1, 0.55, 0.25, 1)
+
+[sub_resource type="Resource" id="Resource_force_field"]
+script = ExtResource("2_vngrd")
+id = &"force_field"
+label = "FORCE FIELD"
+color = Color(0.5, 0.7, 1, 1)
+icon_key = "icon_shield"
+
+[sub_resource type="Resource" id="Resource_bang"]
+script = ExtResource("2_vngrd")
+id = &"bang"
+label = "!"
+color = Color(1, 0.9, 0.4, 1)
+icon_key = "icon_shield"
+
+[resource]
+script = ExtResource("1_vngrd")
+id = &"vanguard"
+display_name = "Vanguard"
+description = "A precision deck: speed, twin shots, lasers and options. No missiles."
+unlock_hint = "Trade missile power for a force field and a mystery slot."
+slots = Array[ExtResource("2_vngrd")]([SubResource("Resource_speed"), SubResource("Resource_double"), SubResource("Resource_laser"), SubResource("Resource_option"), SubResource("Resource_force_field"), SubResource("Resource_bang")])

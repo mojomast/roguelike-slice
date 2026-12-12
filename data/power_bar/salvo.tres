@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PowerBarDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/power_bar_def.gd" id="1_slvo"]
+[ext_resource type="Script" path="res://src/weapons/power_slot_def.gd" id="2_slvo"]
+
+[sub_resource type="Resource" id="Resource_speed"]
+script = ExtResource("2_slvo")
+id = &"speed"
+label = "SPEED"
+max_level = 5
+color = Color(0.45, 1, 0.7, 1)
+
+[sub_resource type="Resource" id="Resource_missile"]
+script = ExtResource("2_slvo")
+id = &"missile"
+label = "MISSILE"
+weapon_rule = "missile_weapon"
+color = Color(1, 0.65, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_missile_plus"]
+script = ExtResource("2_slvo")
+id = &"missile_plus"
+label = "MISSILE+"
+weapon_rule = "missile_weapon"
+color = Color(1, 0.8, 0.35, 1)
+icon_key = "icon_missile"
+
+[sub_resource type="Resource" id="Resource_spread"]
+script = ExtResource("2_slvo")
+id = &"spread"
+label = "SPREAD"
+exclusive_group = &"main"
+weapon_rule = "double_weapon"
+color = Color(0.5, 0.9, 1, 1)
+icon_key = "icon_double"
+
+[sub_resource type="Resource" id="Resource_option"]
+script = ExtResource("2_slvo")
+id = &"option"
+label = "OPTION"
+max_level = 0
+max_rule = "max_options"
+color = Color(1, 0.55, 0.25, 1)
+
+[sub_resource type="Resource" id="Resource_shield"]
+script = ExtResource("2_slvo")
+id = &"shield"
+label = "?"
+color = Color(0.5, 0.7, 1, 1)
+
+[resource]
+script = ExtResource("1_slvo")
+id = &"salvo"
+display_name = "Salvo"
+description = "A missile-first deck: speed, two missile upgrades, spread, options and a mystery slot."
+unlock_hint = "Stack missiles early, then spread the screen."
+slots = Array[ExtResource("2_slvo")]([SubResource("Resource_speed"), SubResource("Resource_missile"), SubResource("Resource_missile_plus"), SubResource("Resource_spread"), SubResource("Resource_option"), SubResource("Resource_shield")])
