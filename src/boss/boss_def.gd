@@ -18,6 +18,8 @@ extends Resource
 @export var phases: Array[BossPhaseDef] = []
 ## Bullet emitters mounted on the hull (offsets from centre).
 @export var gun_offsets: Array[Vector2] = [Vector2(-60, 0)]
+## Destructible parts mounted on the hull. Empty for a one-piece boss.
+@export var parts: Array[BossPartDef] = []
 @export var phase_vfx: StringName = &"boss_phase"
 @export var death_vfx: StringName = &"explode_boss"
 @export var hit_vfx: StringName = &"hit_spark"

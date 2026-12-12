@@ -34,6 +34,7 @@ var _beams: Array[Dictionary] = []
 var _transition := 0.0
 var _entrance_started := false
 var _core: Hitbox
+var _parts: Array[BossPart] = []
 var _retreat_target_x := 0.0
 var _retreat_velocity := Vector2.ZERO
 var _death_total := 0.0
@@ -43,6 +44,16 @@ var _death_explosions := 0
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
 @onready var mover: Mover = body.get_component(Mover)
+
+
+func _ready() -> void:
+	_parts.clear()
+	for child in body.get_children():
+		var part := child as BossPart
+		if part:
+			_parts.append(part)
+			if not part.destroyed.is_connected(_on_part_destroyed):
+				part.destroyed.connect(_on_part_destroyed)
 
 
 func emitters() -> Array[Emitter]:
@@ -144,7 +155,7 @@ func _tick_entrance(dt: float) -> void:
 	entrance_left = maxf(0.0, entrance_left - dt)
 	if entrance_left <= 0.0:
 		mode = Mode.FIGHT
-		_set_core_protected(false)
+		_refresh_core_armor()
 
 
 func _tick_retreat(dt: float) -> void:
@@ -211,19 +222,54 @@ func _choreo() -> BossPhaseDef:
 
 
 func _set_core_protected(protected: bool) -> void:
-	if _core == null:
-		for hb in body.get_components(Hitbox):
-			var h := hb as Hitbox
-			if not h.armored:
-				_core = h
-				break
-	if _core:
-		_core.armored = protected
+	var core := _resolve_core()
+	if core:
+		core.armored = protected
+
+
+## The core is the named CoreHitbox (armoured or not); fall back to the first
+## non-part weak point for older shapes.
+func _resolve_core() -> Hitbox:
+	if _core != null and is_instance_valid(_core):
+		return _core
+	var named := body.get_node_or_null(^"CoreHitbox")
+	if named is Hitbox:
+		_core = named as Hitbox
+		return _core
+	for hb in body.get_components(Hitbox):
+		var h := hb as Hitbox
+		if not h.armored and not h is BossPart.PartHitbox:
+			_core = h
+			break
+	return _core
+
+
+## Armour follows the entrance and the exposing parts: the core only opens
+## once every part flagged exposes_core is gone.
+func _refresh_core_armor() -> void:
+	if mode == Mode.RETREAT or mode == Mode.DYING or mode == Mode.GONE:
+		_set_core_protected(false)
+		return
+	_set_core_protected(mode == Mode.ENTRANCE or _has_live_exposing_parts())
+
+
+func _has_live_exposing_parts() -> bool:
+	for part in _parts:
+		if is_instance_valid(part) and not part.dead and part.part_def != null and part.part_def.exposes_core:
+			return true
+	return false
+
+
+func _on_part_destroyed(_part: BossPart) -> void:
+	_refresh_core_armor()
 
 
 func _stop_attacks(world: WorldContext) -> void:
 	for e in emitters():
 		e.enabled = false
+	for part in _parts:
+		if is_instance_valid(part):
+			part.guns_enabled(false)
 	if world:
 		_clear_beams(world)
 
