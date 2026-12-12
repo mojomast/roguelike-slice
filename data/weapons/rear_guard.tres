@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_rear_guard.tres" id="1_rgpat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_rgwdef"]
+
+[resource]
+script = ExtResource("2_rgwdef")
+id = &"rear_guard"
+display_name = "Rear Guard"
+pattern = ExtResource("1_rgpat")
+cooldown = 0.13
+muzzle_vfx = &"muzzle_shot"
