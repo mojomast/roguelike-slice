@@ -1,0 +1,53 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/components/entity.gd" id="1_entity"]
+[ext_resource type="Script" path="res://src/skins/skinned_sprite.gd" id="2_sprite"]
+[ext_resource type="Script" path="res://src/components/health.gd" id="3_health"]
+[ext_resource type="Script" path="res://src/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="5_move"]
+[ext_resource type="Script" path="res://src/components/mover.gd" id="6_mover"]
+[ext_resource type="Script" path="res://src/components/emitter.gd" id="7_emitter"]
+[ext_resource type="Script" path="res://src/components/hatch_gate.gd" id="8_gate"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="9_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/hatch_fan.tres" id="10_fan"]
+
+[sub_resource type="Resource" id="Resource_move"]
+script = ExtResource("5_move")
+kind = 4
+velocity = Vector2(0, 0)
+
+[node name="Hatch" type="Node2D"]
+script = ExtResource("1_entity")
+entity_id = &"hatch"
+team = 1
+points = 300
+
+[node name="Sprite" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+asset_key = "enemy_turret"
+size = Vector2(44, 40)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_health")
+max_hp = 12.0
+
+[node name="Hitbox" type="Node2D" parent="."]
+script = ExtResource("4_hitbox")
+radius = 18.0
+team = 1
+
+[node name="Mover" type="Node" parent="."]
+script = ExtResource("6_mover")
+move = SubResource("Resource_move")
+
+[node name="Emitter" type="Node2D" parent="."]
+script = ExtResource("7_emitter")
+patterns = Array[ExtResource("9_pattern")]([ExtResource("10_fan")])
+interval = 1.0
+initial_delay = 0.4
+enabled = false
+
+[node name="Gate" type="Node" parent="."]
+script = ExtResource("8_gate")
+closed_time = 2.5
+open_time = 1.5

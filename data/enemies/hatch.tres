@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/hatch_fan.tres" id="3_fan"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_def"]
+[ext_resource type="PackedScene" path="res://src/enemies/scenes/hatch.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="Resource_move"]
+script = ExtResource("1_move")
+kind = 4
+velocity = Vector2(0, 0)
+
+[resource]
+script = ExtResource("4_def")
+id = &"hatch"
+display_name = "Hatch Gate"
+sprite_key = "enemy_turret"
+size = Vector2(44, 40)
+hp = 12.0
+hitbox_radius = 18.0
+points = 300
+move = SubResource("Resource_move")
+patterns = Array[ExtResource("2_pattern")]([ExtResource("3_fan")])
+fire_interval = 1.0
+fire_delay = 0.4
+scene = ExtResource("5_scene")
