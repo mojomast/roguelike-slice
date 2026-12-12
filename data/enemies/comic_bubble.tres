@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_bubble_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_bubble_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/comic_bubble_shot.tres" id="3_bubble_burst"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_bubble_def"]
+
+[sub_resource type="Resource" id="Resource_bubble_move"]
+script = ExtResource("1_bubble_move")
+kind = 1
+velocity = Vector2(-70, 0)
+amplitude = 32.0
+frequency = 0.7
+
+[resource]
+script = ExtResource("4_bubble_def")
+id = &"comic_bubble"
+display_name = "Comic Bubble"
+sprite_key = "enemy_clotter"
+size = Vector2(40, 40)
+hp = 1.2
+hitbox_radius = 14.0
+points = 100
+move = SubResource("Resource_bubble_move")
+death_pattern = ExtResource("3_bubble_burst")
+death_vfx = &"explode_small"

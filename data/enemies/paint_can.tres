@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_paint_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_paint_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/paint_can_shot.tres" id="3_paint_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_paint_def"]
+
+[sub_resource type="Resource" id="Resource_paint_move"]
+script = ExtResource("1_paint_move")
+kind = 3
+velocity = Vector2(-220, 0)
+amplitude = 18.0
+frequency = 0.3
+stop_x = 1040.0
+hold_time = 8.0
+exit_velocity = Vector2(-180, 0)
+
+[resource]
+script = ExtResource("4_paint_def")
+id = &"paint_can"
+display_name = "Paint Can"
+sprite_key = "enemy_turret"
+size = Vector2(40, 44)
+hp = 2.5
+hitbox_radius = 16.0
+points = 150
+move = SubResource("Resource_paint_move")
+patterns = Array[ExtResource("2_paint_pattern")]([ExtResource("3_paint_shot")])
+fire_interval = 3.0
+fire_delay = 1.0
+telegraph = 0.3
+death_vfx = &"explode_small"
