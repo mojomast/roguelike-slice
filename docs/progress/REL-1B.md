@@ -2,7 +2,7 @@
 
 ## Done
 
-- `tools/release/release.yml.draft` (new): draft GitHub Actions workflow with the
+- `tools/release/release.yml.draft` (new, since promoted to `.github/workflows/release.yml`): GitHub Actions workflow with the
   exact contents intended for `.github/workflows/release.yml` (kept out of
   `.github/` so activating CI remains an explicit human step).
   - Triggers on `push` of `v*` tags and `workflow_dispatch`.
@@ -50,9 +50,9 @@
 
 ## What is left
 
-- A human reviewer must promote `tools/release/release.yml.draft` to
-  `.github/workflows/release.yml` when ready to enable live tag-triggered
-  releases on GitHub Actions.
+- Done (Dec 11, 2026, approved by Kyle): the draft was moved unchanged to
+  `.github/workflows/release.yml`, so `v*` tag pushes now run the release job.
+  The tests in `tests/tools/test_release_workflow.py` read the live path.
 - End-to-end execution of the workflow on a real `windows-latest` runner with
   network access could not be run in this offline Linux sandbox; once activated,
   a `workflow_dispatch` run can validate the build, export, smoke-run, and zip

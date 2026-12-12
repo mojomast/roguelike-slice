@@ -47,7 +47,7 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
 | LVL-5 | Level 5: biomech | SWE-2.1 | todo |
-| LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | todo |
+| LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
 | ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | done |
@@ -67,17 +67,17 @@ needs a change writes a progress note asking that ticket's owner.
 | AUD-2 | Chiptune soundtrack and data-driven MusicDirector | Opus | done |
 | SKN-1 | Skin validator for art auditions | DeepSeek Flash | done |
 | BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | done |
-| REL-1 | Windows export preset and release workflow | DeepSeek Flash | partial |
+| REL-1 | Windows export preset and release workflow | DeepSeek Flash | done |
 | VFX-01 | Pooled spawner and data model | Opus spec, then SWE-2.1 | done |
 | VFX-02 | Shared shader include library | SWE-2.1 | done |
 | VFX-03 | Glow, renderer profiles and level tints | DeepSeek Flash | partial |
-| VFX-04 | Shake, hit-stop and zoom punch | SWE-2.1 | partial |
+| VFX-04 | Shake, hit-stop and zoom punch | SWE-2.1 | done |
 | VFX-05 | Emitter, flipbook, glow sprite and light pop blocks | SWE-2.1 | done |
-| VFX-06 | Beam core block with beam, orb and plasma shaders | Gemini Neon | partial |
+| VFX-06 | Beam core block with beam, orb and plasma shaders | Gemini Neon | done |
 | VFX-07 | Lightning arc and chain targeting | SWE-2.1 | done |
 | VFX-08 | Ribbon, line and afterimage trails | SWE-2.1 | done |
 | VFX-09 | BulletField (MultiMesh and PhysicsServer2D) with tracer shader | Gemini Neon | done |
-| VFX-10 | Post stack: distortion, shockwave, heat haze, chroma, CRT | SWE-2.1 | partial |
+| VFX-10 | Post stack: distortion, shockwave, heat haze, chroma, CRT | SWE-2.1 | done |
 | VFX-11 | Hit flash, dissolve and shield ripple | DeepSeek Flash | done |
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | partial (gallery and F9 overlay done; overlay not yet in main.tscn) |
@@ -695,7 +695,7 @@ only the remaining scope.
     biomech) without duplicating VfxDefs.
   - Test: `test_tint_remaps_named_color_roles`.
 
-### VFX-04: Shake, hit-stop and zoom punch (SWE-2.1): partial
+### VFX-04: Shake, hit-stop and zoom punch (SWE-2.1): done
 
 - **Owns:**
   - `src/vfx/camera/camera_rig.gd`, `src/vfx/hitstop.gd`
@@ -725,7 +725,7 @@ only the remaining scope.
   - Tests: `test_emitter_restarts_not_emit_particle`, `test_compat_uses_cpu_path`,
     `test_light_pop_respects_cap`.
 
-### VFX-06: Beam core block with beam, orb and plasma shaders (Gemini Neon): partial
+### VFX-06: Beam core block with beam, orb and plasma shaders (Gemini Neon): done
 
 - **Owns:**
   - `src/vfx/blocks/beam_core_block.gd`
@@ -779,7 +779,7 @@ only the remaining scope.
     `src/bullets/` (ARCHITECTURE.md §6.6).
 - **Remaining:** none.
 
-### VFX-10: Post stack: distortion, shockwave, heat haze, chroma, CRT (SWE-2.1): partial
+### VFX-10: Post stack: distortion, shockwave, heat haze, chroma, CRT (SWE-2.1): done
 
 - **Owns:**
   - `src/vfx/post/post_stack.gd`

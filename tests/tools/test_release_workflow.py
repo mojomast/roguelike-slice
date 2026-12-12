@@ -1,4 +1,4 @@
-"""Static contract tests for the draft Windows release workflow."""
+"""Static contract tests for the live Windows release workflow (.github/workflows/release.yml)."""
 
 from pathlib import Path
 import re
@@ -42,22 +42,22 @@ def _extract_top_level_block(text: str, key: str) -> str:
     return "\n".join(block_lines)
 
 
-class ReleaseWorkflowDraftTest(unittest.TestCase):
-    """Validate tools/release/release.yml.draft against REL-1B requirements."""
+class ReleaseWorkflowTest(unittest.TestCase):
+    """Validate .github/workflows/release.yml against the REL-1 requirements."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.workflow_text = DRAFT_WORKFLOW_PATH.read_text(encoding="utf-8")
+        cls.workflow_text = LIVE_WORKFLOW_PATH.read_text(encoding="utf-8")
         cls.pinned_version = GODOT_VERSION_PATH.read_text(encoding="utf-8").strip()
 
     def test_triggers_on_v_tags(self) -> None:
         self.assertTrue(
-            DRAFT_WORKFLOW_PATH.is_file(),
-            "Draft release workflow must exist at tools/release/release.yml.draft.",
+            LIVE_WORKFLOW_PATH.is_file(),
+            "Release workflow must be live at .github/workflows/release.yml.",
         )
         self.assertFalse(
-            LIVE_WORKFLOW_PATH.exists(),
-            "Release workflow must remain a draft and not be live under .github/workflows/.",
+            DRAFT_WORKFLOW_PATH.exists(),
+            "The old draft at tools/release/release.yml.draft must be gone (one source of truth).",
         )
         on_block = _extract_top_level_block(self.workflow_text, "on")
         self.assertTrue(on_block, "Workflow must define a top-level 'on:' trigger block.")
