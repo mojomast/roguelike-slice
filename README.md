@@ -9,6 +9,17 @@ Stack the right essences and you get named fusions like THUNDERCLAP, PRISM
 CANNON or the extremely unbalanced OMEGA SHOTTY. See
 [docs/FUSION.md](docs/FUSION.md) for the full recipe book.
 
+**Why play again?**
+- Elites drop **Essence Orbs** that fuse new essences into your core, so every
+  run reaches different recipes.
+- The **Fusion Codex** tracks every recipe you've discovered.
+- **Pew Pressure** is an 8-step ladder of opt-in conditions for bigger scores.
+- The **Daily Run** gives everyone the same seed and gift card each day.
+- Personal bests are kept for every mode.
+
+See [docs/META.md](docs/META.md) and
+[docs/REPLAYABILITY_RESEARCH.md](docs/REPLAYABILITY_RESEARCH.md).
+
 Boot the game for a skippable intro cinematic and the new animated title
 sequence (`--skip-intro` jumps straight to the title).
 

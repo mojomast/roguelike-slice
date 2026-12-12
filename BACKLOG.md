@@ -976,3 +976,45 @@ User-requested in one PR. Progress note: `docs/progress/SPP-1.md`. Design:
   ignite with VFX and a HUD banner; the full suite is green.
 - **Tests:** `tests/weapons/test_fusion.gd` (19), `tests/ui/test_title_sequence.gd` (7);
   `test_autopilot_v2.gd::test_seeds_zero_to_seven_win` stays green.
+
+### SPP-2: Polish, replayability, graphics and sound pass (Opus): review
+
+User-requested in one PR. It was built by four parallel workers, each in its
+own worktree with a disjoint file set, and integrated by the coordinator. The
+research behind it is in `docs/REPLAYABILITY_RESEARCH.md`. Progress note:
+`docs/progress/SPP-2.md`. It needs a review by a different model (rule 7).
+
+- **Owns:**
+  - **Meta:** `src/core/profile.gd`, `src/core/run_options.gd`,
+    `data/pressure/*`, `src/ui/run_options_panel.gd`, `src/ui/codex_panel.gd`,
+    and changes to `run_controller.gd`, `run_state.gd`, `cli_args.gd`,
+    `title_screen.gd` and `end_screen.*`. Doc: `docs/META.md`.
+  - **Elites and Essence Orbs:** `stage_director.gd` (`elite_spawn_requested`),
+    `game_world.gd`, `enemy_factory.gd`, `pickup_field.gd`,
+    `src/pickups/essence_orb.gd`, the infusion changes to `fusion_core.gd` and
+    `fusion_presenter.gd`, `fusion_hud.gd`, and the `elite_*` and `essence_*`
+    VFX defs.
+  - **Graphics:** `PlayerShotTint` in `bullet_field.gd`,
+    `src/ui/fever_overlay.gd`, `danger_overlay.gd`, `edge_glow.gd`, `hud.gd`,
+    the layered weapon and explosion VFX defs, `shield_hit`, the muzzle tint in
+    `weapon_system.gd`, and the speed afterimage in `player_controller.gd`.
+  - **Sound:** `tools/sfx/*`, `assets/audio/*.ogg` (37 hooks),
+    `audio_director.gd`, `sfx_mix.gd`, `sfx_synth.gd`, and the fusion VFX sound
+    blocks. Doc: `docs/AUDIO_SFX.md`.
+  - **Shared contracts touched:**
+    - `event_bus.gd`: five signals (see ARCHITECTURE.md §2).
+    - `AudioDirector.hook_names()`: 15 hooks.
+    - `StageDirector`: the `elite_spawn_requested` signal.
+- **Done when:**
+  - Elites spawn and drop Essence Orbs.
+  - The profile, Pew Pressure, the Daily Run and the Codex persist and show on
+    the title and end screens.
+  - Every hook has a rendered sound.
+  - The overlays and the tinted fire react to play.
+  - The full suite is green and the bot still clears seeds 0-7.
+- **Tests:**
+  - Meta: `test_profile`, `test_pressure`, `test_run_options`.
+  - Elites and orbs: `test_essence_orbs`, `test_elite_spawning`.
+  - Graphics: `test_player_bullet_tint`, `test_fever_overlay`,
+    `test_danger_overlay`.
+  - Sound: `test_sfx_bank`.

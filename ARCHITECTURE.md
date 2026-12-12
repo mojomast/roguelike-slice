@@ -51,22 +51,22 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 
 | Folder | System | Talks to others through |
 |---|---|---|
-| `src/core/` | `EventBus` (signals only), `GameWorld` (fixed-step orchestrator), `RunController` (state machine), `RunState`, `SeededRng`, `ScoreKeeper`, `CliArgs`, `InputSetup`, `Palette`, `ResourceDirectory`, `main.tscn` | EventBus |
+| `src/core/` | `EventBus` (signals only), `GameWorld` (fixed-step orchestrator), `RunController` (state machine), `RunState`, `SeededRng`, `ScoreKeeper`, `CliArgs`, `InputSetup`, `Palette`, `ResourceDirectory`, `Profile` (persistent meta progress, owned by RunController; see docs/META.md), `RunOptions` (Pew Pressure and Daily Run helpers), `main.tscn` | EventBus |
 | `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes | API (owned by GameWorld) |
 | `src/components/` | Composable parts: `Entity`, `Health`, `Hitbox`, `Mover`(+`MoveDef`), `Emitter`, `DropTable`/`DropOnDeath`, `PowerUpReceiver`, `WorldContext` | `WorldContext` passed to `tick()` |
-| `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner` | API through WorldContext |
+| `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner`, `PlayerShotTint` (cosmetic recipe tint on player bullets) | API through WorldContext |
 | `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs), `fusion/` (`EssenceDef`, `FusionRecipeDef`, `FusionLibrary`, `FusionCore`, `FusionPayloads`, `FusionPresenter`; see docs/FUSION.md) | VFX ids, EventBus `fusion_changed`/`fusion_ignited` |
 | `src/player/` | `player.tscn`, `PlayerController`, `OptionTrail`, `ShieldView`, `HumanIntent`, `Autopilot` | components + EventBus |
 | `src/enemies/` | `EnemyDef`, `EnemyFactory` (composes components from data) | data |
 | `src/boss/` | `BossDef`, `BossPhaseDef`, `BossFactory`, `BossBrain` (phases, telegraphed beams) | WorldContext, VFX ids |
-| `src/stage/` | `StageDef`, `WaveDef`, `StageDirector` (schedule, then warning, then boss), `ParallaxBackdrop`, `track/` (`LevelTrackDef`, `SegmentDef`, `TrackRuntime`, `TrackStreamer`) | signals to GameWorld, EventBus |
-| `src/pickups/` | `PickupField` (capsules, magnet) | EventBus |
+| `src/stage/` | `StageDef`, `WaveDef`, `StageDirector` (schedule, then warning, then boss; `spawn_requested` for plain spawns, `elite_spawn_requested` for entries that rolled elite), `ParallaxBackdrop`, `track/` (`LevelTrackDef`, `SegmentDef`, `TrackRuntime`, `TrackStreamer`) | signals to GameWorld, EventBus |
+| `src/pickups/` | `PickupField` (capsules, medals, bombs, magnet; `essence_<id>` Essence Orbs dropped by elites), `EssenceOrb` (procedurally drawn orb) | EventBus |
 | `src/upgrades/` | `UpgradeDef`, `RuleSet` (rule keys and stacking), `UpgradeRegistry` (draft rolls) | data |
 | `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
 | `src/levels/` | `LevelDef` (stage + art set + protagonist + palette + VFX tint + backgrounds), `LevelPalette`, `BackgroundLayerDef`, `LevelLibrary` (play order, `activate()`) | EventBus `level_changed` |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
-| `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth`, `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud` (+`FusionHud`), `DraftPicker`, `TitleScreen` (animated title sequence), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, theme | EventBus only |
+| `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
+| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, theme | EventBus only |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
@@ -75,6 +75,16 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
 pure `RefCounted`.
+
+**SPP-2 EventBus additions** (documented in `src/core/event_bus.gd`):
+`fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
+(an Essence Orb entered the core), `run_options_changed` (title -> RunController:
+Pew Pressure level and Daily Run for the next start and retries), `new_best`
+(per-mode personal best) and `elite_spawned`. Pew Pressure conditions are
+UpgradeDefs in `data/pressure/`, applied by `RunState.rules()` on top of the
+drafted upgrades. Pressure 0 leaves the rules untouched. The Profile never feeds
+gameplay except through that explicit choice, and `--autoplay` runs leave it
+read-only.
 
 ## 3. Frame and data flow
 

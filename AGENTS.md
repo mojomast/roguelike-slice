@@ -32,6 +32,8 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   - `--skin=<style>` (a folder in `assets/skins/` or `assets/auditions/`)
   - `--level=<id>` (start at a level from `data/levels/`, for example `level_1`)
   - `--skip-intro` (skip the boot cinematic; `--autoplay` and headless runs skip it too)
+  - `--pressure=N` (start at Pew Pressure N and unlock the whole ladder; docs/META.md)
+  - `--daily` (play today's Daily Run seed and gift)
 - **Keys.**
 
   | Action | Keys |
@@ -47,6 +49,9 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | CRT pass | F6 |
   | Film mode | F2 |
   | Fullscreen | F11 |
+  | Title: Pew Pressure down / up | Left / Right |
+  | Title: toggle Daily Run | D |
+  | Title: Fusion Codex | C (Esc closes) |
 
   A gamepad works too: A fires, B or RB buys the power-up.
 - **Import pass.** After pulling new assets, or if class names are "not found", run
