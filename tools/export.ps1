@@ -1,4 +1,4 @@
-# Exports the Windows Desktop build to build\CapsuleDrive.exe using the pinned
+# Exports the Windows Desktop build to build\ShottyPewPew2.exe using the pinned
 # Godot version. Run it from anywhere:
 #   powershell -ExecutionPolicy Bypass -File tools\export.ps1
 # Reuses tools\godot_env.ps1 for the Godot lookup and the import pass. Export
@@ -10,7 +10,7 @@ $ErrorActionPreference = "Continue"
 . "$PSScriptRoot\godot_env.ps1"
 
 $PresetName = "Windows Desktop"
-$ExeRel = "build/CapsuleDrive.exe"
+$ExeRel = "build/ShottyPewPew2.exe"
 $ExePath = Join-Path $ProjectRoot $ExeRel
 $VersionFolder = $GodotVersion -replace "-", "."
 

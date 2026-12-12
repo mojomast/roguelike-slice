@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_wave_ring_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(0.6, 2.6, 1.3, 1),
+"duration": 0.42,
+"radius_from": 12.0,
+"radius_to": 90.0,
+"width": 6.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_wave_ring_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(0.6, 2.6, 1.3, 1),
+"duration": 0.42,
+"fade": "in_out",
+"scale_from": 0.6,
+"scale_to": 2.0,
+"size": 70.0
+}
+material = ExtResource("m0")
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_wave_ring"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_wave_ring_0"), SubResource("Resource_fusion_wave_ring_1")])
+lifetime = 0.5
+pool_size = 12
+max_alive = 24
+tags = PackedStringArray()

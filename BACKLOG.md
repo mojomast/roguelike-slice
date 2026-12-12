@@ -1,4 +1,4 @@
-# BACKLOG: Capsule Drive
+# BACKLOG: Shotty Pew Pew 2 (formerly Capsule Drive)
 
 Small, independent tickets. **No two open tickets own the same file**, so any
 subset can run in parallel.
@@ -948,3 +948,31 @@ ARCHITECTURE.md §10. Review by Opus (rule 7).
   - `test_impulse_semantics_match_cpu` (pending without RD)
   - `test_status_reports_backend`
   - The existing `tests/gpu_fx/test_gpu_field.gd` stays green.
+
+### SPP-1: Shotty Pew Pew 2: rename, title sequence, intro cinematic, Fusion Core foundation (Opus): review
+
+User-requested in one PR. Progress note: `docs/progress/SPP-1.md`. Design:
+`docs/FUSION.md`. Needs a review by a different model (rule 7).
+
+- **Owns:**
+  - `src/weapons/fusion/*` (new), `data/fusion/**` (new)
+  - `src/ui/title_screen.gd`, `src/ui/title_screen.tscn`, `src/ui/intro_cinematic.gd` (new),
+    `src/ui/fusion_hud.gd` (new)
+  - `data/vfx/defs/fusion_*.tres` (new), `assets/vfx/materials/fusion_beam_*.tres` (new)
+  - `data/upgrades/fusion_reactor.tres`, `essence_amp.tres`, `unstable_core.tres` (new)
+  - `tests/weapons/test_fusion.gd`, `tests/ui/test_title_sequence.gd` (new)
+  - Shared contracts touched: `src/core/event_bus.gd` (`fusion_changed`,
+    `fusion_ignited`), `src/upgrades/rule_set.gd` (`fusion_slots`,
+    `fusion_potency`, `fusion_recursion`), `src/core/game_world.gd` (projectile
+    hits reported to `WeaponSystem.on_projectile_hit`).
+  - Small hooks: `weapon_system.gd`, `weapon_def.gd` (`essence`),
+    `missile_swarm.gd` (`hit_reported`), `player_controller.gd`
+    (`on_power_lost`), `hud.gd` (adds `FusionHud`), `cli_args.gd`
+    (`--skip-intro`), `data/weapons/*.tres` (`essence`), `data/art/level1_keys.tres`
+    (card icon aliases for the three new cards).
+- **Done when:** the game is called Shotty Pew Pew 2 everywhere a player sees it;
+  the boot cinematic plays once and skips on any key; the title logo slams in;
+  absorbing guns fuses their essences into on-hit payloads and named recipes
+  ignite with VFX and a HUD banner; the full suite is green.
+- **Tests:** `tests/weapons/test_fusion.gd` (19), `tests/ui/test_title_sequence.gd` (7);
+  `test_autopilot_v2.gd::test_seeds_zero_to_seven_win` stays green.

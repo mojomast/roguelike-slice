@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_music")
 id = &"title"
-display_name = "Capsule Drive (Title)"
+display_name = "Shotty Pew Pew 2 (Title)"
 stream = ExtResource("2_stream")
 kind = &"loop"
 bpm = 132.0

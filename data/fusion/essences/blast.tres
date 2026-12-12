@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"blast"
+display_name = "Blast"
+glyph = "BL"
+color = Color(1, 0.5, 0.15, 1)
+blurb = "On hit: an explosion splashes everything nearby."
+payload = 5
+damage_scale = 0.45
+count = 1
+reach = 54.0
+width = 0.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_blast"
+muzzle_vfx = &"fusion_muzzle"

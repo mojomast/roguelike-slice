@@ -97,11 +97,11 @@ jobs:
       - name: Verify exported executable and smoke-run
         shell: pwsh
         run: |
-          if (-not (Test-Path "build\CapsuleDrive.exe")) {
-            Write-Error "Expected build\CapsuleDrive.exe to exist after export."
+          if (-not (Test-Path "build\ShottyPewPew2.exe")) {
+            Write-Error "Expected build\ShottyPewPew2.exe to exist after export."
             exit 1
           }
-          & build\CapsuleDrive.exe --headless --quit-after 120 -- --autoplay --seed=7
+          & build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Smoke run failed with exit code $LASTEXITCODE."
             exit $LASTEXITCODE
@@ -110,9 +110,9 @@ jobs:
       - name: Package release zip
         shell: pwsh
         run: |
-          $zipPath = "build\CapsuleDrive-windows-x86_64.zip"
+          $zipPath = "build\ShottyPewPew2-windows-x86_64.zip"
           if (Test-Path $zipPath) { Remove-Item -Path $zipPath -Force }
-          Compress-Archive -Path "build\CapsuleDrive.exe" -DestinationPath $zipPath -Force
+          Compress-Archive -Path "build\ShottyPewPew2.exe" -DestinationPath $zipPath -Force
           if (-not (Test-Path $zipPath)) {
             Write-Error "Expected release zip at $zipPath."
             exit 1
@@ -122,6 +122,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/CapsuleDrive-windows-x86_64.zip
+          files: build/ShottyPewPew2-windows-x86_64.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

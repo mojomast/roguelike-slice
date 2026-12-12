@@ -30,6 +30,9 @@ enum Kind {
 @export var missile_blast_radius: float = 36.0
 ## Options copy this weapon (classic Gradius behaviour).
 @export var options_fire: bool = true
+## What this gun adds when it melts into the Fusion Core (an EssenceDef id in
+## data/fusion/essences/). See docs/FUSION.md.
+@export var essence: StringName = &"kinetic"
 
 @export_group("Ripple")
 ## Forward speed of a ripple ring, in px/s.

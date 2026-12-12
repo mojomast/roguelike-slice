@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"thunderclap"
+display_name = "THUNDERCLAP"
+tagline = "Explosions arc. Arcs explode. Repeat."
+requires = PackedStringArray("blast", "arc")
+color = Color(0.6, 0.8, 1, 1)
+potency_mult = 1.15
+fire_rate_mult = 1.0
+recursion = 1
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray("arc")
+overload = false
+priority = 0
+aura_vfx = &"fusion_aura"
+ignite_vfx = &"fusion_ignite"

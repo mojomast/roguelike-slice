@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/fusion_beam_gold.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m1"]
+
+[sub_resource type="Resource" id="Resource_fusion_ricochet_0"]
+script = ExtResource("1_blk")
+block = &"beam_core"
+params = {
+"afterimage_width": 1.5,
+"fade": 0.2,
+"grow": 0.0,
+"hold": 0.03,
+"instant": true,
+"width": 6.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_ricochet_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.4, 1.8, 0.5, 1),
+"duration": 0.12,
+"scale_from": 1.0,
+"scale_to": 0.3,
+"size": 26.0
+}
+material = ExtResource("m1")
+
+[sub_resource type="Resource" id="Resource_fusion_ricochet_2"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 5,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.4, 1.8, 0.5, 1), Color(1, 0.5, 0.1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.2,
+"size_px": 7.0,
+"speed": [140.0, 420.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_fusion_ricochet_3"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "hit",
+"pitch": 1.3,
+"pitch_jitter": 0.2
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_ricochet"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_ricochet_0"), SubResource("Resource_fusion_ricochet_1"), SubResource("Resource_fusion_ricochet_2"), SubResource("Resource_fusion_ricochet_3")])
+lifetime = 0.3
+pool_size = 10
+max_alive = 24
+tags = PackedStringArray()

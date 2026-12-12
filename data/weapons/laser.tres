@@ -6,6 +6,7 @@
 script = ExtResource("1_imijj")
 id = &"laser"
 display_name = "Laser"
+essence = &"beam"
 kind = 1
 damage = 15.0
 width = 16.0

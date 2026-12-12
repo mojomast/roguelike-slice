@@ -1,4 +1,4 @@
-# AGENTS.md: working on Capsule Drive
+# AGENTS.md: working on Shotty Pew Pew 2
 
 Guidance for every AI worker (and human) touching this repo. Before you start:
 
@@ -31,6 +31,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   - `--film` (hide debug text)
   - `--skin=<style>` (a folder in `assets/skins/` or `assets/auditions/`)
   - `--level=<id>` (start at a level from `data/levels/`, for example `level_1`)
+  - `--skip-intro` (skip the boot cinematic; `--autoplay` and headless runs skip it too)
 - **Keys.**
 
   | Action | Keys |

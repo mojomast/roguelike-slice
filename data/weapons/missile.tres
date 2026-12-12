@@ -6,6 +6,7 @@
 script = ExtResource("1_uox3i")
 id = &"missile"
 display_name = "Missile"
+essence = &"blast"
 kind = 4
 cooldown = 0.85
 damage = 3.0

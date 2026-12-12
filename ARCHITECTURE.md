@@ -1,7 +1,8 @@
-# Capsule Drive: Architecture
+# Shotty Pew Pew 2: Architecture
 
 A Gradius-style horizontal shooter with a Balatro-style roguelike twist, built in
-Godot 4.8 (GDScript). This document is the design source of truth. Change it in the
+Godot 4.8 (GDScript). Formerly "Capsule Drive"; renamed **Shotty Pew Pew 2**
+with the Fusion Core weapon-mixing system ([docs/FUSION.md](docs/FUSION.md)). This document is the design source of truth. Change it in the
 same PR as any change to module boundaries, EventBus signals, data formats, or the
 GPU feature contract.
 
@@ -54,7 +55,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes | API (owned by GameWorld) |
 | `src/components/` | Composable parts: `Entity`, `Health`, `Hitbox`, `Mover`(+`MoveDef`), `Emitter`, `DropTable`/`DropOnDeath`, `PowerUpReceiver`, `WorldContext` | `WorldContext` passed to `tick()` |
 | `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner` | API through WorldContext |
-| `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs) | VFX ids, EventBus |
+| `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs), `fusion/` (`EssenceDef`, `FusionRecipeDef`, `FusionLibrary`, `FusionCore`, `FusionPayloads`, `FusionPresenter`; see docs/FUSION.md) | VFX ids, EventBus `fusion_changed`/`fusion_ignited` |
 | `src/player/` | `player.tscn`, `PlayerController`, `OptionTrail`, `ShieldView`, `HumanIntent`, `Autopilot` | components + EventBus |
 | `src/enemies/` | `EnemyDef`, `EnemyFactory` (composes components from data) | data |
 | `src/boss/` | `BossDef`, `BossPhaseDef`, `BossFactory`, `BossBrain` (phases, telegraphed beams) | WorldContext, VFX ids |
@@ -65,7 +66,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/levels/` | `LevelDef` (stage + art set + protagonist + palette + VFX tint + backgrounds), `LevelPalette`, `BackgroundLayerDef`, `LevelLibrary` (play order, `activate()`) | EventBus `level_changed` |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks, synthesised SFX, throttling), `SfxSynth`, `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud`, `DraftPicker`, `TitleScreen`, `EndScreen`, theme | EventBus only |
+| `src/ui/` | `Hud` (+`FusionHud`), `DraftPicker`, `TitleScreen` (animated title sequence), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, theme | EventBus only |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
@@ -83,10 +84,12 @@ Input / Autopilot --intent--> PlayerController
 GameWorld._physics_process (60 Hz fixed) -> step(1/60):
    HitStop.consume()?  -> skip the tick (deterministic freeze)
    StageDirector.tick  -> spawn_requested / boss_requested -> EnemyFactory / BossFactory
-   player.tick         -> movement, WeaponSystem.update, OptionTrail, power buys
+   player.tick         -> movement, WeaponSystem.update (fusion observe -> fire/report hits
+                          -> FusionPayloads.flush), OptionTrail, power buys
    enemies.tick        -> Mover, Emitter (PatternRunner -> BulletField), BossBrain
    BulletField.step    -> integrate, cull, write MultiMesh transforms, sync areas
-   resolve player shots   (BulletField.take_hits per enemy Hitbox, CombatSpace)
+   resolve player shots   (BulletField.take_hits per enemy Hitbox, CombatSpace;
+                          each hit is reported to WeaponSystem.on_projectile_hit)
    resolve player hits    (graze, enemy bullets, body contact, boss beams)
    PickupField.tick       (drift, magnet, collect -> PowerBar.collect)
    cull, ScoreKeeper.tick, boss time limit
@@ -143,7 +146,9 @@ Behaviour is the sum of its children:
 |---|---|---|
 | `BulletDef` | `data/bullets/` | radius, visual_size, sprite_key, colour, material, damage, accel, turn_rate, hit_vfx |
 | `PatternDef` | `data/patterns/` | shape (SINGLE/FAN/RING/RANDOM_SPREAD), count, spread, speed, aimed, spin, bursts, rank scaling |
-| `WeaponDef` | `data/weapons/` | kind (PROJECTILE/BEAM/RAIL/CHAIN/MISSILE), damage, cooldown, width, hops, missile stats, and **VFX ids** (muzzle/beam/impact/trail) |
+| `WeaponDef` | `data/weapons/` | kind (PROJECTILE/BEAM/RAIL/CHAIN/MISSILE), damage, cooldown, width, hops, missile stats, **essence** (Fusion Core), and **VFX ids** (muzzle/beam/impact/trail) |
+| `EssenceDef` | `data/fusion/essences/` | payload kind (RICOCHET/SHRAPNEL/LANCE/OVERCHARGE/ARC/BLAST/RING), damage scale, count, reach, colour, glyph, VFX ids |
+| `FusionRecipeDef` | `data/fusion/recipes/` | required essences (multiset), potency, fire rate, recursion, proc gap, bonus essences, overload flag, aura/ignite VFX |
 | `PowerBarDef` + `PowerSlotDef` | `data/power_bar/` | slots, max level or max rule, exclusive group, `weapon_rule` (which rule key names the weapon) |
 | `EnemyDef` + `MoveDef` + `DropTable` | `data/enemies/` | hp, hitbox, points, move, patterns, fire interval, telegraph, drop, death/hit VFX |
 | `StageDef` + `WaveDef` | `data/stages/` | waves (time, enemy, count, formation, y, spacing, formation_drop), duration, boss, parallax speeds/tints |
@@ -165,6 +170,9 @@ Behaviour is the sum of its children:
   `missile_weapon`), option cap, cursor step and death penalty.
 - So "Rail Driver" is the single entry `laser_weapon = "rail"`, with no special
   case in code.
+- The Fusion Core reads `fusion_slots` (absorbed guns held), `fusion_potency`
+  (payload damage, multiplies) and `fusion_recursion` (extra chain-reaction
+  depth on top of the recipe's).
 
 ## 6. VFX architecture
 
@@ -376,8 +384,13 @@ Each recipe is data first. Run the named tests afterwards.
    `double_weapon`), or a new slot in `data/power_bar/classic.tres`.
 4. A new firing behaviour needs a new `WeaponDef.Kind` plus a branch in
    `WeaponSystem`, under a ticket that owns `src/weapons/`.
-5. Tests: `tests/weapons/test_weapon_library.gd` (VFX ids exist, every kind is used)
-   and `test_weapon_system.gd`.
+5. Set its `essence` so it fuses (docs/FUSION.md).
+6. Tests: `tests/weapons/test_weapon_library.gd` (VFX ids exist, every kind is used),
+   `test_weapon_system.gd` and `test_fusion.gd`.
+
+**A fusion recipe.** Data only: add `data/fusion/recipes/<id>.tres`
+(`FusionRecipeDef`) with `requires`, a name, a tagline and the knobs. Tests:
+`tests/weapons/test_fusion.gd`.
 
 **An enemy.**
 

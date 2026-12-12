@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/fusion_beam_cyan.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m1"]
+
+[sub_resource type="Resource" id="Resource_fusion_shard_0"]
+script = ExtResource("1_blk")
+block = &"beam_core"
+params = {
+"afterimage_width": 1.5,
+"fade": 0.18,
+"grow": 0.0,
+"hold": 0.03,
+"instant": true,
+"width": 5.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_shard_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(0.6, 2.4, 2.6, 1),
+"duration": 0.1,
+"scale_from": 1.0,
+"scale_to": 0.2,
+"size": 20.0
+}
+material = ExtResource("m1")
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_shard"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_shard_0"), SubResource("Resource_fusion_shard_1")])
+lifetime = 0.25
+pool_size = 16
+max_alive = 36
+tags = PackedStringArray()

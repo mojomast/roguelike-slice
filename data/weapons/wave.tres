@@ -7,6 +7,7 @@
 script = ExtResource("2_wavewdef")
 id = &"wave"
 display_name = "Wave Shot"
+essence = &"wave"
 pattern = ExtResource("1_wwavepat")
 cooldown = 0.18
 damage = 1.25

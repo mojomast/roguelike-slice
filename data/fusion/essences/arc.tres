@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"arc"
+display_name = "Arc"
+glyph = "AR"
+color = Color(0.5, 0.8, 1, 1)
+blurb = "On hit: lightning hops to two nearby enemies."
+payload = 4
+damage_scale = 0.5
+count = 2
+reach = 210.0
+width = 0.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_arc"
+muzzle_vfx = &"fusion_muzzle"

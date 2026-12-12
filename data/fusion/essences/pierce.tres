@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"pierce"
+display_name = "Pierce"
+glyph = "PR"
+color = Color(0.8, 0.5, 1, 1)
+blurb = "Every third hit overcharges for a critical strike."
+payload = 3
+damage_scale = 2.0
+count = 1
+reach = 0.0
+width = 0.0
+spread_deg = 0.0
+every = 3
+vfx = &"fusion_crit"
+muzzle_vfx = &"fusion_muzzle"

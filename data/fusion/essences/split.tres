@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/essence_def.gd" id="1_ess"]
+
+[resource]
+script = ExtResource("1_ess")
+id = &"split"
+display_name = "Split"
+glyph = "SP"
+color = Color(0.3, 0.95, 1, 1)
+blurb = "On hit: sprays a fan of piercing shards."
+payload = 1
+damage_scale = 0.45
+count = 1
+reach = 170.0
+width = 10.0
+spread_deg = 70.0
+every = 3
+vfx = &"fusion_shard"
+muzzle_vfx = &"fusion_muzzle"

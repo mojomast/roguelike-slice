@@ -1,35 +1,80 @@
 class_name TitleScreen
 extends Control
-## Title: a ship sweeping past a capsule-bar backdrop, optional seed entry, start.
-## The ship is the protagonist's menu-resolution art when the art set has it.
+## Title sequence for Shotty Pew Pew 2: a synthwave sky (stars, striped sun,
+## scrolling perspective grid), stray "pew" laser streaks, the hero ship
+## sweeping past the capsule bar, and the logo, whose letters slam in one by
+## one before a giant "2" crashes down with a shockwave. Plays the intro
+## cinematic first on boot (skippable; off for --autoplay and --skip-intro).
+## Everything here is cosmetic and uses its own RNG.
 
 const HERO_KEY := "player_ship_hero"
 const HERO_SIZE := Vector2(160, 80)
+const LINE_1 := "SHOTTY"
+const LINE_2 := "PEW PEW"
+const LOGO_SIZE := 92
+const TWO_SIZE := 190
+const LETTER_GAP := 0.07
+const LETTER_SLAM := 0.18
+const TWO_AT := 1.25
+const PROMPT_AT := 1.9
 
 @onready var seed_edit: LineEdit = %SeedEdit
 @onready var start_button: Button = %StartButton
 @onready var prompt: Label = %Prompt
 @onready var title: Label = %Title
+@onready var tagline: Label = %Tagline
+
+var intro: IntroCinematic
+## Seconds since the logo sequence (re)started.
+var logo_t := 0.0
 
 var _time := 0.0
+var _rng := RandomNumberGenerator.new()
+var _stars: Array[Vector3] = []
+var _streaks: Array[Vector4] = []
+var _next_streak := 0.0
 
 
 func _ready() -> void:
+	_rng.seed = 7
+	for i in 140:
+		_stars.append(Vector3(_rng.randf(), _rng.randf() * 0.7, _rng.randf_range(0.5, 2.2)))
 	start_button.pressed.connect(_start)
 	seed_edit.text_submitted.connect(func(_t: String) -> void: _start())
 	EventBus.state_changed.connect(func(s: String) -> void:
+		var was := visible
 		visible = s == "title"
+		if visible and not was:
+			logo_t = 0.0
 		if visible:
 			start_button.grab_focus.call_deferred())
-	title.resized.connect(func() -> void: title.pivot_offset = title.size * 0.5)
+	if should_play_intro(CliArgs.from_os()):
+		intro = IntroCinematic.new()
+		intro.name = "IntroCinematic"
+		intro.finished.connect(func() -> void:
+			intro = null
+			logo_t = 0.0)
+		add_child(intro)
+
+
+## The cinematic plays once per boot, never for the bot, film B-roll with
+## --skip-intro, or headless runs (tests, CI).
+static func should_play_intro(cli: Dictionary) -> bool:
+	if IntroCinematic.played or bool(cli.get("autoplay", false)) or bool(cli.get("skip_intro", false)):
+		return false
+	return DisplayServer.get_name() != "headless"
 
 
 func _process(delta: float) -> void:
 	if not visible:
 		return
 	_time += delta
-	prompt.modulate.a = 0.45 + 0.55 * absf(sin(_time * 2.5))
-	title.rotation = sin(_time * 1.3) * 0.02
+	if intro == null:
+		logo_t += delta
+	var show_ui := logo_t >= PROMPT_AT
+	prompt.modulate.a = (0.45 + 0.55 * absf(sin(_time * 2.5))) if show_ui else 0.0
+	tagline.modulate.a = clampf((logo_t - TWO_AT - 0.3) * 2.0, 0.0, 1.0)
+	_update_streaks(delta)
 	queue_redraw()
 
 
@@ -40,14 +85,101 @@ func _start() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("confirm") and not seed_edit.has_focus():
-		_start()
+		if logo_t < PROMPT_AT:
+			logo_t = PROMPT_AT
+		else:
+			_start()
 		get_viewport().set_input_as_handled()
 
 
+func _update_streaks(delta: float) -> void:
+	_next_streak -= delta
+	if _next_streak <= 0.0:
+		_next_streak = _rng.randf_range(0.25, 0.8)
+		# x, y, speed, hue (0 = cyan, 1 = pink)
+		_streaks.append(Vector4(-200.0, _rng.randf_range(80.0, size.y * 0.66), _rng.randf_range(1400, 2400),
+			float(_rng.randi() % 2)))
+	var alive: Array[Vector4] = []
+	for s in _streaks:
+		s.x += s.z * delta
+		if s.x < size.x + 300.0:
+			alive.append(s)
+	_streaks = alive
+
+
+func _shake() -> Vector2:
+	var k := 0.0
+	for i in LINE_1.length() + LINE_2.length():
+		var land := logo_t - (0.15 + i * LETTER_GAP + LETTER_SLAM)
+		if land > 0.0 and land < 0.12:
+			k = maxf(k, 3.0 * (1.0 - land / 0.12))
+	var two := logo_t - TWO_AT - LETTER_SLAM
+	if two > 0.0 and two < 0.45:
+		k = maxf(k, 16.0 * (1.0 - two / 0.45))
+	return Vector2(sin(_time * 97.0), cos(_time * 83.0)) * k
+
+
 func _draw() -> void:
+	_draw_sky()
+	_draw_grid()
+	_draw_streaks()
+	_draw_bar_and_ship()
+	var rect := Rect2(title.global_position - global_position, title.size)
+	_draw_logo(rect.get_center() + _shake())
+
+
+func _draw_sky() -> void:
+	var w := size.x
+	var h := size.y
+	var horizon := h * 0.7
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, horizon), Vector2(0, horizon)]),
+		PackedColorArray([Color(0.02, 0.01, 0.07), Color(0.02, 0.01, 0.07), Color(0.32, 0.04, 0.3), Color(0.32, 0.04, 0.3)]))
+	draw_rect(Rect2(0, horizon, w, h - horizon), Color(0.03, 0.0, 0.06))
+	for s in _stars:
+		var tw := 0.5 + 0.5 * sin(_time * s.z * 2.0 + s.x * 40.0)
+		draw_rect(Rect2(s.x * w, s.y * horizon, s.z, s.z), Color(1, 1, 1, 0.25 + 0.6 * tw))
+	# Striped sun sitting on the horizon; the stripes widen toward the bottom.
+	var r := 150.0
+	var c := Vector2(w * 0.5, horizon)
+	var y := -r
+	while y < 0.0:
+		var depth := (y + r) / r
+		var band := 4.0
+		var gap := 0.0 if depth < 0.45 else lerpf(1.0, 7.0, (depth - 0.45) / 0.55)
+		var phase := fmod(_time * 12.0, band + gap) if gap > 0.0 else 0.0
+		var yy := y + phase
+		var half := sqrt(maxf(0.0, r * r - yy * yy))
+		var col := Color(1.0, 0.85, 0.25).lerp(Color(1.0, 0.2, 0.6), depth)
+		draw_rect(Rect2(c.x - half, c.y + yy, half * 2.0, band), Color(col, 0.75))
+		y += band + gap
+
+
+func _draw_grid() -> void:
+	var w := size.x
+	var h := size.y
+	var horizon := h * 0.7
+	var col := Color(1.0, 0.2, 0.75, 0.65)
+	draw_line(Vector2(0, horizon), Vector2(w, horizon), Color(1.0, 0.5, 0.9, 0.9), 2.0)
+	for k in range(-14, 15):
+		draw_line(Vector2(w * 0.5 + k * 18.0, horizon), Vector2(w * 0.5 + k * 190.0, h), col, 1.0, true)
+	var n := 12
+	for i in n:
+		var z := fmod(float(i) + _time * 1.4, float(n)) / float(n)
+		var yy := horizon + (h - horizon) * z * z
+		draw_line(Vector2(0, yy), Vector2(w, yy), Color(col, col.a * (0.3 + z)), 1.0 + z * 2.0)
+
+
+func _draw_streaks() -> void:
+	for s in _streaks:
+		var col := Color(0.4, 1.0, 1.0) if s.w < 0.5 else Color(1.0, 0.35, 0.8)
+		draw_line(Vector2(s.x - 160.0, s.y), Vector2(s.x, s.y), Color(col, 0.25), 8.0)
+		draw_line(Vector2(s.x - 120.0, s.y), Vector2(s.x, s.y), Color(col.lightened(0.5), 0.9), 2.0)
+
+
+func _draw_bar_and_ship() -> void:
 	var labels := ["SPEED", "MISSILE", "DOUBLE", "LASER", "OPTION", "?"]
-	var box := Vector2(150, 40)
-	var start := Vector2(size.x * 0.5 - box.x * 3.0 - 15.0, size.y - 90.0)
+	var box := Vector2(150, 34)
+	var start := Vector2(size.x * 0.5 - box.x * 3.0 - 15.0, size.y - 52.0)
 	var lit := int(_time * 2.0) % labels.size()
 	var font := ThemeDB.fallback_font
 	for i in labels.size():
@@ -55,13 +187,75 @@ func _draw() -> void:
 		var on := i == lit
 		draw_rect(r, Color(Palette.CAPSULE, 0.85) if on else Color(0.08, 0.1, 0.2, 0.9))
 		draw_rect(r, Palette.glow(Palette.PLAYER, 1.2), false, 2.0)
-		draw_string(font, r.position + Vector2(0, 27), labels[i], HORIZONTAL_ALIGNMENT_CENTER, box.x, 18,
+		draw_string(font, r.position + Vector2(0, 23), labels[i], HORIZONTAL_ALIGNMENT_CENTER, box.x, 17,
 			Palette.TEXT if on else Palette.TEXT_DIM)
 	var ship_x := fmod(_time * 260.0, size.x + 400.0) - 200.0
-	var y := size.y * 0.78 + sin(_time * 2.0) * 14.0
+	var y := size.y * 0.86 + sin(_time * 2.0) * 10.0
+	if int(_time * 6.0) % 2 == 0:
+		draw_line(Vector2(ship_x + 50.0, y), Vector2(ship_x + 50.0 + 90.0, y), Color(0.5, 1.0, 1.0, 0.9), 3.0)
 	var hero := SkinLibrary.lookup(HERO_KEY)
 	if hero.is_empty():
 		PlaceholderArt.draw(self, "player_ship", Vector2(96, 48), _time, false, Color.WHITE, Vector2(ship_x, y))
 	else:
 		var d := SkinnedSprite.draw_size_for(hero, HERO_SIZE)
 		draw_texture_rect(hero.texture, Rect2(Vector2(ship_x, y) - d * 0.5, d), false)
+
+
+## Two lines of slamming letters plus the giant crooked "2". Each letter
+## is drawn with a red/cyan chromatic split that settles as it lands.
+func _draw_logo(center: Vector2) -> void:
+	var font := title.get_theme_font("font")
+	var w1 := font.get_string_size(LINE_1, HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE).x
+	var w2 := font.get_string_size(LINE_2, HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE).x
+	var two_w := font.get_string_size("2", HORIZONTAL_ALIGNMENT_LEFT, -1, TWO_SIZE).x
+	var block_w := maxf(w1, w2 + two_w * 0.8)
+	var left := center.x - block_w * 0.5
+	_draw_line(font, LINE_1, Vector2(left + (block_w - w1) * 0.5 - two_w * 0.3, center.y - 18.0), 0,
+		Color(1.0, 0.85, 0.3))
+	_draw_line(font, LINE_2, Vector2(left, center.y + LOGO_SIZE * 0.82), LINE_1.length(), Color(0.45, 1.0, 1.0))
+	_draw_two(font, Vector2(left + w2 + two_w * 0.55, center.y + LOGO_SIZE * 0.6))
+
+
+func _draw_line(font: Font, text: String, origin: Vector2, index0: int, base: Color) -> void:
+	var x := origin.x
+	for i in text.length():
+		var ch := text[i]
+		var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE).x
+		var k := clampf((logo_t - 0.15 - (index0 + i) * LETTER_GAP) / LETTER_SLAM, 0.0, 1.0)
+		if k > 0.0 and ch != " ":
+			var s := lerpf(3.2, 1.0, ease(k, 0.35))
+			var wave := sin(_time * 3.0 + (index0 + i) * 0.55) * 5.0 * k
+			var pos := Vector2(x + cw * 0.5, origin.y + wave)
+			var hue := base.lerp(Color(1.0, 0.35, 0.8), 0.5 + 0.5 * sin(_time * 1.5 + (index0 + i) * 0.4))
+			_draw_glyph(font, ch, pos, s, 0.0, LOGO_SIZE, hue, k, 1.0 - k)
+		x += cw
+
+
+func _draw_two(font: Font, pos: Vector2) -> void:
+	var k := clampf((logo_t - TWO_AT) / LETTER_SLAM, 0.0, 1.0)
+	if k <= 0.0:
+		return
+	var s := lerpf(5.0, 1.0, ease(k, 0.3)) * (1.0 + 0.04 * sin(_time * 4.0))
+	var rot := lerpf(-1.2, -0.16, ease(k, 0.3))
+	var land := logo_t - TWO_AT - LETTER_SLAM
+	if land > 0.0 and land < 0.6:
+		var q := land / 0.6
+		draw_arc(pos, 30.0 + 480.0 * q, 0.0, TAU, 64, Color(1.0, 0.4, 0.8, 1.0 - q), 8.0 * (1.0 - q) + 1.0, true)
+		draw_arc(pos, 20.0 + 300.0 * q, 0.0, TAU, 64, Color(1.0, 0.95, 0.6, 1.0 - q), 4.0, true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5 * (1.0 - q) * (1.0 - q)))
+	_draw_glyph(font, "2", pos, s, rot, TWO_SIZE, Color(1.0, 0.3, 0.6), k, maxf(0.0, 1.0 - k) + 0.15)
+
+
+## One glyph centred on `pos`: fake bloom, red/cyan split, dark outline, fill.
+func _draw_glyph(font: Font, ch: String, pos: Vector2, s: float, rot: float, fs: int, col: Color, alpha: float,
+		split: float) -> void:
+	var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var o := Vector2(-cw * 0.5, fs * 0.36)
+	draw_set_transform(pos, rot, Vector2(s, s))
+	draw_string_outline(font, o, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 26, Color(col, 0.18 * alpha))
+	var d := 2.0 + 14.0 * split
+	draw_string(font, o + Vector2(-d, 0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1.0, 0.1, 0.3, 0.6 * alpha))
+	draw_string(font, o + Vector2(d, 0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.1, 0.9, 1.0, 0.6 * alpha))
+	draw_string_outline(font, o, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 14, Color(0.04, 0.0, 0.1, alpha))
+	draw_string(font, o, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(col.lightened(0.15), alpha))
+	draw_set_transform(Vector2.ZERO)

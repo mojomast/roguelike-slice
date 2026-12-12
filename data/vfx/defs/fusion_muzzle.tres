@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_muzzle_0"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.09,
+"scale_from": 1.2,
+"scale_to": 0.4,
+"size": 34.0
+}
+material = ExtResource("m0")
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_muzzle"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_muzzle_0")])
+lifetime = 0.12
+pool_size = 12
+max_alive = 24
+tags = PackedStringArray()

@@ -6,6 +6,7 @@
 script = ExtResource("1_ppva7")
 id = &"rail"
 display_name = "Rail"
+essence = &"pierce"
 kind = 2
 cooldown = 0.55
 damage = 9.0

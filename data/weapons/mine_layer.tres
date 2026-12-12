@@ -7,6 +7,7 @@
 script = ExtResource("2_wdef")
 id = &"mine_layer"
 display_name = "Mine Layer"
+essence = &"blast"
 kind = 0
 pattern = ExtResource("1_mine")
 cooldown = 0.9

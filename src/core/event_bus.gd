@@ -48,6 +48,14 @@ signal power_bar_changed(slots: Array, levels: Dictionary, cursor: int, labels: 
 signal power_activated(slot_id: StringName, level: int, position: Vector2)
 signal pickup_collected(pickup_id: StringName, position: Vector2)
 
+# --- Fusion Core (weapons -> ui/vfx/audio) ----------------------------------
+## The core changed. essences: EssenceDef ids, primary gun first;
+## absorbed: display names of the guns melted in, oldest first;
+## recipe_id: the active FusionRecipeDef, or &"" for none.
+signal fusion_changed(essences: PackedStringArray, absorbed: PackedStringArray, recipe_id: StringName)
+## A named fusion recipe just ignited at the ship.
+signal fusion_ignited(recipe_id: StringName, position: Vector2)
+
 # --- Scoring (core -> ui) ----------------------------------------------------
 signal score_changed(score: int, base_points: int, chain_mult: float, chain: int)
 ## A capsule past the power bar's last slot banked points (power -> core/vfx).

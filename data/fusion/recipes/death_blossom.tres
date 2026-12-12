@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/fusion/fusion_recipe_def.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"death_blossom"
+display_name = "DEATH BLOSSOM"
+tagline = "Shrapnel that blooms into fireworks."
+requires = PackedStringArray("split", "blast")
+color = Color(1, 0.6, 0.5, 1)
+potency_mult = 1.0
+fire_rate_mult = 1.0
+recursion = 1
+proc_gap_mult = 1.0
+bonus_essences = PackedStringArray("split")
+overload = false
+priority = 0
+aura_vfx = &"fusion_aura"
+ignite_vfx = &"fusion_ignite"

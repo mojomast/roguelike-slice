@@ -395,6 +395,8 @@ func _resolve_player_shots() -> void:
 						VFX.play(&"armor_spark", hit.position, {"rotation": PI})
 					continue
 				_on_damage(hb, hit.damage * dmg_mult * hb.damage_mult, hit.position)
+				if controller:
+					controller.weapons.on_projectile_hit(hb, hit.position, hit.damage)
 				if e.dead:
 					break
 

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_fusion_crit_0"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(1.9, 1, 2.8, 1),
+"duration": 0.22,
+"scale_from": 0.4,
+"scale_to": 1.6,
+"size": 110.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_fusion_crit_1"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(1.9, 1, 2.8, 1),
+"duration": 0.28,
+"radius_from": 6.0,
+"radius_to": 90.0,
+"width": 7.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_crit_2"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 16,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(1.9, 1, 2.8, 1), Color(0.5, 0.2, 1, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.32,
+"size_px": 10.0,
+"speed": [200.0, 560.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_fusion_crit_3"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(0.8, 0.5, 1, 1),
+"duration": 0.2,
+"energy": 2.4,
+"radius": 220.0
+}
+
+[sub_resource type="Resource" id="Resource_fusion_crit_4"]
+script = ExtResource("1_blk")
+block = &"post_pulse"
+params = {
+"chroma": 0.008,
+"duration": 0.14,
+"flash": 0.06
+}
+
+[sub_resource type="Resource" id="Resource_fusion_crit_5"]
+script = ExtResource("1_blk")
+block = &"shake_event"
+params = {
+"trauma": 0.12
+}
+
+[sub_resource type="Resource" id="Resource_fusion_crit_6"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "rail",
+"pitch": 1.25,
+"pitch_jitter": 0.08
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"fusion_crit"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_crit_0"), SubResource("Resource_fusion_crit_1"), SubResource("Resource_fusion_crit_2"), SubResource("Resource_fusion_crit_3"), SubResource("Resource_fusion_crit_4"), SubResource("Resource_fusion_crit_5"), SubResource("Resource_fusion_crit_6")])
+lifetime = 0.45
+pool_size = 6
+max_alive = 10
+priority = 2
+tags = PackedStringArray()
