@@ -29,6 +29,8 @@
 [ext_resource type="Resource" path="res://data/enemies/tapeworm_head.tres" id="27_tapeworm"]
 [ext_resource type="Resource" path="res://data/enemies/sickle_cell.tres" id="28_sickle"]
 [ext_resource type="Resource" path="res://data/enemies/parasite.tres" id="29_parasite"]
+[ext_resource type="Resource" path="res://data/enemies/fibrin_weaver.tres" id="30_fibrin"]
+[ext_resource type="Resource" path="res://data/enemies/macrophage.tres" id="31_macro"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -403,11 +405,39 @@ count = 3
 interval = 0.6
 y = 0.4
 
+[sub_resource type="Resource" id="Resource_blood_15"]
+script = ExtResource("3_wave")
+time = 57.2
+enemy = ExtResource("30_fibrin")
+count = 1
+y = 0.34
+
+[sub_resource type="Resource" id="Resource_blood_16"]
+script = ExtResource("3_wave")
+time = 67.6
+enemy = ExtResource("30_fibrin")
+count = 1
+y = 0.66
+
+[sub_resource type="Resource" id="Resource_blood_17"]
+script = ExtResource("3_wave")
+time = 87.2
+enemy = ExtResource("31_macro")
+count = 1
+y = 0.5
+
+[sub_resource type="Resource" id="Resource_blood_18"]
+script = ExtResource("3_wave")
+time = 92.0
+enemy = ExtResource("30_fibrin")
+count = 1
+y = 0.42
+
 [resource]
 script = ExtResource("2_stage")
 id = &"stage_3"
 display_name = "Crimson Vein"
-waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a"), SubResource("Resource_blood_01"), SubResource("Resource_blood_02"), SubResource("Resource_blood_03"), SubResource("Resource_blood_04"), SubResource("Resource_blood_05"), SubResource("Resource_blood_06"), SubResource("Resource_blood_07"), SubResource("Resource_blood_08"), SubResource("Resource_blood_09"), SubResource("Resource_blood_10"), SubResource("Resource_blood_11"), SubResource("Resource_blood_12"), SubResource("Resource_blood_13"), SubResource("Resource_blood_14")])
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_w01"), SubResource("Resource_w02"), SubResource("Resource_w03"), SubResource("Resource_w04"), SubResource("Resource_w05"), SubResource("Resource_w06"), SubResource("Resource_w07"), SubResource("Resource_w08"), SubResource("Resource_w09"), SubResource("Resource_w10"), SubResource("Resource_w11"), SubResource("Resource_w12"), SubResource("Resource_w13"), SubResource("Resource_w14"), SubResource("Resource_w15"), SubResource("Resource_w16"), SubResource("Resource_mine_a"), SubResource("Resource_sniper_a"), SubResource("Resource_mine_b"), SubResource("Resource_sniper_b"), SubResource("Resource_bomber_a"), SubResource("Resource_shieldbearer_a"), SubResource("Resource_splitter_a"), SubResource("Resource_lancer_a"), SubResource("Resource_stalker_a"), SubResource("Resource_pulsar_a"), SubResource("Resource_swarmling_a"), SubResource("Resource_hornet_a"), SubResource("Resource_orbiter_a"), SubResource("Resource_sentinel_a"), SubResource("Resource_blood_01"), SubResource("Resource_blood_15"), SubResource("Resource_blood_02"), SubResource("Resource_blood_03"), SubResource("Resource_blood_04"), SubResource("Resource_blood_16"), SubResource("Resource_blood_05"), SubResource("Resource_blood_06"), SubResource("Resource_blood_07"), SubResource("Resource_blood_08"), SubResource("Resource_blood_09"), SubResource("Resource_blood_10"), SubResource("Resource_blood_17"), SubResource("Resource_blood_11"), SubResource("Resource_blood_12"), SubResource("Resource_blood_18"), SubResource("Resource_blood_13"), SubResource("Resource_blood_14")])
 duration = 48.0
 boss = ExtResource("1_boss")
 mid_boss = ExtResource("13_gatekeeper")
