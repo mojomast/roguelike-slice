@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_bt_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_bt_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/bone_turret_shot.tres" id="3_bt_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_bt_def"]
+
+[sub_resource type="Resource" id="Resource_bt_move"]
+script = ExtResource("1_bt_move")
+kind = 3
+velocity = Vector2(-210, 0)
+amplitude = 12.0
+frequency = 0.2
+stop_x = 1080.0
+hold_time = 9.0
+exit_velocity = Vector2(-220, 0)
+
+[resource]
+script = ExtResource("4_bt_def")
+id = &"bone_turret"
+display_name = "Bone Turret"
+sprite_key = "enemy_marrow_turret"
+size = Vector2(44, 40)
+hp = 4.0
+hitbox_radius = 18.0
+points = 250
+move = SubResource("Resource_bt_move")
+patterns = Array[ExtResource("2_bt_pattern")]([ExtResource("3_bt_shot")])
+fire_interval = 2.8
+fire_delay = 1.2
+telegraph = 0.4
+death_vfx = &"explode_medium"
