@@ -4,10 +4,26 @@ extends Resource
 ## title, game over) repeats from loop_offset; a sting plays once and then
 ## hands back to whatever the MusicDirector queued. The audio lives in
 ## assets/music/ (rendered with MorningDAW, see docs/MUSIC.md).
+##
+## Optional intensity layers: when `layers` is non-empty, it holds synced stem
+## streams in canonical order [pad, bass, drums, lead] and `layer_gains_db`
+## holds per-layer default gain offsets in dB. Empty `layers` plays `stream`
+## as a single stream.
+
+const LAYER_PAD := 0
+const LAYER_BASS := 1
+const LAYER_DRUMS := 2
+const LAYER_LEAD := 3
+const LAYER_COUNT := 4
+const DEFAULT_LAYER_GAIN_DB := 0.0
 
 @export var id: StringName
 @export var display_name: String
 @export var stream: AudioStream
+## Optional stem streams in order [pad, bass, drums, lead]. Empty = single stream.
+@export var layers: Array[AudioStream] = []
+## Per-layer default gains in dB in the same order as `layers`.
+@export var layer_gains_db: PackedFloat32Array = PackedFloat32Array()
 ## &"loop" or &"sting".
 @export var kind: StringName = &"loop"
 ## Seconds into the stream where a loop restarts (0 = whole file loops).
@@ -27,6 +43,17 @@ func is_loop() -> bool:
 	return kind == &"loop"
 
 
+func is_layered() -> bool:
+	return not layers.is_empty()
+
+
+## Default gain offset in dB for stem `index` (falls back to DEFAULT_LAYER_GAIN_DB).
+func layer_gain_db(index: int) -> float:
+	if index >= 0 and index < layer_gains_db.size():
+		return layer_gains_db[index]
+	return DEFAULT_LAYER_GAIN_DB
+
+
 ## Length implied by tempo and bars (the rendered loop is cut to exactly this).
 func musical_length() -> float:
 	if bpm <= 0.0 or bars <= 0:
@@ -39,8 +66,15 @@ func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if id == &"":
 		errors.append("music has no id")
-	if stream == null:
+	if not is_layered() and stream == null:
 		errors.append("%s: no stream" % id)
+	if is_layered():
+		for i in layers.size():
+			var stem := layers[i]
+			if stem == null:
+				errors.append("%s: layer %d has no stream" % [id, i])
+			elif is_loop() and loop_offset >= stem.get_length():
+				errors.append("%s: loop_offset past the end of layer %d" % [id, i])
 	if kind != &"loop" and kind != &"sting":
 		errors.append("%s: kind must be loop or sting" % id)
 	if is_loop() and stream != null and loop_offset >= stream.get_length():

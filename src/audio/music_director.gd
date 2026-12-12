@@ -5,10 +5,10 @@ extends Node
 ## new level (or art style) gets its own music with no code.
 ##
 ##   state "title"   -> soundtrack.title
-##   sector_started  -> level.music (else soundtrack.stage)
+##   sector_started  -> level.music (else soundtrack.stage); brings in bass layer
 ##   track segment   -> the segment's music cue, if it has one
-##   boss_warning    -> boss_warning sting, then the boss loop
-##   boss_spawned    -> level.boss_music (else soundtrack.boss)
+##   boss_warning    -> layered: brings in drums; single-stream: warning sting then boss loop
+##   boss_spawned    -> layered: brings in lead; single-stream: level.boss_music (else soundtrack.boss)
 ##   sector_cleared  -> stage_clear sting (holds the next loop until it ends)
 ##   state "draft"   -> soundtrack.draft
 ##   run_ended       -> victory sting then title, or game-over sting then the game-over loop
@@ -22,10 +22,20 @@ const DEFAULT_SOUNDTRACK := "res://data/music/soundtrack.tres"
 const DUCK_DB := -12.0
 const DUCK_TIME := 1.0
 const SILENT_DB := -60.0
+const STING_FADEOUT := 0.25
+const DEFAULT_CROSSFADE := 0.75
+const DEFAULT_LAYER_FADE := 0.6
+
+const INTENSITY_PAD := MusicDef.LAYER_PAD
+const INTENSITY_BASS := MusicDef.LAYER_BASS
+const INTENSITY_DRUMS := MusicDef.LAYER_DRUMS
+const INTENSITY_LEAD := MusicDef.LAYER_LEAD
 
 @export var soundtrack: SoundtrackDef
 ## Seconds to crossfade between two loops.
-@export var crossfade: float = 0.75
+@export var crossfade: float = DEFAULT_CROSSFADE
+## Seconds to fade an intensity layer in or out.
+@export var layer_fade: float = DEFAULT_LAYER_FADE
 
 ## Loop playing now, or null while a sting plays.
 var current: MusicDef
@@ -34,11 +44,16 @@ var sting: MusicDef
 ## Loop that starts when the sting ends.
 var queued: MusicDef
 var duck_left := 0.0
+## Active intensity layer (0 = pad, 1 = +bass, 2 = +drums, 3 = +lead).
+var intensity: int = INTENSITY_PAD
 
 var _loops: Array[AudioStreamPlayer] = []
+var _layer_deck_a: Array[AudioStreamPlayer] = []
+var _layer_deck_b: Array[AudioStreamPlayer] = []
 var _active := 0
 var _sting_player: AudioStreamPlayer
 var _tweens: Dictionary = {}
+var _pre_duck_db := 0.0
 
 
 func _ready() -> void:
@@ -71,7 +86,7 @@ func _process(delta: float) -> void:
 		duck_left -= delta
 		if duck_left <= 0.0:
 			duck_left = 0.0
-			AudioServer.set_bus_volume_db(ensure_bus(), 0.0)
+			AudioServer.set_bus_volume_db(ensure_bus(), _pre_duck_db)
 
 
 static func ensure_bus() -> int:
@@ -110,18 +125,23 @@ func play_loop(def: MusicDef) -> void:
 	if sting != null:
 		_stop_sting()
 	queued = null
-	if def == current and _loops[_active].playing:
+	if def == current and _is_slot_playing(_active):
+		if def.is_layered():
+			_apply_layers(layer_fade)
 		return
 	current = def
-	var old := _loops[_active]
+	var old_slot := _active
 	_active = 1 - _active
-	var p := _loops[_active]
-	p.stream = _prepare(def)
-	p.volume_db = SILENT_DB
-	p.play()
-	_fade(p, def.volume_db, crossfade)
-	if old.playing:
-		_fade(old, SILENT_DB, crossfade, true)
+	_fade_out_slot(old_slot, crossfade)
+	if def.is_layered():
+		_start_layered(def, _active)
+	else:
+		_stop_deck(_active)
+		var p := _loops[_active]
+		p.stream = _prepare_stream(def.stream, def)
+		p.volume_db = SILENT_DB
+		p.play()
+		_fade(p, def.volume_db, crossfade)
 
 
 ## Plays a one-shot cue over silence, then starts `then` (if any).
@@ -132,33 +152,153 @@ func play_sting(def: MusicDef, then: MusicDef = null) -> void:
 	sting = def
 	queued = then
 	current = null
-	for p in _loops:
-		if p.playing:
-			_fade(p, SILENT_DB, 0.25, true)
-	_sting_player.stream = _prepare(def)
+	for slot in 2:
+		_fade_out_slot(slot, STING_FADEOUT)
+	_sting_player.stream = _prepare_stream(def.stream, def)
 	_sting_player.volume_db = def.volume_db
 	_sting_player.play()
 
 
+## Sets the active intensity layer (0 = pad, 1 = +bass, 2 = +drums, 3 = +lead)
+## and fades stems on the current layered cue (if any).
+func set_intensity(level: int, fade: float = -1.0) -> void:
+	intensity = clampi(level, INTENSITY_PAD, INTENSITY_LEAD)
+	var seconds := layer_fade if fade < 0.0 else fade
+	if current != null and current.is_layered():
+		_apply_layers(seconds)
+
+
+func is_layer_active(index: int) -> bool:
+	return current != null and current.is_layered() and index >= 0 and index < current.layers.size() and index <= intensity
+
+
+## Target volume in dB for layer `index` of the current layered cue.
+func layer_target_db(index: int) -> float:
+	if current == null or not current.is_layered():
+		return SILENT_DB
+	if index < 0 or index >= current.layers.size():
+		return SILENT_DB
+	if index <= intensity:
+		return current.volume_db + current.layer_gain_db(index)
+	return SILENT_DB
+
+
+## Active synced stem players for the current layered cue (empty for single-stream cues).
+func active_layer_players() -> Array[AudioStreamPlayer]:
+	var out: Array[AudioStreamPlayer] = []
+	if current == null or not current.is_layered():
+		return out
+	var deck := _deck(_active)
+	var count := mini(current.layers.size(), deck.size())
+	for i in count:
+		out.append(deck[i])
+	return out
+
+
 func duck() -> void:
+	var idx := ensure_bus()
+	if duck_left <= 0.0:
+		_pre_duck_db = AudioServer.get_bus_volume_db(idx)
 	duck_left = DUCK_TIME
-	AudioServer.set_bus_volume_db(ensure_bus(), DUCK_DB)
+	AudioServer.set_bus_volume_db(idx, _pre_duck_db + DUCK_DB)
 
 
-func _prepare(def: MusicDef) -> AudioStream:
-	var s := def.stream
+func _deck(slot: int) -> Array[AudioStreamPlayer]:
+	return _layer_deck_a if slot == 0 else _layer_deck_b
+
+
+func _ensure_layer_deck(slot: int, count: int) -> Array[AudioStreamPlayer]:
+	var deck := _deck(slot)
+	while deck.size() < count:
+		var p := AudioStreamPlayer.new()
+		p.bus = BUS
+		p.volume_db = SILENT_DB
+		add_child(p)
+		deck.append(p)
+	return deck
+
+
+func _start_layered(def: MusicDef, slot: int) -> void:
+	_stop_player(_loops[slot])
+	var count := def.layers.size()
+	var deck := _ensure_layer_deck(slot, count)
+	for i in range(count, deck.size()):
+		_stop_player(deck[i])
+	for i in count:
+		var p := deck[i]
+		_kill_tween(p)
+		p.stream = _prepare_stream(def.layers[i], def)
+		p.volume_db = SILENT_DB
+	# Start all stems together so muted layers stay phase-locked when faded in.
+	for i in count:
+		deck[i].play(0.0)
+	for i in count:
+		var target := layer_target_db(i)
+		if target > SILENT_DB:
+			_fade(deck[i], target, crossfade)
+
+
+func _apply_layers(fade: float) -> void:
+	if current == null or not current.is_layered():
+		return
+	var deck := _deck(_active)
+	var count := mini(current.layers.size(), deck.size())
+	for i in count:
+		_fade(deck[i], layer_target_db(i), fade)
+
+
+func _is_slot_playing(slot: int) -> bool:
+	if _loops[slot].playing:
+		return true
+	for p in _deck(slot):
+		if p.playing:
+			return true
+	return false
+
+
+func _fade_out_slot(slot: int, seconds: float) -> void:
+	if _loops[slot].playing:
+		_fade(_loops[slot], SILENT_DB, seconds, true)
+	for p in _deck(slot):
+		if p.playing:
+			_fade(p, SILENT_DB, seconds, true)
+
+
+func _stop_deck(slot: int) -> void:
+	for p in _deck(slot):
+		_stop_player(p)
+
+
+func _stop_player(p: AudioStreamPlayer) -> void:
+	_kill_tween(p)
+	p.stop()
+	p.volume_db = SILENT_DB
+
+
+func _kill_tween(p: AudioStreamPlayer) -> void:
+	var old: Tween = _tweens.get(p)
+	if old != null and old.is_valid():
+		old.kill()
+	_tweens.erase(p)
+
+
+func _prepare_stream(s: AudioStream, def: MusicDef) -> AudioStream:
 	if s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = def.is_loop()
 		(s as AudioStreamOggVorbis).loop_offset = def.loop_offset
 	elif s is AudioStreamWAV:
-		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if def.is_loop() else AudioStreamWAV.LOOP_DISABLED
+		var wav := s as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD if def.is_loop() else AudioStreamWAV.LOOP_DISABLED
+		if def.is_loop() and wav.loop_end <= 0:
+			var bytes_per_frame := (2 if wav.format == AudioStreamWAV.FORMAT_16_BITS else 1) * (2 if wav.stereo else 1)
+			if bytes_per_frame > 0:
+				wav.loop_begin = int(def.loop_offset * wav.mix_rate)
+				wav.loop_end = wav.data.size() / bytes_per_frame
 	return s
 
 
 func _fade(p: AudioStreamPlayer, db: float, seconds: float, stop_after: bool = false) -> void:
-	var old: Tween = _tweens.get(p)
-	if old != null and old.is_valid():
-		old.kill()
+	_kill_tween(p)
 	if seconds <= 0.0 or not is_inside_tree():
 		p.volume_db = db
 		if stop_after:
@@ -205,28 +345,37 @@ func _cue(field: StringName) -> MusicDef:
 func _on_state_changed(state_name: String) -> void:
 	match state_name:
 		"title":
+			intensity = INTENSITY_PAD
 			play_loop(_cue(&"title"))
 		"draft":
+			intensity = INTENSITY_PAD
 			play_loop(_cue(&"draft"))
 
 
 func _on_sector_started(_index: int, _total: int, _stage_name: String) -> void:
+	intensity = INTENSITY_BASS
 	play_loop(stage_music())
 
 
 func _on_boss_warning(_boss_name: String) -> void:
-	play_sting(_cue(&"boss_warning"), boss_music())
+	set_intensity(INTENSITY_DRUMS)
+	if current == null or not current.is_layered():
+		play_sting(_cue(&"boss_warning"), boss_music())
 
 
 func _on_boss_spawned(_boss_name: String) -> void:
-	play_loop(boss_music())
+	set_intensity(INTENSITY_LEAD)
+	if current == null or not current.is_layered():
+		play_loop(boss_music())
 
 
 func _on_sector_cleared(_index: int) -> void:
+	intensity = INTENSITY_PAD
 	play_sting(_cue(&"stage_clear"), _cue(&"draft"))
 
 
 func _on_run_ended(won: bool, _stats: Dictionary) -> void:
+	intensity = INTENSITY_PAD
 	if won:
 		play_sting(_cue(&"victory"), _cue(&"title"))
 	else:
