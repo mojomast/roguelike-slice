@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_leech_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_leech_def"]
+
+[sub_resource type="Resource" id="Resource_leech_move"]
+script = ExtResource("1_leech_move")
+kind = 1
+velocity = Vector2(-210, 14)
+amplitude = 16.0
+frequency = 3.0
+
+[resource]
+script = ExtResource("2_leech_def")
+id = &"leech"
+display_name = "Leech"
+sprite_key = "enemy_swarmling"
+size = Vector2(30, 24)
+hp = 1.5
+hitbox_radius = 9.0
+points = 75
+move = SubResource("Resource_leech_move")

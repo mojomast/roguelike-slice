@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_clotter_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_clotter_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/clotter_burst.tres" id="3_clotter_burst"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_clotter_def"]
+
+[sub_resource type="Resource" id="Resource_clotter_move"]
+script = ExtResource("1_clotter_move")
+kind = 3
+velocity = Vector2(-180, 0)
+amplitude = 20.0
+frequency = 0.3
+stop_x = 980.0
+hold_time = 2.0
+exit_velocity = Vector2(-160, 0)
+
+[resource]
+script = ExtResource("4_clotter_def")
+id = &"clotter"
+display_name = "Clotter"
+sprite_key = "enemy_brood_pod"
+size = Vector2(64, 56)
+hp = 3.0
+hitbox_radius = 22.0
+points = 250
+move = SubResource("Resource_clotter_move")
+patterns = Array[ExtResource("2_clotter_pattern")]([ExtResource("3_clotter_burst")])
+fire_interval = 2.2
+fire_delay = 1.0
+telegraph = 0.4
+death_vfx = &"explode_medium"
