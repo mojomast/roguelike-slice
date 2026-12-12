@@ -17,6 +17,8 @@ extends Resource
 @export var points: int = 100
 @export var move: MoveDef
 @export var patterns: Array[PatternDef] = []
+## Optional volley fired once from the enemy's position when it dies.
+@export var death_pattern: PatternDef
 @export var fire_interval: float = 1.6
 @export var fire_delay: float = 0.6
 @export var telegraph: float = 0.0
