@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_splat_shotgun.tres" id="1_sspat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_sswdef"]
+
+[resource]
+script = ExtResource("2_sswdef")
+id = &"splat_shotgun"
+display_name = "Splat Shotgun"
+essence = &"split"
+pattern = ExtResource("1_sspat")
+cooldown = 0.33
+damage = 0.6
+muzzle_vfx = &"muzzle_shot"

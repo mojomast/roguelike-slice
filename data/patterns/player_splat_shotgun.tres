@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_ssmat"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_ssbullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_sspat"]
+
+[sub_resource type="Resource" id="Resource_splat_shotgun"]
+script = ExtResource("2_ssbullet")
+id = &"player_splat_shotgun_bullet"
+radius = 4.0
+visual_size = Vector2(16, 12)
+sprite_key = "bullet_player"
+color = Color(1, 0.55, 0.15, 1)
+material = ExtResource("1_ssmat")
+damage = 0.6
+lifetime = 0.45
+accel = -700.0
+min_speed = 140.0
+grazeable = false
+
+[resource]
+script = ExtResource("3_sspat")
+id = &"player_splat_shotgun"
+bullet = SubResource("Resource_splat_shotgun")
+shape = 1
+count = 5
+spread_deg = 30.0
+speed = 620.0
+angle_deg = 0.0
