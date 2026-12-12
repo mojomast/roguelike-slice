@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://src/boss/boss_phase_def.gd" id="1_phase"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/clot_spray.tres" id="4_spray"]
+[ext_resource type="Resource" path="res://data/patterns/clot_globs.tres" id="5_globs"]
+[ext_resource type="Script" path="res://src/boss/boss_def.gd" id="6_boss"]
+[ext_resource type="Script" path="res://src/boss/boss_part_def.gd" id="7_part"]
+
+[sub_resource type="Resource" id="Move_spray"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-115, 0)
+amplitude = 140.0
+frequency = 0.2
+stop_x = 1020.0
+
+[sub_resource type="Resource" id="Phase_spray"]
+script = ExtResource("1_phase")
+display_name = "Spray"
+move = SubResource("Move_spray")
+patterns = Array[ExtResource("3_pattern")]([ExtResource("4_spray")])
+fire_interval = 1.4
+telegraph = 0.35
+entrance_time = 1.2
+retreat_time = 1.2
+death_time = 1.5
+death_explosions = 7
+death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
+
+[sub_resource type="Resource" id="Move_globs"]
+script = ExtResource("2_move")
+kind = 5
+velocity = Vector2(-125, 0)
+amplitude = 170.0
+frequency = 0.24
+stop_x = 1000.0
+
+[sub_resource type="Resource" id="Phase_globs"]
+script = ExtResource("1_phase")
+display_name = "Globs"
+starts_below = 0.55
+move = SubResource("Move_globs")
+patterns = Array[ExtResource("3_pattern")]([])
+fire_interval = 0.6
+telegraph = 0.2
+
+[sub_resource type="Resource" id="Part_clot_sac_top"]
+script = ExtResource("7_part")
+id = &"clot_sac_top"
+offset = Vector2(0, -88)
+hp = 17.0
+hitbox_radius = 28.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_globs")])
+exposes_core = false
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(52, 52)
+fire_interval = 2.4
+telegraph = 0.3
+
+[sub_resource type="Resource" id="Part_clot_sac_bottom"]
+script = ExtResource("7_part")
+id = &"clot_sac_bottom"
+offset = Vector2(0, 88)
+hp = 17.0
+hitbox_radius = 28.0
+patterns = Array[ExtResource("3_pattern")]([ExtResource("5_globs")])
+exposes_core = false
+death_vfx = &"explode_medium"
+art_key = "enemy_spinner"
+art_size = Vector2(52, 52)
+fire_interval = 2.4
+telegraph = 0.3
+
+[resource]
+script = ExtResource("6_boss")
+id = &"clot_colossus"
+display_name = "Clot Colossus"
+sprite_key = "boss_hive_mother"
+core_sprite_key = "boss_core_warden_core"
+size = Vector2(256, 224)
+hp = 110.0
+points = 16000
+core_offset = Vector2(36, 0)
+core_radius = 20.0
+hull_circles = Array[Vector3]([Vector3(85, -62, 30), Vector3(85, 62, 30)])
+enter_from = Vector2(1520, 360)
+phases = Array[ExtResource("1_phase")]([SubResource("Phase_spray"), SubResource("Phase_globs")])
+gun_offsets = Array[Vector2]([Vector2(-44, -58), Vector2(-44, 58)])
+parts = Array[ExtResource("7_part")]([SubResource("Part_clot_sac_top"), SubResource("Part_clot_sac_bottom")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PatternDef" format=3]
+
+[ext_resource type="Resource" path="res://data/bullets/enemy_big.tres" id="1_bullet"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+id = &"clot_globs"
+bullet = ExtResource("1_bullet")
+shape = 2
+count = 6
+speed = 85.0
+bursts = 2
+burst_gap = 0.3
+rank_count = 1.0
