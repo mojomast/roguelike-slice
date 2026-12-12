@@ -12,18 +12,20 @@ subset can run in parallel.
   `data/vfx/defs/ripple_*.tres`). The existing files in a data folder stay with the
   ticket listed as their owner.
 
-**Routing tags** (see AGENTS.md, Model routing):
+**Routing tags** (current as of Dec 12, 2026; see AGENTS.md, Model routing):
 
 | Tag | Use for |
 |---|---|
-| **Opus** | Specs, contracts, cross-system review (strong planning) |
-| **Gemini Neon** | Multi-file architecture and the cloud-GPU feature (strong planning) |
-| **SWE-2.1** | Small single-system tickets (fast implementation) |
-| **DeepSeek Flash** | Routine edits, tests, retries (fast implementation) |
+| **Gemini Neon** | Art only: sprites, backgrounds, icons, set pieces (agy bees, at most 3 at once) |
+| **DeepSeek Flash** | Enemy, boss, gore, shader, UI, pickup and VFX tickets, tests-only tickets, and weapon and upgrade cards with short read lists (Flash 4.1 via OpenCode Go) |
+| **SWE-2.1** | Wiring and hook tickets, run systems, multi-file integration and no-behaviour-change refactors, and retries of drop-prone DeepSeek tickets (at most 2 at once) |
+| **Kimi 3.1 Pro** | Balance, autopilot and sim tuning, hard refactors, cards that failed twice (Kimi's own API, at most 2 at once) |
 
-Escalate one tier after two failed tries (rule 9).
+Opus is no longer used for tickets (rows below that name Opus were done before it was retired). Escalate one tier after two failed tries
+(rule 9): DeepSeek Flash to Kimi 3.1 Pro for hard work, or to SWE-2.1 for wiring.
+Kimi and SWE-2.1 bees never review each other's work.
 
-**Status keys:** `todo`, `in-progress (<agent>)`, `review`, `done`, `partial`
+**Status keys:** `todo`, `in-progress (<agent>)`, `review`, `done`, `held`, `partial`
 (landed in the slice with the remaining scope listed). Progress notes go in
 `docs/progress/<ID>.md`.
 
@@ -44,9 +46,9 @@ needs a change writes a progress note asking that ticket's owner.
 |---|---|---|---|
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
-| LVL-3 | Level 3: blood (Crimson Vein) | SWE-2.1 | todo |
-| LVL-4 | Level 4: toon | SWE-2.1 | todo |
-| LVL-5 | Level 5: biomech | SWE-2.1 | todo |
+| LVL-3 | Level 3: blood (Crimson Vein) | DeepSeek Flash | done (#123, plus the blood stage, enemies, bosses and gore tickets below) |
+| LVL-4 | Level 4: toon | SWE-2.1 | held |
+| LVL-5 | Level 5: biomech | SWE-2.1 | held |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
@@ -82,7 +84,7 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | done |
 | VFX-14 | Event binder | SWE-2.1 | done |
-| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | todo |
+| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Gemini Neon | held (stub only) |
 | ENM-3 | Sniper enemy (parks, telegraphs, one fast aimed shot) | DeepSeek Flash | done (#57) |
 | ENM-4 | Mine enemy and DeathBurst component (EnemyDef.death_pattern) | DeepSeek Flash | done (#58) |
 | SCR-1 | Overflow power-ups score through ScoreKeeper | DeepSeek Flash | done (#60) |
@@ -106,15 +108,119 @@ needs a change writes a progress note asking that ticket's owner.
 | ART-B13N / ART-B13P | Lancer, bomber, Dreadnought art (level 1 neon, level 2 pixel) | Gemini Neon | done (#74, #76) |
 | ENM-8 | Shieldbearer enemy and EnemyDef.front_shield_arc | DeepSeek Flash | done (#78) |
 | ART-SHB | Shieldbearer and medal art | Gemini Neon | done (#81) |
-| PICK-1 | Medal pickups with a Raiden-style chain | DeepSeek Flash | landing |
-| RUN-2 | Seeded elite enemies that scale with rank | DeepSeek Flash | landing |
-| HOOK-4 | Splitter, Lancer, Bomber, Shieldbearer waves; Gatekeeper mid-boss in stage_1; Dreadnought ends stage_2 | DeepSeek Flash | in progress |
-| ENM-9 | Pulsar enemy (ring bursts) | DeepSeek Flash | in progress |
-| WPN-5 | Mine Layer missile variant and card | DeepSeek Flash | in progress |
-| UPG-6 | Bank Shot rule-bender (shot_bounces) | DeepSeek Flash | in progress |
-| RUN-3 | Sector modifiers on the route map | DeepSeek Flash | in progress |
-| ART-ICONS | Neon icons for the 8 new cards | Gemini Neon | in progress |
-| ART-PUL | Pulsar art (both styles) | Gemini Neon | in progress |
+| PICK-1 | Medal pickups with a Raiden-style chain | DeepSeek Flash | done (#82) |
+| RUN-2 | Seeded elite enemies that scale with rank | DeepSeek Flash | done (#83) |
+| HOOK-4 | Splitter, Lancer, Bomber, Shieldbearer waves; Gatekeeper mid-boss in stage_1; Dreadnought ends stage_2 | DeepSeek Flash | done (split into HOOK-5A #102 and HOOK-5B #100, then #110) |
+| ENM-9 | Pulsar enemy (ring bursts) | DeepSeek Flash | done (#87) |
+| WPN-5 | Mine Layer missile variant and card | DeepSeek Flash | done (#88) |
+| UPG-6 | Bank Shot rule-bender (shot_bounces) | DeepSeek Flash | done (#94) |
+| RUN-3 | Sector modifiers on the route map | DeepSeek Flash | done (#93) |
+| ART-ICONS | Neon icons for the 8 new cards | Gemini Neon | done (#85) |
+| ART-PUL | Pulsar art (both styles) | Gemini Neon | done (#86) |
+| ENM-10 | Stalker enemy (tracks the player, aimed bursts) | DeepSeek Flash | done (#89) |
+| WPN-6 | Wave Shot main-shot variant + card | DeepSeek Flash | done (#90) |
+| BOS-5 | Overseer boss (data only, not in a stage yet) | DeepSeek Flash | done (#92) |
+| ART-B16N | Neon Stalker and Overseer art | Gemini Neon | done (#95) |
+| ENM-11 | Swarmling fodder enemy | DeepSeek Flash | done (#96) |
+| ART-B16P | Pixel Stalker and Overseer art | Gemini Neon | done (#97) |
+| UPG-7 | Bullet Eater, Steady Hands, Hive Mind cards | DeepSeek Flash | done (#98) |
+| ART-SWM | Swarmling sprites (neon + pixel) | Gemini Neon | done (#99) |
+| HOOK-5B | Bomber, Shieldbearer, Lancer, Splitter waves in stage 2 | DeepSeek Flash | done (#100) |
+| ART-ICONS2 | 6 more card icons | Gemini Neon | done (#101) |
+| HOOK-5A | Splitter and Lancer waves plus Gatekeeper mid-boss in stage 1 | DeepSeek Flash | done (#102) |
+| ART-BOMB | Bomb pickup sprite (neon + pixel) | Gemini Neon | done (#103) |
+| PICK-2 | Bomb pickup (clears enemy bullets, chips enemies) | DeepSeek Flash | done (#104) |
+| ENM-12 | Hornet enemy (spray, then dash) | DeepSeek Flash | done (#105) |
+| ART-HRN | Hornet sprites (neon + pixel) | Gemini Neon | done (#106) |
+| WPN-7 | Rear Guard double-slot variant + card | DeepSeek Flash | done (#107) |
+| ENM-13 | Sower enemy (lingering seed hazards) | DeepSeek Flash | done (#108) |
+| ENM-14 | Brood Pod enemy (releases swarmlings) | DeepSeek Flash | done (#109) |
+| ART-B20 | Sower and Brood Pod sprites (neon + pixel) | Gemini Neon | done (#111) |
+| ART-ICON-RG | Rear Guard card icon | Gemini Neon | done (#112) |
+| RUN-5 | Carriers and spinners can drop the bomb pickup | DeepSeek Flash | done (#114) |
+| BOS-6 | Hive Mother mid-boss (data only) | DeepSeek Flash | done (#115) |
+| ENM-15 | Orbiter enemy (rotating cross) | DeepSeek Flash | done (#116) |
+| ART-B22 | Hive Mother and Orbiter sprites (neon + pixel) | Gemini Neon | done (#117) |
+| BAL-1 | Splitter and lancer waves back in stage 1, every autopilot run still wins | MR.INDIA (wiring and balance) | done (#118) |
+| HOOK-6 | Stage 2 gets stalker, pulsar, hornet and swarmling waves | DeepSeek Flash | done (#119) |
+| ENM-16 | Sentinel enemy (data only) | DeepSeek Flash | done (#120) |
+| ART-SEN | Sentinel sprite in both level styles | Gemini Neon | done (#121) |
+| GORE-1 | Blood splatter and gibs for the blood level, gore intensity setting, F9 gore counts | DeepSeek Flash | done (#122) |
+| ART-ICONS3 | Card icons for Side Winder, Heavy Rounds, Thrill Seeker and Combo Keeper | Gemini Neon | done (#125) |
+| WPN-8 | Side Winder double-slot variant (data only) | DeepSeek Flash | done (#126) |
+| UPG-8 | Heavy Rounds, Thrill Seeker and Combo Keeper cards (data only) | DeepSeek Flash | done (#127) |
+| ENM-17 | Scatterling enemy (data only) | DeepSeek Flash | done (#128) |
+| BOS-7 | Seraph Engine end boss (data only) | DeepSeek Flash | done (#129) |
+| ART-B23 | Scatterling sprite in both level styles | Gemini Neon | done (#130) |
+| ART-BOS7 | Seraph Engine boss sprite in both level styles | Gemini Neon | done (#131) |
+| ART-L3A | Blood level full-length backgrounds, segments 1-3 | Gemini Neon | done (#132) |
+| ART-L3B | Blood level full-length backgrounds, segments 4-6 | Gemini Neon | done (#133) |
+| ENM-18 | Leech, Clotter and Vein Crawler blood enemies (data only) | DeepSeek Flash | done (#134) |
+| ART-L3E | Leech, Clotter and Vein Crawler sprites | Gemini Neon | done (#135) |
+| GORE-1B | Bigger, longer, brighter blood and gibs so they read on the red level | DeepSeek Flash | done (#136) |
+| BOS-8 | Heart of the Vein, blood level end boss (data only) | DeepSeek Flash | done (#137) |
+| ART-BOS8 | Heart of the Vein boss sprite | Gemini Neon | done (#139) |
+| ART-GORE | Gore texture kit for the blood level (splats, drips, gibs, pool, vignette) | Gemini Neon | done (#140) |
+| HOOK-7 | Stage 2 gets an Orbiter and a Sentinel wave (mirrored into stage 3) | DeepSeek Flash | done (#141) |
+| UI-GORE | Gore intensity control in the pause menu | DeepSeek Flash | done (#142) |
+| BOS-9 | Clot Colossus blood mid-boss (data only) | DeepSeek Flash | done (#143) |
+| ART-L3FX | Blood level set pieces | Gemini Neon | done (#144) |
+| ART-ICON-SB | Split Beam mutation card icon | Gemini Neon | done (#145) |
+| GORE-2/GORE-3 | Blood decals, drips, damage vignette and blood fluid, wired in | DeepSeek Flash | done (#146) |
+| ENM-19 | Marrow Turret and Plasma Cell blood enemies (data only) | DeepSeek Flash | done (#147) |
+| GORE-4 | Gore budget stress test for the blood level (tests only) | DeepSeek Flash | done (#148) |
+| ART-BOS9 | Clot Colossus mid-boss sprite | Gemini Neon | done (#149) |
+| ART-L3E2 | Marrow Turret and Plasma Cell sprites | Gemini Neon | done (#150) |
+| WPN-9 | Split Beam laser-slot variant (data only) | DeepSeek Flash | done (#151) |
+| ENM-20 | Bile Spitter and Platelet Mine blood enemies (data only) | DeepSeek Flash | done (#152) |
+| ART-L3E3 | Bile Spitter and Platelet Mine sprites | Gemini Neon | done (#153) |
+| RUN-6 | Hemorrhage and Thick Blood sector modifiers (data only) | DeepSeek Flash | done (#154) |
+| ART-ICON-BN | Blood Needle mutation card icon | Gemini Neon | done (#155) |
+| WPN-10 | Blood Needle main-shot variant (data only) | DeepSeek Flash | done (#156) |
+| HOOK-8 | Stage 3 becomes the blood stage (blood enemies, Clot Colossus mid-boss, Heart of the Vein boss, real sprite keys) | DeepSeek Flash | done (#157) |
+| ENM-21 | Antibody and Tapeworm Head blood enemies (data only) | DeepSeek Flash | done (#158) |
+| FUS-1 | Four new Fusion Core recipes (Needle Storm, Hemo Pulse, Shrapnel Tide, Arc Lancer) | DeepSeek Flash | done (#159) |
+| FUS-2 | Four more Fusion Core recipes (Coilgun, Sonic Spear, Fork Lightning, Twin Sun) | DeepSeek Flash | done (#160) |
+| ART-FUS-ICONS | Essence Amp, Fusion Reactor and Unstable Core card icons | Gemini Neon | done (#161) |
+| ART-ICON-B33 | Transfusion and Blood Rush card icons | Gemini Neon | done (#162) |
+| UPG-10 | Transfusion and Blood Rush cards (data only) | DeepSeek Flash | done (#163) |
+| ART-L3E4 | Antibody and Tapeworm Head sprites | Gemini Neon | done (#164) |
+| GORE-5 | Boss kills and phase changes erupt with blood on the blood level | DeepSeek Flash | done (#165) |
+| VFX-L3 | Heartbeat screen pulse for the blood level | DeepSeek Flash | done (#166) |
+| ART-L3BOSSBG | Blood level boss-fight backdrop (3 layers, art only) | Gemini Neon | done (#167) |
+| UPG-11 | Clotting Factor and Adrenaline cards (data only) | DeepSeek Flash | done (#168) |
+| WIRE-2 | Heartbeat pulse under the Gore node; Fusion card aliases use the new icons | MR.INDIA (wiring and balance) | done (#169) |
+| ENM-22 | Sickle Cell and Parasite blood enemies (data only) | DeepSeek Flash | done (#170) |
+| ART-L3E5 | Sickle Cell and Parasite sprites | Gemini Neon | done (#171) |
+| BOS-10 | Leech Queen blood mid-boss (data only) | DeepSeek Flash | done (#172) |
+| ART-BOS10 | Leech Queen mid-boss sprite | Gemini Neon | done (#173) |
+| ART-ICON-B35 | Clot Bomb, Adrenaline and Clotting Factor card icons | Gemini Neon | done (#174) |
+| SPP-1 | Shotty Pew Pew 2: rename, title sequence, intro cinematic and Fusion Core weapon mixing | Kyle (own branch) | done (#138) |
+| SPP-2 | Replayability (Codex, Pew Pressure, Daily Run), elites + Essence Orbs, graphics and sound overhaul | Kyle (own branch) | done (#175) |
+| UPG-9 | Blood Pact, Second Skin and Magnet Core cards (data only) | Kimi 3.1 Pro | done (#176) |
+| WPN-11 | Clot Bomb weapon and card (data only) | DeepSeek Flash | done (#177) |
+| WIRE-3 | Clot Bomb, Clotting Factor and Adrenaline cards use their new icons | MR.INDIA (wiring and balance) | done (#178) |
+| RUN-7 | Glass Cannon and Overtime run modifiers (data only) | DeepSeek Flash | done (#179) |
+| ACH-1 | GoreStats tracker for blood spilled and gibs | DeepSeek Flash | done (#180) |
+| ART-L3BUL | Blood level enemy bullets | Gemini Neon | done (#181) |
+| ART-L3PICK | Blood level capsule, medal and bomb pickups | Gemini Neon | done (#182) |
+| WIRE-4 | Results screen shows blood spilled and gibs | MR.INDIA (wiring and balance) | done (#183) |
+| HOOK-9 | Fill the blood level quiet stretch with blood-only enemies | DeepSeek Flash | done (#184) |
+| WIRE-5 | Fusion Codex button in the pause menu (reuses the SPP-2 codex) | MR.INDIA (wiring and balance) | done (#185) |
+| ENM-23 | Fibrin Weaver and Macrophage blood enemies (data only) | DeepSeek Flash | done (#186) |
+| ART-L3E6 | Fibrin Weaver and Macrophage sprites | Gemini Neon | done (#187) |
+| WPN-12 | Synapse Chain arc weapon and card (data only) | DeepSeek Flash | done (#188) |
+| ART-ICON-B38 | Synapse Chain, Hemoglobin and Vasodilator card icons | Gemini Neon | done (#189) |
+| BAL-L3 | Level 3 autopilot balance guard (tests only) | MR.INDIA (wiring and balance) | done (#190) |
+| WIRE-6 | Synapse Chain card uses its own icon | MR.INDIA (wiring and balance) | done (#191) |
+| ENM-24 | Lymph Node and Prion blood enemies (data only) | DeepSeek Flash | done (#192) |
+| ART-L3E7 | Lymph Node and Prion sprites | Gemini Neon | done (#193) |
+| BOS-11 | Plaque Titan blood mid-boss (data only) | DeepSeek Flash | done (#194) |
+| ART-BOS11 | Plaque Titan mid-boss sprite | Gemini Neon | done (#195) |
+| RUN-9 | Clotting Time and Bloodlust run modifiers (data only) | DeepSeek Flash | done (#196) |
+| HUD-1 | BloodMeter widget (not yet in a scene) | SWE-2.1 | done (#197) |
+| ART-ICON-B40 | Hemo Lance card icon | Gemini Neon | done (#198) |
+| ART-ICON-B41 | Platelet Plating, Hemostasis and Marrow Driver card icons | Gemini Neon | done (#199) |
 
 ---
 
