@@ -121,30 +121,16 @@ func step(dt: float) -> void:
 		var i := 0
 		while i < pool.count:
 			var d := _defs[pool.def_index[i]]
-			var v := pool.vel[i]
-			if d.turn_rate != 0.0:
-				v = v.rotated(deg_to_rad(d.turn_rate) * dt)
-			if d.accel != 0.0:
-				var s := v.length()
-				if s > 0.001:
-					var ns := s + d.accel * dt
-					if d.accel < 0.0:
-						ns = maxf(ns, d.min_speed)
-					v = v * (ns / s)
+			var v := BulletFieldMath.step_velocity(pool.vel[i], d.turn_rate, d.accel, d.min_speed, dt)
 			pool.vel[i] = v
 			var motion := v * dt
 			if d.wave_amplitude != 0.0:
-				var omega := TAU * d.wave_frequency
-				var ph := pool.phase[i]
-				var before := d.wave_amplitude * sin(omega * pool.age[i] + ph)
-				var after := d.wave_amplitude * sin(omega * (pool.age[i] + dt) + ph)
-				var axis := v.normalized().orthogonal() if v.length_squared() > 0.000001 else Vector2.UP
-				motion += axis * (after - before)
+				motion += BulletFieldMath.wave_motion(v, d.wave_amplitude, d.wave_frequency, pool.phase[i], pool.age[i], dt)
 			pool.pos[i] += motion
 			pool.age[i] += dt
 			if can_bounce:
 				_bounce_off_edges(pool, i, bounce_limit)
-			if pool.age[i] >= d.lifetime or not bounds.has_point(pool.pos[i]):
+			if BulletFieldMath.expired_or_outside(pool.age[i], d.lifetime, pool.pos[i], bounds):
 				pool.remove(i)
 				continue
 			i += 1
@@ -174,18 +160,14 @@ func _bounce_limit() -> int:
 ## Turns a player bullet around at the play area's top or bottom edge while it
 ## still has reflections left. Left/right edges and lifetime still cull.
 func _bounce_off_edges(pool: BulletPool, i: int, limit: int) -> void:
-	if pool.bounces[i] >= limit:
-		return
 	var top := play_bounds.position.y
 	var bottom := play_bounds.end.y
-	if pool.pos[i].y < top and pool.vel[i].y < 0.0:
-		pool.pos[i].y = top + (top - pool.pos[i].y)
-		pool.vel[i].y = -pool.vel[i].y
-		pool.bounces[i] += 1
-	elif pool.pos[i].y > bottom and pool.vel[i].y > 0.0:
-		pool.pos[i].y = bottom - (pool.pos[i].y - bottom)
-		pool.vel[i].y = -pool.vel[i].y
-		pool.bounces[i] += 1
+	var side := BulletFieldMath.vertical_bounce_side(pool.pos[i].y, pool.vel[i].y, top, bottom, pool.bounces[i], limit)
+	if side == 0:
+		return
+	pool.pos[i].y = BulletFieldMath.reflected_y(pool.pos[i].y, top if side < 0 else bottom, side)
+	pool.vel[i].y = -pool.vel[i].y
+	pool.bounces[i] += 1
 
 
 ## Bullets of `team` overlapping a circle, as slot indices (sorted).
