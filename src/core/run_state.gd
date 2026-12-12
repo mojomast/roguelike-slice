@@ -91,6 +91,11 @@ var sector_map: Array = []
 var current_route: RouteNode = null
 var active_route: RouteNode = null
 var visited_route_ids: Array[StringName] = []
+## Pew Pressure level (0 = classic rules) and its cumulative conditions.
+var pressure := 0
+var pressure_conditions: Array[UpgradeDef] = []
+## "YYYYMMDD" for a Daily Run, "" otherwise.
+var daily_date := ""
 
 var _draft_rng: SeededRng
 var _route_by_id: Dictionary = {}
@@ -118,8 +123,24 @@ func current_level_id() -> StringName:
 	return current_route.level_id if current_route != null else &""
 
 
+## Applies Pew Pressure conditions 1..level. Level 0 leaves rules untouched.
+func set_pressure(level: int) -> void:
+	pressure = clampi(level, 0, RunOptions.MAX_PRESSURE)
+	pressure_conditions = RunOptions.conditions(pressure)
+
+
+func is_daily() -> bool:
+	return daily_date != ""
+
+
+func mode() -> String:
+	return RunOptions.mode_for(pressure, is_daily())
+
+
 func rules() -> RuleSet:
 	var rs := RuleSet.from_upgrades(upgrades)
+	for condition in pressure_conditions:
+		rs.apply(condition)
 	if active_route != null and not active_route.rule_effects.is_empty():
 		var route_patch := UpgradeDef.new()
 		route_patch.id = active_route.id
