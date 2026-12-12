@@ -8,7 +8,7 @@ const STAGE_ID := &"stage_2"
 const ART_ID := "hardsurface_pixel"
 const ART_DIR := "res://assets/auditions/hardsurface_pixel"
 const HERO_ID := "protagonist_neon"
-const BOSS_ID := &"core_warden"
+const BOSS_ID := &"dreadnought"
 const ENEMIES_DIR := "res://data/enemies"
 const MIN_WAVES := 14
 const EXPECTED_ORDER := 2
@@ -82,7 +82,7 @@ func test_stage_2_waves_name_known_enemies() -> void:
 	assert_eq(stage.id, STAGE_ID)
 	assert_gte(stage.waves.size(), MIN_WAVES, "stage_2 runs at least %d waves" % MIN_WAVES)
 	assert_not_null(stage.boss, "stage_2 ends with a boss")
-	assert_eq(stage.boss.id, BOSS_ID, "stage_2 ends with the Core Warden")
+	assert_eq(stage.boss.id, BOSS_ID, "stage_2 ends with the Dreadnought")
 
 	var known_ids := {}
 	for res in ResourceDirectory.load_all(ENEMIES_DIR):

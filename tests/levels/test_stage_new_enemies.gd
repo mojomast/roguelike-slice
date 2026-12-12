@@ -8,7 +8,7 @@ const STAGE_2 := preload("res://data/stages/stage_2.tres")
 const MINE_ID := &"mine"
 const SNIPER_ID := &"sniper"
 const CARRIER_ID := &"carrier"
-const BOSS_ID := &"core_warden"
+const BOSS_ID := &"dreadnought"
 
 ## stage_1's new enemies live in the back half of the timeline.
 const STAGE_1_LATE := 28.0
@@ -53,7 +53,7 @@ func test_stage_2_uses_sniper_and_mine() -> void:
 	assert_eq(mines.size() + snipers.size(), 4, "stage_2 adds four mixed waves")
 	assert_eq(carriers.size(), 2, "both authored carrier waves remain")
 	assert_not_null(STAGE_2.boss, "stage_2 still ends with a boss")
-	assert_eq(STAGE_2.boss.id, BOSS_ID, "stage_2 still ends with the Core Warden")
+	assert_eq(STAGE_2.boss.id, BOSS_ID, "stage_2 ends with the Dreadnought")
 
 	for wave in mines:
 		_assert_clear_of_carriers(wave, carriers)

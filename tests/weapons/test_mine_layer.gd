@@ -103,4 +103,4 @@ func test_mine_layer_card_rewires_missile_slot() -> void:
 	assert_not_null(keys, "the level 1 key map exists")
 	if keys != null:
 		var icon := PackedStringArray(keys.aliases.get("card_icon_mine_layer", PackedStringArray()))
-		assert_has(icon, "mut_bomb_plus", "the new card reuses an existing level 1 icon")
+		assert_has(icon, "mut_mine_layer", "the card uses its own level 1 icon (ART-ICONS2)")
