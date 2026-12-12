@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Material" path="res://assets/vfx/materials/bullet_tracer.tres" id="1_sbm"]
+[ext_resource type="Script" path="res://src/bullets/bullet_def.gd" id="2_sbb"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_sbp"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="4_sbw"]
+
+[sub_resource type="Resource" id="Resource_split_bolt"]
+script = ExtResource("2_sbb")
+id = &"split_beam_bolt"
+radius = 5.0
+visual_size = Vector2(44, 6)
+sprite_key = "bullet_player"
+color = Color(0.55, 1, 1, 1)
+material = ExtResource("1_sbm")
+damage = 7.5
+lifetime = 1.6
+grazeable = false
+
+[sub_resource type="Resource" id="Resource_split_pattern"]
+script = ExtResource("3_sbp")
+id = &"player_split_beam"
+bullet = SubResource("Resource_split_bolt")
+shape = 1
+count = 2
+spread_deg = 24.0
+speed = 980.0
+angle_deg = 0.0
+
+[resource]
+script = ExtResource("4_sbw")
+id = &"split_beam"
+display_name = "Split Beam"
+essence = &"split"
+kind = 0
+pattern = SubResource("Resource_split_pattern")
+cooldown = 0.12
+damage = 7.5
+max_range = 1400.0
+width = 8.0
+muzzle_vfx = &"muzzle_shot"
