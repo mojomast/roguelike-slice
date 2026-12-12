@@ -10,6 +10,11 @@ extends Resource
 ## Seconds of waves before the boss warning.
 @export var duration: float = 45.0
 @export var boss: BossDef
+## Optional mid-boss during the wave phase. Null = the mechanism is off.
+@export var mid_boss: BossDef
+## Seconds into the WAVES phase when the mid-boss arrives. Ignored when
+## mid_boss is null.
+@export var mid_boss_time: float = 0.0
 @export var boss_warning_time: float = 2.5
 @export var scroll_speed: float = 90.0
 ## Parallax speeds (px/s) for bg_layer_0..3. Layer 3 draws in front.
