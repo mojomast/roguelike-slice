@@ -19,6 +19,12 @@ extends Resource
 @export var patterns: Array[PatternDef] = []
 ## Optional volley fired once from the enemy's position when it dies.
 @export var death_pattern: PatternDef
+## Optional child enemy released on death (null = no death spawn).
+@export var death_spawn: EnemyDef
+## How many children a death releases (0 = no death spawn).
+@export var death_spawn_count: int = 0
+## Vertical fan between neighbouring death-spawn children, in pixels.
+@export var death_spawn_spread: float = 24.0
 @export var fire_interval: float = 1.6
 @export var fire_delay: float = 0.6
 @export var telegraph: float = 0.0
