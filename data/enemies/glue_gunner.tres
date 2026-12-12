@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_gg_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_gg_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/glue_gunner_shot.tres" id="3_gg_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_gg_def"]
+
+[sub_resource type="Resource" id="Resource_gg_move"]
+script = ExtResource("1_gg_move")
+kind = 3
+velocity = Vector2(-180, 0)
+amplitude = 14.0
+frequency = 0.8
+stop_x = 960.0
+hold_time = 9.0
+exit_velocity = Vector2(-180, 0)
+
+[resource]
+script = ExtResource("4_gg_def")
+id = &"glue_gunner"
+display_name = "Glue Gunner"
+sprite_key = "enemy_clotter"
+size = Vector2(44, 44)
+tint = Color(0.86, 1, 0.62, 1)
+hp = 2.5
+hitbox_radius = 16.0
+points = 200
+move = SubResource("Resource_gg_move")
+patterns = Array[ExtResource("2_gg_pattern")]([ExtResource("3_gg_shot")])
+fire_interval = 2.8
+fire_delay = 1.2
+death_vfx = &"explode_small"

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_oc_move"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_oc_def"]
+
+[sub_resource type="Resource" id="Resource_oc_move"]
+script = ExtResource("1_oc_move")
+kind = 1
+velocity = Vector2(-140, 0)
+amplitude = 42.0
+frequency = 0.6
+
+[resource]
+script = ExtResource("2_oc_def")
+id = &"origami_crane"
+display_name = "Origami Crane"
+sprite_key = "enemy_weaver"
+size = Vector2(50, 36)
+tint = Color(1, 1, 1, 1)
+hp = 1.0
+hitbox_radius = 12.0
+points = 80
+move = SubResource("Resource_oc_move")
+death_vfx = &"explode_small"
