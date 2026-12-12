@@ -31,6 +31,28 @@ placeholder = "bg_layer_2"
 speed = 62.0
 tint = Color(0.78, 0.3, 0.34, 0.9)
 
+[sub_resource type="Resource" id="Resource_boss_far"]
+script = ExtResource("2_bg")
+key = "bg_l1b_far"
+placeholder = "bg_layer_0"
+speed = 6.0
+tint = Color(0.9, 0.82, 0.86, 1)
+
+[sub_resource type="Resource" id="Resource_boss_mid"]
+script = ExtResource("2_bg")
+key = "bg_l1b_mid"
+placeholder = "bg_layer_1"
+speed = 22.0
+tint = Color(0.86, 0.74, 0.78, 1)
+
+[sub_resource type="Resource" id="Resource_boss_near"]
+script = ExtResource("2_bg")
+key = "bg_l1b_near"
+placeholder = "bg_layer_2"
+speed = 54.0
+tint = Color(0.82, 0.66, 0.7, 1)
+front = false
+
 [resource]
 script = ExtResource("5_lvl")
 id = &"level_3"
@@ -42,5 +64,6 @@ protagonist = ExtResource("4_hero")
 palette = ExtResource("3_pal")
 vfx_tint = ExtResource("7_tint")
 backgrounds = Array[ExtResource("2_bg")]([SubResource("Resource_bg_far"), SubResource("Resource_bg_mid"), SubResource("Resource_bg_near")])
+boss_backgrounds = Array[ExtResource("2_bg")]([SubResource("Resource_boss_far"), SubResource("Resource_boss_mid"), SubResource("Resource_boss_near")])
 music = ExtResource("8_music")
 track = ExtResource("9_track")
