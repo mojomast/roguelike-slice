@@ -12,6 +12,7 @@ var base_y := 0.0
 var _started := false
 var _phase_t := 0.0
 var _stage := 0
+var _dash_dir := Vector2.ZERO
 
 
 func set_move(m: MoveDef) -> void:
@@ -63,4 +64,18 @@ func tick(dt: float, world: WorldContext) -> void:
 			else:
 				p.x = move.stop_x + sin(t * TAU * move.frequency * 0.5) * move.amplitude * 0.3
 				p.y = base_y + sin(t * TAU * move.frequency) * move.amplitude * sign_y
+		MoveDef.Kind.DASH:
+			if _stage == 0:
+				p.x = maxf(move.stop_x, p.x + move.velocity.x * dt)
+				if p.x <= move.stop_x:
+					_stage = 1
+					_phase_t = 0.0
+			elif _stage == 1:
+				p.y = base_y
+				if _phase_t >= move.dash_delay:
+					_dash_dir = world.player_pos - p
+					_dash_dir = Vector2.LEFT if _dash_dir.length() < 0.001 else _dash_dir.normalized()
+					_stage = 2
+			else:
+				p += _dash_dir * move.dash_speed * dt
 	body.position = p
