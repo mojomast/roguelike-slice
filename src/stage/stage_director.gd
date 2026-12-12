@@ -42,6 +42,8 @@ var _telegraph_cursor := 0
 var _warning_left := 0.0
 var _formation_seq := 0
 var _mid_boss_fired := false
+var _extra_mid_boss_schedule: Array[Dictionary] = []
+var _extra_mid_boss_cursor := 0
 
 
 func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
@@ -51,6 +53,22 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	_cursor = 0
 	_telegraph_cursor = 0
 	_mid_boss_fired = false
+	_extra_mid_boss_cursor = 0
+	_extra_mid_boss_schedule.clear()
+	var extra_count := mini(stage.extra_mid_bosses.size(), stage.extra_mid_boss_times.size())
+	for i in extra_count:
+		var extra_boss := stage.extra_mid_bosses[i]
+		if extra_boss == null:
+			continue
+		_extra_mid_boss_schedule.append({
+			"boss": extra_boss,
+			"time": stage.extra_mid_boss_times[i],
+			"index": i,
+		})
+	_extra_mid_boss_schedule.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if is_equal_approx(float(a.time), float(b.time)):
+			return int(a.index) < int(b.index)
+		return float(a.time) < float(b.time))
 	_telegraphs.clear()
 	_schedule = build_schedule(stage, rng, rank)
 	for s in _schedule:
@@ -186,6 +204,12 @@ func tick(dt: float, enemies_alive: int) -> void:
 			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
 				_mid_boss_fired = true
 				mid_boss_requested.emit(stage.mid_boss)
+			while _extra_mid_boss_cursor < _extra_mid_boss_schedule.size():
+				var extra: Dictionary = _extra_mid_boss_schedule[_extra_mid_boss_cursor]
+				if time < float(extra.time):
+					break
+				_extra_mid_boss_cursor += 1
+				mid_boss_requested.emit(extra.boss as BossDef)
 			while _telegraph_cursor < _telegraphs.size() and _telegraphs[_telegraph_cursor].time <= time:
 				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
 				EventBus.vfx_requested.emit(PINCER_TELEGRAPH_VFX, telegraph.pos, telegraph.rotation)

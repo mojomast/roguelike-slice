@@ -15,6 +15,8 @@ extends Resource
 ## Seconds into the WAVES phase when the mid-boss arrives. Ignored when
 ## mid_boss is null.
 @export var mid_boss_time: float = 0.0
+@export var extra_mid_bosses: Array[BossDef] = []
+@export var extra_mid_boss_times: PackedFloat32Array = PackedFloat32Array()
 @export var boss_warning_time: float = 2.5
 @export var scroll_speed: float = 90.0
 ## Parallax speeds (px/s) for bg_layer_0..3. Layer 3 draws in front.
