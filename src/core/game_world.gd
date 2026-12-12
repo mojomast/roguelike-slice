@@ -13,6 +13,8 @@ signal sector_finished(won: bool)
 
 const DT := 1.0 / 60.0
 const PLAYER_SCENE := preload("res://src/player/player.tscn")
+## Enemies face left, toward the player; a front shield is centred on this.
+const ENEMY_FACING := Vector2.LEFT
 const GAME_OVER_DELAY := 1.8
 const BOSS_CLEAR_DELAY := 2.6
 ## Like Big Core, the boss warps out if it survives this long (no bonus).
@@ -382,6 +384,7 @@ func _resolve_player_shots() -> void:
 			var hb := node as Hitbox
 			if e.dead:
 				break
+			_absorb_front_shield(e, hb)
 			var hits := bullets.take_hits(BulletField.Team.PLAYER, hb.global_position, hb.radius, hb.get_instance_id())
 			for hit in hits:
 				if hb.armored:
@@ -392,6 +395,35 @@ func _resolve_player_shots() -> void:
 				_on_damage(hb, hit.damage * dmg_mult * hb.damage_mult, hit.position)
 				if e.dead:
 					break
+
+
+## Removes player shots that strike an enemy's front shield. A shot is
+## absorbed when its travel direction comes from inside the def's front arc;
+## shots from behind, above or below are left for the normal hit path.
+func _absorb_front_shield(e: Entity, hb: Hitbox) -> void:
+	if not (e.def is EnemyDef):
+		return
+	var def := e.def as EnemyDef
+	if def.front_shield_arc <= 0.0:
+		return
+	var pool := bullets.pools[BulletField.Team.PLAYER]
+	var min_dot := cos(deg_to_rad(def.front_shield_arc * 0.5))
+	var absorbed := PackedInt32Array()
+	for slot in bullets.overlapping(BulletField.Team.PLAYER, hb.global_position, hb.radius):
+		var vel := pool.vel[slot]
+		if vel.length_squared() < 0.0001:
+			continue
+		var from_dir := -vel.normalized()
+		if ENEMY_FACING.dot(from_dir) >= min_dot:
+			absorbed.append(slot)
+	if absorbed.is_empty():
+		return
+	absorbed.sort()
+	for i in range(absorbed.size() - 1, -1, -1):
+		var slot := absorbed[i]
+		var at := pool.pos[slot]
+		pool.remove(slot)
+		VFX.play(def.front_shield_spark, at)
 
 
 func _resolve_player_hits() -> void:
