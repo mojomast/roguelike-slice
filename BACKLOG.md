@@ -43,7 +43,7 @@ needs a change writes a progress note asking that ticket's owner.
 | ID | Title | Route | Status |
 |---|---|---|---|
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
-| LVL-2 | Full-length horizontally scrolling level tracks | Opus | review |
+| LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
 | LVL-3 | Level 3: low-poly flat | SWE-2.1 | todo |
 | LVL-4 | Level 4: toon | SWE-2.1 | todo |
 | LVL-5 | Level 5: biomech | SWE-2.1 | todo |
@@ -51,14 +51,14 @@ needs a change writes a progress note asking that ticket's owner.
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
 | ENM-1 | Carrier enemy and a Spawner component | SWE-2.1 | done |
-| ENM-2 | Ground hatch and walker enemies (bespoke scenes) | SWE-2.1 | todo |
-| BOS-1 | Second boss "Twin Lattice" with destructible parts | Gemini Neon | todo |
+| ENM-2 | Ground hatch and walker enemies (bespoke scenes) | SWE-2.1 | done |
+| BOS-1 | Second boss "Twin Lattice" with destructible parts | Gemini Neon | done |
 | BOS-2 | Boss entrance, retreat and death choreography | SWE-2.1 | done |
 | PWR-1 | Alternate power bars as starting decks | SWE-2.1 | done |
 | PWR-2 | Option formations: fixed, rotate, spread | SWE-2.1 | done |
 | WPN-1 | Ripple laser and charge shot | SWE-2.1 | done |
 | WPN-2 | Missile variants: two-way, photon torpedo, spread bomb | SWE-2.1 | done |
-| UPG-1 | Ten more rule-benders (new rule keys) | Opus | todo |
+| UPG-1 | Ten more rule-benders (new rule keys) | Opus | done |
 | UPG-2 | Draft reroll, skip and banish | SWE-2.1 | done |
 | RUN-1 | Branching sector map between stages | Opus | todo |
 | UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | done |
@@ -72,13 +72,13 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-02 | Shared shader include library | SWE-2.1 | done |
 | VFX-03 | Glow, renderer profiles and level tints | DeepSeek Flash | partial |
 | VFX-04 | Shake, hit-stop and zoom punch | SWE-2.1 | partial |
-| VFX-05 | Emitter, flipbook, glow sprite and light pop blocks | SWE-2.1 | partial |
+| VFX-05 | Emitter, flipbook, glow sprite and light pop blocks | SWE-2.1 | done |
 | VFX-06 | Beam core block with beam, orb and plasma shaders | Gemini Neon | partial |
 | VFX-07 | Lightning arc and chain targeting | SWE-2.1 | done |
-| VFX-08 | Ribbon, line and afterimage trails | SWE-2.1 | partial |
+| VFX-08 | Ribbon, line and afterimage trails | SWE-2.1 | done |
 | VFX-09 | BulletField (MultiMesh and PhysicsServer2D) with tracer shader | Gemini Neon | done |
 | VFX-10 | Post stack: distortion, shockwave, heat haze, chroma, CRT | SWE-2.1 | partial |
-| VFX-11 | Hit flash, dissolve and shield ripple | DeepSeek Flash | partial |
+| VFX-11 | Hit flash, dissolve and shield ripple | DeepSeek Flash | done |
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | todo |
 | VFX-14 | Event binder | SWE-2.1 | done |
