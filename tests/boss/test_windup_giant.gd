@@ -64,8 +64,8 @@ func test_windup_giant_builds_from_def() -> void:
 	assert_eq(BOSS.display_name, "Windup Giant")
 	assert_eq(BOSS.phases.size(), 2, "the Windup Giant has two phases")
 	assert_eq(BOSS.parts.size(), 1, "one destructible gear part")
-	assert_eq(BOSS.sprite_key, "boss_core_warden",
-			"reuses a contract-documented hull until its own art lands")
+	assert_eq(BOSS.sprite_key, "boss_windup_giant",
+			"the hull names its own windup giant art key")
 	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared robot-boss core")
 
 	assert_almost_eq(_total_hp(BOSS), _total_hp(CLOT), 4.0,

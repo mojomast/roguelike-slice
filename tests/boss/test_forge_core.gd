@@ -66,7 +66,7 @@ func test_forge_core_builds_from_def() -> void:
 	assert_almost_eq(BOSS.hp, DREADNOUGHT.hp, 8.0, "and to the Dreadnought's")
 	assert_almost_eq(BOSS.size.x, 368.0, 2.0, "the furnace is about 368 px wide")
 	assert_almost_eq(BOSS.size.y, 304.0, 2.0, "the furnace is about 304 px tall")
-	assert_eq(BOSS.sprite_key, "boss_hive_mother", "the hull names the forge core art key")
+	assert_eq(BOSS.sprite_key, "boss_forge_core", "the hull names the forge core art key")
 	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared glowing core")
 	assert_gt(BOSS.core_radius, 0.0, "the exposed core has a hurtbox")
 	assert_false(BOSS.hull_circles.is_empty(), "armoured piston plates ring the core")
