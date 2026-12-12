@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VfxDef" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="VfxDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
 [ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
@@ -28,10 +28,19 @@ params = {
 }
 material = ExtResource("m0")
 
+[sub_resource type="Resource" id="Resource_fusion_wave_ring_2"]
+script = ExtResource("1_blk")
+block = &"sound"
+params = {
+"hook": "wave_ring",
+"pitch": 1.0,
+"pitch_jitter": 0.0
+}
+
 [resource]
 script = ExtResource("2_def")
 id = &"fusion_wave_ring"
-blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_wave_ring_0"), SubResource("Resource_fusion_wave_ring_1")])
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_fusion_wave_ring_0"), SubResource("Resource_fusion_wave_ring_1"), SubResource("Resource_fusion_wave_ring_2")])
 lifetime = 0.5
 pool_size = 12
 max_alive = 24

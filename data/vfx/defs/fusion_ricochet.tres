@@ -49,8 +49,8 @@ params = {
 script = ExtResource("1_blk")
 block = &"sound"
 params = {
-"hook": "hit",
-"pitch": 1.3,
+"hook": "ricochet",
+"pitch": 1.0,
 "pitch_jitter": 0.2
 }
 
