@@ -1,0 +1,300 @@
+class_name RunOptionsPanel
+extends Control
+## Title-screen run options, drawn in code on the left of the title as two
+## boxes that leave a gap for the tagline (and stay clear of the logo, the sun
+## and the ship lane): the Pew Pressure ladder on top; the Daily Run toggle
+## with today's gift and best, the best score for the selected mode and the
+## Fusion Codex button below. Never takes focus, so Enter still starts the
+## run. Left/Right change pressure, D toggles daily, C opens the codex; mouse
+## clicks work on every control. Emits run_options_changed on every change.
+
+signal codex_requested
+
+const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
+const PANEL_RECT := Rect2(24, 118, 292, 434)
+## Local boxes: the gap between them is where the title's tagline runs.
+const PRESSURE_BOX := Rect2(0, 0, 292, 244)
+const META_BOX := Rect2(0, 300, 292, 134)
+const ROW_H := 17.0
+const LADDER_Y := 60.0
+const ARROW_L := Rect2(196, 8, 22, 26)
+const ARROW_R := Rect2(260, 8, 22, 26)
+const DAILY_ROW := Rect2(8, 302, 276, 24)
+const CODEX_BUTTON := Rect2(10, 398, 272, 28)
+
+var profile: Profile
+var registry: UpgradeRegistry
+var pressure := 0
+var daily := false
+## --pressure=N on the command line unlocks the whole ladder (testing, filming).
+var unlock_override := false
+var date := ""
+var gift: UpgradeDef
+
+var _time := 0.0
+
+
+func _ready() -> void:
+	position = PANEL_RECT.position
+	size = PANEL_RECT.size
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_NONE
+	var cli := CliArgs.from_os()
+	unlock_override = int(cli.pressure) >= 0
+	pressure = maxi(0, int(cli.pressure))
+	daily = bool(cli.daily)
+	if registry == null:
+		registry = UpgradeRegistry.load_dir()
+	if profile == null:
+		profile = Profile.load_default()
+	refresh()
+	EventBus.state_changed.connect(func(s: String) -> void:
+		if s == "title":
+			setup(Profile.load_default()))
+	_emit.call_deferred()
+
+
+## Swaps in a profile (tests, or a fresh read on returning to the title).
+func setup(p_profile: Profile) -> void:
+	profile = p_profile
+	refresh()
+	_emit()
+
+
+func refresh() -> void:
+	date = RunOptions.today()
+	gift = RunOptions.daily_gift(registry, date)
+	pressure = mini(pressure, max_selectable())
+	queue_redraw()
+
+
+func max_selectable() -> int:
+	if unlock_override:
+		return RunOptions.MAX_PRESSURE
+	return profile.max_selectable_pressure() if profile != null else 0
+
+
+func is_locked(level: int) -> bool:
+	return level > max_selectable()
+
+
+## Selects a pressure level. Locked levels are refused (returns false).
+func set_pressure(level: int) -> bool:
+	if level < 0 or level > RunOptions.MAX_PRESSURE or is_locked(level):
+		EventBus.sound_requested.emit("ui_move", 0.6)
+		return false
+	if level == pressure:
+		return true
+	pressure = level
+	EventBus.sound_requested.emit("ui_move", 1.0 + 0.05 * level)
+	_changed()
+	return true
+
+
+func step_pressure(direction: int) -> bool:
+	return set_pressure(pressure + direction)
+
+
+func toggle_daily() -> void:
+	daily = not daily
+	EventBus.sound_requested.emit("ui_confirm", 1.0)
+	_changed()
+
+
+func open_codex() -> void:
+	EventBus.sound_requested.emit("ui_confirm", 1.1)
+	codex_requested.emit()
+
+
+func _changed() -> void:
+	_emit()
+	queue_redraw()
+
+
+func _emit() -> void:
+	EventBus.run_options_changed.emit(pressure, daily)
+
+
+func _process(delta: float) -> void:
+	if is_visible_in_tree():
+		_time += delta
+		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or event.is_echo() or not event.is_pressed():
+		return
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	var handled := true
+	if event.is_action_pressed("ui_left"):
+		step_pressure(-1)
+	elif event.is_action_pressed("ui_right"):
+		step_pressure(1)
+	elif _is_key(event, KEY_D) or _is_button(event, JOY_BUTTON_X):
+		toggle_daily()
+	elif _is_key(event, KEY_C) or _is_button(event, JOY_BUTTON_Y):
+		open_codex()
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed:
+		return
+	var p := mb.position
+	if mb.button_index == MOUSE_BUTTON_WHEEL_UP or ARROW_R.grow(4).has_point(p):
+		step_pressure(1)
+	elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN or ARROW_L.grow(4).has_point(p):
+		step_pressure(-1)
+	elif mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	elif DAILY_ROW.has_point(p):
+		toggle_daily()
+	elif CODEX_BUTTON.has_point(p):
+		open_codex()
+	elif p.y >= LADDER_Y and p.y < LADDER_Y + ROW_H * RunOptions.MAX_PRESSURE:
+		var level := int((p.y - LADDER_Y) / ROW_H) + 1
+		set_pressure(0 if level == pressure else level)
+	accept_event()
+
+
+## Clicks in the gap between the boxes fall through to the title.
+func _has_point(point: Vector2) -> bool:
+	return PRESSURE_BOX.has_point(point) or META_BOX.has_point(point)
+
+
+static func _is_key(event: InputEvent, key: Key) -> bool:
+	var k := event as InputEventKey
+	return k != null and (k.keycode == key or k.physical_keycode == key)
+
+
+static func _is_button(event: InputEvent, button: JoyButton) -> bool:
+	var j := event as InputEventJoypadButton
+	return j != null and j.button_index == button
+
+
+func _accent() -> Color:
+	var defs := RunOptions.conditions(pressure)
+	return defs[-1].color if not defs.is_empty() and not daily else (Palette.GOLD if daily else Palette.PLAYER)
+
+
+func _draw() -> void:
+	var accent := _accent()
+	var pulse := 0.7 + 0.3 * sin(_time * 3.0)
+	_draw_box(PRESSURE_BOX, accent, pulse)
+	_draw_box(META_BOX, Palette.GOLD if daily else Color(0.6, 0.45, 1.0), pulse)
+	_draw_pressure(accent)
+	_draw_daily()
+	draw_line(Vector2(10, 375), Vector2(size.x - 10, 375), Color(Palette.TEXT_DIM, 0.35), 1.0)
+	_draw_best_and_codex()
+
+
+func _draw_box(r: Rect2, accent: Color, pulse: float) -> void:
+	draw_rect(r.grow(3), Color(accent, 0.12 * pulse), false, 6.0)
+	draw_rect(r, Color(0.03, 0.04, 0.1, 0.84))
+	draw_rect(r, Color(accent, 0.45 + 0.35 * pulse), false, 2.0)
+
+
+func _draw_pressure(accent: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var dim := daily
+	draw_string(DISPLAY_FONT, Vector2(10, 28), "PEW PRESSURE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		Color(1.0, 0.45, 0.8, 0.5 if dim else 1.0))
+	_draw_arrow(ARROW_L, -1, pressure > 0)
+	_draw_arrow(ARROW_R, 1, pressure < RunOptions.MAX_PRESSURE and not is_locked(pressure + 1))
+	draw_string(DISPLAY_FONT, Vector2(ARROW_L.end.x, 31), str(pressure), HORIZONTAL_ALIGNMENT_CENTER,
+		ARROW_R.position.x - ARROW_L.end.x, 22, Color(accent.lightened(0.2), 0.5 if dim else 1.0))
+	var bonus := RunOptions.score_bonus_percent(pressure)
+	var sub := "+%d%% SCORE" % bonus if pressure > 0 else "CLASSIC RULES"
+	draw_string(DISPLAY_FONT, Vector2(10, 50), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
+		Palette.GOLD if pressure > 0 else Palette.TEXT_DIM)
+	var defs := RunOptions.pressure_defs()
+	for k in defs.size():
+		var level := k + 1
+		var def := defs[k]
+		var y := LADDER_Y + k * ROW_H
+		var active := level <= pressure and not dim
+		if level == pressure:
+			draw_rect(Rect2(6, y, size.x - 12, ROW_H - 1), Color(def.color, 0.18 if not dim else 0.08))
+		var col := def.color if active else Color(Palette.TEXT_DIM, 0.75)
+		if is_locked(level):
+			col = Color(0.4, 0.4, 0.5, 0.55)
+			_draw_lock(Vector2(size.x - 22, y + 3))
+		draw_string(DISPLAY_FONT, Vector2(12, y + 13), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+		draw_string(DISPLAY_FONT, Vector2(30, y + 13), def.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col)
+	var y2 := LADDER_Y + defs.size() * ROW_H + 14.0
+	if daily:
+		draw_string(font, Vector2(10, y2), "The Daily Run is always played at Pressure 0.", HORIZONTAL_ALIGNMENT_LEFT,
+			-1, 12, Palette.TEXT_DIM)
+	elif pressure > 0 and pressure <= defs.size():
+		draw_string(font, Vector2(10, y2), "NEW: " + defs[pressure - 1].description, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			Palette.TEXT)
+	else:
+		draw_string(font, Vector2(10, y2), "Stack hostile conditions for more score.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			Palette.TEXT_DIM)
+	var top := max_selectable()
+	if top < RunOptions.MAX_PRESSURE and not daily:
+		var hint := "Win a run to unlock Pressure 1" if top == 0 else \
+			"Win at Pressure %d to unlock %d" % [top, top + 1]
+		_draw_lock(Vector2(10, y2 + 6))
+		draw_string(font, Vector2(26, y2 + 17), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(Palette.TEXT_DIM, 0.9))
+
+
+func _draw_daily() -> void:
+	var font := ThemeDB.fallback_font
+	var on_col := Palette.GOLD
+	var pill := Rect2(DAILY_ROW.position + Vector2(2, 5), Vector2(34, 16))
+	draw_rect(pill, Color(on_col, 0.85) if daily else Color(0.12, 0.13, 0.22, 0.95))
+	draw_rect(pill, Color(on_col, 0.9) if daily else Color(Palette.TEXT_DIM, 0.6), false, 1.5)
+	var knob_x := pill.end.x - 9.0 if daily else pill.position.x + 9.0
+	draw_circle(Vector2(knob_x, pill.get_center().y), 5.5, Palette.BG if daily else Palette.TEXT_DIM)
+	draw_string(DISPLAY_FONT, Vector2(DAILY_ROW.position.x + 46, DAILY_ROW.position.y + 19), "DAILY RUN",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, on_col if daily else Palette.TEXT)
+	draw_string(DISPLAY_FONT, Vector2(DAILY_ROW.position.x, DAILY_ROW.position.y + 19), "[D]", HORIZONTAL_ALIGNMENT_RIGHT,
+		DAILY_ROW.size.x, 11, Palette.TEXT_DIM)
+	var a := 1.0 if daily else 0.6
+	draw_string(font, Vector2(10, 340), "%s   ·   seed %d" % [RunOptions.pretty_date(date), RunOptions.daily_seed(date)],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(Palette.TEXT_DIM, a))
+	if gift != null:
+		draw_string(font, Vector2(10, 355), "Today's gift: %s" % gift.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			Color(gift.color, a))
+	var today_best := profile.daily_best(date) if profile != null else 0
+	draw_string(font, Vector2(10, 370), "Today's best: %s" % (str(today_best) if today_best > 0 else "-"),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(Palette.TEXT, a))
+
+
+func _draw_best_and_codex() -> void:
+	var mode := RunOptions.mode_for(0 if daily else pressure, daily)
+	var label := RunOptions.mode_label(0 if daily else pressure, daily).to_upper()
+	var best := profile.best(mode) if profile != null else 0
+	draw_string(DISPLAY_FONT, Vector2(10, 392), "BEST · " + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.TEXT_DIM)
+	draw_string(DISPLAY_FONT, Vector2(10, 393), str(best) if best > 0 else "-", HORIZONTAL_ALIGNMENT_RIGHT,
+		size.x - 20, 16, Palette.GOLD)
+	var b := CODEX_BUTTON
+	draw_rect(b, Color(0.08, 0.06, 0.18, 0.95))
+	draw_rect(b, Color(0.6, 0.45, 1.0, 0.65 + 0.25 * sin(_time * 2.0)), false, 1.5)
+	draw_string(DISPLAY_FONT, b.position + Vector2(10, 20), codex_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+		Color(0.8, 0.7, 1.0))
+	draw_string(DISPLAY_FONT, b.position + Vector2(0, 19), "[C]", HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 10, 11,
+		Palette.TEXT_DIM)
+
+
+func codex_label() -> String:
+	var found := profile.discovered_count() if profile != null else 0
+	return "CODEX  %d/%d" % [found, FusionLibrary.recipes().size()]
+
+
+func _draw_arrow(r: Rect2, dir: int, enabled: bool) -> void:
+	var c := r.get_center()
+	var pts := PackedVector2Array([c + Vector2(7 * dir, 0), c + Vector2(-6 * dir, -9), c + Vector2(-6 * dir, 9)])
+	draw_colored_polygon(pts, Color(Palette.PLAYER, 0.95) if enabled else Color(Palette.TEXT_DIM, 0.3))
+
+
+func _draw_lock(at: Vector2) -> void:
+	var col := Color(0.55, 0.55, 0.7, 0.8)
+	draw_arc(at + Vector2(5, 5), 3.5, PI, TAU, 8, col, 1.5)
+	draw_rect(Rect2(at + Vector2(0, 5), Vector2(10, 7)), col)
