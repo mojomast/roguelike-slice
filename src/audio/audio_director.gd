@@ -2,28 +2,50 @@ class_name AudioDirector
 extends Node
 ## Plays named sound hooks. Most hooks are requested by VfxDef "sound"
 ## blocks through EventBus.sound_requested, so an effect and its sound live
-## in one data file; run/UI events are mapped here. Each hook is synthesized
-## at startup; drop res://assets/audio/<hook>.ogg (or .wav) to replace it.
+## in one data file; run/UI events are mapped here. Every hook ships a
+## rendered res://assets/audio/<hook>.ogg (tools/sfx/render_sfx.py); the
+## SfxSynth blips in _build_streams() are the fallback when a file is missing.
+##
+## Mixing: players sit on the "SFX" bus (created at runtime, volume from
+## Settings). SfxMix holds per-hook gain, voice caps, repeat gaps and pitch
+## jitter; a hook at its cap steals its own oldest voice.
 
-const POOL_SIZE := 16
+const POOL_SIZE := 24
 const OVERRIDE_DIR := "res://assets/audio"
-## Minimum seconds between two plays of the same hook (rapid fire).
-const MIN_GAP := 0.045
+## Default minimum seconds between two plays of the same hook; SfxMix.MIN_GAP
+## overrides it per hook.
+const MIN_GAP := SfxMix.DEFAULT_GAP
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
-var _next := 0
+## Per pool slot: hook name, start order and end time (seconds) of its voice.
+## Tracked here rather than read from the player so caps hold without an
+## audio device (headless runs use the dummy driver).
+var _voice_hook: PackedStringArray = PackedStringArray()
+var _voice_order: PackedInt64Array = PackedInt64Array()
+var _voice_end: PackedFloat64Array = PackedFloat64Array()
 var _last_played: Dictionary = {}
+## Cosmetic only: audio never feeds gameplay, so it may use its own RNG.
+var _rng := RandomNumberGenerator.new()
 var plays := 0
+## Pitch scale of the most recent play (after jitter), for tests and tools.
+var last_pitch := 1.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SfxMix.ensure_bus()
+	Settings.instance().apply_audio()
+	_rng.seed = 0x5F7
+	_voice_hook.resize(POOL_SIZE)
+	_voice_order.resize(POOL_SIZE)
+	_voice_end.resize(POOL_SIZE)
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
-		p.volume_db = -8.0
+		p.bus = SfxMix.BUS
 		add_child(p)
 		_pool.append(p)
+		_voice_end[i] = -1.0
 	_build_streams()
 	_connect_events()
 
@@ -31,32 +53,88 @@ func _ready() -> void:
 static func hook_names() -> Array[String]:
 	return ["shot", "laser", "rail", "zap", "missile", "hit", "armor", "explode_small", "explode_big",
 		"capsule", "power_up", "shield_hit", "player_die", "graze", "cancel", "offer", "pick", "win",
-		"lose", "start", "boss_warning", "boss_phase"]
+		"lose", "start", "boss_warning", "boss_phase",
+		# SPP-2: fusion payloads, meta progression and UI.
+		"fusion_absorb", "fusion_ignite", "fusion_overload", "ricochet", "shard", "lance", "crit", "blast",
+		"wave_ring", "essence", "discovery", "elite", "new_best", "ui_move", "ui_confirm"]
 
 
 func has_hook(hook: String) -> bool:
 	return _streams.has(hook)
 
 
+## The stream a hook plays (rendered file, else synth fallback), or null.
+func stream_for(hook: String) -> AudioStream:
+	return _streams.get(hook)
+
+
 ## Plays a hook. Unknown hooks are ignored with a warning, never an error.
 func play(hook: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	play_at_time(hook, Time.get_ticks_msec() / 1000.0, pitch, volume_db)
+
+
+## play() with an explicit clock in seconds, so tests can step time.
+## Returns false when the hook is unknown or throttled.
+func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float = 0.0) -> bool:
 	if hook == "":
-		return
+		return false
 	var stream: AudioStream = _streams.get(hook)
 	if stream == null:
 		push_warning("Unknown sound hook: %s" % hook)
-		return
-	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(_last_played.get(hook, -1.0)) < MIN_GAP:
-		return
+		return false
+	if now - float(_last_played.get(hook, -1000.0)) < SfxMix.min_gap(hook):
+		return false
 	_last_played[hook] = now
-	var p := _pool[_next]
-	_next = (_next + 1) % _pool.size()
+	var slot := _pick_slot(hook, now)
+	last_pitch = jittered_pitch(hook, pitch)
+	var p := _pool[slot]
 	p.stream = stream
-	p.pitch_scale = clampf(pitch, 0.25, 4.0)
-	p.volume_db = -8.0 + volume_db
+	p.pitch_scale = last_pitch
+	p.volume_db = SfxMix.BASE_DB + SfxMix.gain_db(hook) + volume_db
 	p.play()
+	_voice_hook[slot] = hook
+	_voice_order[slot] = plays
+	_voice_end[slot] = now + stream.get_length() / last_pitch
 	plays += 1
+	return true
+
+
+## Requested pitch with the hook's cosmetic spread, clamped to what a player accepts.
+func jittered_pitch(hook: String, pitch: float) -> float:
+	var j := SfxMix.pitch_jitter(hook)
+	var scale := 1.0 + (_rng.randf_range(-j, j) if j > 0.0 else 0.0)
+	return clampf(pitch * scale, 0.25, 4.0)
+
+
+## Voices of `hook` still sounding at `now` (seconds, same clock as play_at_time).
+func active_voices(hook: String, now: float) -> int:
+	var n := 0
+	for i in POOL_SIZE:
+		if _voice_hook[i] == hook and _voice_end[i] > now:
+			n += 1
+	return n
+
+
+## A slot for a new voice: the hook's oldest voice once it is at its cap,
+## else a free slot, else the oldest voice of any hook.
+func _pick_slot(hook: String, now: float) -> int:
+	var own := 0
+	var own_oldest := -1
+	var free := -1
+	var oldest := 0
+	for i in POOL_SIZE:
+		var busy := _voice_end[i] > now
+		if busy and _voice_hook[i] == hook:
+			own += 1
+			if own_oldest < 0 or _voice_order[i] < _voice_order[own_oldest]:
+				own_oldest = i
+		elif not busy and free < 0:
+			free = i
+		if _voice_order[i] < _voice_order[oldest]:
+			oldest = i
+	if own >= SfxMix.max_voices(hook) and own_oldest >= 0:
+		return own_oldest
+	return free if free >= 0 else oldest
 
 
 func _build_streams() -> void:
@@ -84,6 +162,22 @@ func _build_streams() -> void:
 		"start": SfxSynth.make([[0.0, 300.0, 900.0, 0.25]], "sine", 0.35),
 		"boss_warning": SfxSynth.make([[0.0, 440.0, 440.0, 0.25], [0.35, 440.0, 440.0, 0.25], [0.7, 440.0, 440.0, 0.25]], "square", 0.25),
 		"boss_phase": SfxSynth.make([[0.0, 160.0, 640.0, 0.5]], "saw", 0.35, 0.3),
+		# Fallbacks only: tools/sfx renders the real versions into assets/audio.
+		"fusion_absorb": SfxSynth.make([[0.0, 1200.0, 300.0, 0.25]], "sine", 0.3),
+		"fusion_ignite": SfxSynth.make([[0.0, 200.0, 800.0, 0.4]], "saw", 0.3, 0.2),
+		"fusion_overload": SfxSynth.make([[0.0, 90.0, 900.0, 0.7]], "saw", 0.4, 0.4),
+		"ricochet": SfxSynth.make([[0.0, 2600.0, 1800.0, 0.06]], "tri", 0.12),
+		"shard": SfxSynth.make([[0.0, 3200.0, 2200.0, 0.04]], "square", 0.08),
+		"lance": SfxSynth.make([[0.0, 1400.0, 2200.0, 0.1]], "saw", 0.1, 0.1),
+		"crit": SfxSynth.make([[0.0, 1800.0, 200.0, 0.2]], "square", 0.25, 0.3),
+		"blast": SfxSynth.make([[0.0, 260.0, 60.0, 0.2]], "square", 0.25, 0.7),
+		"wave_ring": SfxSynth.make([[0.0, 500.0, 900.0, 0.2]], "sine", 0.18),
+		"essence": SfxSynth.make([[0.0, c5 * 2.0, c5 * 3.0, 0.15]], "tri", 0.3),
+		"discovery": SfxSynth.make([[0.0, c5, c5, 0.1], [0.1, c5 * 1.5, c5 * 1.5, 0.1], [0.2, c5 * 2.0, c5 * 2.0, 0.3]], "tri", 0.35),
+		"elite": SfxSynth.make([[0.0, 300.0, 600.0, 0.3]], "saw", 0.2, 0.2),
+		"new_best": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.1], [0.12, c5 * 2.0, c5 * 2.0, 0.4]], "square", 0.25),
+		"ui_move": SfxSynth.make([[0.0, 900.0, 1000.0, 0.03]], "square", 0.08),
+		"ui_confirm": SfxSynth.make([[0.0, 700.0, 1400.0, 0.08]], "square", 0.15),
 	}
 	for hook in hook_names():
 		for ext in ["ogg", "wav"]:
@@ -101,3 +195,7 @@ func _connect_events() -> void:
 	EventBus.run_ended.connect(func(won: bool, _st: Dictionary) -> void: play("win" if won else "lose"))
 	EventBus.boss_warning.connect(func(_n: String) -> void: play("boss_warning"))
 	EventBus.grazed.connect(func(_p: Vector2, total: int) -> void: play("graze", 1.0 + (total % 8) * 0.05, -6.0))
+	EventBus.fusion_discovered.connect(func(_id: StringName) -> void: play("discovery"))
+	EventBus.essence_infused.connect(func(_id: StringName, _pos: Vector2) -> void: play("essence"))
+	EventBus.new_best.connect(func(_score: int, _mode: String) -> void: play("new_best"))
+	EventBus.elite_spawned.connect(func(_pos: Vector2) -> void: play("elite"))

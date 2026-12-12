@@ -29,10 +29,40 @@ params = {
 "width": 3.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_q1nke")
+block = &"glow_sprite"
+params = {
+"color": Color(1.6, 0.8, 2.8, 1),
+"duration": 0.12,
+"scale_from": 0.6,
+"scale_to": 1.2,
+"size": 48.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_q1nke")
+block = &"glow_sprite"
+params = {
+"color": Color(2.8, 2.8, 2.8, 1),
+"duration": 0.05,
+"size": 16.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx02"]
+script = ExtResource("1_q1nke")
+block = &"light_pop"
+params = {
+"color": Color(0.7, 0.4, 1, 1),
+"duration": 0.15,
+"energy": 1.2,
+"radius": 100.0
+}
+
 [resource]
 script = ExtResource("2_n5nu0")
 id = &"rail_impact"
-blocks = Array[ExtResource("1_q1nke")]([SubResource("Resource_sim6e"), SubResource("Resource_8d2vi")])
+blocks = Array[ExtResource("1_q1nke")]([SubResource("Resource_sim6e"), SubResource("Resource_8d2vi"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01"), SubResource("Resource_gfx02")])
 lifetime = 0.4
 pool_size = 12
 tags = PackedStringArray()

@@ -5,6 +5,9 @@ extends RefCounted
 ## jitter, vertical mirroring and extra members as rank rises.
 
 signal spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool)
+## Same as spawn_requested, for entries that rolled elite (see build_schedule).
+## A separate signal keeps spawn_requested's shape stable for its listeners.
+signal elite_spawn_requested(enemy: EnemyDef, at: Vector2, mirror: bool, formation_id: int, formation_drop: bool)
 signal boss_requested(boss: BossDef)
 ## Fires once, mid-WAVES, when the stage's optional mid-boss is due. The
 ## stage keeps running afterwards, unlike the end-of-stage boss request.
@@ -26,8 +29,8 @@ const MIN_SNAKE_PERIOD := 0.05
 const V_DEPTH_RATIO := 0.8
 ## Elite chance is ELITE_BASE_CHANCE * rank, capped so high-rank sectors
 ## never turn into an all-elite slog. Rank 0 spawns none.
-const ELITE_BASE_CHANCE := 0.08
-const ELITE_CHANCE_CAP := 0.25
+const ELITE_BASE_CHANCE := 0.04
+const ELITE_CHANCE_CAP := 0.12
 
 var stage: StageDef
 var time := 0.0
@@ -189,7 +192,10 @@ func tick(dt: float, enemies_alive: int) -> void:
 				_telegraph_cursor += 1
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
 				var s: Dictionary = _schedule[_cursor]
-				spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+				if bool(s.get("elite", false)):
+					elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+				else:
+					spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
 				_cursor += 1
 			var done := _cursor >= _schedule.size()
 			if (time >= stage.duration and done and enemies_alive == 0) or time >= stage.duration + 6.0:

@@ -31,10 +31,49 @@ params = {
 "size": 30.0
 }
 
+[sub_resource type="Resource" id="Resource_gfx00"]
+script = ExtResource("1_14kq5")
+block = &"glow_sprite"
+params = {
+"color": Color(1.4, 2.4, 2.8, 1),
+"duration": 0.05,
+"scale_from": 1.0,
+"scale_to": 0.35,
+"size": 20.0,
+"stretch": 2.6
+}
+
+[sub_resource type="Resource" id="Resource_gfx01"]
+script = ExtResource("1_14kq5")
+block = &"glow_sprite"
+params = {
+"color": Color(2.8, 2.8, 2.8, 1),
+"duration": 0.04,
+"scale_from": 1.0,
+"scale_to": 0.5,
+"size": 12.0
+}
+
+[sub_resource type="Resource" id="Resource_gfx02"]
+script = ExtResource("1_14kq5")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 3,
+"angle": 0.0,
+"colors": [Color(2.6, 2.6, 2.4, 1), Color(0.7, 2, 2.6, 0)],
+"damping": [200.0, 400.0],
+"lifetime": 0.1,
+"size_px": 7.0,
+"speed": [280.0, 540.0],
+"spread": 22.0,
+"texture": "spark"
+}
+
 [resource]
 script = ExtResource("2_vtfmp")
 id = &"muzzle_shot"
-blocks = Array[ExtResource("1_14kq5")]([SubResource("Resource_vynmx"), SubResource("Resource_g0mka"), SubResource("Resource_l1art0")])
+blocks = Array[ExtResource("1_14kq5")]([SubResource("Resource_vynmx"), SubResource("Resource_g0mka"), SubResource("Resource_l1art0"), SubResource("Resource_gfx00"), SubResource("Resource_gfx01"), SubResource("Resource_gfx02")])
 lifetime = 0.1
 pool_size = 16
 max_alive = 32

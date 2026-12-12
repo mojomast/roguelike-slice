@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="VfxDef" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_essence_collect_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.8, 2.8, 2.8, 1),
+"duration": 0.3,
+"radius_from": 150.0,
+"radius_to": 6.0,
+"width": 8.0
+}
+
+[sub_resource type="Resource" id="Resource_essence_collect_1"]
+script = ExtResource("1_blk")
+block = &"ring"
+delay = 0.28
+params = {
+"color": Color(2.4, 2.4, 2.4, 1),
+"duration": 0.35,
+"radius_from": 8.0,
+"radius_to": 170.0,
+"width": 5.0
+}
+
+[sub_resource type="Resource" id="Resource_essence_collect_2"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.6, 2.6, 2.6, 1),
+"duration": 0.4,
+"fade": "in_out",
+"scale_from": 1.6,
+"scale_to": 0.3,
+"size": 170.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_essence_collect_3"]
+script = ExtResource("1_blk")
+block = &"emitter"
+delay = 0.28
+params = {
+"align": true,
+"amount": 28,
+"colors": [Color(2.8, 2.8, 2.8, 1), Color(2.2, 2.2, 2.2, 1), Color(1, 1, 1, 0)],
+"damping": [120.0, 300.0],
+"lifetime": 0.5,
+"size_px": 10.0,
+"speed": [200.0, 640.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_essence_collect_4"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+delay = 0.28
+params = {
+"color": Color(1, 1, 1, 1),
+"duration": 0.4,
+"energy": 2.4,
+"radius": 280.0
+}
+
+[sub_resource type="Resource" id="Resource_essence_collect_5"]
+script = ExtResource("1_blk")
+block = &"post_pulse"
+delay = 0.28
+params = {
+"chroma": 0.008,
+"duration": 0.22,
+"flash": 0.14
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"essence_collect"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_essence_collect_0"), SubResource("Resource_essence_collect_1"), SubResource("Resource_essence_collect_2"), SubResource("Resource_essence_collect_3"), SubResource("Resource_essence_collect_4"), SubResource("Resource_essence_collect_5")])
+lifetime = 0.9
+pool_size = 2
+max_alive = 4
+priority = 3
+tags = PackedStringArray()
