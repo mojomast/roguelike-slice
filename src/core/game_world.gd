@@ -23,6 +23,8 @@ const BOSS_TIME_LIMIT := 75.0
 const BOSS_SALVAGE_STEP := 0.12
 ## Capsules dropped ahead of the respawn point after a death.
 const DEATH_SALVAGE := [Vector2(560, 300), Vector2(620, 420)]
+## A bomb pickup cancels every enemy bullet and chips every on-screen enemy.
+const BOMB_DAMAGE := 6.0
 const VFX_OVERLAY_PATH := "../VfxOverlay"
 
 var ctx := WorldContext.new()
@@ -477,9 +479,39 @@ func _player_hit(at: Vector2) -> void:
 		pickups.spawn(&"capsule", spot)
 
 
-func _on_pickup(_id: StringName, _at: Vector2) -> void:
+func _on_pickup(id: StringName, at: Vector2) -> void:
 	stats.capsules += 1
 	controller.receiver.collect(ctx.rules.i("cursor_step"))
+	if id == PickupField.BOMB_ID:
+		_detonate_bomb(at)
+
+
+## A collected bomb wipes the enemy bullet field (scoring the cancels like any
+## other cancel) and deals BOMB_DAMAGE to every enemy on screen. Damage goes
+## through the normal hit path so bosses chip down and salvage as usual.
+func _detonate_bomb(at: Vector2) -> void:
+	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
+	if not cancelled.is_empty():
+		stats.cancels += cancelled.size()
+		score.add_cancel(cancelled.size(), ctx.rules)
+		EventBus.bullets_cancelled.emit(at, cancelled.size())
+	for e in ctx.enemies.duplicate():
+		if e.dead or not ctx.on_screen(e.global_position):
+			continue
+		var hb := _first_hitbox(e)
+		if hb != null:
+			_on_damage(hb, BOMB_DAMAGE, e.global_position)
+
+
+func _first_hitbox(e: Entity) -> Hitbox:
+	var fallback: Hitbox = null
+	for node in e.get_components(Hitbox):
+		var hb := node as Hitbox
+		if hb.is_damageable():
+			return hb
+		if fallback == null:
+			fallback = hb
+	return fallback
 
 
 func _cull() -> void:

@@ -68,7 +68,8 @@ aliases = {
 "enemy_spinner": PackedStringArray("enemy_drone"),
 "enemy_weaver": PackedStringArray("enemy_gunship"),
 "option": PackedStringArray("option_orb"),
-"shield": PackedStringArray("shield_bubble")
+"shield": PackedStringArray("shield_bubble"),
+"pickup_bomb": PackedStringArray("powerup_capsule")
 }
 frame_counts = {
 "boss_final": 3,
