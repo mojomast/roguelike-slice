@@ -9,7 +9,8 @@
 [sub_resource type="Resource" id="Resource_fundo"]
 script = ExtResource("1_dq674")
 chance = 1.0
-weights = PackedFloat32Array(1)
+pickups = Array[StringName]([&"capsule", &"bomb"])
+weights = PackedFloat32Array(1, 0.12)
 
 [sub_resource type="Resource" id="Resource_hhs27"]
 script = ExtResource("2_4c53f")

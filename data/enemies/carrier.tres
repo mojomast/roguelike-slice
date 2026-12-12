@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="Resource_carrier_drop"]
 script = ExtResource("1_carrier_drop")
 chance = 1.0
-pickups = Array[StringName]([&"capsule"])
-weights = PackedFloat32Array(1)
+pickups = Array[StringName]([&"capsule", &"bomb"])
+weights = PackedFloat32Array(1, 0.12)
 
 [sub_resource type="Resource" id="Resource_carrier_move"]
 script = ExtResource("2_carrier_move")
