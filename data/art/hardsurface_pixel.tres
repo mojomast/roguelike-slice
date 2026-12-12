@@ -7,7 +7,7 @@
 script = ExtResource("2_skin")
 id = "hardsurface_pixel"
 display_name = "Hard-Surface Pixel"
-search_dirs = PackedStringArray("res://assets/auditions/hardsurface_pixel")
+search_dirs = PackedStringArray("res://assets/level2", "res://assets/auditions/hardsurface_pixel")
 key_map = ExtResource("1_aukm")
 fit_to_size = false
 pixel_scale = 0.5
