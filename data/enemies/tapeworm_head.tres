@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/drop_table.gd" id="1_twdrop"]
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="2_twmove"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_twdef"]
+
+[sub_resource type="Resource" id="Resource_tw_drop"]
+script = ExtResource("1_twdrop")
+medal_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_tw_move"]
+script = ExtResource("2_twmove")
+kind = 1
+velocity = Vector2(-120, 0)
+amplitude = 80.0
+frequency = 0.5
+
+[resource]
+script = ExtResource("3_twdef")
+id = &"tapeworm_head"
+display_name = "Tapeworm Head"
+sprite_key = "enemy_weaver"
+size = Vector2(52, 36)
+hp = 5.0
+hitbox_radius = 18.0
+points = 400
+move = SubResource("Resource_tw_move")
+drop = SubResource("Resource_tw_drop")
+death_vfx = &"explode_medium"
