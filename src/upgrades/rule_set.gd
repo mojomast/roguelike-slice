@@ -41,6 +41,7 @@ const DEFAULTS := {
 	# Ship
 	"speed_bonus": 0, # extra speed levels beyond the bar's cap
 	"shield_hits": 3,
+	"shield_regen_time": 0.0, # seconds of no hits to regain one shield hit (0 = off)
 	"extra_lives": 0,
 	"keep_power_on_death": false,
 	"hitbox_mult": 1.0,

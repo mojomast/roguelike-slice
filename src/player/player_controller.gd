@@ -26,6 +26,7 @@ var can_respawn := true
 var shield_hp := 0
 var last_intent := PlayerIntent.new()
 var _respawn_timer := 0.0
+var _regen_timer := 0.0
 var _blink := 0.0
 var _bank_dir := 0
 var _bank_time := 0.0
@@ -82,6 +83,7 @@ func tick(dt: float, world: WorldContext) -> void:
 	options.record(p, p.distance_squared_to(before) > 0.01)
 	if intent.power:
 		_activate(world)
+	_update_shield_regen(dt, world.rules)
 	options.update(dt, world, p)
 	var origins: Array[Vector2] = [p + Vector2(26, 0)]
 	origins.append_array(options.positions())
@@ -107,11 +109,28 @@ func _activate(world: WorldContext) -> void:
 			options.set_count(receiver.bar.level(&"option"))
 		&"shield":
 			shield_hp = world.rules.i("shield_hits")
+			_regen_timer = 0.0
 			shield.visible = true
+
+
+## Second Wind: while the shield is up but not full, a quiet streak of
+## shield_regen_time seconds restores one hit. Any hit restarts the streak.
+func _update_shield_regen(dt: float, rules: RuleSet) -> void:
+	var regen_time := rules.f("shield_regen_time")
+	var max_hits := rules.i("shield_hits")
+	if regen_time <= 0.0 or shield_hp <= 0 or shield_hp >= max_hits:
+		_regen_timer = 0.0
+		return
+	_regen_timer += dt
+	if _regen_timer >= regen_time:
+		_regen_timer = 0.0
+		shield_hp = mini(shield_hp + 1, max_hits)
+		shield.visible = true
 
 
 ## Returns true if the hit was absorbed by the shield.
 func hit(at: Vector2) -> bool:
+	_regen_timer = 0.0
 	if shield_hp > 0:
 		shield_hp -= 1
 		shield.ripple(at)
@@ -132,6 +151,7 @@ func die() -> void:
 	_respawn_timer = RESPAWN_DELAY
 	weapons.stop_beams()
 	shield_hp = 0
+	_regen_timer = 0.0
 	shield.visible = false
 	receiver.bar.lose_power()
 	options.set_count(receiver.bar.level(&"option"))
