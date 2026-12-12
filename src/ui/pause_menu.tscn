@@ -151,6 +151,20 @@ max_value = 100.0
 step = 1.0
 value = 100.0
 
+[node name="GoreRow" type="HBoxContainer" parent="Center/Panel/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/SettingsPanel/GoreRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Gore"
+
+[node name="GoreOption" type="OptionButton" parent="Center/Panel/VBox/SettingsPanel/GoreRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="ReducedMotionToggle" type="CheckButton" parent="Center/Panel/VBox/SettingsPanel"]
 unique_name_in_owner = true
 layout_mode = 2
