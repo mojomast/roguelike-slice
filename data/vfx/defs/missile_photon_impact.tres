@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_pib"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="2_pim"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_pid"]
+
+[sub_resource type="Resource" id="Resource_glow"]
+script = ExtResource("1_pib")
+block = &"glow_sprite"
+params = {
+"color": Color(1.6, 2.4, 3, 1),
+"duration": 0.3,
+"scale_from": 0.4,
+"scale_to": 1.6,
+"size": 150.0
+}
+material = ExtResource("2_pim")
+
+[sub_resource type="Resource" id="Resource_spark"]
+script = ExtResource("1_pib")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 26,
+"colors": [Color(2.6, 2.8, 3, 1), Color(0.6, 1.8, 3, 1), Color(0.1, 0.3, 0.9, 0)],
+"damping": [160.0, 320.0],
+"lifetime": 0.5,
+"size_px": 12.0,
+"speed": [160.0, 520.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_smoke"]
+script = ExtResource("1_pib")
+block = &"emitter"
+params = {
+"amount": 8,
+"angular_velocity": [-90.0, 90.0],
+"blend": "mix",
+"colors": [Color(0.25, 0.35, 0.5, 0.55), Color(0.05, 0.08, 0.15, 0)],
+"damping": [20.0, 50.0],
+"lifetime": 0.9,
+"shrink": "grow",
+"size_px": 56.0,
+"speed": [20.0, 80.0],
+"spread": 180.0,
+"texture": "smoke"
+}
+
+[sub_resource type="Resource" id="Resource_ring"]
+script = ExtResource("1_pib")
+block = &"ring"
+params = {
+"color": Color(1.4, 2.2, 3, 1),
+"duration": 0.32,
+"radius_from": 8.0,
+"radius_to": 96.0,
+"width": 6.0
+}
+
+[sub_resource type="Resource" id="Resource_warp"]
+script = ExtResource("1_pib")
+block = &"distortion_event"
+params = {
+"duration": 0.4,
+"radius": 120.0,
+"shape": "ring",
+"strength": 0.025
+}
+
+[sub_resource type="Resource" id="Resource_shake"]
+script = ExtResource("1_pib")
+block = &"shake_event"
+params = {
+"trauma": 0.16
+}
+
+[sub_resource type="Resource" id="Resource_sound"]
+script = ExtResource("1_pib")
+block = &"sound"
+params = {
+"hook": "explode_small",
+"pitch": 0.85
+}
+
+[resource]
+script = ExtResource("3_pid")
+id = &"missile_photon_impact"
+blocks = Array[ExtResource("1_pib")]([SubResource("Resource_glow"), SubResource("Resource_spark"), SubResource("Resource_smoke"), SubResource("Resource_ring"), SubResource("Resource_warp"), SubResource("Resource_shake"), SubResource("Resource_sound")])
+lifetime = 1.2
+pool_size = 8
+max_alive = 16
+tags = PackedStringArray()

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_two"]
+
+[resource]
+script = ExtResource("1_two")
+id = &"missile_two_way"
+display_name = "Two-Way Missile"
+kind = 4
+cooldown = 0.9
+damage = 2.5
+missile_speed = 400.0
+missile_turn = 5.0
+missile_lifetime = 2.4
+missile_blast_radius = 38.0
+options_fire = false
+muzzle_vfx = &"missile_launch"
+impact_vfx = &"explode_missile"
+trail_vfx = &"missile_trail"

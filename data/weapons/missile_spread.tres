@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_spr"]
+
+[resource]
+script = ExtResource("1_spr")
+id = &"missile_spread"
+display_name = "Spread Bomb"
+kind = 4
+cooldown = 1.1
+damage = 5.0
+missile_speed = 320.0
+missile_turn = 4.0
+missile_lifetime = 2.8
+missile_blast_radius = 52.0
+options_fire = false
+muzzle_vfx = &"missile_launch"
+impact_vfx = &"explode_missile"
+trail_vfx = &"missile_trail"
