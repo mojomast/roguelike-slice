@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"long_haul"
+display_name = "Long Haul"
+description = "Kills take longer  ·  Score x1.2"
+color = Color(0.4, 0.66, 0.86, 1)
+effects = {
+"damage_mult": 0.85,
+"score_mult": 1.2
+}

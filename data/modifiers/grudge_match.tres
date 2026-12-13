@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"grudge_match"
+display_name = "Grudge Match"
+description = "Faster enemy bullets, fewer enemies  ·  Score x1.2"
+color = Color(0.9, 0.25, 0.55, 1)
+effects = {
+"bullet_speed_mult": 1.25,
+"rank_rate": 0.85,
+"score_mult": 1.2
+}
