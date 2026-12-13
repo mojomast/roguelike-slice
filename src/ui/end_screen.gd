@@ -4,6 +4,10 @@ extends Control
 ## line: the run's mode (Normal / Pressure N / Daily date), a NEW BEST! flair
 ## when new_best fired for this run, and fusions discovered this run.
 
+## How many past runs the results screen lists.
+const HISTORY_LIMIT := 3
+const HISTORY_FONT_SIZE := 16
+
 @onready var title: Label = %Title
 @onready var subtitle: Label = %Subtitle
 @onready var stats_label: Label = %Stats
@@ -15,9 +19,14 @@ extends Control
 @onready var new_best_label: Label = %NewBest
 @onready var discoveries_label: Label = %Discoveries
 
+## Optional injected history; when null the screen loads `history_path`.
+var history: RunHistory = null
+var history_path: String = RunHistory.DEFAULT_PATH
+
 var _seed := 0
 ## ACH-1 tally, shown on the results screen only when blood was spilled.
 var _gore: GoreStats
+var _history_box: VBoxContainer = null
 
 
 func _ready() -> void:
@@ -52,6 +61,7 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	var found: Array = stats.get("discovered", [])
 	discoveries_label.visible = not found.is_empty()
 	discoveries_label.text = "New fusions discovered: " + ", ".join(found)
+	_refresh_history()
 	visible = true
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
@@ -88,3 +98,75 @@ static func gore_lines(summary: Dictionary) -> String:
 	if litres <= 0.0:
 		return ""
 	return "\nBlood spilled  %.2f L\nGibs  %d" % [litres, int(summary.get("gibs", 0))]
+
+
+## Past runs beneath the stats, newest first. An empty history adds nothing at
+## all, so the results screen looks exactly as it did without the feature.
+func _refresh_history() -> void:
+	var rows: Array = RunStatsModel.history_rows(_history().records(), HISTORY_LIMIT)
+	if rows.is_empty():
+		_clear_history()
+		return
+	var box := _ensure_history_box()
+	if box == null:
+		return
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	for row: Dictionary in rows:
+		var label := Label.new()
+		label.name = "HistoryRow%d" % box.get_child_count()
+		label.text = _history_row_text(row)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_color_override("font_color", Palette.TEXT_DIM)
+		label.add_theme_font_size_override("font_size", HISTORY_FONT_SIZE)
+		box.add_child(label)
+
+
+func _history() -> RunHistory:
+	if history != null:
+		return history
+	var loaded := RunHistory.new()
+	loaded.load(history_path)
+	return loaded
+
+
+## One history line as plain Label text: title, score, result, date.
+static func _history_row_text(row: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key in ["title", "score", "result", "when"]:
+		var text := String(row.get(key, ""))
+		if not text.is_empty():
+			parts.append(text)
+	return "  ".join(parts)
+
+
+## Builds the history container in code under the existing stats column so the
+## scene file stays untouched; it sits just above the buttons.
+func _ensure_history_box() -> VBoxContainer:
+	if _history_box != null and is_instance_valid(_history_box):
+		return _history_box
+	var parent := stats_label.get_parent()
+	if parent == null:
+		return null
+	_history_box = VBoxContainer.new()
+	_history_box.name = "History"
+	parent.add_child(_history_box)
+	var buttons := parent.get_node_or_null("Buttons")
+	if buttons != null:
+		parent.move_child(_history_box, buttons.get_index())
+	return _history_box
+
+
+func _clear_history() -> void:
+	if _history_box == null or not is_instance_valid(_history_box):
+		_history_box = null
+		return
+	for child in _history_box.get_children():
+		_history_box.remove_child(child)
+		child.queue_free()
+	var parent := _history_box.get_parent()
+	if parent != null:
+		parent.remove_child(_history_box)
+	_history_box.queue_free()
+	_history_box = null

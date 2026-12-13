@@ -22,6 +22,9 @@ const DEFAULT_DECK_ID := &"classic"
 const DRAFT_PICKER_PATH := "../UI/DraftPicker"
 const UI_LAYER_PATH := "../UI"
 const SECTOR_MAP_SCENE := preload("res://src/ui/sector_map.tscn")
+## Finished-run log. Under GUT this scratch path keeps the player's history
+## untouched; tests override `history_path` with their own temp file.
+const HISTORY_TEST_PATH := "user://run_history_under_test.json"
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
 const AUTOPLAY_ROUTE_DELAY := 1.4
@@ -45,6 +48,9 @@ var route_modifiers: Dictionary = {}
 ## Options for the next start and every retry (title -> run_options_changed).
 var options := RunOptions.new()
 var profile: Profile
+## Where finished runs are logged for the end screen. Tests point this at a
+## temp file so the player's log is never touched.
+var history_path: String = _initial_history_path()
 ## Captured at run start; the title controls may change while a run is live.
 var run_typing := false
 var run_typing_difficulty := 0
@@ -120,6 +126,13 @@ func _ensure_sector_map() -> void:
 
 static func random_seed() -> int:
 	return RunFlowHelpers.random_seed()
+
+
+static func _initial_history_path() -> String:
+	for arg in OS.get_cmdline_args():
+		if arg.ends_with("gut_cmdln.gd"):
+			return HISTORY_TEST_PATH
+	return RunHistory.DEFAULT_PATH
 
 
 func start_run(run_seed: int = -1) -> void:
@@ -284,6 +297,7 @@ func _end_run(won: bool) -> void:
 	var is_best := _record_run(won)
 	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
 	stats["mode_label"] = RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
+	_append_history(won, stats, _now_unix())
 	world.running = false
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
 	EventBus.run_ended.emit(won, stats)
@@ -312,6 +326,31 @@ func _record_run(won: bool) -> bool:
 	var is_best := profile.record_run(_run_mode(), run.score, won, run.pressure, run.daily_date)
 	profile.save()
 	return is_best
+
+
+## Appends the finished run to the on-disk history. Read-only profiles (bot
+## runs and test runs) never write. `at_unix` comes from the caller so tests
+## can pin the clock.
+func _append_history(won: bool, stats: Dictionary, at_unix: int) -> void:
+	if profile == null or profile.read_only or run == null:
+		return
+	var history := RunHistory.new()
+	history.load(history_path)
+	history.add({
+		"score": int(stats.get("score", run.score)),
+		"mode": String(stats.get("mode", _run_mode())),
+		"seed": int(stats.get("seed", run.run_seed)),
+		"sector_reached": int(stats.get("sector", run.sector + 1)),
+		"duration_s": float(stats.get("duration_s", 0.0)),
+		"won": won,
+		"lives_lost": int(stats.get("lives_lost", stats.get("deaths", 0))),
+		"at_unix": at_unix,
+	})
+	history.save(history_path)
+
+
+static func _now_unix() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 func _on_run_options_changed(pressure: int, daily: bool) -> void:
