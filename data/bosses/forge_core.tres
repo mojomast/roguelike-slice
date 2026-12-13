@@ -13,7 +13,7 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-135, 0)
-amplitude = 130.0
+amplitude = 0.0
 frequency = 0.19
 stop_x = 1020.0
 
@@ -34,7 +34,7 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-140, 0)
-amplitude = 165.0
+amplitude = 0.0
 frequency = 0.24
 stop_x = 1000.0
 
