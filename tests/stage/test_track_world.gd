@@ -56,7 +56,12 @@ func test_full_track_sector_ends_with_the_boss_in_the_arena() -> void:
 	var segments: Array[int] = []
 	var seg_cb := func(i: int, _id: StringName, _name: String) -> void: segments.append(i)
 	EventBus.track_segment_entered.connect(seg_cb)
-	_steps(world, int(world.stage.duration * 60.0) + 60 * 12)
+	# Typing segments pause the wave director, so the sector runs that much longer.
+	var typing_extra := 0.0
+	for segment in world.stage.typing_segments:
+		if segment != null and segment.trigger == TypingSegmentDef.Trigger.TIME:
+			typing_extra += segment.duration + 3.0
+	_steps(world, int((world.stage.duration + typing_extra) * 60.0) + 60 * 12)
 	EventBus.boss_spawned.disconnect(cb)
 	EventBus.track_segment_entered.disconnect(seg_cb)
 	assert_gte(spawned_at[0], t.start_of(t.arena_index()) - 1.0, "the boss arrives in the arena")
