@@ -28,6 +28,14 @@ var death_left := 0.0
 var retreat_done := false
 var death_done := false
 var explosions_emitted := 0
+## While a typing segment owns the phase, the hull stays put, its guns are
+## silent and only typing damage may reach its health.
+var typing_hold := false
+
+var _typing_hold_position := Vector2.ZERO
+var _manual_pattern: PatternDef
+var _manual_bursts_left := 0
+var _manual_burst_timer := 0.0
 
 var _beam_timer := 0.0
 var _beams: Array[Dictionary] = []
@@ -63,6 +71,84 @@ func emitters() -> Array[Emitter]:
 	return out
 
 
+## Fires an arbitrary pattern through the first gun, reusing the emitter's
+## normal volley path so aimed shots, spin, rank, burst spacing and muzzle
+## events behave exactly as they do during a phase. The first volley is
+## immediate; any remaining bursts are timed by the brain because the gun is
+## otherwise disabled by the typing hold. The gun's scheduled state is
+## restored around every manual volley; only its fired-shot counters remain.
+func fire_pattern(pattern: PatternDef, world: WorldContext) -> bool:
+	if pattern == null or world == null or world.bullets == null:
+		return false
+	if not _fire_manual_volley(pattern, world):
+		return false
+	_manual_pattern = pattern
+	_manual_bursts_left = maxi(0, pattern.bursts - 1)
+	_manual_burst_timer = pattern.burst_gap
+	return true
+
+
+func _fire_manual_volley(pattern: PatternDef, world: WorldContext) -> bool:
+	var guns := emitters()
+	if guns.is_empty():
+		return false
+	var gun := guns[0]
+	if not is_instance_valid(gun):
+		return false
+	var old_patterns := gun.patterns
+	var old_index := gun._pattern_index
+	var old_bursts := gun._bursts_left
+	var old_burst_timer := gun._burst_timer
+	var old_spin := gun.spin
+	gun.patterns = [pattern] as Array[PatternDef]
+	gun._pattern_index = 0
+	gun._bursts_left = 1
+	gun._burst_timer = 0.0
+	gun._fire_volley(world)
+	gun.patterns = old_patterns
+	gun._pattern_index = old_index
+	gun._bursts_left = old_bursts
+	gun._burst_timer = old_burst_timer
+	gun.spin = old_spin
+	return true
+
+
+func _tick_manual_bursts(dt: float, world: WorldContext) -> void:
+	if _manual_pattern == null or _manual_bursts_left <= 0:
+		return
+	_manual_burst_timer -= dt
+	if _manual_burst_timer > 0.0:
+		return
+	if _fire_manual_volley(_manual_pattern, world):
+		_manual_bursts_left -= 1
+		_manual_burst_timer = _manual_pattern.burst_gap
+	else:
+		_manual_bursts_left = 0
+	if _manual_bursts_left <= 0:
+		_manual_pattern = null
+
+
+## Holds or releases the boss for typing. Holding is position-based rather
+## than a mover replacement so the phase's move definition resumes untouched.
+func set_typing_hold(value: bool) -> void:
+	if typing_hold == value:
+		return
+	typing_hold = value
+	if typing_hold:
+		_typing_hold_position = body.position
+		for e in emitters():
+			e.enabled = false
+		for part in _parts:
+			if is_instance_valid(part):
+				part.guns_enabled(false)
+	else:
+		for e in emitters():
+			e.enabled = mode == Mode.FIGHT and _transition <= 0.0
+		for part in _parts:
+			if is_instance_valid(part):
+				part.guns_enabled(mode == Mode.FIGHT)
+
+
 func tick(dt: float, world: WorldContext) -> void:
 	if not _entrance_started:
 		_begin_entrance()
@@ -83,13 +169,24 @@ func tick(dt: float, world: WorldContext) -> void:
 	if _transition > 0.0:
 		_transition -= dt
 		for e in emitters():
-			e.enabled = _transition <= 0.0
+			e.enabled = _transition <= 0.0 and not typing_hold
+	_tick_manual_bursts(dt, world)
+	if typing_hold:
+		body.position = _typing_hold_position
+		for e in emitters():
+			e.enabled = false
+		for part in _parts:
+			if is_instance_valid(part):
+				part.guns_enabled(false)
+		if not _beams.is_empty():
+			_clear_beams(world)
+		return
 	_tick_beams(dt, world)
 
 
 ## Once true the boss cannot be hurt; the weak-point hitbox is armored.
 func is_invulnerable() -> bool:
-	return mode == Mode.ENTRANCE
+	return mode == Mode.ENTRANCE or typing_hold
 
 
 func is_entering() -> bool:
