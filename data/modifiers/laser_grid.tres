@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"laser_grid"
+display_name = "Laser Grid"
+description = "Shots bounce, slower ship  ·  Score x0.95"
+color = Color(0.2, 1, 0.65, 1)
+effects = {
+"shot_bounces": 1,
+"speed_bonus": -1,
+"score_mult": 0.95
+}
