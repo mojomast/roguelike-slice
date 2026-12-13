@@ -41,3 +41,6 @@ profile unlock, and an endless wave that spawns.
 The headless autopilot sim (`tests/helpers/run_sim.gd`) takes the same first
 route between sectors, so a five-sector replay of stage 1 still shops, rests
 and keeps relics. Seeds 0-7 still win.
+
+Full suite after the rebase: 386 scripts, 1654 tests, 1651 passing, 3 pending
+(the existing Neon Storm cases that need a RenderingDevice), 0 failing.
