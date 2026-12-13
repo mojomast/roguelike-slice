@@ -16,7 +16,12 @@ built-in chip engines, using our own instrument settings and no factory samples 
 | `stage_lowpoly_flat` | Facet Drift | Low-poly flat levels: airy Lydian, triangle lead, FM bells, sparse beat | 104 | 48 | 110.8 s |
 | `stage_toon_cel` | Ink & Bounce | Toon cel levels: bouncy shuffle, oom-pah bass, offbeat stabs | 156 | 64 | 98.5 s |
 | `stage_biomech` | Marrow Engine | Biomech levels: Phrygian, detuned leads, buzzing PSG bass, metal hits | 96 | 40 | 100.0 s |
-| `boss` | Core Warden | Shared boss loop (a level can set its own `boss_music`) | 168 | 48 | 68.6 s |
+| `boss` | Core Warden | Shared boss loop (fallback when a level sets no `boss_music`) | 168 | 48 | 68.6 s |
+| `boss_neon_synthwave` | Reef Warden | Level 1 boss: neon synthwave (156 bpm, 40 bars) | 156 | 40 | 61.5 s |
+| `boss_hardsurface_pixel` | Lattice Siege | Level 2 boss: hard-surface pixel march | 164 | 40 | 58.5 s |
+| `boss_blood_flesh` | Vein Choir | Level 3 boss: blood-flesh choir | 126 | 40 | 76.2 s |
+| `boss_toon_cel` | Ink & Bounce (Boss) | Level 4 boss: toon cel bounce | 176 | 36 | 49.1 s |
+| `boss_biomech` | Marrow Engine (Boss) | Level 5 boss: biomech engine | 108 | 40 | 88.9 s |
 | `card_draft` | Deal Me In | Draft between sectors | 100 | 24 | 57.6 s |
 | `game_over_sting` | Game Over (Sting) | Run lost | 96 | 3 | 7.5 s |
 | `game_over_loop` | Game Over | After the sting | 76 | 16 | 50.5 s |
@@ -39,7 +44,8 @@ true peak under -1 dBTP), stings to about -14 LUFS.
   plus `by_style` (stage loop per art style).
 - `LevelDef.music` / `LevelDef.boss_music`: a level's own loops. Level 1 uses
   `stage_neon_synthwave`. A new level for another art style sets
-  `music = data/music/stage_<style>.tres`, no code.
+  `music = data/music/stage_<style>.tres` and
+  `boss_music = data/music/boss_<style>.tres`, no code.
 - `MusicDirector` (the `Music` node in `audio.tscn`) listens to the EventBus only:
 
   | Event | Music |
@@ -55,6 +61,19 @@ true peak under -1 dBTP), stings to about -14 LUFS.
 
   Music plays on a `Music` bus (created at runtime if the bus layout has none),
   ready for the Settings volume slider (UI-1).
+
+### Level -> boss loop
+
+| Level | Boss cue |
+|---|---|
+| 1 Neon Reef (`level_1`) | `boss_neon_synthwave` |
+| 2 Iron Lattice (`level_2`) | `boss_hardsurface_pixel` |
+| 3 Crimson Vein (`level_3`) | `boss_blood_flesh` |
+| 4 Cel Shock (`level_4`) | `boss_toon_cel` |
+| 5 Hive Forge (`level_5`) | `boss_biomech` |
+
+Each level sets `LevelDef.boss_music` to its row's cue. The shared `boss` cue
+stays the fallback for any level without its own `boss_music`.
 
 ## Editing the score
 
