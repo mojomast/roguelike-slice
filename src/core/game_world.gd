@@ -171,8 +171,10 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 
 
 func _apply_accessibility() -> void:
-	var opts := AccessibilityOptions.new()
-	opts.load()
+	var opts := AccessibilityOptions.live
+	if opts == null:
+		opts = AccessibilityOptions.new()
+		opts.load()
 	difficulty.configure(opts.dynamic_difficulty, opts.steady_difficulty)
 
 

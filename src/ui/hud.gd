@@ -48,6 +48,8 @@ var _banner_t := 0.0
 var _banner_color := Palette.TEXT
 var _toast := ""
 var _toast_t := 0.0
+var hint_text := ""
+var hint_t := 0.0
 var _film := false
 var _seed := 0
 var _time := 0.0
@@ -165,6 +167,13 @@ func _show_banner(text: String, sub: String, color: Color, duration: float = 1.6
 	_banner_t = duration
 
 
+## First-run hint from the meta shell. The shell owns when it fires.
+func show_hint(text: String) -> void:
+	hint_text = text
+	hint_t = 6.5
+	queue_redraw()
+
+
 func _on_film_mode_changed(on: bool) -> void:
 	_film = on
 	if popups != null:
@@ -196,6 +205,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_toast_t = maxf(0.0, _toast_t - delta)
+	hint_t = maxf(0.0, hint_t - delta)
 	_cursor_pulse = maxf(0.0, _cursor_pulse - delta * 3.0)
 	_shown_score = lerpf(_shown_score, float(_score), minf(1.0, delta * 12.0))
 	queue_redraw()
@@ -233,6 +243,9 @@ func _draw() -> void:
 	if _toast_t > 0.0:
 		draw_string(font, Vector2(0, size.y - 110), _toast, HORIZONTAL_ALIGNMENT_CENTER, w, 20,
 			Color(Palette.GOLD, minf(1.0, _toast_t * 2.0)))
+	if hint_t > 0.0 and not _film and hint_text != "":
+		draw_string(fallback, Vector2(80, size.y - 156), hint_text, HORIZONTAL_ALIGNMENT_CENTER, w - 160, 18,
+			Color(Palette.GOLD, minf(1.0, hint_t * 2.0)))
 	if not _film:
 		draw_string(fallback, Vector2(28, size.y - 14), "seed %d   %d fps   F3 style  F6 crt  F2 film" % [
 			_seed, Engine.get_frames_per_second()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.TEXT_DIM, 0.7))

@@ -197,7 +197,7 @@ func _on_distortion(shape: StringName, pos: Vector2, data: Dictionary) -> void:
 
 
 func _on_pulse(chroma: float, flash: float, duration: float) -> void:
-	if Settings.reduced_motion():
+	if Settings.reduced_motion() or AccessibilityOptions.flashes_reduced():
 		return
 	if chroma > _chroma:
 		_chroma_peak = chroma

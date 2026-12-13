@@ -98,6 +98,9 @@ func _ready() -> void:
 	_settings.changed.connect(_on_settings_changed)
 	EventBus.pause_toggled.connect(_on_pause_toggled)
 	EventBus.run_started.connect(_on_run_started)
+	var shell := MetaShell.find_from(self)
+	if shell != null:
+		shell.attach_pause(self)
 
 	_sync_controls()
 	# Deferred so MusicDirector has created the Music bus before we set it.
@@ -119,8 +122,12 @@ func restart_seed() -> void:
 
 
 func _quit() -> void:
-	get_tree().paused = false
-	EventBus.pause_toggled.emit(false)
+	var shell := MetaShell.find_from(self)
+	if shell != null:
+		shell.quit_to_title()
+	else:
+		get_tree().paused = false
+		EventBus.pause_toggled.emit(false)
 	quit_requested.emit()
 
 
@@ -291,6 +298,9 @@ func _sync_controls() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not visible or codex_open():
+		return
+	var shell := MetaShell.find_from(self)
+	if shell != null and shell.is_open():
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if Time.get_ticks_msec() < _suppress_cancel_until:

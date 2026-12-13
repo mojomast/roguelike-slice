@@ -27,6 +27,8 @@ var _seed := 0
 ## ACH-1 tally, shown on the results screen only when blood was spilled.
 var _gore: GoreStats
 var _history_box: VBoxContainer = null
+var detail: Label
+var share: LineEdit
 
 
 func _ready() -> void:
@@ -34,6 +36,19 @@ func _ready() -> void:
 	_gore = GoreStats.new()
 	_gore.name = "GoreStats"
 	add_child(_gore)
+	detail = Label.new()
+	detail.name = "Detail"
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_label.get_parent().add_child(detail)
+	stats_label.get_parent().move_child(detail, stats_label.get_index() + 1)
+	share = LineEdit.new()
+	share.name = "ShareCode"
+	share.editable = false
+	share.focus_mode = Control.FOCUS_ALL
+	share.placeholder_text = MetaShell.loc_key("meta.share")
+	share.visible = false
+	stats_label.get_parent().add_child(share)
+	stats_label.get_parent().move_child(share, detail.get_index() + 1)
 	retry_button.pressed.connect(func() -> void: EventBus.start_requested.emit(_seed))
 	new_button.pressed.connect(func() -> void: EventBus.restart_requested.emit())
 	EventBus.run_ended.connect(_on_run_ended)
@@ -78,6 +93,8 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	discoveries_label.visible = not found.is_empty()
 	discoveries_label.text = "New fusions discovered: " + ", ".join(found)
 	_refresh_history()
+	# Rank and the share code are filled by the shell on this same signal.
+	_fill_detail.call_deferred(stats)
 	visible = true
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
@@ -100,12 +117,34 @@ func _show_new_best() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner is LineEdit:
+		return
 	if event.is_action_pressed("restart"):
 		EventBus.start_requested.emit(_seed)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("confirm"):
 		EventBus.restart_requested.emit()
 		get_viewport().set_input_as_handled()
+
+
+func _fill_detail(stats: Dictionary) -> void:
+	var view: Dictionary = stats.duplicate()
+	var shell := MetaShell.find_from(self)
+	if shell != null and shell.last_duration_s > 0.0:
+		view["duration_s"] = shell.last_duration_s
+	var lines: PackedStringArray = []
+	lines.append(MetaShell.loc_key("meta.run_stats"))
+	for row in RunStatsModel.build_rows(view):
+		lines.append("%s  %s" % [String(row.get("label", "")), String(row.get("value", ""))])
+	var code := ""
+	if shell != null:
+		if shell.last_rank > 0:
+			lines.append(MetaShell.loc_key("meta.rank", {"rank": shell.last_rank}))
+		code = shell.code_for_stats(stats)
+	detail.text = "\n".join(lines)
+	share.text = code
+	share.visible = code != ""
 
 
 ## Extra results lines for the blood level; empty when nothing was spilled.
@@ -143,8 +182,20 @@ func _history() -> RunHistory:
 	if history != null:
 		return history
 	var loaded := RunHistory.new()
-	loaded.load(history_path)
+	loaded.load(_resolved_history_path())
 	return loaded
+
+
+## The run controller is the writer. Read its file when this screen lives in
+## the main scene; a standalone screen keeps its own path.
+func _resolved_history_path() -> String:
+	var ui := get_parent()
+	var main := ui.get_parent() if ui != null else null
+	if main != null:
+		var rc := main.get_node_or_null("RunController") as RunController
+		if rc != null and rc.history_path != "":
+			return rc.history_path
+	return history_path
 
 
 ## One history line as plain Label text: title, score, result, date.

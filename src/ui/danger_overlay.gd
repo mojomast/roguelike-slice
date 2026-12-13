@@ -47,7 +47,7 @@ func reset() -> void:
 
 
 func hit(strength: float) -> void:
-	if Settings.reduced_motion():
+	if Settings.reduced_motion() or AccessibilityOptions.flashes_reduced():
 		return
 	flash = maxf(flash, strength)
 
@@ -58,7 +58,8 @@ func _process(delta: float) -> void:
 
 func advance(delta: float) -> void:
 	_time += delta
-	flash = 0.0 if Settings.reduced_motion() else maxf(0.0, flash - delta / FLASH_TIME)
+	var calm := Settings.reduced_motion() or AccessibilityOptions.flashes_reduced()
+	flash = 0.0 if calm else maxf(0.0, flash - delta / FLASH_TIME)
 	if flash > 0.0 or last_life or _drawn:
 		queue_redraw()
 

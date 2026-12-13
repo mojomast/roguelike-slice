@@ -29,6 +29,7 @@ const PROMPT_AT := 1.9
 var intro: IntroCinematic
 var options_panel: RunOptionsPanel
 var codex: CodexPanel
+var _shell: MetaShell
 ## Seconds since the logo sequence (re)started.
 var logo_t := 0.0
 
@@ -70,6 +71,43 @@ func _build_meta_ui() -> void:
 	codex.name = "Codex"
 	add_child(codex)
 	options_panel.codex_requested.connect(func() -> void: codex.open(options_panel.profile))
+	_ensure_shell()
+
+
+func _ensure_shell() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	# main.tscn is still entering the tree here, and add_child fails. Wait
+	# until the UI layer is ready. The call is on this title, so freeing the
+	# scene before that frame never creates a shell to leak.
+	if host.is_node_ready():
+		_spawn_shell(host)
+	else:
+		_spawn_shell.call_deferred(host)
+
+
+func _spawn_shell(host: Node) -> void:
+	if not is_inside_tree() or not is_instance_valid(host):
+		return
+	var existing := host.get_node_or_null("MetaShell") as MetaShell
+	if existing == null:
+		existing = MetaShell.new()
+		existing.name = "MetaShell"
+		host.add_child(existing)
+	_shell = existing
+	_shell.attach_title(self)
+	_shell.attach_pause_if_present()
+
+
+func _exit_tree() -> void:
+	# The shell lives on the UI layer, so it dies with that layer. Freeing it
+	# here crashes when the layer is already removing its children.
+	if _shell == null or not is_instance_valid(_shell):
+		return
+	_shell.release_session()
+	_shell.detach_title(self)
+	_shell = null
 
 
 ## The cinematic plays once per boot, never for the bot, film B-roll with
@@ -90,22 +128,42 @@ func _process(delta: float) -> void:
 	prompt.modulate.a = (0.45 + 0.55 * absf(sin(_time * 2.5))) if show_ui else 0.0
 	tagline.modulate.a = clampf((logo_t - TWO_AT - 0.3) * 2.0, 0.0, 1.0)
 	options_panel.modulate.a = clampf((logo_t - TWO_AT) * 2.0, 0.0, 1.0)
+	if _shell != null and _shell.menu_root != null:
+		_shell.menu_root.modulate.a = options_panel.modulate.a
 	_update_streaks(delta)
 	queue_redraw()
 
 
 func _start() -> void:
+	if _shell != null and _shell.is_open():
+		return
 	var text := seed_edit.text.strip_edges()
-	EventBus.start_requested.emit(int(text) if text.is_valid_int() else -1)
+	var seed := -1
+	if _shell != null:
+		seed = _shell.consume_seed_text(text, options_panel)
+		if seed == MetaShell.SEED_REJECTED:
+			prompt.text = MetaShell.loc_key("meta.bad_code")
+			return
+	elif text.is_valid_int():
+		seed = int(text)
+	EventBus.start_requested.emit(seed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("confirm") and not seed_edit.has_focus():
-		if logo_t < PROMPT_AT:
-			logo_t = PROMPT_AT
-		else:
-			_start()
-		get_viewport().set_input_as_handled()
+	if _shell != null and _shell.is_open():
+		return
+	if not visible or not event.is_action_pressed("confirm") or seed_edit.has_focus():
+		return
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner is Button and owner != start_button:
+		return
+	if owner is LineEdit:
+		return
+	if logo_t < PROMPT_AT:
+		logo_t = PROMPT_AT
+	else:
+		_start()
+	get_viewport().set_input_as_handled()
 
 
 func _update_streaks(delta: float) -> void:
