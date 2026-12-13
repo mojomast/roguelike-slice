@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://src/audio/music_def.gd" id="1_music"]
+[ext_resource type="AudioStream" path="res://assets/music/boss_toon_cel.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_music")
+id = &"boss_toon_cel"
+display_name = "Ink & Bounce (Boss)"
+stream = ExtResource("2_stream")
+kind = &"loop"
+loop_offset = 0.0
+bpm = 176.0
+bars = 36
+art_style = "toon_cel"
+hold_queue = false
