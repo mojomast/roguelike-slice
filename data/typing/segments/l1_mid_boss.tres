@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_seg"]
+[ext_resource type="Resource" path="res://data/typing/words/neon_reef.tres" id="2_bank"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="6_turret"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="7_phase"]
+[ext_resource type="Resource" path="res://data/patterns/gatekeeper_lock.tres" id="8_fail"]
+
+[sub_resource type="Resource" id="Resource_phase"]
+script = ExtResource("7_phase")
+mechanic = 1
+phrases = PackedStringArray("Neon gates open slow.", "Chrome keys unlock the tide.", "Speak the reef password.", "Match the glowing signal.")
+damage_per_word = 0.12
+phrase_time = 18.0
+fail_pattern = ExtResource("8_fail")
+words_per_phase = 3
+
+[resource]
+script = ExtResource("1_seg")
+id = &"l1_mid_boss"
+trigger = 1
+phase_index = 1
+duration = 24.0
+approach = 0
+word_bank = ExtResource("2_bank")
+roster = Array[ExtResource("3_enemy")]([ExtResource("4_dart"), ExtResource("5_weaver"), ExtResource("6_turret")])
+max_live_words = 3
+glyph_shot_rate = 1.0
+phase = SubResource("Resource_phase")
