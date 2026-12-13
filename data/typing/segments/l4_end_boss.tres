@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/ink_tyrant_a.tres" id="1_wk3tt"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="2_km3qi"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_fuo77"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_8ifsi"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_r2bnw"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="6_1bbif"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="7_8aovr"]
+[ext_resource type="Resource" path="res://data/typing/words/cel_shock.tres" id="8_7jvkp"]
+
+[sub_resource type="Resource" id="Resource_28l2o"]
+script = ExtResource("2_km3qi")
+mechanic = 8
+phrases = PackedStringArray("Black bars hide the truth.", "Every secret gets crossed out.", "The editor cuts the story.", "Ink covers what we know.", "Redact the name and the face.")
+phrase_time = 22.0
+fail_pattern = ExtResource("1_wk3tt")
+words_per_phase = 4
+
+[resource]
+script = ExtResource("7_8aovr")
+id = &"l4_end_boss"
+trigger = 2
+phase_index = 2
+duration = 30.0
+approach = 3
+word_bank = ExtResource("8_7jvkp")
+roster = Array[ExtResource("3_fuo77")]([ExtResource("4_8ifsi"), ExtResource("5_r2bnw"), ExtResource("6_1bbif")])
+max_live_words = 4
+phase = SubResource("Resource_28l2o")

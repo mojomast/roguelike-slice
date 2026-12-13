@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="1_raxil"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="2_ea0dq"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="3_ifssn"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="4_uvgtb"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="5_eq3w5"]
+[ext_resource type="Resource" path="res://data/typing/words/cel_shock.tres" id="6_kfdh1"]
+
+[resource]
+script = ExtResource("5_eq3w5")
+id = &"l4_time"
+at_time = 35.0
+duration = 16.0
+approach = 3
+word_bank = ExtResource("6_kfdh1")
+roster = Array[ExtResource("1_raxil")]([ExtResource("2_ea0dq"), ExtResource("3_ifssn"), ExtResource("4_uvgtb")])
+max_live_words = 4

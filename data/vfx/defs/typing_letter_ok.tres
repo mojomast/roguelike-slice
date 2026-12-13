@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_typing_letter_ok_0"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 8,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(0.6, 2.4, 2.8, 1), Color(0.2, 0.8, 1, 0)],
+"damping": [100.0, 220.0],
+"lifetime": 0.18,
+"size_px": 7.0,
+"speed": [70.0, 180.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_typing_letter_ok_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(0.6, 2.4, 2.8, 1),
+"duration": 0.12,
+"scale_from": 0.5,
+"scale_to": 1.1,
+"size": 26.0
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"typing_letter_ok"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_typing_letter_ok_0"), SubResource("Resource_typing_letter_ok_1")])
+lifetime = 0.28
+pool_size = 16
+max_alive = 32
+tags = PackedStringArray()

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_tyiw"]
+
+[resource]
+script = ExtResource("1_tyiw")
+id = &"typing_ink_wells"
+display_name = "Ink Wells"
+description = "Chips per word x1.25."
+rarity = 0
+color = Color(0.45, 0.55, 1, 1)
+glyph = "IW"
+tags = PackedStringArray("typing")
+effects = {
+"typing_chip_mult": 1.25
+}

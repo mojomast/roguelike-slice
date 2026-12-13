@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="1_26yvv"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="2_2otyn"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="3_sld0b"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="4_qdmw8"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="5_p43om"]
+[ext_resource type="Resource" path="res://data/typing/words/cel_shock.tres" id="6_l2mqs"]
+
+[resource]
+script = ExtResource("5_p43om")
+id = &"l4_time2"
+at_time = 120.0
+duration = 16.0
+approach = 3
+word_bank = ExtResource("6_l2mqs")
+roster = Array[ExtResource("1_26yvv")]([ExtResource("2_2otyn"), ExtResource("3_sld0b"), ExtResource("4_qdmw8")])
+max_live_words = 4
