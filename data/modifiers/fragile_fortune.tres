@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"fragile_fortune"
+display_name = "Fragile Fortune"
+description = "Fewer shields, more capsules  ·  Score x1.25"
+color = Color(0.85, 0.45, 0.9, 1)
+effects = {
+"shield_hits": -1,
+"capsule_drop_bonus": 0.2,
+"score_mult": 1.25
+}

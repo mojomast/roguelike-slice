@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_help"]
+
+[resource]
+script = ExtResource("1_help")
+id = &"second_helping"
+display_name = "Second Helping"
+description = "One more Option may follow you and add its firepower."
+rarity = 1
+color = Color(0.5, 0.9, 0.65, 1)
+glyph = "2H"
+tags = PackedStringArray("power")
+effects = {
+"max_options": 1
+}
