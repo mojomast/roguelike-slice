@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_wpn19pweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+func rarity_weight() -> float:
+	return 0.05
+"
+
+[resource]
+script = SubResource("Script_wpn19pweight")
+id = &"ripple_prism"
+display_name = "Ripple Prism"
+description = "Your LASER slot becomes slower, harder-hitting rings that widen faster."
+rarity = 1
+color = Color(0.35, 0.95, 0.85, 1)
+glyph = "RP"
+tags = PackedStringArray()
+effects = {
+"laser_weapon": "ripple_prism"
+}

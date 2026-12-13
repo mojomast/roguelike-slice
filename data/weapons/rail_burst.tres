@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_wpn19b"]
+
+[resource]
+script = ExtResource("1_wpn19b")
+id = &"rail_burst"
+display_name = "Rail Burst"
+essence = &"pierce"
+kind = 2
+cooldown = 0.38
+damage = 7.0
+width = 24.0
+beam_vfx = &"rail_shot"
+impact_vfx = &"rail_impact"

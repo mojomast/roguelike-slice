@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="1_wpn19p"]
+
+[resource]
+script = ExtResource("1_wpn19p")
+id = &"ripple_prism"
+display_name = "Ripple Prism"
+essence = &"wave"
+kind = 5
+cooldown = 0.44
+damage = 5.5
+ripple_speed = 460.0
+ripple_start_radius = 20.0
+ripple_growth = 1.3
+ripple_lifetime = 1.6
+muzzle_vfx = &"ripple_muzzle"
+beam_vfx = &"ripple_ring"
+impact_vfx = &"ripple_impact"
+charge_vfx = &"ripple_charge"
