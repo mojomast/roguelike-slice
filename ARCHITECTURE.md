@@ -64,11 +64,14 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/upgrades/` | `UpgradeDef`, `RuleSet` (rule keys and stacking), `UpgradeRegistry` (draft rolls) | data |
 | `src/vfx/` | The **VFX library**: `VFX` autoload (`VfxBus`), pools, instances, blocks, defs, profiles, `GlowSetup`, `PostStack`, `CameraRig`, `HitStop`, `VfxEventBinder` | EventBus + `VFX.play(id)` |
 | `src/levels/` | `LevelDef` (stage + art set + protagonist + palette + VFX tint + backgrounds), `LevelPalette`, `BackgroundLayerDef`, `LevelLibrary` (play order, `activate()`) | EventBus `level_changed` |
+| `src/typing/` | Typing mode: `TypingEngine` (pure target/lock/combo/scoring), `TypingDirector` and `TypingCarrier`, difficulty/word-bank/segment/reward defs, glyph-shot field, boss phase rules, `approach/` paths and the lock-on `view/` | WorldContext + EventBus |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
 | `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, theme | EventBus only |
-| `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU backend done, GPU compute backend planned), `FrameStats` | EventBus `field_impulse` |
+| `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
+| `data/typing/` | Typing mode content: `difficulty/` profiles, `words/` banks, `rewards/` tiers, `segments/` segments and `cards/` typing draft cards | loaded by id |
+| `data/fusion/` | Fusion Core content: `essences/` payload defs and `recipes/` named fusion recipes (see docs/FUSION.md) | loaded by id |
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
 | `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
@@ -476,9 +479,15 @@ Each recipe is data first. Run the named tests afterwards.
 - `src/gpu_fx/gpu_field.gd` defines the interface: `impulse()`, `capacity()`,
   `live_count()`, `get_status()`, `gpu_supported()`, `gpu_implemented()`.
 - It has a **working CPU backend**: 1,200 motes in packed arrays drawn with one
-  MultiMesh. That's what you see in the slice on every machine.
-- `gpu_implemented()` returns `false`. **The compute path is not written yet.** It
-  must be built and verified on a GPU machine (ticket VFX-15).
+  MultiMesh. That's what everyone sees when no RenderingDevice is available, and
+  it is the Compatibility and headless path.
+- `gpu_field_compute.gd` owns the RenderingDevice, buffers, pipeline and
+  `Texture2DRD` for the compute path, with the shader at
+  `assets/vfx/shaders/compute/neon_storm.glsl`. `gpu_implemented()` is true when
+  the renderer and a RenderingDevice allow it; `GpuField` stays on the CPU
+  backend otherwise.
+- `tests/gpu_fx/test_neon_storm.gd` pins the CPU fallback and the compute impulse
+  semantics; the compute test `pending()`s when no RenderingDevice is available.
 - `FrameStats` provides p50, p95 and average measurement.
 
 **Contract for the GPU backend (VFX-15).**

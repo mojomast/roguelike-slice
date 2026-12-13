@@ -135,6 +135,7 @@ the exact files it owns.
 | `src/vfx/` | VFX autoload, pools, blocks, defs, profiles, glow, post stack, camera, hit-stop, event binder | none (built in code) |
 | `src/audio/` | AudioDirector, SfxSynth | `audio.tscn` |
 | `src/levels/` | LevelDef, LevelPalette, BackgroundLayerDef, LevelLibrary | none |
+| `src/typing/` | Typing mode: TypingEngine, TypingDirector, TypingCarrier, difficulty/word-bank/segment/reward defs, glyph shots, boss phase rules, approaches, lock-on view | none |
 | `src/skins/` | Art sets (SkinDef, ArtKeyMap), SkinLibrary, SkinManager, SkinnedSprite, placeholders | none |
 | `src/gpu_fx/` | Neon Storm field (cloud-GPU feature boundary), FrameStats | none |
 | `data/<kind>/` | Content `.tres` (levels, art sets, palettes, tints...), owned per file by the ticket that adds it | none |
@@ -143,6 +144,8 @@ the exact files it owns.
 | `assets/level<N>/` | **Art workers only.** Level art sets, read through `data/art/*.tres` | none |
 | `assets/auditions/` | **Art workers only. Do not touch.** | none |
 | `tests/<system>/` | Tests. Each test file is owned by the ticket that created it. | none |
+| `tests/typing/` | Typing-mode tests: engine, word banks, segments, rewards, sims, Type Pew | none |
+| `tests/gpu_fx/` | Neon Storm tests: CPU fallback and compute impulse semantics | none |
 
 These are shared contracts:
 
@@ -159,6 +162,22 @@ discovers `src/vfx/blocks/<name>_block.gd` by filename.
 
 There are two autoloads, `EventBus` (signals only) and `VFX` (`src/vfx/vfx_bus.gd`).
 Don't add a third without an architecture ticket.
+
+### Art folder conventions
+
+- **Per-level art sets.** `assets/level1/` through `assets/level5/` are
+  self-contained art sets (enemies, bosses, backgrounds, track art, UI, FX). Each
+  level's `SkinDef` in `data/art/` searches its own folder recursively first, then
+  any audition fallback; code reads art through `data/art/*.tres` and never through
+  a hard-coded PNG path.
+- **Boss backdrops.** Where a level has them, boss background layers live in
+  `assets/level<N>/boss_bg/` as `far`, `mid` and `near` images (levels 3-5 today),
+  loaded like any other art key.
+- **VFX strips.** Animated effects are horizontal sheets named
+  `<key>_strip<N>.png`, optionally with `<key>_strip<N>_n.png` normal maps (see
+  `src/skins/skin_def.gd`). One strip is one skinned sprite; the frame count comes
+  from the file name or `ArtKeyMap.frame_counts` (with `loop_frames` for multi-pose
+  strips), so do not rename strips to change an animation length.
 
 ## Code conventions
 
