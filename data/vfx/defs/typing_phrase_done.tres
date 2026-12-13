@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+[ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="m0"]
+
+[sub_resource type="Resource" id="Resource_typing_phrase_done_0"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.6, 1.8, 0.5, 1),
+"duration": 0.45,
+"radius_from": 16.0,
+"radius_to": 180.0,
+"width": 8.0
+}
+
+[sub_resource type="Resource" id="Resource_typing_phrase_done_1"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.6, 1.8, 0.5, 1),
+"duration": 0.4,
+"fade": "in_out",
+"scale_from": 0.4,
+"scale_to": 1.8,
+"size": 160.0
+}
+material = ExtResource("m0")
+
+[sub_resource type="Resource" id="Resource_typing_phrase_done_2"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 24,
+"colors": [Color(2.6, 2.4, 2.1, 1), Color(2.6, 1.8, 0.5, 1), Color(1, 0.6, 0.1, 0)],
+"damping": [140.0, 320.0],
+"lifetime": 0.4,
+"size_px": 11.0,
+"speed": [160.0, 520.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_typing_phrase_done_3"]
+script = ExtResource("1_blk")
+block = &"light_pop"
+params = {
+"color": Color(1, 0.75, 0.35, 1),
+"duration": 0.35,
+"energy": 2.2,
+"radius": 240.0
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"typing_phrase_done"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_typing_phrase_done_0"), SubResource("Resource_typing_phrase_done_1"), SubResource("Resource_typing_phrase_done_2"), SubResource("Resource_typing_phrase_done_3")])
+lifetime = 0.58
+pool_size = 3
+max_alive = 4
+tags = PackedStringArray()

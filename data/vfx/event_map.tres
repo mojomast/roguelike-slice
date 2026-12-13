@@ -13,5 +13,10 @@ bindings = {
 "player_died": "player_death",
 "player_respawned": "respawn",
 "power_activated": "power_up",
-"shield_hit": "shield_hit"
+"shield_hit": "shield_hit",
+"typing_combo_changed": "typing_combo_tier",
+"typing_letter": "typing_letter_ok",
+"typing_mistake": "typing_mistake",
+"typing_phrase_completed": "typing_phrase_done",
+"typing_word_completed": "typing_word_done"
 }
