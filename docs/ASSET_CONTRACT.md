@@ -156,31 +156,31 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_spinner` | 60x60 | 120x120 | strip 8 (rotation) | Parks and sprays spirals. A rotating rim reads best. |
 | `enemy_sniper` | 96x48 | 192x96 | 1 | Parks at the right edge, telegraphs, then fires one fast aimed shot. Long barrel. (ENM-3) |
 | `enemy_splitter` | 96x64 | 192x128 | 1 | A pod of three clamped darts that bursts into three darts when killed. (ENM-5) |
-| `boss_gatekeeper` | 384x256 | 768x512 | 1 | Mid-boss: two gate pods around a core slit. Hitboxes in `data/bosses/gatekeeper.tres`. (BOS-3) |
+| `boss_gatekeeper` | 384x256 | 1152x256 (3x 384x256) | 3 (1 pose per phase) | Mid-boss: two gate pods around a core slit. Hitboxes in `data/bosses/gatekeeper.tres`. (BOS-3, ART-POSE2) |
+| `boss_dreadnought` | 512x256 | 1536x256 (3x 512x256) | 3 (1 pose per phase) | Long battleship with three turret bumps and a glowing core. Hitboxes in `data/bosses/dreadnought.tres`. (BOS-4, ART-POSE2) |
+| `boss_overseer` | 320x320 | 960x320 (3x 320x320) | 3 (1 pose per phase) | Floating eye-fortress with two side pods and a ring of armor plates. Hitboxes in `data/bosses/overseer.tres`. (BOS-5, ART-POSE2) |
+| `boss_hive_mother` | 288x224 | 576x224 (2x 288x224) | 2 (1 pose per phase) | Insectoid mid-boss mothership with two egg sacs. Hitboxes in `data/bosses/hive_mother.tres`. (BOS-6, ART-POSE2) |
+| `boss_seraph_engine` | 384x288 | 1152x288 (3x 384x288) | 3 (1 pose per phase) | Winged end boss. Hitboxes in `data/bosses/seraph_engine.tres`. (BOS-7, ART-POSE2) |
 | `enemy_lancer` | 96x48 | 192x96 | 1 | Slim lance-nosed interceptor that telegraphs, then dashes at the player. (ENM-6) |
 | `enemy_bomber` | 128x64 | 256x128 | 1 | Wide-bellied bomber with a bomb bay; flies high and drops slow bombs. (ENM-7) |
 | `enemy_shieldbearer` | 96x64 | 192x128 | 1 | Gunship with a big curved shield on its front; shots from the front are absorbed. (ENM-8) |
 | `pickup_medal` | 32x32 | 64x64 | 1 | Gold medal for the medal chain. (PICK-1) |
 | `pickup_bomb` | 32x32 | 64x64 | 1 | Red-orange bomb capsule that cancels enemy bullets and chips enemies on screen. (PICK-2) |
-| `boss_dreadnought` | 512x256 | 1024x512 | 1 | Long battleship with three turret bumps and a glowing core. Hitboxes in `data/bosses/dreadnought.tres`. (BOS-4) |
 | `enemy_pulsar` | 80x80 | 160x160 | 1 | Round reactor-core drone with a ring emitter; parks and fires full bullet rings. (ENM-9) |
 | `enemy_stalker` | 80x64 | 160x128 | 1 | Hunched hunter drone with one targeting eye; tracks the player's height and fires aimed bursts. (ENM-10) |
 | `enemy_swarmling` | 32x32 | 64x64 | 1 | Tiny fast fodder drone that comes in big weaving groups. (ENM-11) |
-| `boss_overseer` | 320x320 | 640x640 | 1 | Floating eye-fortress with two side pods and a ring of armor plates. Hitboxes in `data/bosses/overseer.tres`. (BOS-5) |
 | `boss_overseer_core` | 64x64 | 128x128 | 1 | The Overseer's glowing iris core. (BOS-5) |
 | `enemy_hornet` | 80x48 | 160x96 | 1 | Wasp-like striker; sprays a short fan, then dashes at the player. (ENM-12) |
 | `enemy_sower` | 80x56 | 160x112 | 1 | Seeder craft that leaves slow lingering seed bullets behind it. (ENM-13) |
 | `enemy_brood_pod` | 96x96 | 192x192 | 1 | Slow bulbous pod that releases swarmlings when killed. (ENM-14) |
 | `enemy_orbiter` | 64x64 | 128x128 | 1 | Four-armed emitter drone; holds and fires a rotating 4-way cross. (ENM-15) |
 | `enemy_sentinel` | 96x72 | 192x144 | 1 | Heavy mini-gunship; hovers and fires aimed triples. (ENM-16) |
-| `boss_hive_mother` | 288x224 | 576x448 | 1 | Insectoid mid-boss mothership with two egg sacs. Hitboxes in `data/bosses/hive_mother.tres`. (BOS-6) |
 | `enemy_leech` | 56x40 | 112x80 | 1 | Blood level: glistening segmented leech that drifts toward the player. (ENM-18) |
 | `enemy_clotter` | 80x80 | 160x160 | 1 | Blood level: swollen blood sac that bursts into a slow ring. (ENM-18) |
 | `enemy_vein_crawler` | 72x56 | 144x112 | 1 | Blood level: chitinous walker that spits short aimed bursts. (ENM-18) |
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
-| `boss_seraph_engine` | 384x288 | 768x576 | 1 | Winged end boss. Hitboxes in `data/bosses/seraph_engine.tres`. (BOS-7) |
 | `boss_heart_of_the_vein` | 352x320 | 704x640 | 1 | Blood level end boss: a beating heart. Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8) |
 | `boss_clot_colossus` | 256x224 | 512x448 | 1 | Blood level mid-boss: a massive clot. Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9) |
 | `boss_windup_giant` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 4 toon mid-boss: a clockwork wind-up giant (poses: Windup, Overdrive), with hitboxes in `data/bosses/windup_giant.tres`. |
