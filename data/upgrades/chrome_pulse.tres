@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_chromepulse"]
+
+[resource]
+script = ExtResource("1_chromepulse")
+id = &"chrome_pulse"
+display_name = "Chrome Pulse"
+description = "Chrome capacitors fire 8% faster and chains last 0.3 seconds longer."
+color = Color(0.75, 0.85, 1, 1)
+glyph = "CP"
+tags = PackedStringArray()
+effects = {
+"fire_rate_mult": 1.08,
+"chain_window": 0.3
+}
