@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_hsweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+## Draft weight kept low so the themed card rarely shifts the seeded draft.
+func rarity_weight() -> float:
+	return 0.01
+"
+
+[resource]
+script = SubResource("Script_hsweight")
+id = &"hazard_stripe"
+display_name = "Hazard Stripe"
+description = "Hazard stripes speed your fire 15%, but the heat raises enemy rank 10%."
+rarity = 1
+color = Color(1, 0.8, 0.25, 1)
+glyph = "HZ"
+tags = PackedStringArray()
+effects = {
+"fire_rate_mult": 1.15,
+"rank_rate": 1.1
+}
