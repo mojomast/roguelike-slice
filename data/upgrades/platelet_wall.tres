@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_pwweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+## Draft weight kept low so the themed card rarely shifts the seeded draft.
+func rarity_weight() -> float:
+	return 0.01
+"
+
+[resource]
+script = SubResource("Script_pwweight")
+id = &"platelet_wall"
+display_name = "Platelet Wall"
+description = "After 10 seconds without a hit, a wall of platelets restores 1 shield hit. Move one speed level slower."
+rarity = 1
+color = Color(0.95, 0.45, 0.5, 1)
+glyph = "PW"
+tags = PackedStringArray()
+effects = {
+"shield_regen_time": 10.0,
+"speed_bonus": -1
+}
