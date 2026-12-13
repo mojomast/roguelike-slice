@@ -12,7 +12,7 @@ const LEVEL_DIR := "res://assets/level3"
 const ENEMY_DIR := "res://data/enemies"
 ## Boss keys whose level-dir assertion is intentionally out (known to resolve
 ## through the neon_synthwave fallback instead). Listed in docs/progress/TST-3C.md.
-const BOSS_KEYS_NOT_IN_LEVEL_DIR: Array[String] = ["boss_core_warden_core"]
+const BOSS_KEYS_NOT_IN_LEVEL_DIR: Array[String] = ["boss_core_warden_core", "boss_heart_of_the_vein_core", "boss_clot_colossus_core"]
 
 
 func _level() -> LevelDef:

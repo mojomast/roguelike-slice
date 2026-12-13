@@ -63,7 +63,7 @@ func test_seraph_engine_builds_from_def() -> void:
 	assert_almost_eq(BOSS.hp, DREADNOUGHT.hp, 8.0, "hp is close to the Dreadnought's")
 	assert_almost_eq(BOSS.size.x, 384.0, 2.0, "the hull is about 384 px wide")
 	assert_almost_eq(BOSS.size.y, 288.0, 2.0, "the hull is about 288 px tall")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared warden core art")
+	assert_eq(BOSS.core_sprite_key, "boss_seraph_engine_core", "its own core art")
 	assert_true(BOSS.sprite_key != "", "the hull names a placeholder art key")
 
 	assert_eq(BOSS.phases[0].patterns[0].id, &"seraph_halo")

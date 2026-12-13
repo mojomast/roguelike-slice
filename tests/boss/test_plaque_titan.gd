@@ -64,7 +64,7 @@ func test_plaque_titan_builds_from_def() -> void:
 	assert_eq(BOSS.phases.size(), 2, "the Plaque Titan has two phases")
 	assert_eq(BOSS.parts.size(), 1, "one destructible armour plate")
 	assert_eq(BOSS.sprite_key, "boss_plaque_titan", "its own hull")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared blood-boss core")
+	assert_eq(BOSS.core_sprite_key, "boss_plaque_titan_core", "its own core art")
 
 	assert_almost_eq(_total_hp(BOSS), _total_hp(GATEKEEPER), 4.0,
 			"its full pool is close to the Gatekeeper's")
