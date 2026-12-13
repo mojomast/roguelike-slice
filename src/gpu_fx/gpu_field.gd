@@ -36,8 +36,8 @@ static func gpu_supported() -> bool:
 		and DisplayServer.get_name() != "headless"
 
 
-static func gpu_implemented() -> bool:
-	return gpu_supported()
+func gpu_implemented() -> bool:
+	return backend == Backend.GPU and _compute != null and _compute.is_ready()
 
 
 func _ready() -> void:
