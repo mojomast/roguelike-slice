@@ -299,6 +299,9 @@ crossfades in on the boss warning and stays until the next sector. Level 1 uses:
 | `bg_l1b_far` | 16 | Broken arches. |
 | `bg_l1b_mid` | 34 | Industrial towers. |
 | `bg_l1b_near` | 72 | Heavy cables and conduits. |
+| `bg_l2b_far` | 6 | Level 2 Iron Lattice boss approach: far armoured dock wall (1920x1080). |
+| `bg_l2b_mid` | 22 | Level 2 Iron Lattice boss approach: industrial bulkheads and gantries (1920x1080). |
+| `bg_l2b_near` | 54 | Level 2 Iron Lattice boss approach: foreground pipes and cables (1920x1080). |
 | `bg_layer_front` | 150, front | Optional foreground girders at the top and bottom edges only. Keep the middle 70% empty. |
 
 - Any resolution with a 16:9 aspect works. 1920x1080 and 2560x1440 are both fine.
