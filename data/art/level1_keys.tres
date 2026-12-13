@@ -96,6 +96,7 @@ aliases = {
 "card_icon_magnet_core": PackedStringArray("mut_magnet"),
 "card_icon_ink_lance": PackedStringArray("mut_heavy_rounds"),
 "card_icon_split_beam": PackedStringArray("mut_split_beam"),
+"card_icon_rivet_rifle": PackedStringArray("mut_heavy_rounds"),
 "card_rare": PackedStringArray("card_frame_legendary"),
 "card_uncommon": PackedStringArray("card_frame_rare"),
 "enemy_spinner": PackedStringArray("enemy_drone"),

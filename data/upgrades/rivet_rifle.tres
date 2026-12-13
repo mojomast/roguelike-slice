@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[sub_resource type="GDScript" id="Script_rivetweight"]
+script/source = "extends \"res://src/upgrades/upgrade_def.gd\"
+
+## Draft weight kept low so the themed card rarely shifts the seeded draft.
+func rarity_weight() -> float:
+	return 0.05
+"
+
+[resource]
+script = SubResource("Script_rivetweight")
+id = &"rivet_rifle"
+display_name = "Rivet Rifle"
+description = "Your SHOT slot hammers out a rapid stream of tiny rivets with a slight spread."
+rarity = 1
+color = Color(0.7, 0.95, 1, 1)
+glyph = "RR"
+tags = PackedStringArray()
+effects = {
+"shot_weapon": "rivet_rifle"
+}
