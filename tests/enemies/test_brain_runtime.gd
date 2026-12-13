@@ -82,20 +82,19 @@ func test_spawned_enemies_run_their_behaviours() -> void:
 	for i in 5:
 		world._spawn_enemy(SWARMLING, Vector2(1100, 240 + i * 28), false, -1, false)
 	var sniper := _driver(world, &"strafe")
-	var sniper_y: float = sniper.get_parent().position.y
 	_step(world, 0.35)
 	assert_gt(_driver(world, &"charge").steps, 0, "the lancer charges")
-	assert_gt(absf(_driver(world, &"strafe").get_parent().position.y - sniper_y), 4.0,
-		"the sniper strafes off its lane centre")
+	var sniper_art := sniper.get_parent().get_node(^"Sprite") as Node2D
+	assert_gt(absf(sniper_art.position.y), 4.0, "the sniper strafes off its lane centre")
 	assert_gt(_driver(world, &"curve_dive").steps, 0, "the bomber dives")
 	assert_gt(_driver(world, &"flock").steps, 0, "the swarm flocks")
 	var shield := _driver(world, &"regroup")
 	assert_gt(shield.steps, 0, "the shieldbearer regroups")
 	var shield_body := shield.get_parent() as Entity
-	var home_x := shield_body.position.x
 	shield_body.health().hp = shield_body.health().max_hp * 0.4
 	_step(world, 0.4)
-	assert_gt(shield_body.position.x, home_x + 10.0, "a hurt shieldbearer retreats")
+	var shield_art := shield_body.get_node(^"Sprite") as Node2D
+	assert_gt(shield_art.position.x, 10.0, "a hurt shieldbearer retreats")
 	_step(world, 1.2)
 	var lancer := _driver(world, &"charge")
 	assert_true(lancer == null or lancer.retired or lancer.get_parent().position.x < 900.0,

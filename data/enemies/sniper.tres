@@ -39,6 +39,6 @@ drop = SubResource("Resource_sn_drop")
 death_vfx = &"explode_small"
 behavior_id = &"strafe"
 behavior_params = {
-"speed": 55.0,
-"lane_width": 48.0
+"speed": 72.0,
+"lane_width": 80.0
 }

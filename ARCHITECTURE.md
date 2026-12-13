@@ -143,7 +143,7 @@ Behaviour is the sum of its children:
 | `Hitbox` | A circle in the CombatSpace: team, `armored`, `damage_mult`, `contact_damage` |
 | `Mover` | Runs a `MoveDef`: LINEAR, SINE, HOMING_Y, STOP_AND_GO, SCROLL or HOVER. A behaviour can hold it. |
 | `Emitter` | Cycles `PatternDef`s on an interval, with telegraph and spin. Rank speeds it up. A generated pattern or the boss attack clock can take over the interval. |
-| `BehaviorDriver` | On a real run, plays the `EnemyDef.behavior_id` (charge, strafe, flock, curve dive, regroup, sniper orbit). |
+| `BehaviorDriver` | On a real run, plays the `EnemyDef.behavior_id`. Charge moves the body in time with its dash. Strafe, flock, curve dive, regroup and sniper orbit offset the sprite so the authored flight path stays put. |
 | `DropOnDeath` | Rolls a `DropTable` when Health dies |
 | `PowerUpReceiver` | Owns the player's `PowerBar` and announces it |
 | `SkinnedSprite` | Draws the skin texture or a placeholder. Hit flash goes through the shared `hit_flash` material. |

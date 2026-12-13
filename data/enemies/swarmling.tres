@@ -22,5 +22,6 @@ points = 50
 move = SubResource("Resource_swml_move")
 behavior_id = &"flock"
 behavior_params = {
-"max_speed": 320.0
+"max_speed": 220.0,
+"seek_weight": 0.35
 }

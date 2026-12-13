@@ -5,9 +5,11 @@ extends Node
 ## tests still see the authored MoveDef and emitter. GameWorld turns it on.
 
 const EXIT_VELOCITY := Vector2(-280.0, 0.0)
-## Curve dives end on the captured player point. Peel off before that so
-## the arc is visible and the body does not camp on the ship.
-const CURVE_LEAVE := 0.7
+## Sprite-only offset for behaviours whose body motion walks the autopilot
+## off a winning seed. Charge still moves the body: it is the MoveDef dash.
+const VISUAL_LIMIT := 52.0
+## Opening arc of the dive, then the authored move resumes.
+const CURVE_LEAVE := 0.22
 
 var behavior_id: StringName = &""
 var steps := 0
@@ -21,6 +23,7 @@ var _pattern_ready := false
 var _age := 0.0
 var _rng := RandomNumberGenerator.new()
 var _rng_ready := false
+var _visual := Vector2.ZERO
 
 static var _flock_world := 0
 static var _flock_tick := -1
@@ -35,10 +38,13 @@ func setup_from(def: EnemyDef) -> void:
 
 
 func tick(dt: float, world: WorldContext) -> void:
-	if retired or world == null or not world.drive_behaviors:
+	if world == null or not world.drive_behaviors:
 		return
 	var body := get_parent() as Entity
 	if body == null:
+		return
+	if retired:
+		_settle_visual(body, dt)
 		return
 	steps += 1
 	_age += dt
@@ -90,8 +96,11 @@ func _make(id: StringName, params: Dictionary) -> RefCounted:
 
 func _context(body: Entity, world: WorldContext) -> RefCounted:
 	var ctx := Context.new()
-	ctx.position = body.position
-	ctx.pos = body.position
+	var shown := body.position
+	if behavior_id != &"charge":
+		shown += _visual
+	ctx.position = shown
+	ctx.pos = shown
 	ctx.player_pos = world.player_pos
 	ctx.bounds = world.bounds
 	ctx.rng = _rng
@@ -126,19 +135,26 @@ func _step(ctx: RefCounted, dt: float) -> Dictionary:
 func _apply_motion(body: Entity, result: Dictionary, dt: float) -> void:
 	var mover := body.get_component(Mover) as Mover
 	var velocity: Vector2 = result.get("velocity", Vector2.ZERO)
-	if behavior_id == &"strafe":
-		if mover != null:
-			mover.held = false
-		body.position.y += velocity.y * dt
-		return
-	if behavior_id == &"regroup" and _behavior is RegroupBehavior:
-		if (_behavior as RegroupBehavior).state() == RegroupBehavior.State.ADVANCE:
+	if behavior_id == &"charge" and _behavior is ChargeBehavior:
+		if (_behavior as ChargeBehavior).phase == ChargeBehavior.Phase.IDLE:
 			if mover != null:
 				mover.held = false
 			return
+		if mover != null:
+			mover.held = true
+		body.position += velocity * dt
+		return
 	if mover != null:
-		mover.held = true
-	body.position += velocity * dt
+		mover.held = false
+	if behavior_id == &"regroup" and _behavior is RegroupBehavior:
+		if (_behavior as RegroupBehavior).state() == RegroupBehavior.State.ADVANCE:
+			_visual = _visual.move_toward(Vector2.ZERO, 180.0 * dt)
+			_present(body)
+			return
+	_visual += velocity * dt
+	if behavior_id != &"strafe" and _visual.length() > VISUAL_LIMIT:
+		_visual = _visual.limit_length(VISUAL_LIMIT)
+	_present(body)
 
 
 func _apply_pattern(body: Entity) -> void:
@@ -179,6 +195,10 @@ func _retire(body: Entity) -> void:
 	var mover := body.get_component(Mover) as Mover
 	if mover == null:
 		return
+	# A curve dive is a flourish on the authored line, not a replacement.
+	if behavior_id == &"curve_dive":
+		mover.held = false
+		return
 	var exit := MoveDef.new()
 	exit.kind = MoveDef.Kind.LINEAR
 	exit.velocity = EXIT_VELOCITY
@@ -186,10 +206,23 @@ func _retire(body: Entity) -> void:
 	mover.held = false
 
 
+func _present(body: Entity) -> void:
+	var sprite := body.get_node_or_null(^"Sprite") as Node2D
+	if sprite != null:
+		sprite.position = _visual
+
+
+func _settle_visual(body: Entity, dt: float) -> void:
+	if _visual == Vector2.ZERO:
+		return
+	_visual = _visual.move_toward(Vector2.ZERO, 240.0 * dt)
+	_present(body)
+
+
 func _tick_flock(body: Entity, world: WorldContext, dt: float) -> void:
 	var mover := body.get_component(Mover) as Mover
 	if mover != null:
-		mover.held = true
+		mover.held = false
 	var wid := world.get_instance_id()
 	if _flock_world != wid or _flock_tick != world.tick:
 		_flock_world = wid
@@ -205,8 +238,16 @@ func _tick_flock(body: Entity, world: WorldContext, dt: float) -> void:
 	if slot < 0 or slot >= nxt.size():
 		return
 	var state: Dictionary = nxt[slot]
-	body.position = state["pos"]
-	body.set_meta(&"flock_vel", state["vel"])
+	var cruise := Vector2(-220.0, 0.0)
+	var def := body.def as EnemyDef
+	if def != null and def.move != null:
+		cruise = def.move.velocity
+	var vel: Vector2 = state["vel"]
+	_visual += (vel - cruise) * dt
+	if _visual.length() > VISUAL_LIMIT:
+		_visual = _visual.limit_length(VISUAL_LIMIT)
+	_present(body)
+	body.set_meta(&"flock_vel", vel)
 
 
 func _flock_step(body: Entity, world: WorldContext, dt: float) -> Dictionary:

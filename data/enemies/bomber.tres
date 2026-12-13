@@ -26,7 +26,7 @@ fire_delay = 0.5
 death_vfx = &"explode_small"
 behavior_id = &"curve_dive"
 behavior_params = {
-"duration": 1.7,
+"duration": 2.8,
 "control_x": -160.0,
 "control_y": -200.0
 }
