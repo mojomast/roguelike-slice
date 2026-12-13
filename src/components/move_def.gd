@@ -11,6 +11,8 @@ enum Kind {
 	SCROLL, ## rides the terrain at the stage scroll speed (turrets)
 	HOVER, ## flies to stop_x and hovers there with a slow figure-eight (bosses)
 	DASH, ## flies to stop_x, holds dash_delay, then charges at the player
+	ZIGZAG, ## velocity.x plus a sharp-turning vertical triangle weave
+	ORBIT, ## flies to stop_x, circles it for hold_time, then leaves
 }
 
 @export var kind: Kind = Kind.LINEAR
