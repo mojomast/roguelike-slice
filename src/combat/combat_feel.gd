@@ -26,6 +26,7 @@ const BOMB_BULLET_RADIUS := 8.0
 var combo := ComboMeter.new()
 var abilities := AbilityCooldowns.new()
 var milestones := BloodMilestones.new()
+var graze := GrazeTracker.new()
 var player_status := StatusEffects.new()
 ## How many times an arc hit asked StatusEffects for a shock chain.
 var chain_queries := 0
@@ -37,6 +38,10 @@ var _shown_combo := -1
 var _shown_mult := -1.0
 var _shown_dash := -1
 var _shown_bomb := -1
+var _shown_graze := -1.0
+var _graze_serial := 1
+var _graze_rows: Array[Dictionary] = []
+var _graze_batch: Array = []
 var _gore: GoreStats
 var _flash: FlashEventBlock
 var _hitstop: HitstopEventBlock
@@ -77,10 +82,44 @@ func note_time(now_s: float) -> void:
 	_clock = now_s
 
 
+## Near-miss centers from this step. The score graze stays on BulletField;
+## this only fills GrazeTracker for bullets in its band, once each.
+func note_near_misses(player_pos: Vector2, hit_radius: float, points: PackedVector2Array) -> void:
+	if points.is_empty():
+		return
+	var n := points.size()
+	while _graze_rows.size() < n:
+		_graze_rows.append({"id": 0, "pos": Vector2.ZERO})
+	_graze_batch.clear()
+	for i in n:
+		var row: Dictionary = _graze_rows[i]
+		row["id"] = _graze_serial
+		_graze_serial += 1
+		row["pos"] = points[i]
+		_graze_batch.append(row)
+	var found: Array = graze.check(player_pos, hit_radius, _graze_batch)
+	for id in found:
+		graze.forget(int(id))
+	_publish_graze(graze.is_full() and graze.try_spend())
+
+
+func _publish_graze(spent: bool) -> void:
+	if spent:
+		EventBus.graze_meter_changed.emit(1.0)
+	var shown := graze.meter()
+	if spent or not is_equal_approx(shown, _shown_graze):
+		_shown_graze = shown
+		EventBus.graze_meter_changed.emit(shown)
+
+
 ## Fixed-step bookkeeping: status damage, ability recharge, combo expiry, gore milestones.
 func tick(dt: float) -> void:
 	abilities.tick(dt)
 	combo.tick(_clock)
+	var graze_before := graze.meter()
+	graze.tick(dt)
+	if not is_equal_approx(graze.meter(), graze_before):
+		_publish_graze(false)
 	_announce_combo()
 	_announce_abilities()
 	_tick_player_status(dt)
@@ -164,12 +203,15 @@ func _on_run_started(_run_seed: int) -> void:
 	_enemy_status.clear()
 	milestones.reset()
 	abilities.reset_all()
+	graze = GrazeTracker.new()
 	_shown_combo = -1
 	_shown_mult = -1.0
 	_shown_dash = -1
 	_shown_bomb = -1
+	_shown_graze = -1.0
 	_announce_combo()
 	_announce_abilities()
+	_publish_graze(false)
 
 
 ## A sector restart keeps the streak, but the idle window starts over with the clock.

@@ -34,6 +34,7 @@ var _combo := 0
 var _combo_mult := 1.0
 var _dash_charges := 1
 var _bomb_charges := 2
+var _graze_meter := 0.0
 var _lives := 3
 var _sector := 0
 var _sectors := 3
@@ -94,6 +95,10 @@ func _ready() -> void:
 	EventBus.ability_charges_changed.connect(func(dash_charges: int, bomb_charges: int) -> void:
 		_dash_charges = dash_charges
 		_bomb_charges = bomb_charges)
+	EventBus.graze_meter_changed.connect(func(meter: float) -> void:
+		if _graze_meter < 0.999 and meter >= 0.999:
+			_show_banner("GRAZE", "near miss", Palette.GOLD, 1.2)
+		_graze_meter = meter)
 	EventBus.blood_milestone_unlocked.connect(func(milestone_name: String) -> void:
 		if Settings.instance().gore_intensity <= 0:
 			return
@@ -286,6 +291,9 @@ func _draw_feel(font: Font) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)
 	draw_string(font, Vector2(360, 96), "C DASH %d    V BOMB %d" % [_dash_charges, _bomb_charges],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.TEXT_DIM)
+	if _graze_meter > 0.01:
+		draw_string(font, Vector2(360, 114), "GRAZE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.TEXT_DIM)
+		draw_rect(Rect2(418, 106, 84.0 * _graze_meter, 5), Palette.GOLD)
 
 
 func _draw_chain(font: Font) -> void:

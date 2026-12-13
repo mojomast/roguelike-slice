@@ -380,6 +380,36 @@ func test_blood_milestones_follow_gore_and_stay_quiet_when_gore_is_off() -> void
 	assert_ne(hud._banner, "FIRST BLOOD")
 
 
+func test_graze_tracker_fills_from_a_live_near_miss_and_reaches_the_hud() -> void:
+	var world := _world(ScriptedIntent.new())
+	world.controller.health.invulnerable_time = 30.0
+	var hud := Hud.new()
+	add_child_autofree(hud)
+	var ship := world.player.global_position
+	var score_before := world.score.score
+	world.bullets.spawn(BIG_BULLET, ship, Vector2.ZERO, BulletField.Team.ENEMY)
+	world.step(DT)
+	assert_eq(world.feel.graze.meter(), 0.0, "a bullet on the ship is a hit, not a graze")
+	assert_eq(world.score.score - score_before, ScoreKeeper.GRAZE_POINTS, "score graze still counts that bullet")
+	score_before = world.score.score
+	ship = world.player.global_position
+	world.bullets.spawn(BIG_BULLET, ship + Vector2(12, 0), Vector2.ZERO, BulletField.Team.ENEMY)
+	world.step(DT)
+	var filled := GrazeTracker.GRAZE_FILL - GrazeTracker.DRAIN_PER_S * DT
+	assert_almost_eq(world.feel.graze.meter(), filled, 0.0001, "the near miss fills GrazeTracker")
+	assert_almost_eq(hud._graze_meter, filled, 0.0001)
+	assert_eq(world.score.score - score_before, ScoreKeeper.GRAZE_POINTS)
+	world.step(DT)
+	assert_almost_eq(world.feel.graze.meter(), filled - GrazeTracker.DRAIN_PER_S * DT, 0.0001,
+		"the same bullet does not graze twice")
+	ship = world.player.global_position
+	for _i in 10:
+		world.bullets.spawn(BIG_BULLET, ship + Vector2(12, 0), Vector2.ZERO, BulletField.Team.ENEMY)
+	world.step(DT)
+	assert_eq(hud._banner, "GRAZE", "a full meter reaches the HUD")
+	assert_eq(world.feel.graze.meter(), 0.0, "a full meter spends")
+
+
 func _kill_chip(world: GameWorld, entity: Entity) -> void:
 	var hb := entity.get_component(Hitbox) as Hitbox
 	world._on_damage(hb, 1.0, entity.global_position)

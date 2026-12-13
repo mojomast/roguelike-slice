@@ -584,7 +584,18 @@ func _resolve_player_hits() -> void:
 		return
 	var p := player.global_position
 	var hb := player.get_component(Hitbox) as Hitbox
+	var pool := bullets.pools[BulletField.Team.ENEMY]
+	var outer := hb.radius + GrazeTracker.GRAZE_MARGIN
+	var pending := PackedInt32Array()
+	for s in bullets.overlapping(BulletField.Team.ENEMY, p, outer):
+		if pool.grazed[s] == 0:
+			pending.append(s)
 	var grazes := bullets.graze(BulletField.Team.ENEMY, p, PlayerController.GRAZE_RADIUS)
+	var fresh := PackedVector2Array()
+	for s in pending:
+		if pool.grazed[s] == 1:
+			fresh.append(pool.pos[s])
+	feel.note_near_misses(p, hb.radius, fresh)
 	if grazes > 0:
 		stats.grazes += grazes
 		score.add_graze(grazes, ctx.rules)

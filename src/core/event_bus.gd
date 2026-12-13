@@ -96,6 +96,8 @@ signal combo_changed(combo: int, multiplier: float, best: int)
 signal ability_charges_changed(dash_charges: int, bomb_charges: int)
 ## Gore milestone name. Emitted only while gore_intensity is above zero.
 signal blood_milestone_unlocked(milestone_name: String)
+## GrazeTracker reserve, 0..1. A 1 means the meter just filled (ui -> banner).
+signal graze_meter_changed(meter: float)
 ## A capsule past the power bar's last slot banked points (power -> core/vfx).
 signal overflow_scored(points: int, position: Vector2)
 

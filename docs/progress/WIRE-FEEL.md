@@ -26,12 +26,22 @@ Wire the standalone player-feel modules into a normal run.
   flash and zeros `PostPulseBlock`'s screen flash. Reduced motion skips the
   extra hit-stop.
 - Blood milestones announce from `GoreStats` while gore is on.
+- `GrazeTracker` fills from enemy bullets in the near-miss band
+  (`hitbox radius` to `radius + GRAZE_MARGIN`). The HUD draws the reserve
+  and banners `GRAZE` when it fills, then the meter spends. Score graze
+  points stay on `BulletField.graze` / `ScoreKeeper`.
 
 ## Skipped
 
-- `GrazeTracker`, `MagnetModel`, and `FlashLimiter` are not in the tree.
-  Graze and the capsule magnet already run. Photosensitivity uses
+- `FlashLimiter` is not in the tree. Photosensitivity uses
   `AccessibilityOptions.flash_reduction` on the flash blocks.
+- `MagnetModel` stays unwired. `PickupField` already pulls capsules inside
+  `capsule_magnet` at a flat 420 px/s on top of drift. The model's ramp
+  (60 px/s at the rim, and it replaces drift) cannot collect the capsule in
+  `tests/pickups/test_pickup_field.gd` `test_tractor_beam_pulls_from_afar`
+  (400 px reach, 1.5 s). That test is not this ticket's to edit, and a
+  slower pull would also move when magnet upgrades and essence orbs are
+  collected on the pinned autopilot seeds.
 
 ## Tests
 
