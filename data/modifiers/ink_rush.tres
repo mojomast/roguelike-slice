@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"ink_rush"
+display_name = "Ink Rush"
+description = "Faster inking, thinner strokes  ·  Score x1.15"
+color = Color(0.2, 0.2, 0.32, 1)
+effects = {
+"fire_rate_mult": 1.2,
+"damage_mult": 0.85,
+"bullet_speed_mult": 1.1,
+"score_mult": 1.15
+}

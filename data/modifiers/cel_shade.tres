@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"cel_shade"
+display_name = "Cel Shade"
+description = "One extra shield, fatter outline  ·  Score x1.2"
+color = Color(0.3, 0.85, 0.78, 1)
+effects = {
+"shield_hits": 1,
+"hitbox_mult": 1.2,
+"rank_rate": 1.1,
+"score_mult": 1.2
+}

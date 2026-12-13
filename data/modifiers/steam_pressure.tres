@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"steam_pressure"
+display_name = "Steam Pressure"
+description = "One extra speed level, faster enemy fire  ·  Score x1.2"
+color = Color(0.62, 0.78, 0.92, 1)
+effects = {
+"speed_bonus": 1,
+"bullet_speed_mult": 1.12,
+"score_mult": 1.2
+}
