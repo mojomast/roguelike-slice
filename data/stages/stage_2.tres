@@ -23,6 +23,10 @@
 [ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
 [ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="22_orbiter"]
 [ext_resource type="Resource" path="res://data/enemies/sentinel.tres" id="23_sentinel"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="24_typing_seg"]
+[ext_resource type="Resource" path="res://data/typing/segments/l2_time.tres" id="25_typing_time"]
+[ext_resource type="Resource" path="res://data/typing/segments/l2_mid_boss.tres" id="26_typing_mid"]
+[ext_resource type="Resource" path="res://data/typing/segments/l2_end_boss.tres" id="27_typing_end"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -296,3 +300,4 @@ scroll_speed = 95.0
 layer_speeds = PackedFloat32Array(8, 24, 62, 160)
 layer_tints = PackedColorArray(0.72, 0.78, 0.88, 1, 0.8, 0.84, 0.92, 1, 0.85, 0.88, 0.94, 1, 1, 1, 1, 1)
 ambient = Color(0.84, 0.86, 0.92, 1)
+typing_segments = Array[ExtResource("24_typing_seg")]([ExtResource("25_typing_time"), ExtResource("26_typing_mid"), ExtResource("27_typing_end")])
