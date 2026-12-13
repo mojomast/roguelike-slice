@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_wxxds"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_pf2m7"]
+
+[sub_resource type="Resource" id="Resource_pkwjy"]
+script = ExtResource("1_wxxds")
+kind = 1
+velocity = Vector2(-360, 0)
+amplitude = 48.0
+frequency = 2.8
+
+[resource]
+script = ExtResource("3_pf2m7")
+id = &"plasma_cell_elite"
+display_name = "Plasma Cell Elite"
+sprite_key = "enemy_plasma_cell"
+size = Vector2(30, 30)
+tint = Color(1, 0.55, 0.9, 1)
+hitbox_radius = 8.0
+points = 60
+move = SubResource("Resource_pkwjy")
+fire_interval = 1.28
