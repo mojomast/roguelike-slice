@@ -183,10 +183,10 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `boss_seraph_engine` | 384x288 | 768x576 | 1 | Winged end boss. Hitboxes in `data/bosses/seraph_engine.tres`. (BOS-7) |
 | `boss_heart_of_the_vein` | 352x320 | 704x640 | 1 | Blood level end boss: a beating heart. Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8) |
 | `boss_clot_colossus` | 256x224 | 512x448 | 1 | Blood level mid-boss: a massive clot. Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9) |
-| `boss_windup_giant` | 280x250 | 560x500 | 1 | Level 4 toon mid-boss: a clockwork wind-up giant, with hitboxes in `data/bosses/windup_giant.tres`. |
-| `boss_ink_tyrant` | 360x320 | 720x640 | 1 | Level 4 toon end boss: a towering ink tyrant, with hitboxes in `data/bosses/ink_tyrant.tres`. |
-| `boss_hive_guardian` | 280x250 | 560x500 | 1 | Level 5 biomech mid-boss: an armoured hive guardian, with hitboxes in `data/bosses/hive_guardian.tres`. |
-| `boss_forge_core` | 360x320 | 720x640 | 1 | Level 5 biomech end boss: a furnace core ringed by pistons, with hitboxes in `data/bosses/forge_core.tres`. |
+| `boss_windup_giant` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 4 toon mid-boss: a clockwork wind-up giant (poses: Windup, Overdrive), with hitboxes in `data/bosses/windup_giant.tres`. |
+| `boss_ink_tyrant` | 360x320 | 1080x320 (3x 360x320 strip) | 3 (one pose per phase) | Level 4 toon end boss: a towering ink tyrant (poses: Ink Wash, Brush Burst, Overpaint), with hitboxes in `data/bosses/ink_tyrant.tres`. |
+| `boss_hive_guardian` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 5 biomech mid-boss: an armoured hive guardian (poses: Hive Volley, Overdrive), with hitboxes in `data/bosses/hive_guardian.tres`. |
+| `boss_forge_core` | 360x320 | 1080x320 (3x 360x320 strip) | 3 (one pose per phase) | Level 5 biomech end boss: a furnace core ringed by pistons (poses: Furnace, Pistons, Overheat), with hitboxes in `data/bosses/forge_core.tres`. |
 
 ### Boss
 
