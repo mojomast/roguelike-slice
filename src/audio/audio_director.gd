@@ -178,6 +178,12 @@ func _build_streams() -> void:
 		"new_best": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.1], [0.12, c5 * 2.0, c5 * 2.0, 0.4]], "square", 0.25),
 		"ui_move": SfxSynth.make([[0.0, 900.0, 1000.0, 0.03]], "square", 0.08),
 		"ui_confirm": SfxSynth.make([[0.0, 700.0, 1400.0, 0.08]], "square", 0.15),
+		# Typing mode cues are synth-only: no rendered override ships for them.
+		"typing_letter_ok": SfxSynth.make([[0.0, 900.0, 1400.0, 0.05]], "tri", 0.22),
+		"typing_mistake": SfxSynth.make([[0.0, 180.0, 120.0, 0.12]], "saw", 0.25, 0.2),
+		"typing_word_done": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.18]], "tri", 0.3),
+		"typing_phrase_done": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.1], [0.1, c5 * 2.0, c5 * 2.0, 0.2]], "tri", 0.32),
+		"typing_combo_tier": SfxSynth.make([[0.0, 300.0, 1200.0, 0.25]], "saw", 0.28, 0.15),
 	}
 	for hook in hook_names():
 		for ext in ["ogg", "wav"]:
@@ -199,3 +205,14 @@ func _connect_events() -> void:
 	EventBus.essence_infused.connect(func(_id: StringName, _pos: Vector2) -> void: play("essence"))
 	EventBus.new_best.connect(func(_score: int, _mode: String) -> void: play("new_best"))
 	EventBus.elite_spawned.connect(func(_pos: Vector2) -> void: play("elite"))
+	# Typing mode: its cues are synthesised here rather than shipped as files.
+	EventBus.typing_letter.connect(func(_target: int, index: int, _ch: String) -> void:
+		play("typing_letter_ok", 1.0 + clampf(float(index) * 0.03, 0.0, 0.3)))
+	EventBus.typing_mistake.connect(func(_target: int, _expected: String, _got: String) -> void:
+		play("typing_mistake"))
+	EventBus.typing_word_completed.connect(func(_target: int, _word: String, _chips: int, _at: Vector2) -> void:
+		play("typing_word_done"))
+	EventBus.typing_phrase_completed.connect(func(_phrase: int, _text: String) -> void:
+		play("typing_phrase_done"))
+	EventBus.typing_combo_changed.connect(func(_combo: int, tier: int) -> void:
+		play("typing_combo_tier", 1.0 + clampf(float(tier) * 0.03, 0.0, 0.15)))

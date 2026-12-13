@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="VfxDef" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_block_def.gd" id="1_blk"]
+[ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_typing_mistake_0"]
+script = ExtResource("1_blk")
+block = &"glow_sprite"
+params = {
+"color": Color(2.6, 0.6, 2.2, 1),
+"duration": 0.15,
+"scale_from": 1.2,
+"scale_to": 0.6,
+"size": 40.0
+}
+
+[sub_resource type="Resource" id="Resource_typing_mistake_1"]
+script = ExtResource("1_blk")
+block = &"emitter"
+params = {
+"align": true,
+"amount": 10,
+"colors": [Color(2.6, 1.4, 2.4, 1), Color(2.6, 0.6, 2.2, 1), Color(0.8, 0.1, 0.5, 0)],
+"damping": [120.0, 260.0],
+"lifetime": 0.2,
+"size_px": 8.0,
+"speed": [90.0, 240.0],
+"spread": 180.0,
+"texture": "spark"
+}
+
+[sub_resource type="Resource" id="Resource_typing_mistake_2"]
+script = ExtResource("1_blk")
+block = &"ring"
+params = {
+"color": Color(2.6, 0.6, 2.2, 1),
+"duration": 0.18,
+"radius_from": 4.0,
+"radius_to": 30.0,
+"segments": 24,
+"width": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_typing_mistake_3"]
+script = ExtResource("1_blk")
+block = &"shake_event"
+params = {
+"trauma": 0.1
+}
+
+[resource]
+script = ExtResource("2_def")
+id = &"typing_mistake"
+blocks = Array[ExtResource("1_blk")]([SubResource("Resource_typing_mistake_0"), SubResource("Resource_typing_mistake_1"), SubResource("Resource_typing_mistake_2"), SubResource("Resource_typing_mistake_3")])
+lifetime = 0.34
+pool_size = 8
+max_alive = 12
+tags = PackedStringArray()
