@@ -181,6 +181,21 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
+| `enemy_rubber_drone` | 24x22 | 48x44 | 1 | Level 4 toon: bouncy rubber drone that fires an aimed pair. |
+| `enemy_ink_blot` | 24x22 | 48x44 | 1 | Level 4 toon: drifting ink blot that spits a narrow spread. |
+| `enemy_windup_toy` | 24x22 | 48x44 | 1 | Level 4 toon: clockwork toy that marches in, then dashes. |
+| `enemy_paint_can` | 24x22 | 48x44 | 1 | Level 4 toon: paint-can turret that sprays colour. |
+| `enemy_comic_bubble` | 24x22 | 48x44 | 1 | Level 4 toon: speech-bubble floater. |
+| `enemy_balloon_bomber` | 24x22 | 48x44 | 1 | Level 4 toon: balloon bomber that drops slow bombs. |
+| `enemy_jelly_blob` | 24x22 | 48x44 | 1 | Level 4 toon: wobbling jelly blob. |
+| `enemy_crayon_sprinter` | 24x22 | 48x44 | 1 | Level 4 toon: crayon-nosed sprinter that dashes. |
+| `enemy_stamp_press` | 24x22 | 48x44 | 1 | Level 4 toon: heavy stamp press turret. |
+| `enemy_pencil_dart` | 24x22 | 48x44 | 1 | Level 4 toon: pencil-shaped dart interceptor. |
+| `enemy_sticker_swarm` | 24x22 | 48x44 | 1 | Level 4 toon: die-cut sticker fodder that comes in groups. |
+| `enemy_eraser_block` | 24x22 | 48x44 | 1 | Level 4 toon: eraser block with a three-way spread. |
+| `enemy_glue_gunner` | 24x22 | 48x44 | 1 | Level 4 toon: glue-bottle turret with a sticky arc lob. |
+| `enemy_scribble_wisp` | 24x22 | 48x44 | 1 | Level 4 toon: scribble wisp with an aimed shot. |
+| `enemy_origami_crane` | 24x22 | 48x44 | 1 | Level 4 toon: folded-paper crane gliding in a wave. |
 | `boss_heart_of_the_vein` | 352x320 | 1056x320 strip (3x 352x320) | 3 (one pose per phase) | Blood level end boss: a beating heart (Pulse, Arteries, Bleed-out). Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8, ART-POSE3) |
 | `boss_clot_colossus` | 256x224 | 512x224 strip (2x 256x224) | 2 (one pose per phase) | Blood level mid-boss: a massive clot (Spray, Globs). Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9, ART-POSE3) |
 | `boss_leech_queen` | 288x224 | 576x224 strip (2x 288x224) | 2 (one pose per phase) | Blood level mid-boss: bloated leech matriarch (Spit, Brood). Hitboxes in `data/bosses/leech_queen.tres`. (ART-POSE3) |
