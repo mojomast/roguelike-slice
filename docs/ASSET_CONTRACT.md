@@ -181,8 +181,11 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
-| `boss_heart_of_the_vein` | 352x320 | 704x640 | 1 | Blood level end boss: a beating heart. Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8) |
-| `boss_clot_colossus` | 256x224 | 512x448 | 1 | Blood level mid-boss: a massive clot. Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9) |
+| `boss_heart_of_the_vein` | 352x320 | 1056x320 strip (3x 352x320) | 3 (one pose per phase) | Blood level end boss: a beating heart (Pulse, Arteries, Bleed-out). Hitboxes in `data/bosses/heart_of_the_vein.tres`. (BOS-8, ART-POSE3) |
+| `boss_clot_colossus` | 256x224 | 512x224 strip (2x 256x224) | 2 (one pose per phase) | Blood level mid-boss: a massive clot (Spray, Globs). Hitboxes in `data/bosses/clot_colossus.tres`. (BOS-9, ART-POSE3) |
+| `boss_leech_queen` | 288x224 | 576x224 strip (2x 288x224) | 2 (one pose per phase) | Blood level mid-boss: bloated leech matriarch (Spit, Brood). Hitboxes in `data/bosses/leech_queen.tres`. (ART-POSE3) |
+| `boss_plaque_titan` | 300x240 | 600x240 strip (2x 300x240) | 2 (one pose per phase) | Blood level mid-boss: calcified artery blockage (Shards, Slam). Hitboxes in `data/bosses/plaque_titan.tres`. (ART-POSE3) |
+| `boss_aneurysm` | 280x250 | 560x250 strip (2x 280x250) | 2 (one pose per phase) | Blood level mid-boss: over-pressurized vessel sac (Drip, Burst). Hitboxes in `data/bosses/aneurysm.tres`. (ART-POSE3) |
 | `boss_windup_giant` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 4 toon mid-boss: a clockwork wind-up giant (poses: Windup, Overdrive), with hitboxes in `data/bosses/windup_giant.tres`. |
 | `boss_ink_tyrant` | 360x320 | 1080x320 (3x 360x320 strip) | 3 (one pose per phase) | Level 4 toon end boss: a towering ink tyrant (poses: Ink Wash, Brush Burst, Overpaint), with hitboxes in `data/bosses/ink_tyrant.tres`. |
 | `boss_hive_guardian` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 5 biomech mid-boss: an armoured hive guardian (poses: Hive Volley, Overdrive), with hitboxes in `data/bosses/hive_guardian.tres`. |
