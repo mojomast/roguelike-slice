@@ -48,6 +48,7 @@ func test_controller_reaches_shop_boon_relic_loot_and_graph() -> void:
 	assert_eq(rc.state, RunController.State.PLAYING)
 	assert_eq(rc.run.sector, 1)
 	assert_eq(rc.meta.beats[0], "shop", "the first branch opens the scrap shop")
+	assert_not_null(rc.meta.shop_inv, "the shop is a ShopInventory")
 	assert_gt(rc.meta.shop_buys, 0, "autoplay buys from ScrapEconomy")
 	assert_true(rc.world.running)
 	_autopilot_through_draft(rc)
@@ -81,6 +82,7 @@ func test_human_shop_prompt_buys_then_launches() -> void:
 	assert_false(rc.meta.stock.is_empty())
 	var bought := rc.meta.stock[0].id
 	rc._on_meta_pick(0)
+	assert_false(rc.meta.shop_inv.has_id(String(bought)), "ShopInventory drops the bought card")
 	assert_true(rc.run.upgrade_ids.has(bought),
 		"the purchase goes through ScrapEconomy into the run")
 	var scrap_after_buy := rc.meta.scrap.scrap

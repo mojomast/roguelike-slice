@@ -105,7 +105,8 @@ func refresh(meta: RunMeta) -> void:
 		child.queue_free()
 	if _which == "shop":
 		_title.text = "SCRAP SHOP"
-		_body.text = "Buy one card or fly on. Enter continues. 1-3 buys. R rerolls (%d scrap)." % meta.scrap.reroll_cost()
+		var reroll_cost := meta.shop_inv.reroll_cost() if meta.shop_inv != null else meta.scrap.reroll_cost()
+		_body.text = "Buy one card or fly on. Enter continues. 1-3 buys. R rerolls (%d scrap)." % reroll_cost
 		for i in meta.stock.size():
 			var def := meta.stock[i]
 			var afford := "BUY" if meta.scrap.can_buy(meta.prices[i]) else "SHORT"

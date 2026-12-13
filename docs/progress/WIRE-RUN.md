@@ -9,7 +9,8 @@
 - `RunMeta` (`src/run/run_meta.gd`) is the glue `RunController` calls. It builds
   a `SectorGraph`, pays `ScrapEconomy` from `LootRoller` (weights taken from
   `RarityRoller.weights_for`, and every kill also calls `RarityRoller.roll`),
-  opens a shop or a `BoonOffer` between sectors, keeps picks in
+  opens a `ShopInventory` shop (paid from `ScrapEconomy`) or a `BoonOffer`
+  between sectors, keeps picks in
   `RelicInventory` and applies them as rule patches, records a
   `CheckpointPlanner` boundary after each cleared sector, and hands the world
   to `EndlessDirector` after sector five.
@@ -27,9 +28,6 @@
   the end-of-run stats (`checkpoint_score_mult`) but is not applied, because a
   mid-run respawn would break the existing "a death finishes the run" contract.
   The player sees the saved sector on the scrap readout and the end screen.
-- `ShopInventory` was not in the tree this branch started from. Stock is three
-  `UpgradeDef` cards priced by `ScrapEconomy`. Rebase onto main and use
-  `ShopInventory` if that module has landed.
 - `EventLibrary` stays a data table. Its sector caps moved with the five-sector
   run, but route events are still the graph's boon stop, not a separate event
   screen.

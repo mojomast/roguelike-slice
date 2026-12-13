@@ -39,6 +39,7 @@ const WINDFALL := 15
 
 var graph: SectorGraph
 var scrap := ScrapEconomy.new()
+var shop_inv: ShopInventory
 var relics := RelicInventory.new()
 var unlocks := UnlockTracker.new()
 var loot: LootRoller
@@ -196,6 +197,9 @@ func resolve(kind: StringName, world: GameWorld) -> void:
 func prepare_shop() -> void:
 	prompt = "shop"
 	scrap.new_shop()
+	if shop_inv == null:
+		shop_inv = ShopInventory.new()
+	shop_inv.new_visit()
 	_fill_stock()
 
 
@@ -207,8 +211,11 @@ func buy(index: int, world: GameWorld) -> bool:
 	if index < 0 or index >= stock.size():
 		return false
 	var def := stock[index]
+	var pre_scrap := scrap.scrap
 	if not scrap.buy(def.id, prices[index]):
 		return false
+	if shop_inv != null:
+		shop_inv.purchase(def.id, pre_scrap)
 	var before := run.rules().i("extra_lives")
 	run.add_upgrade(def)
 	var gained := run.rules().i("extra_lives") - before
@@ -223,9 +230,18 @@ func buy(index: int, world: GameWorld) -> bool:
 
 func reroll_prompt() -> bool:
 	if prompt == "shop":
-		if scrap.pay_reroll() <= 0:
+		if shop_inv == null or run == null:
 			return false
-		_fill_stock()
+		var cost := shop_inv.reroll_cost()
+		if not scrap.can_buy(cost):
+			return false
+		var rng := RandomNumberGenerator.new()
+		rng.seed = SeededRng.derive(run.run_seed, "shop-reroll:%d:%d" % [run.sector, cost])
+		var result := shop_inv.reroll(rng, _shop_pool(), maxi(run.sector, 1), scrap.scrap)
+		if not bool(result.get("ok", false)):
+			return false
+		scrap.earn(int(result.get("wallet", scrap.scrap)) - scrap.scrap, "reroll")
+		_sync_shop_stock()
 		return true
 	if boons == null:
 		return false
@@ -363,21 +379,59 @@ func wallet_text() -> String:
 
 
 func _fill_stock() -> void:
-	stock.clear()
-	prices.clear()
 	if registry == null or run == null:
+		stock.clear()
+		prices.clear()
 		return
-	var rng := SeededRng.new(SeededRng.derive(run.run_seed, "shop:%d:%d" % [run.sector, scrap.rerolls_used]))
-	var pool: Array[UpgradeDef] = []
+	if shop_inv == null:
+		shop_inv = ShopInventory.new()
+	var rng := RandomNumberGenerator.new()
+	var visit := int(shop_inv.to_dict().get("rerolls_used", 0))
+	rng.seed = SeededRng.derive(run.run_seed, "shop:%d:%d" % [run.sector, visit])
+	shop_inv.generate(rng, _shop_pool(), maxi(run.sector, 1), RunState.DRAFT_SIZE)
+	_sync_shop_stock()
+
+
+func _shop_pool() -> Array:
+	var pool: Array = []
+	if registry == null or run == null:
+		return pool
 	for def in registry.all():
 		if def.id == &"" or run.upgrade_ids.has(def.id) or scrap.owns(def.id):
 			continue
-		pool.append(def)
-	var shuffled: Array = rng.shuffled(pool)
-	for i in mini(RunState.DRAFT_SIZE, shuffled.size()):
-		var def: UpgradeDef = shuffled[i]
+		var tags: Array[String] = []
+		for tag in def.tags:
+			tags.append(String(tag))
+		pool.append({
+			"id": String(def.id),
+			"base_price": scrap.price_for(def.rarity_name(), 1),
+			"weight": def.rarity_weight(),
+			"tags": tags,
+		})
+	return pool
+
+
+func _sync_shop_stock() -> void:
+	stock.clear()
+	prices.clear()
+	if shop_inv == null or registry == null:
+		return
+	for entry_any in shop_inv.stock():
+		var entry: Dictionary = entry_any
+		var def := _upgrade_by_id(StringName(String(entry.get("id", ""))))
+		if def == null:
+			continue
 		stock.append(def)
-		prices.append(scrap.price_for(def.rarity_name(), run.sector))
+		prices.append(int(entry.get("price", 1)))
+
+
+func _upgrade_by_id(id: StringName) -> UpgradeDef:
+	if registry == null:
+		return null
+	for def in registry.all():
+		if def.id == id:
+			return def
+	return null
 
 
 func _buy_best(world: GameWorld) -> void:
