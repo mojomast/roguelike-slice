@@ -99,6 +99,7 @@ var daily_date := ""
 
 var _draft_rng: SeededRng
 var _route_by_id: Dictionary = {}
+var _effect_engine: EffectEngine = null
 
 
 func _init(p_seed: int, p_start_level: StringName = &"", p_deck_id: StringName = DEFAULT_DECK_ID) -> void:
@@ -146,6 +147,8 @@ func rules() -> RuleSet:
 		route_patch.id = active_route.id
 		route_patch.effects = active_route.rule_effects
 		rs.apply(route_patch)
+	if _effect_engine != null and not _effect_engine.active().is_empty():
+		rs.values = _effect_engine.apply_to_rules(rs.values)
 	return rs
 
 
@@ -204,6 +207,23 @@ func _roll_boosted_draft(registry: UpgradeRegistry, require_tag: String,
 func add_upgrade(def: UpgradeDef) -> void:
 	upgrade_ids.append(def.id)
 	upgrades.append(def)
+
+
+func add_conditional_effect(def: ConditionalEffect) -> bool:
+	if _effect_engine == null:
+		_effect_engine = EffectEngine.new()
+	return _effect_engine.add_effect(def)
+
+
+func notify_effect(trigger: ConditionalEffect.Trigger, ctx: Dictionary = {}) -> int:
+	if _effect_engine == null:
+		return 0
+	return _effect_engine.notify(trigger, ctx)
+
+
+func tick_effects(dt: float) -> void:
+	if _effect_engine != null:
+		_effect_engine.tick(dt)
 
 
 func record_sector(world_stats: Dictionary, world_score: int, max_chain: int, cleared: bool) -> void:
