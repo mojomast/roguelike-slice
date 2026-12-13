@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"tight_spreads"
+display_name = "Tight Spreads"
+description = "Focused damage, faster enemy bullets  ·  Score x1.2"
+color = Color(0.35, 0.7, 0.95, 1)
+effects = {
+"damage_mult": 1.2,
+"bullet_speed_mult": 1.15,
+"score_mult": 1.2
+}
