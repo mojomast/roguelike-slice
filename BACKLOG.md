@@ -47,8 +47,8 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
 | LVL-3 | Level 3: blood (Crimson Vein) | DeepSeek Flash | done (#123, plus the blood stage, enemies, bosses and gore tickets below) |
-| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L4 merged; enemy sprite-key stand-ins and boss backdrop wiring open) |
-| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L5 merged; enemy sprite-key stand-ins, boss backdrop wiring and the copied stage-2 opening open) |
+| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L4 merged; boss core sprites wired (WIRE-11), boss phase poses (POSE45) and hit effects merged; the copied stage-2 opening enemies are still open) |
+| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L5 merged; boss core sprites wired (WIRE-11), boss phase poses (POSE45) and hit effects merged; the copied stage-2 opening enemies are still open) |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
