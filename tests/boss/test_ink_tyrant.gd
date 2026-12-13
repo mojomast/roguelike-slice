@@ -70,7 +70,7 @@ func test_ink_tyrant_builds_from_def() -> void:
 	# contract. Until then the closest documented large boss key is the
 	# placeholder, as BOS-8 did for the Heart of the Vein.
 	assert_eq(BOSS.sprite_key, "boss_ink_tyrant", "the hull names the ink tyrant art key")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared glowing core")
+	assert_eq(BOSS.core_sprite_key, "boss_ink_tyrant_core", "its own six-frame core strip")
 	assert_gt(BOSS.core_radius, 0.0, "the weak point has a hurtbox")
 	assert_false(BOSS.hull_circles.is_empty(), "armoured ink lobes ring the core")
 

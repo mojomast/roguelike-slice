@@ -65,7 +65,7 @@ func test_hive_guardian_builds_from_def() -> void:
 	assert_eq(BOSS.phases.size(), 2, "the Hive Guardian has two phases")
 	assert_eq(BOSS.parts.size(), 1, "one destructible piston limb")
 	assert_false(BOSS.sprite_key.is_empty(), "the hull names an art key")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared warden core")
+	assert_eq(BOSS.core_sprite_key, "boss_hive_guardian_core", "its own six-frame core strip")
 
 	assert_almost_eq(BOSS.hp, CLOT_COLOSSUS.hp, 4.0, "the core pool matches the Clot Colossus")
 	assert_almost_eq(_total_hp(BOSS), _total_hp(GATEKEEPER), 4.0,
