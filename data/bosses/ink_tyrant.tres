@@ -36,7 +36,7 @@ kind = 5
 velocity = Vector2(-130, 0)
 amplitude = 140.0
 frequency = 0.24
-stop_x = 1000.0
+stop_x = 1060.0
 
 [sub_resource type="Resource" id="Phase_brush"]
 script = ExtResource("1_phase")
