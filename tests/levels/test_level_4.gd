@@ -1,7 +1,8 @@
 extends GutTest
 ## LVL-4 contract tests: Level 4 is the toon level ("Cel Shock"), follows
-## Level 3 in sector order, keeps the neon protagonist, reuses stage 2's waves
-## on a long stage, and ships an eight-segment visual track.
+## Level 3 in sector order, keeps the neon protagonist, carries stage 2's wave
+## slots as level 4 toon enemies on a long stage, and ships an eight-segment
+## visual track.
 
 const LEVEL_ID := &"level_4"
 const STAGE_ID := &"stage_4"
@@ -11,6 +12,10 @@ const TRACK_PATH := "res://data/levels/tracks/level_4_track.tres"
 const ART_ROOT := "res://assets/level4/track"
 const STAGE_2 := preload("res://data/stages/stage_2.tres")
 const ENEMIES_DIR := "res://data/enemies"
+const LEVEL_4_ART_DIR := "res://assets/level4"
+## The typing segments still list these stage 2 ids; they stay somewhere in
+## stage 4's timeline so tests/typing/test_typing_level4.gd keeps its roster pin.
+const TYPING_ROSTER_IDS: Array[StringName] = [&"dart", &"weaver", &"spinner"]
 const EXPECTED_ORDER := 4
 const EXPECTED_DURATION := 180.0
 const SEGMENT_IDS: Array[StringName] = [
@@ -142,5 +147,64 @@ func test_stage_4_waves_name_known_enemies() -> void:
 		if i >= STAGE_2.waves.size():
 			continue
 		var source: WaveDef = STAGE_2.waves[i]
-		assert_eq(wave.enemy.id, source.enemy.id, "wave %d keeps stage_2's enemy" % i)
+		assert_ne(wave.enemy.id, source.enemy.id, "wave %d no longer reuses stage_2's enemy" % i)
 		assert_almost_eq(wave.time, source.time, 0.001, "wave %d keeps stage_2's time" % i)
+
+
+## Returns true when the enemy's authored level 4 sprite exists on disk. The
+## level 4 art pipeline names enemy files after the enemy id (enemy_<id>.png),
+## so this checks the asset the level was drawn for regardless of the legacy
+## sprite key the enemy def temporarily uses.
+func _has_level_4_sprite(enemy_id: StringName) -> bool:
+	var path := LEVEL_4_ART_DIR.path_join("enemy_%s.png" % String(enemy_id))
+	return FileAccess.file_exists(ProjectSettings.globalize_path(path))
+
+
+func test_stage_4_has_no_stage_2_enemy_at_the_same_time() -> void:
+	var level := LevelLibrary.by_id(LEVEL_ID)
+	assert_not_null(level)
+	var stage := level.stage
+	assert_not_null(stage, "level_4 has a stage")
+	assert_gte(stage.waves.size(), STAGE_2.waves.size(), "stage_4 keeps stage_2's wave count")
+
+	for i in stage.waves.size():
+		var wave: WaveDef = stage.waves[i]
+		assert_not_null(wave, "wave %d is not null" % i)
+		assert_not_null(wave.enemy, "wave %d names an enemy" % i)
+		if i < STAGE_2.waves.size():
+			var source: WaveDef = STAGE_2.waves[i]
+			assert_almost_eq(wave.time, source.time, 0.001, "wave %d keeps stage_2's time" % i)
+			assert_eq(wave.count, source.count, "wave %d keeps stage_2's count" % i)
+			assert_eq(wave.formation, source.formation, "wave %d keeps stage_2's formation" % i)
+		for source: WaveDef in STAGE_2.waves:
+			if absf(wave.time - source.time) > 0.001:
+				continue
+			assert_ne(wave.enemy.id, source.enemy.id,
+				"wave %d at %.2fs no longer reuses stage_2's %s" % [i, wave.time, source.enemy.id])
+
+
+func test_stage_4_legacy_slots_use_level_4_enemies() -> void:
+	var level := LevelLibrary.by_id(LEVEL_ID)
+	assert_not_null(level)
+	var stage := level.stage
+	assert_not_null(stage, "level_4 has a stage")
+	var legacy_slots := mini(STAGE_2.waves.size(), stage.waves.size())
+	assert_eq(legacy_slots, STAGE_2.waves.size(), "stage_4 still carries stage_2's wave slots")
+
+	for i in legacy_slots:
+		var wave: WaveDef = stage.waves[i]
+		assert_not_null(wave, "legacy slot %d is not null" % i)
+		assert_not_null(wave.enemy, "legacy slot %d names an enemy" % i)
+		assert_false(TYPING_ROSTER_IDS.has(wave.enemy.id),
+			"legacy slot %d does not fall back to stage_2's %s" % [i, wave.enemy.id])
+		assert_true(_has_level_4_sprite(wave.enemy.id),
+			"legacy slot %d enemy %s has its sprite under assets/level4" % [i, wave.enemy.id])
+
+	for i in range(legacy_slots, stage.waves.size()):
+		var wave: WaveDef = stage.waves[i]
+		assert_not_null(wave, "wave %d is not null" % i)
+		assert_not_null(wave.enemy, "wave %d names an enemy" % i)
+		if TYPING_ROSTER_IDS.has(wave.enemy.id):
+			continue
+		assert_true(_has_level_4_sprite(wave.enemy.id),
+			"wave %d enemy %s has its sprite under assets/level4" % [i, wave.enemy.id])

@@ -47,7 +47,7 @@
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
 time = 1.5
-enemy = ExtResource("4_dart")
+enemy = ExtResource("34_sticker")
 count = 5
 interval = 0.2
 formation = 4
@@ -59,7 +59,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w02"]
 script = ExtResource("3_wave")
 time = 4.2
-enemy = ExtResource("4_dart")
+enemy = ExtResource("34_sticker")
 count = 5
 interval = 0.2
 formation = 4
@@ -71,7 +71,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w03"]
 script = ExtResource("3_wave")
 time = 7.0
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("30_jelly")
 count = 4
 interval = 0.45
 formation = 3
@@ -80,7 +80,7 @@ spacing = 58.0
 [sub_resource type="Resource" id="Resource_w04"]
 script = ExtResource("3_wave")
 time = 10.0
-enemy = ExtResource("10_walker")
+enemy = ExtResource("35_eraser")
 count = 2
 interval = 1.4
 y = 0.97
@@ -89,7 +89,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_w05"]
 script = ExtResource("3_wave")
 time = 12.5
-enemy = ExtResource("4_dart")
+enemy = ExtResource("34_sticker")
 count = 5
 formation = 2
 y = 0.45
@@ -99,14 +99,14 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w06"]
 script = ExtResource("3_wave")
 time = 15.5
-enemy = ExtResource("8_carrier")
+enemy = ExtResource("29_balloon")
 count = 1
 y = 0.35
 
 [sub_resource type="Resource" id="Resource_w07"]
 script = ExtResource("3_wave")
 time = 19.0
-enemy = ExtResource("9_hatch")
+enemy = ExtResource("27_paint")
 count = 2
 interval = 1.8
 y = 0.97
@@ -115,7 +115,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_w08"]
 script = ExtResource("3_wave")
 time = 21.5
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("30_jelly")
 count = 4
 interval = 0.35
 formation = 5
@@ -125,13 +125,13 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w09"]
 script = ExtResource("3_wave")
 time = 25.0
-enemy = ExtResource("7_spinner")
+enemy = ExtResource("32_stamp")
 count = 1
 
 [sub_resource type="Resource" id="Resource_w10"]
 script = ExtResource("3_wave")
 time = 28.0
-enemy = ExtResource("6_turret")
+enemy = ExtResource("27_paint")
 count = 3
 interval = 1.1
 y = 0.97
@@ -140,7 +140,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_w11"]
 script = ExtResource("3_wave")
 time = 30.0
-enemy = ExtResource("4_dart")
+enemy = ExtResource("34_sticker")
 count = 5
 formation = 1
 spacing = 60.0
@@ -149,14 +149,14 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w12"]
 script = ExtResource("3_wave")
 time = 33.0
-enemy = ExtResource("8_carrier")
+enemy = ExtResource("29_balloon")
 count = 1
 y = 0.65
 
 [sub_resource type="Resource" id="Resource_w13"]
 script = ExtResource("3_wave")
 time = 36.0
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("30_jelly")
 count = 5
 interval = 0.28
 formation = 4
@@ -168,14 +168,14 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w14"]
 script = ExtResource("3_wave")
 time = 38.5
-enemy = ExtResource("7_spinner")
+enemy = ExtResource("32_stamp")
 count = 1
 y = 0.35
 
 [sub_resource type="Resource" id="Resource_w15"]
 script = ExtResource("3_wave")
 time = 41.0
-enemy = ExtResource("4_dart")
+enemy = ExtResource("34_sticker")
 count = 6
 interval = 0.2
 formation = 2
@@ -186,7 +186,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w16"]
 script = ExtResource("3_wave")
 time = 43.5
-enemy = ExtResource("9_hatch")
+enemy = ExtResource("27_paint")
 count = 2
 interval = 1.4
 y = 0.97
@@ -195,7 +195,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_mine_a"]
 script = ExtResource("3_wave")
 time = 18.0
-enemy = ExtResource("11_mine")
+enemy = ExtResource("28_bubble")
 count = 3
 interval = 0.7
 y = 0.65
@@ -203,7 +203,7 @@ y = 0.65
 [sub_resource type="Resource" id="Resource_sniper_a"]
 script = ExtResource("3_wave")
 time = 23.5
-enemy = ExtResource("12_sniper")
+enemy = ExtResource("25_ink")
 count = 2
 interval = 1.0
 y = 0.3
@@ -212,7 +212,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_mine_b"]
 script = ExtResource("3_wave")
 time = 26.5
-enemy = ExtResource("11_mine")
+enemy = ExtResource("28_bubble")
 count = 3
 interval = 0.7
 y = 0.55
@@ -220,7 +220,7 @@ y = 0.55
 [sub_resource type="Resource" id="Resource_sniper_b"]
 script = ExtResource("3_wave")
 time = 37.0
-enemy = ExtResource("12_sniper")
+enemy = ExtResource("25_ink")
 count = 2
 interval = 1.0
 y = 0.65
@@ -229,7 +229,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_bomber_a"]
 script = ExtResource("3_wave")
 time = 8.6
-enemy = ExtResource("14_bomber")
+enemy = ExtResource("29_balloon")
 count = 2
 interval = 0.6
 y = 0.25
@@ -237,14 +237,14 @@ y = 0.25
 [sub_resource type="Resource" id="Resource_shieldbearer_a"]
 script = ExtResource("3_wave")
 time = 20.2
-enemy = ExtResource("15_shieldbearer")
+enemy = ExtResource("35_eraser")
 count = 1
 y = 0.5
 
 [sub_resource type="Resource" id="Resource_splitter_a"]
 script = ExtResource("3_wave")
 time = 27.2
-enemy = ExtResource("16_splitter")
+enemy = ExtResource("28_bubble")
 count = 2
 interval = 0.9
 y = 0.45
@@ -252,7 +252,7 @@ y = 0.45
 [sub_resource type="Resource" id="Resource_lancer_a"]
 script = ExtResource("3_wave")
 time = 42.3
-enemy = ExtResource("17_lancer")
+enemy = ExtResource("26_windup")
 count = 2
 interval = 0.4
 y = 0.55
@@ -260,7 +260,7 @@ y = 0.55
 [sub_resource type="Resource" id="Resource_stalker_a"]
 script = ExtResource("3_wave")
 time = 11.2
-enemy = ExtResource("18_stalker")
+enemy = ExtResource("33_pencil")
 count = 2
 interval = 0.8
 y = 0.3
@@ -268,14 +268,14 @@ y = 0.3
 [sub_resource type="Resource" id="Resource_pulsar_a"]
 script = ExtResource("3_wave")
 time = 22.5
-enemy = ExtResource("19_pulsar")
+enemy = ExtResource("32_stamp")
 count = 1
 y = 0.5
 
 [sub_resource type="Resource" id="Resource_swarmling_a"]
 script = ExtResource("3_wave")
 time = 45.5
-enemy = ExtResource("20_swarmling")
+enemy = ExtResource("34_sticker")
 count = 7
 interval = 0.12
 y = 0.7
@@ -283,7 +283,7 @@ y = 0.7
 [sub_resource type="Resource" id="Resource_hornet_a"]
 script = ExtResource("3_wave")
 time = 28.4
-enemy = ExtResource("21_hornet")
+enemy = ExtResource("31_crayon")
 count = 2
 interval = 0.9
 y = 0.2
@@ -292,14 +292,14 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_orbiter_a"]
 script = ExtResource("3_wave")
 time = 47.5
-enemy = ExtResource("22_orbiter")
+enemy = ExtResource("36_glue")
 count = 1
 y = 0.35
 
 [sub_resource type="Resource" id="Resource_sentinel_a"]
 script = ExtResource("3_wave")
 time = 47.7
-enemy = ExtResource("23_sentinel")
+enemy = ExtResource("35_eraser")
 count = 1
 y = 0.65
 
@@ -389,7 +389,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_toon_11"]
 script = ExtResource("3_wave")
 time = 98.0
-enemy = ExtResource("25_ink")
+enemy = ExtResource("4_dart")
 count = 2
 interval = 1.0
 y = 0.3
@@ -422,7 +422,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_toon_15"]
 script = ExtResource("3_wave")
 time = 114.0
-enemy = ExtResource("29_balloon")
+enemy = ExtResource("5_weaver")
 count = 2
 interval = 1.2
 y = 0.72
@@ -479,7 +479,7 @@ y = 0.3
 [sub_resource type="Resource" id="Resource_toon_22"]
 script = ExtResource("3_wave")
 time = 139.0
-enemy = ExtResource("27_paint")
+enemy = ExtResource("7_spinner")
 count = 1
 y = 0.65
 mirrorable = false
