@@ -81,6 +81,8 @@ profile ever ignites a recipe.
 | HARMONIC LANCE | Wave + Beam | Bonus Beam, faster procs |
 | DEATH BLOSSOM | Split + Blast | Bonus Split, recursion 1 |
 | TIDAL SHOCK | Wave + Arc | Bonus Wave, payloads x1.2 |
+| RICOCHET REACTOR | Kinetic + Kinetic | Bonus Kinetic, payloads x1.3, +15% fire rate |
+| MAELSTROM | Wave + Wave | Bonus Wave, payloads x1.3, +5% fire rate |
 | RAILSTORM | Pierce + Split | Two bonus Splits, payloads x1.25 |
 | SOLAR FLARE | Beam + Blast | Bonus Blast, faster procs |
 | OVERCURRENT | Arc + Arc | Bonus Arc, recursion 1 |
