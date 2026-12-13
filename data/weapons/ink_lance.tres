@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/player_ink_lance.tres" id="1_inkpat"]
+[ext_resource type="Script" path="res://src/weapons/weapon_def.gd" id="2_inkdef"]
+
+[resource]
+script = ExtResource("2_inkdef")
+id = &"ink_lance"
+display_name = "Ink Lance"
+essence = &"pierce"
+pattern = ExtResource("1_inkpat")
+cooldown = 0.13
+damage = 1.18
+muzzle_vfx = &"muzzle_shot"
