@@ -110,6 +110,18 @@ func _ready() -> void:
 		overlay.bullet_field = bullets
 
 
+## The main scene keeps CameraRig beside the world. Tests that build a bare
+## world have no camera, so typing effects simply skip the render-only hook.
+func camera_rig() -> CameraRig:
+	var parent := get_parent()
+	if parent == null:
+		return null
+	for child in parent.get_children():
+		if child is CameraRig:
+			return child as CameraRig
+	return null
+
+
 ## Creates the player once per run; power and lives persist across sectors.
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant) -> void:
 	power_layout = layout
