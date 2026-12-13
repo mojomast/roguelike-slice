@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_ibe_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_ibe_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/ink_blot_shot.tres" id="3_ibe_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_ibe_def"]
+
+[sub_resource type="Resource" id="Resource_ibe_move"]
+script = ExtResource("1_ibe_move")
+kind = 0
+velocity = Vector2(-115, 0)
+
+[resource]
+script = ExtResource("4_ibe_def")
+id = &"ink_blot_elite"
+display_name = "Ink Blot Elite"
+sprite_key = "enemy_ink_blot"
+size = Vector2(68, 62)
+tint = Color(0.82, 0.72, 0.98, 1)
+hp = 3.6
+hitbox_radius = 24.0
+points = 275
+move = SubResource("Resource_ibe_move")
+patterns = Array[ExtResource("2_ibe_pattern")]([ExtResource("3_ibe_shot")])
+fire_interval = 2.08
+fire_delay = 0.9

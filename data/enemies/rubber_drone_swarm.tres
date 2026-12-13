@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_rds_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_rds_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/rubber_drone_shot.tres" id="3_rds_shot"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_rds_def"]
+
+[sub_resource type="Resource" id="Resource_rds_move"]
+script = ExtResource("1_rds_move")
+kind = 1
+velocity = Vector2(-300, 0)
+amplitude = 58.0
+frequency = 2.1
+
+[resource]
+script = ExtResource("4_rds_def")
+id = &"rubber_drone_swarm"
+display_name = "Rubber Drone Swarm"
+sprite_key = "enemy_rubber_drone"
+size = Vector2(36, 30)
+tint = Color(0.95, 0.86, 0.62, 1)
+hp = 0.8
+hitbox_radius = 11.0
+points = 125
+move = SubResource("Resource_rds_move")
+patterns = Array[ExtResource("2_rds_pattern")]([ExtResource("3_rds_shot")])
+fire_interval = 2.0
+fire_delay = 0.55
