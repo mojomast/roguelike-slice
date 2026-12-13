@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"rivet_storm"
+display_name = "Rivet Storm"
+description = "Faster enemy bullets, harder hits  ·  Score x1.25"
+color = Color(0.62, 0.66, 0.72, 1)
+effects = {
+"bullet_speed_mult": 1.15,
+"damage_mult": 1.2,
+"score_mult": 1.25
+}
