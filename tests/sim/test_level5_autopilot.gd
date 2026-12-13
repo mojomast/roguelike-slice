@@ -11,8 +11,8 @@ const MID_BOSS := "Hive Guardian"
 const BOSS := "Forge Core"
 ## The track's boss arrives near 151 s and may then fight for up to the
 ## world's 75 s time limit; 240 s covers both without letting a stuck run
-## hang the suite.
-const MAX_TICKS := 60 * 240
+## hang the suite. Two typing segments add about 40 s more.
+const MAX_TICKS := 60 * 280
 
 var _runs: Dictionary = {}
 
