@@ -270,7 +270,7 @@ script = ExtResource("3_wave")
 time = 22.5
 enemy = ExtResource("32_stamp")
 count = 1
-y = 0.5
+y = 0.65
 
 [sub_resource type="Resource" id="Resource_swarmling_a"]
 script = ExtResource("3_wave")
