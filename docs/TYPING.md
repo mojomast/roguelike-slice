@@ -54,6 +54,46 @@ One row per script under `src/typing/`.
 | `view/` | `TypingView` (`typing_view.gd`) and `typing_desaturate.gdshader`: the Lock-On Iris viewport (camera push-in through `CameraRig.base_zoom`, letterbox bars, iris vignette, desaturation, slower parallax). |
 | `src/ui/typing/` | `TypingTicker`, `TypingWordTags` and `TypingGlyphLayout`: the word UI (bottom ticker, per-enemy tags, per-letter layout and cue timers). |
 
+## Boss typing phases at runtime
+
+Boss segments (`MID_BOSS_PHASE` and `BOSS_PHASE`) are played by the same
+`TypingDirector` as timed segments. It watches the world's boss brains while
+idle and opens a boss segment once per boss instance and phase, when the brain
+has finished its entrance and reached `segment.phase_index`. The mid boss and
+the end boss are tracked independently. If `Settings.typing_segments_enabled`
+is off the trigger is consumed as a skip, so the segment never starts late.
+
+- **Hold.** `BossBrain.typing_hold` pins the hull where it is, silences the
+  main guns, part guns and beams, and makes the boss invulnerable to everything
+  except typing. Releasing the hold resumes the phase's move definition
+  untouched. Only enemy bullets are cancelled when a boss segment opens; normal
+  enemies stay. The grace period is 0.6 s instead of 1.5 s.
+- **Words.** The phrase is split with `TypingMechanicRules.phrase_words` and the
+  words appear as bodiless diamond `TypingCarrier`s on a stationary arc above
+  the docked ship. Sequential mechanics chain the words as a phrase; simultaneous
+  mechanics (for example `OVERRIDE_RING`) spawn independent targets and dim the
+  words outside the currently unlocked window. `CLOT_BURST` style bonus words
+  come from the segment bank, count as words, chips and combo, and deal no
+  damage.
+- **Damage.** A finished damage word removes `damage_per_word` of the boss's max
+  hp through `GameWorld.damage_boss_typing()`, the normal damage path, so
+  health events, salvage thresholds and hp-driven phase changes happen as usual.
+  Finishing the required number of words damages the boss to just below the next
+  phase's `starts_below` threshold (zero for the last phase) and lets the normal
+  hp logic advance the phase or kill the boss. The duration cap only releases
+  the hold; it never forces a clear.
+- **Failure.** When `phrase_time` runs out the segment's `fail_pattern` is fired
+  through the boss's first emitter (every authored burst at its spacing), the
+  phrase restarts and the current words respawn. The emitter's normal pattern
+  index, bursts and spin are restored around the manual volley.
+- **Reset.** Per-stage boss trigger state resets when a new stage or sector is
+  configured.
+
+Simulation guards: `test_typing_boss_runtime.gd` pins the behaviour above;
+`test_typing_boss_sim.gd` plays the mid and end boss typing segment of every
+level at all four difficulties with the autopilot; `test_typing_sim.gd` does the
+same for the first timed segment.
+
 ## Content folders
 
 | Path | Contents |
@@ -195,6 +235,9 @@ tools/run_tests.sh -gselect=test_typing_rewards.gd
 tools/run_tests.sh -gselect=test_typing_segments.gd
 tools/run_tests.sh -gselect=test_typing_settings.gd
 tools/run_tests.sh -gselect=test_typing_docs.gd
+tools/run_tests.sh -gselect=test_typing_boss_runtime.gd
+tools/run_tests.sh -gselect=test_typing_sim.gd
+tools/run_tests.sh -gselect=test_typing_boss_sim.gd
 ```
 
 - `test_typing_engine.gd` locks the scoring, combo, mistake and phrase rules.
