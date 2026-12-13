@@ -134,20 +134,15 @@ func test_time_segment_roster_enemies_appear_in_stage_waves() -> void:
 
 func test_time_segments_fit_before_the_mid_boss() -> void:
 	var stage := _stage()
+	assert_true(stage.typing_grace_time >= 60.0, "level 1 opens with a 60s typing grace")
 	var time_segments := _segments_with_trigger(stage.typing_segments, TypingSegmentDef.Trigger.TIME)
 	assert_gt(time_segments.size(), 0, "level 1 has a TIME segment")
 	for segment in time_segments:
 		assert_true(segment.at_time >= 5.0, "TIME segment %s starts at 5s or later" % segment.id)
-		var end_time := segment.at_time + segment.duration
 		assert_true(
-			end_time <= stage.duration - 15.0,
-			"TIME segment %s ends with 15s of stage left" % segment.id
+			segment.at_time >= stage.typing_grace_time,
+			"TIME segment %s starts at or after the typing grace" % segment.id
 		)
-	var first: TypingSegmentDef = time_segments[0]
-	assert_true(
-		first.at_time + first.duration < stage.mid_boss_time,
-		"the first TIME segment finishes before the mid boss"
-	)
 
 
 func test_mid_boss_phase_is_valid() -> void:

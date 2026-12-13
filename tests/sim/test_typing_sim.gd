@@ -8,7 +8,7 @@ const LEVELS: Array[LevelDef] = [
 	preload("res://data/levels/level_5.tres"),
 ]
 const LAYOUT: PowerBarDef = preload("res://data/power_bar/classic.tres")
-const MAX_TICKS := 2400
+const SEGMENT_END_SLACK_SECONDS := 5.0
 const DIFFICULTY_COUNT := 4
 const LEVEL_ONE_SEED_COUNT := 8
 const OTHER_LEVEL_SEED_COUNT := 4
@@ -62,6 +62,9 @@ func _play(level_number: int, difficulty: int, run_seed: int) -> Dictionary:
 	segment.at_time = 1.0
 	var stage := level.stage.duplicate() as StageDef
 	stage.typing_segments = [segment] as Array[TypingSegmentDef]
+	stage.typing_grace_time = 0.0
+	var segment_start := maxf(stage.typing_grace_time, segment.at_time)
+	var max_ticks := int(ceil((segment_start + segment.duration + SEGMENT_END_SLACK_SECONDS) / GameWorld.DT))
 
 	var world := GameWorld.new()
 	add_child(world)
@@ -95,7 +98,7 @@ func _play(level_number: int, difficulty: int, run_seed: int) -> Dictionary:
 	EventBus.typing_segment_ended.connect(on_ended)
 	EventBus.player_died.connect(on_died)
 	world.begin_sector(stage, run.rules(), run.sector_rng(), run.sector, level.track)
-	for _tick in MAX_TICKS:
+	for _tick in max_ticks:
 		world.step(GameWorld.DT)
 		if not ended.is_empty():
 			break

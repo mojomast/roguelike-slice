@@ -209,3 +209,4 @@ mid_boss_time = 23.0
 layer_speeds = PackedFloat32Array(6, 22, 60, 170)
 layer_tints = PackedColorArray(1, 1, 1, 1, 0.9, 0.8, 1.2, 1, 0.8, 0.9, 1.1, 1, 1, 1, 1, 1)
 typing_segments = Array[ExtResource("13_typing")]([ExtResource("14_l1_time"), ExtResource("15_l1_mid"), ExtResource("16_l1_end")])
+typing_grace_time = 60.0

@@ -11,7 +11,7 @@
 script = ExtResource("1_seg")
 id = &"l1_time"
 trigger = 0
-at_time = 8.0
+at_time = 60.0
 duration = 12.0
 approach = 0
 word_bank = ExtResource("2_bank")

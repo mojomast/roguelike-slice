@@ -26,3 +26,6 @@ extends Resource
 @export var ambient: Color = Color(0.82, 0.84, 0.95)
 ## Typing-mode segments woven into this stage's timeline.
 @export var typing_segments: Array[TypingSegmentDef] = []
+## Seconds of stage clock at the start of the stage during which no hybrid
+## typing segment or boss typing phase starts. 0 disables the grace period.
+@export var typing_grace_time: float = 0.0

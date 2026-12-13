@@ -63,6 +63,9 @@ func draft() -> UpgradeDef:
 
 
 func play(run_seed: int, sectors: int = RunState.TOTAL_SECTORS) -> Dictionary:
+	var settings := Settings.instance()
+	var was_typing_enabled := settings.typing_segments_enabled
+	settings.typing_segments_enabled = false
 	start(run_seed)
 	var cleared := 0
 	var picks: Array[String] = []
@@ -82,6 +85,7 @@ func play(run_seed: int, sectors: int = RunState.TOTAL_SECTORS) -> Dictionary:
 				var kind := meta.commit(0)
 				if meta.needs_prompt(kind):
 					meta.resolve(kind, world)
+	settings.typing_segments_enabled = was_typing_enabled
 	return {"seed": run_seed, "cleared": cleared, "outcome": outcome, "score": world.score.score,
 		"lives": world.lives, "kills": world.stats.kills, "deaths": world.stats.deaths,
 		"ticks": world.tick_count, "picks": picks}
