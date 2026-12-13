@@ -41,6 +41,24 @@ signal lives_changed(lives: int)
 signal grazed(position: Vector2, total: int)
 signal bullets_cancelled(position: Vector2, count: int)
 
+# --- Typing mode (typing -> all) -------------------------------------------
+## A stage typing segment opened (typing -> ui/audio/vfx).
+signal typing_segment_started(segment_id: StringName)
+## A typing segment closed; stats has words, letters, mistakes, best_combo, score.
+signal typing_segment_ended(segment_id: StringName, stats: Dictionary)
+## The typed letter was accepted on a target (typing -> ui/vfx/audio).
+signal typing_letter(target_id: int, index: int, ch: String)
+## A typed key missed the expected letter (typing -> ui/vfx/audio).
+signal typing_mistake(target_id: int, expected: String, got: String)
+## A word carrier was finished and destroyed (typing -> ui/vfx/audio).
+signal typing_word_completed(target_id: int, word: String, chips: int, at: Vector2)
+## A whole typing phrase was finished (typing -> ui/vfx/audio).
+signal typing_phrase_completed(phrase_id: int, text: String)
+## The typing combo or its tier changed (typing -> ui/vfx/audio).
+signal typing_combo_changed(combo: int, tier: int)
+## A typing-mode banner should be shown (typing -> ui).
+signal typing_banner(text: String)
+
 # --- Power bar and pickups (weapons/pickups -> all) ------------------------
 ## slots: Array[PowerSlotDef], levels: id -> int, cursor: -1 = none,
 ## labels: display text per slot (weapon slots show the wired weapon's name).

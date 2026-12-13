@@ -45,6 +45,8 @@ One row per script under `src/typing/`.
 | `typing_phase_def.gd` | `TypingPhaseDef`: the boss-phase face of a segment (mechanic, phrases, damage per word, phrase timer, fail pattern, words per phase). |
 | `typing_rewards.gd` | `TypingRewards`: loads the tier table and tracks which tiers a segment has already granted. |
 | `typing_reward_def.gd` | `TypingRewardDef`: one tier's banner and ordered reward entries (`BANNER`, `SHIELD`, `ABILITY`, `MULT_BOOST`). |
+| `typing_director.gd` | `TypingDirector`: owned by `GameWorld`; starts TIME segments from `StageDef.typing_segments`, pauses the wave director, docks the ship, turns keystrokes into engine input and flies word carriers at the ship. |
+| `typing_carrier.gd` | `TypingCarrier`: one word-carrying enemy with a swappable approach Callable and a placeholder word tag. |
 | `glyph_shot_field.gd` | `GlyphShotField`: pure logic for the letter capsules enemies fire at the ship; typing the letter inside the deflect ring reflects the nearest matching shot back at its shooter. |
 | `approach/` | `TypingApproach` and its five path styles (`approach_lanes.gd`, `approach_lattice.gd`, `approach_veins.gd`, `approach_panels.gd`, `approach_hex.gd`): pure position-over-time math for enemies converging on the ship, one style per level theme. |
 | `view/` | `TypingView` (`typing_view.gd`) and `typing_desaturate.gdshader`: the Lock-On Iris viewport (camera push-in through `CameraRig.base_zoom`, letterbox bars, iris vignette, desaturation, slower parallax). |
