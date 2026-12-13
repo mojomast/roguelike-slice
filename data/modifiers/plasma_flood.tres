@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"plasma_flood"
+display_name = "Plasma Flood"
+description = "Faster player fire, bigger hitbox  ·  Score x1.35"
+color = Color(0.72, 0.06, 0.2, 1)
+effects = {
+"fire_rate_mult": 1.25,
+"hitbox_mult": 1.2,
+"rank_rate": 1.1,
+"score_mult": 1.35
+}
