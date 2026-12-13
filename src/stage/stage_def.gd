@@ -24,3 +24,5 @@ extends Resource
 @export var layer_tints: PackedColorArray = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 ## Ambient darkness for 2D lights (CanvasModulate).
 @export var ambient: Color = Color(0.82, 0.84, 0.95)
+## Typing-mode segments woven into this stage's timeline.
+@export var typing_segments: Array[TypingSegmentDef] = []

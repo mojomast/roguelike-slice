@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TypingRewardDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_reward_def.gd" id="1_trd"]
+
+[resource]
+script = ExtResource("1_trd")
+tier = 5
+banner = "TRANSCENDENT"
+rewards = Array[Dictionary]([{
+"ability": &"surge",
+"amount": 0,
+"kind": 2
+}, {
+"ability": &"echo",
+"amount": 0,
+"kind": 2
+}, {
+"ability": &"",
+"amount": 25,
+"kind": 3
+}])

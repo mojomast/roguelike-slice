@@ -30,6 +30,14 @@ const DEFAULT_AUTO_FIRE := true
 const DEFAULT_GORE_INTENSITY := 3
 const GORE_MAX := 3
 
+## Typing mode is a separate difficulty ladder from Pew Pressure:
+## 0 super easy, 1 easy, 2 medium, 3 hard (the shipped default).
+const DEFAULT_TYPING_DIFFICULTY := 2
+const TYPING_DIFFICULTY_MAX := 3
+const DEFAULT_TYPING_SEGMENTS := true
+const DEFAULT_TYPING_SPEED := 1.0
+const DEFAULT_TYPING_TEXT_SCALE := 1.0
+
 static var _instance: Settings = null
 
 var _loading := false
@@ -102,6 +110,40 @@ var gore_intensity: int = DEFAULT_GORE_INTENSITY:
 		gore_intensity = next
 		_mark_changed()
 
+## Typing-mode difficulty: 0 super easy through 3 hard.
+var typing_difficulty: int = DEFAULT_TYPING_DIFFICULTY:
+	set(value):
+		var next := clampi(value, 0, TYPING_DIFFICULTY_MAX)
+		if typing_difficulty == next:
+			return
+		typing_difficulty = next
+		_mark_changed()
+
+## When true, levels and boss fights include typing segments.
+var typing_segments_enabled: bool = DEFAULT_TYPING_SEGMENTS:
+	set(value):
+		if typing_segments_enabled == value:
+			return
+		typing_segments_enabled = value
+		_mark_changed()
+
+## Target approach speed multiplier for typing segments (0.5x..1.5x).
+var typing_speed_scale: float = DEFAULT_TYPING_SPEED:
+	set(value):
+		var next := clampf(value, 0.5, 1.5)
+		if is_equal_approx(typing_speed_scale, next):
+			return
+		typing_speed_scale = next
+		_mark_changed()
+
+## On-screen typing text size multiplier (1.0x..1.5x).
+var typing_text_scale: float = DEFAULT_TYPING_TEXT_SCALE:
+	set(value):
+		var next := clampf(value, 1.0, 1.5)
+		if is_equal_approx(typing_text_scale, next):
+			return
+		typing_text_scale = next
+		_mark_changed()
 
 ## The shared instance. Loads the persisted file on first use; a missing file
 ## simply leaves the defaults in place.
@@ -132,6 +174,10 @@ func save() -> Error:
 	cfg.set_value(SECTION, "crt", crt)
 	cfg.set_value(SECTION, "auto_fire", auto_fire)
 	cfg.set_value(SECTION, "gore_intensity", gore_intensity)
+	cfg.set_value(SECTION, "typing_difficulty", typing_difficulty)
+	cfg.set_value(SECTION, "typing_segments", typing_segments_enabled)
+	cfg.set_value(SECTION, "typing_speed", typing_speed_scale)
+	cfg.set_value(SECTION, "typing_text_scale", typing_text_scale)
 	return cfg.save(path)
 
 
@@ -151,6 +197,10 @@ func load() -> Error:
 	crt = bool(cfg.get_value(SECTION, "crt", DEFAULT_CRT))
 	auto_fire = bool(cfg.get_value(SECTION, "auto_fire", DEFAULT_AUTO_FIRE))
 	gore_intensity = int(cfg.get_value(SECTION, "gore_intensity", DEFAULT_GORE_INTENSITY))
+	typing_difficulty = int(cfg.get_value(SECTION, "typing_difficulty", DEFAULT_TYPING_DIFFICULTY))
+	typing_segments_enabled = bool(cfg.get_value(SECTION, "typing_segments", DEFAULT_TYPING_SEGMENTS))
+	typing_speed_scale = float(cfg.get_value(SECTION, "typing_speed", DEFAULT_TYPING_SPEED))
+	typing_text_scale = float(cfg.get_value(SECTION, "typing_text_scale", DEFAULT_TYPING_TEXT_SCALE))
 	_loading = false
 	apply_audio()
 	changed.emit()
