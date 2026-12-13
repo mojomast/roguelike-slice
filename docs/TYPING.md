@@ -94,6 +94,47 @@ Simulation guards: `test_typing_boss_runtime.gd` pins the behaviour above;
 level at all four difficulties with the autopilot; `test_typing_sim.gd` does the
 same for the first timed segment.
 
+## Type Pew (typing-only run mode)
+
+Type Pew is a third run mode next to normal and Daily. `RunOptions.MODE_TYPING`
+(`"typing"`) is chosen with the TYPE PEW row of the run options panel (press
+`T` or click it) or the `--typepew` command line flag. It is mutually
+exclusive with Daily, it plays at pressure 0, and its label is "Type Pew".
+
+- **Waves become words.** The level is played entirely in the Lock-On Iris view.
+  `GameWorld` points `StageDirector.spawn_interceptor` at
+  `TypingDirector.accept_wave_spawn`, so every enemy a `WaveDef` (or a track
+  set piece) would spawn becomes a word carrier instead, in the authored
+  timeline order. The director copies the level's first `TIME` segment at
+  runtime for the word bank, approach style, live-word cap and difficulty
+  response and removes its time limit. No second wave table exists. The queue
+  survives boss interruptions, and carriers still waiting count as wave
+  enemies for the normal end-of-wave grace.
+- **Kills.** A word carrier kill counts as a kill and adds score, and follows the
+  normal kill path where it can without a live enemy body: kill events,
+  bullet cancel, formation clears, drop-table rolls (a `typing_drops` child
+  stream, so no existing seeded stream shifts) and elite essence orbs. Death
+  bullets and death-spawned children need a live body and are not reproduced.
+- **Bosses.** Every boss hp phase is a typing phase, even when
+  `Settings.typing_segments_enabled` is off. Authored boss segments stay
+  authoritative; phases without one get a runtime copy of typing data, with a
+  word-bank derived fallback. Boss segments do not expire back into piloting,
+  wave typing resumes after an incomplete phase, and the sector result ends
+  the continuous state. The pilot or autopilot intent is saved once at the
+  outermost entry and restored when Type Pew really ends.
+- **Drafts.** A Type Pew run drafts only from `data/typing/cards`. Normal and
+  Daily runs never see typing cards.
+- **Best scores.** Each typing difficulty keeps its own best, keyed by
+  `Profile.typing_mode_key()` (for example `typing_hard`); other modes' keys and
+  the save format are unchanged. The end screen is labelled "Type Pew".
+- **Signals.** The existing two-argument `run_options_changed` signal is pinned
+  by tests, so the Type Pew flag travels on a runtime user signal named by
+  `RunOptions.TYPE_PEW_OPTIONS_SIGNAL`.
+- **Not done.** Daily Type Pew (the same seed system) is a later ticket.
+
+`test_type_pew_mode.gd` holds the contract, including a whole-level seed 7
+autopilot clear of level 1.
+
 ## Content folders
 
 | Path | Contents |
