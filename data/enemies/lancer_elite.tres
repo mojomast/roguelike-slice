@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_lancr_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_lancr_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/weaver_aimed.tres" id="3_lancr_aimed"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_lancr_def"]
+
+[sub_resource type="Resource" id="Resource_lancr_elite_move"]
+script = ExtResource("1_lancr_move")
+kind = 6
+velocity = Vector2(-320, 0)
+stop_x = 900.0
+dash_speed = 820.0
+dash_delay = 0.45
+
+[resource]
+script = ExtResource("4_lancr_def")
+id = &"lancer_elite"
+display_name = "Lancer Elite"
+sprite_key = "enemy_lancer"
+size = Vector2(52, 32)
+tint = Color(1, 0.82, 0.35, 1)
+hp = 3.0
+hitbox_radius = 15.0
+points = 400
+move = SubResource("Resource_lancr_elite_move")
+patterns = Array[ExtResource("2_lancr_pattern")]([ExtResource("3_lancr_aimed")])
+fire_interval = 1.28
+fire_delay = 0.5
