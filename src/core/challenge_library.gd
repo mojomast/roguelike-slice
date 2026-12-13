@@ -28,7 +28,7 @@ const TABLE: Array[Dictionary] = [
 	{
 		"id": &"iron_will",
 		"title": "Iron Will",
-		"description": "Clear all three sectors without losing a single ship.",
+		"description": "Clear all five sectors without losing a single ship.",
 		"modifier_ids": ["thick_blood"],
 		"pressure": 1,
 		"goal": {"kind": "no_lives_lost", "value": 0},

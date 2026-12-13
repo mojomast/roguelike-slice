@@ -25,6 +25,8 @@ const SECTOR_MAP_SCENE := preload("res://src/ui/sector_map.tscn")
 ## Finished-run log. Under GUT this scratch path keeps the player's history
 ## untouched; tests override `history_path` with their own temp file.
 const HISTORY_TEST_PATH := "user://run_history_under_test.json"
+const META_PANEL := preload("res://src/ui/run_meta_panel.gd")
+const ENDLESS_GRUNT := preload("res://data/enemies/dart.tres")
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
 const AUTOPLAY_ROUTE_DELAY := 1.4
@@ -54,9 +56,15 @@ var history_path: String = _initial_history_path()
 ## Captured at run start; the title controls may change while a run is live.
 var run_typing := false
 var run_typing_difficulty := 0
+## --endless forces endless after the last sector. Human runs enter it anyway.
+var want_endless := false
+## Shop, boons, relics, scrap, loot and endless for the live run.
+var meta: RunMeta
 
 var _draft_picker: DraftPicker = null
 var _sector_map: SectorMap = null
+var _meta_panel: RunMetaPanel = null
+var _meta_open := false
 var _offer: Array[UpgradeDef] = []
 var _route_offer: Array[RunState.RouteNode] = []
 var _state_timer := 0.0
@@ -76,6 +84,7 @@ func _ready() -> void:
 	film_mode = cli.film
 	_start_level = RunFlowHelpers.valid_start_level(cli.level)
 	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily), bool(cli.typepew))
+	want_endless = bool(cli.get("endless", false))
 	profile = Profile.load_default()
 	profile.read_only = autoplay
 	_use_level(0)
@@ -85,6 +94,7 @@ func _ready() -> void:
 		_draft_picker.skip_requested.connect(_on_draft_skip)
 		_draft_picker.banish_requested.connect(_on_draft_banish)
 	_ensure_sector_map()
+	_ensure_meta_panel()
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.route_chosen.connect(_on_route_chosen)
@@ -149,6 +159,11 @@ func start_run(run_seed: int = -1) -> void:
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
+	_meta_open = false
+	meta = RunMeta.new()
+	meta.begin(run, profile, _draft_registry())
+	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
+		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
 	EventBus.run_started.emit(run_seed)
@@ -185,19 +200,34 @@ static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet
 func _begin_sector() -> void:
 	_use_level(run.sector)
 	var sector_rules := rules_with_modifier(run.rules(), _current_modifier())
+	if meta != null:
+		sector_rules = meta.apply_relics(sector_rules)
+	world.hold_victory = false
+	world.step_hook = Callable()
 	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	_set_state(State.PLAYING)
+	if _meta_panel != null and meta != null:
+		_meta_panel.show_wallet(meta)
 
 
 func _on_sector_finished(won: bool) -> void:
+	if meta != null and meta.endless_active:
+		if not won:
+			_end_run(meta.campaign_cleared)
+		return
 	run.record_sector(world.stats, world.score.score, world.score.max_chain, won)
+	if won and meta != null:
+		meta.on_sector_cleared(run.sector)
 	if not won:
 		_end_run(false)
 		return
 	EventBus.sector_cleared.emit(run.sector)
 	if run.is_final_sector():
-		_end_run(true)
+		if _continue_endless():
+			_enter_endless()
+		else:
+			_end_run(true)
 		return
 	var draft_registry := _draft_registry()
 	_offer = run.roll_draft(draft_registry)
@@ -225,8 +255,10 @@ func _on_upgrade_chosen(id: StringName) -> void:
 func _offer_routes() -> void:
 	_route_offer = run.offered_routes()
 	if _route_offer.is_empty():
-		_next_sector()
+		_arrive(-1)
 		return
+	if meta != null:
+		meta.annotate(_route_offer)
 	if _sector_map != null:
 		var cur_id := run.current_route.id if run.current_route != null else &""
 		_sector_map.setup(run.sector_map, cur_id, run.visited_route_ids)
@@ -237,9 +269,14 @@ func _offer_routes() -> void:
 func _on_route_chosen(route_id: StringName) -> void:
 	if state != State.ROUTE:
 		return
+	var index := 0
+	for i in _route_offer.size():
+		if _route_offer[i].id == route_id:
+			index = i
+			break
 	RunFlowHelpers.choose_route_or_first(run, route_id, _route_offer)
 	_route_offer = []
-	_next_sector()
+	_arrive(index)
 
 
 ## The picker rerolls/banishes its own offer; mirror it so the next chosen id
@@ -272,12 +309,146 @@ func _on_draft_skip() -> void:
 	_offer = []
 	_draft_picker.visible = false
 	RunFlowHelpers.choose_first_offered_route(run)
-	_next_sector()
+	_arrive(0)
 
 
-func _next_sector() -> void:
+## Advances into the next sector. Shop, elite, boon and rest stops open a
+## prompt for a human; autoplay resolves them and keeps flying.
+func _arrive(route_index: int) -> void:
+	var kind := SectorGraph.COMBAT
+	if meta != null:
+		kind = meta.commit(route_index)
 	run.advance()
+	_set_state(State.PLAYING)
+	if meta != null and meta.needs_prompt(kind) and not autoplay:
+		_open_prompt(kind)
+		return
+	if meta != null and meta.needs_prompt(kind):
+		meta.resolve(kind, world)
 	_begin_sector()
+
+
+func _open_prompt(kind: StringName) -> void:
+	if meta == null or _meta_panel == null:
+		if meta != null and meta.endless_active:
+			world.running = true
+			return
+		_begin_sector()
+		return
+	var which := meta.present(kind, world)
+	_meta_open = true
+	world.running = false
+	_meta_panel.show_prompt(meta, which)
+
+
+func _close_prompt() -> void:
+	_meta_open = false
+	if _meta_panel != null:
+		_meta_panel.close_prompt()
+	if meta != null and meta.endless_active:
+		world.running = true
+		if _meta_panel != null:
+			_meta_panel.show_wallet(meta)
+		return
+	_begin_sector()
+
+
+func _on_meta_pick(index: int) -> void:
+	if not _meta_open or meta == null:
+		return
+	if meta.prompt == "shop":
+		meta.buy(index, world)
+	else:
+		meta.pick_boon(index)
+	_meta_panel.refresh(meta)
+
+
+func _on_meta_reroll() -> void:
+	if not _meta_open or meta == null:
+		return
+	meta.reroll_prompt()
+	_meta_panel.refresh(meta)
+
+
+func _on_meta_continue() -> void:
+	if not _meta_open or meta == null:
+		return
+	if meta.prompt == "shop":
+		meta.close_shop()
+	elif meta.prompt == "boon":
+		meta.skip_boon()
+	_close_prompt()
+
+
+func _on_loot_kill(_enemy_id: StringName, _at: Vector2, _points: int) -> void:
+	if meta == null or state != State.PLAYING or _meta_open:
+		return
+	meta.on_kill()
+	if _meta_panel != null:
+		_meta_panel.show_wallet(meta)
+
+
+func _continue_endless() -> bool:
+	return want_endless or not autoplay
+
+
+func _enter_endless() -> void:
+	var grunt: EnemyDef = ENDLESS_GRUNT
+	var boss_def: BossDef = null
+	if stage != null:
+		boss_def = stage.boss
+		if not stage.waves.is_empty() and stage.waves[0] != null and stage.waves[0].enemy != null:
+			grunt = stage.waves[0].enemy
+	meta.start_endless(grunt, boss_def)
+	var quiet := StageDef.new()
+	quiet.id = &"endless"
+	quiet.display_name = "Endless"
+	quiet.duration = 3600.0
+	quiet.boss_warning_time = 99.0
+	quiet.scroll_speed = stage.scroll_speed if stage != null else 90.0
+	if stage != null:
+		quiet.layer_speeds = stage.layer_speeds.duplicate()
+		quiet.layer_tints = stage.layer_tints.duplicate()
+		quiet.ambient = stage.ambient
+	var sector_rules := run.rules()
+	if meta != null:
+		sector_rules = meta.apply_relics(sector_rules)
+	world.hold_victory = true
+	world.begin_sector(quiet, sector_rules, run.sector_rng(), run.sector_rank(), null)
+	world.step_hook = Callable(self, "_on_endless_tick")
+	_set_state(State.PLAYING)
+	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, "Endless")
+	if _meta_panel != null:
+		_meta_panel.show_wallet(meta)
+
+
+func _on_endless_tick(dt: float, enemies_alive: int) -> void:
+	if meta == null or not meta.endless_active:
+		return
+	meta.on_endless_tick(world, dt, enemies_alive)
+	if not meta.shop_waiting:
+		return
+	meta.shop_waiting = false
+	if autoplay:
+		meta.resolve(SectorGraph.SHOP, world)
+		return
+	world.running = false
+	_open_prompt(SectorGraph.SHOP)
+
+
+func _ensure_meta_panel() -> void:
+	var ui_layer := get_node_or_null(UI_LAYER_PATH)
+	if ui_layer == null:
+		return
+	_meta_panel = ui_layer.get_node_or_null("RunMetaPanel") as RunMetaPanel
+	if _meta_panel == null:
+		_meta_panel = META_PANEL.new()
+		_meta_panel.name = "RunMetaPanel"
+		ui_layer.add_child(_meta_panel)
+	if not _meta_panel.picked.is_connected(_on_meta_pick):
+		_meta_panel.picked.connect(_on_meta_pick)
+		_meta_panel.rerolled.connect(_on_meta_reroll)
+		_meta_panel.continued.connect(_on_meta_continue)
 
 
 ## The bot's draft taste: weapon rewiring first (it films best), then rare.
@@ -293,9 +464,20 @@ static func autoplay_pick_route(offer: Array[RunState.RouteNode]) -> RunState.Ro
 func _end_run(won: bool) -> void:
 	if state == State.ENDED:
 		return
+	world.step_hook = Callable()
+	world.hold_victory = false
+	world.running = false
+	_meta_open = false
+	if _meta_panel != null:
+		_meta_panel.close_prompt()
+		_meta_panel.hide_wallet()
 	var mode := _run_mode()
 	var is_best := _record_run(won)
+	if meta != null and not autoplay:
+		meta.finish_unlocks(profile)
 	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
+	if meta != null:
+		meta.stamp_stats(stats)
 	stats["mode_label"] = RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
 	_append_history(won, stats, _now_unix())
 	world.running = false

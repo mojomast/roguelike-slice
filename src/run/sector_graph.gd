@@ -1,10 +1,10 @@
 class_name SectorGraph
 extends RefCounted
 ## Seeded Slay-the-Spire-style branching sector map, as pure data. Separate from
-## the SectorMap UI in src/ui/sector_map.gd (which draws a run's three-sector
-## route); this generator produces the full run-length graph that a later wiring
-## ticket consumes. Generation is deterministic: all randomness comes from a
-## SeededRng derived from the caller's seed, and every rule below is data first.
+## the SectorMap UI in src/ui/sector_map.gd (which draws a run's route).
+## RunMeta consumes this graph for the shop, boon and rest stops between sectors.
+## Generation is deterministic: all randomness comes from a SeededRng derived
+## from the caller's seed, and every rule below is data first.
 
 const DEFAULT_LAYERS := 6
 const DEFAULT_WIDTH := 4

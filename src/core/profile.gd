@@ -40,6 +40,9 @@ var highest_pressure_cleared := -1
 var runs_played := 0
 var runs_won := 0
 var fusions_ignited := 0
+## UnlockTracker ids already earned. The tracker owns the rules; the profile
+## only remembers which ones have fired.
+var unlock_ids := PackedStringArray()
 
 
 static func load_default() -> Profile:
@@ -68,6 +71,13 @@ func load() -> Error:
 	runs_played = int(cfg.get_value(SECTION, "runs_played", 0))
 	runs_won = int(cfg.get_value(SECTION, "runs_won", 0))
 	fusions_ignited = int(cfg.get_value(SECTION, "fusions_ignited", 0))
+	unlock_ids = PackedStringArray()
+	var saved_unlocks: Variant = cfg.get_value(SECTION, "unlocks", PackedStringArray())
+	if saved_unlocks is PackedStringArray or saved_unlocks is Array:
+		for id: Variant in saved_unlocks:
+			var unlock_id := str(id)
+			if unlock_id != "" and not unlock_ids.has(unlock_id):
+				unlock_ids.append(unlock_id)
 	bests = _read_section(cfg, BESTS)
 	daily_bests = _read_section(cfg, DAILY)
 	return OK
@@ -82,6 +92,7 @@ func save() -> Error:
 	cfg.set_value(SECTION, "runs_played", runs_played)
 	cfg.set_value(SECTION, "runs_won", runs_won)
 	cfg.set_value(SECTION, "fusions_ignited", fusions_ignited)
+	cfg.set_value(SECTION, "unlocks", unlock_ids)
 	for mode: String in bests:
 		cfg.set_value(BESTS, mode, int(bests[mode]))
 	for date: String in daily_bests:
@@ -132,6 +143,24 @@ func daily_best(date: String) -> int:
 
 func max_selectable_pressure() -> int:
 	return RunOptions.max_selectable(highest_pressure_cleared)
+
+
+func best_score() -> int:
+	var top := 0
+	for mode: String in bests:
+		top = maxi(top, int(bests[mode]))
+	return top
+
+
+## Stats UnlockTracker.evaluate() reads. Call after record_run() so this run counts.
+func unlock_stats() -> Dictionary:
+	return {
+		"runs_played": float(runs_played),
+		"runs_won": float(runs_won),
+		"fusions_ignited": float(fusions_ignited),
+		"highest_pressure_cleared": float(highest_pressure_cleared),
+		"best_score": float(best_score()),
+	}
 
 
 ## Folds a finished run in and returns true when `score` beats the mode's

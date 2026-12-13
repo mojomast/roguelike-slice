@@ -38,9 +38,9 @@ colours to `Palette`, VFX tint to `VfxBus`, clear colour to the renderer, then
   `level1_keys` aliases; level 2 uses the audition key map. Level 4 and 5
   enemy defs name their own `enemy_<id>` keys; several level 3 blood enemies
   still borrow earlier keys (see "Borrowed sprite keys").
-- **Sector order.** `RunState.TOTAL_SECTORS` is 3, so a normal run plays levels
-  1-3. `for_sector(n)` walks by `order` and repeats the last level; `--level=`
-  shifts the start, so `--level=level_4` plays 4, 5, then 5.
+- **Sector order.** `RunState.TOTAL_SECTORS` is 5, so a normal run plays levels
+  1-5. `for_sector(n)` walks by `order` and repeats the last level; `--level=`
+  shifts the start, so `--level=level_4` plays 4, then 5 for the rest of the run.
 
 ## Level reference
 

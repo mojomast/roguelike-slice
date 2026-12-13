@@ -19,7 +19,7 @@ const RNG_SALT := "run_event"
 const EVENT_TABLE: Array[Dictionary] = [
 	{
 		"id": &"derelict_convoy", "title": "Derelict Convoy",
-		"min_sector": 0, "max_sector": 2, "weight": 3,
+		"min_sector": 0, "max_sector": 4, "weight": 3,
 		"body": "A column of cargo haulers drifts without power. Their holds are sealed, but the escort drones still twitch.",
 		"choices": [
 			{"label": "Strip the holds", "outcome": {"scrap": 60, "text": "+60 scrap"}},
@@ -29,7 +29,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"gambling_den", "title": "Gambling Den",
-		"min_sector": 0, "max_sector": 2, "weight": 2,
+		"min_sector": 0, "max_sector": 4, "weight": 2,
 		"body": "A hollowed asteroid runs a card table on reactor heat. The dealer smiles with too many teeth.",
 		"choices": [
 			{"label": "Bet the house", "outcome": {"score": 600, "text": "+600 score"}},
@@ -38,7 +38,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"shield_merchant", "title": "Shield Merchant",
-		"min_sector": 0, "max_sector": 2, "weight": 3,
+		"min_sector": 0, "max_sector": 4, "weight": 3,
 		"body": "A wandering fitter offers surplus plating. The install takes ten minutes and one favour.",
 		"choices": [
 			{"label": "Bolt on the plating", "outcome": {
@@ -48,7 +48,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"scrap_bazaar", "title": "Scrap Bazaar",
-		"min_sector": 0, "max_sector": 2, "weight": 2,
+		"min_sector": 0, "max_sector": 4, "weight": 2,
 		"body": "Three factions trade hull fragments under a dead sun. Everything is negotiable except the toll.",
 		"choices": [
 			{"label": "Trade for scrap", "outcome": {"scrap": 90, "text": "+90 scrap"}},
@@ -58,7 +58,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"ghost_signal", "title": "Ghost Signal",
-		"min_sector": 1, "max_sector": 2, "weight": 2,
+		"min_sector": 1, "max_sector": 4, "weight": 2,
 		"body": "An old distress beacon repeats a name you almost recognise. The carrier wave thickens like fog.",
 		"choices": [
 			{"label": "Let the options eat bullets", "outcome": {
@@ -68,7 +68,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"black_market", "title": "Black Market",
-		"min_sector": 1, "max_sector": 2, "weight": 3,
+		"min_sector": 1, "max_sector": 4, "weight": 3,
 		"body": "A pressure-sealed kiosk sells guns with the serials burned off. The clerk never asks your name.",
 		"choices": [
 			{"label": "Buy a hot barrel", "outcome": {
@@ -80,7 +80,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"warp_anomaly", "title": "Warp Anomaly",
-		"min_sector": 0, "max_sector": 2, "weight": 1,
+		"min_sector": 0, "max_sector": 4, "weight": 1,
 		"body": "Space folds at the edge of the lane. Your hull hums in a key it was never tuned for.",
 		"choices": [
 			{"label": "Ride the current", "outcome": {
@@ -90,7 +90,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"repair_drone", "title": "Repair Drone",
-		"min_sector": 0, "max_sector": 2, "weight": 3,
+		"min_sector": 0, "max_sector": 4, "weight": 3,
 		"body": "A maintenance drone docks without asking. It patches your shields while humming a lullaby.",
 		"choices": [
 			{"label": "Accept the patch", "outcome": {
@@ -131,7 +131,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"iron_tithe", "title": "Iron Tithe",
-		"min_sector": 0, "max_sector": 2, "weight": 2,
+		"min_sector": 0, "max_sector": 4, "weight": 2,
 		"body": "A shrine ship collects a tithe from every passing pilot. Refusal is answered with a targeting lock.",
 		"choices": [
 			{"label": "Pay in scrap", "outcome": {
@@ -141,7 +141,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"nebula_choir", "title": "Nebula Choir",
-		"min_sector": 1, "max_sector": 2, "weight": 1,
+		"min_sector": 1, "max_sector": 4, "weight": 1,
 		"body": "Gas giants sing in a chord that stretches every kill window. The choir asks for an audience.",
 		"choices": [
 			{"label": "Tune the chain window", "outcome": {
@@ -152,7 +152,7 @@ const EVENT_TABLE: Array[Dictionary] = [
 	},
 	{
 		"id": &"final_beacon", "title": "Final Beacon",
-		"min_sector": 2, "max_sector": 2, "weight": 3,
+		"min_sector": 4, "max_sector": 4, "weight": 3,
 		"body": "The last beacon before the core burns white-hot. A voice promises one wish if you survive.",
 		"choices": [
 			{"label": "Wish for glory", "outcome": {"score": 800, "text": "+800 score"}},

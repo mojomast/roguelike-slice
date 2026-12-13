@@ -25,10 +25,13 @@ leave the cursor in place, and Options can orbit and eat bullets.
 
 **What the slice plays like:**
 
-1. Three sectors of level 1, "Neon Reef", remix with rising rank. It's drawn in the
-   neon synthwave style: a wireframe sun, grids and a glowing wire ship. Each sector
-   has formations of darts, weaving gunships, floor turrets and spiral-spraying
-   spinners. Later levels swap in other art styles through data (§8).
+1. Five sectors, one per level, remix with rising rank. Level 1 is "Neon Reef",
+   drawn in the neon synthwave style: a wireframe sun, grids and a glowing wire
+   ship, with formations of darts, weaving gunships, floor turrets and
+   spiral-spraying spinners. Later levels swap in other art styles through data (§8).
+   Between sectors the player drafts a card, picks a branch, then spends scrap
+   in a shop or takes a boon. A human run continues into endless waves after
+   sector five.
 2. Each sector ends with the **Core Warden**: a three-phase boss with an exposed
    core, armoured hull, bullet spirals, and telegraphed screen-wide beams.
 3. After each sector you pick one of three upgrade cards. The first draft always
@@ -67,7 +70,8 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/typing/` | Typing mode: `TypingEngine` (pure target/lock/combo/scoring), `TypingDirector` and `TypingCarrier`, difficulty/word-bank/segment/reward defs, glyph-shot field, boss phase rules, `approach/` paths and the lock-on `view/` | WorldContext + EventBus |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, theme | EventBus only |
+| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), theme | EventBus only |
+| `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `EndlessDirector`, `EventLibrary`, and `RunMeta` (the glue RunController calls) | called by RunController |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `data/typing/` | Typing mode content: `difficulty/` profiles, `words/` banks, `rewards/` tiers, `segments/` segments and `cards/` typing draft cards | loaded by id |
@@ -553,7 +557,7 @@ Each recipe is data first. Run the named tests afterwards.
   - upgrade effects use known rule keys.
 - `tests/sim/test_run_sim.gd` (with `tests/helpers/run_sim.gd`) plays whole sectors
   at fixed step with the Autopilot. It checks determinism, that sector 1 gets
-  cleared, and that a full three-sector run is won with a weapon draft.
+  cleared, and that a full five-sector run is won with a weapon draft.
 
 ## 12. Roadmap
 

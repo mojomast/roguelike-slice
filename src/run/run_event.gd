@@ -13,7 +13,7 @@ extends Resource
 @export_multiline var body: String = ""
 ## 0-based sector window, inclusive. RunState.sector starts at 0.
 @export var min_sector: int = 0
-@export var max_sector: int = 2
+@export var max_sector: int = 4
 @export var weight: int = 1
 @export var choices: Array[Dictionary] = []
 

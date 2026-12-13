@@ -1,11 +1,11 @@
 class_name RunState
 extends RefCounted
 ## Everything that persists across sectors in one run. Pure data; the
-## RunController node drives it. Three sectors replay the stage remixed with
-## rising rank; a draft of rule-bending upgrades and a branching sector route
-## choice follow each sector.
+## RunController node drives it. Five sectors play the five levels with rising
+## rank; a draft of rule-bending upgrades and a branching sector route choice
+## follow each sector.
 
-const TOTAL_SECTORS := 3
+const TOTAL_SECTORS := 5
 const START_LIVES := 3
 const DRAFT_SIZE := 3
 const MAP_COLUMNS := TOTAL_SECTORS

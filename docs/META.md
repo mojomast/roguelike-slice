@@ -18,6 +18,7 @@ copy from disk. Tests set `Profile.default_path` to a temp file.
 | `daily/<YYYYMMDD>` | best Daily score for that date |
 | `highest_pressure_cleared` | starts at -1; a win at pressure P sets it to max(old, P). Daily wins don't count. |
 | `runs_played`, `runs_won`, `fusions_ignited` | lifetime counters |
+| `unlocks` | `UnlockTracker` ids already earned (Launch Day, Core Breaker, …) |
 
 - **On `fusion_ignited`** (only while PLAYING): `fusions_ignited += 1`. The first
   ignition of a recipe saves the profile and emits `EventBus.fusion_discovered`.
@@ -27,6 +28,9 @@ copy from disk. Tests set `Profile.default_path` to a temp file.
   and `discovered` (the names of recipes first found this run) for the end screen.
 - **`--autoplay`** loads a read-only profile and skips all of this, so bot runs
   never unlock anything or set bests.
+- **Unlocks.** At the end of a human run, `UnlockTracker` reads the profile
+  counters (plus the best score) and appends any newly earned ids to `unlocks`.
+  The end screen names the ones that fired this run. Bot runs skip this.
 
 ## Pew Pressure (`data/pressure/p<N>_<id>.tres`)
 
