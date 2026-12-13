@@ -32,6 +32,12 @@
 [ext_resource type="Resource" path="res://data/enemies/jelly_blob.tres" id="30_jelly"]
 [ext_resource type="Resource" path="res://data/enemies/crayon_sprinter.tres" id="31_crayon"]
 [ext_resource type="Resource" path="res://data/enemies/stamp_press.tres" id="32_stamp"]
+[ext_resource type="Resource" path="res://data/enemies/pencil_dart.tres" id="33_pencil"]
+[ext_resource type="Resource" path="res://data/enemies/sticker_swarm.tres" id="34_sticker"]
+[ext_resource type="Resource" path="res://data/enemies/eraser_block.tres" id="35_eraser"]
+[ext_resource type="Resource" path="res://data/enemies/glue_gunner.tres" id="36_glue"]
+[ext_resource type="Resource" path="res://data/enemies/scribble_wisp.tres" id="37_scribble"]
+[ext_resource type="Resource" path="res://data/enemies/origami_crane.tres" id="38_origami"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -295,7 +301,7 @@ y = 0.65
 [sub_resource type="Resource" id="Resource_toon_01"]
 script = ExtResource("3_wave")
 time = 55.0
-enemy = ExtResource("24_rubber")
+enemy = ExtResource("33_pencil")
 count = 5
 interval = 0.22
 y = 0.28
@@ -304,7 +310,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_toon_02"]
 script = ExtResource("3_wave")
 time = 58.5
-enemy = ExtResource("28_bubble")
+enemy = ExtResource("34_sticker")
 count = 3
 interval = 0.8
 y = 0.68
@@ -337,7 +343,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_toon_06"]
 script = ExtResource("3_wave")
 time = 72.0
-enemy = ExtResource("27_paint")
+enemy = ExtResource("35_eraser")
 count = 1
 y = 0.65
 mirrorable = false
@@ -394,7 +400,7 @@ y = 0.7
 [sub_resource type="Resource" id="Resource_toon_13"]
 script = ExtResource("3_wave")
 time = 106.0
-enemy = ExtResource("27_paint")
+enemy = ExtResource("36_glue")
 count = 1
 y = 0.3
 mirrorable = false
@@ -427,7 +433,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_toon_17"]
 script = ExtResource("3_wave")
 time = 122.0
-enemy = ExtResource("30_jelly")
+enemy = ExtResource("37_scribble")
 count = 5
 interval = 0.4
 y = 0.65
@@ -435,7 +441,7 @@ y = 0.65
 [sub_resource type="Resource" id="Resource_toon_18"]
 script = ExtResource("3_wave")
 time = 126.0
-enemy = ExtResource("26_windup")
+enemy = ExtResource("38_origami")
 count = 4
 interval = 0.65
 y = 0.35
