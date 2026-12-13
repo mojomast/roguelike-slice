@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_seg"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="2_phase"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_enemy"]
+[ext_resource type="Resource" path="res://data/typing/words/iron_lattice.tres" id="4_bank"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="5_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="6_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="7_turret"]
+[ext_resource type="Resource" path="res://data/patterns/gatekeeper_lock.tres" id="8_fail"]
+
+[sub_resource type="Resource" id="Phase_cipher"]
+script = ExtResource("2_phase")
+mechanic = 3
+phrases = PackedStringArray("Rivets hold the iron gate.", "Steel beams brace the sky.", "Turn the heavy valve now.", "Cogs mesh under the floor.")
+damage_per_word = 0.12
+phrase_time = 18.0
+fail_pattern = ExtResource("8_fail")
+words_per_phase = 3
+
+[resource]
+script = ExtResource("1_seg")
+id = &"l2_mid_boss"
+trigger = 1
+phase_index = 1
+duration = 24.0
+approach = 1
+word_bank = ExtResource("4_bank")
+roster = Array[ExtResource("3_enemy")]([ExtResource("5_dart"), ExtResource("6_weaver"), ExtResource("7_turret")])
+max_live_words = 3
+glyph_shot_rate = 1.0
+phase = SubResource("Phase_cipher")
