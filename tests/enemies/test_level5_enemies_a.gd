@@ -58,9 +58,9 @@ func test_level5_a_enemies_load_and_build() -> void:
 	assert_almost_eq(PISTON.hp, 2.5 * DART.hp, 0.001, "about 2.5 darts' hp")
 	assert_almost_eq(SINEW.hp, 1.5 * DART.hp, 0.001, "about 1.5 darts' hp")
 	assert_almost_eq(WASP.hp, 1.8 * DART.hp, 0.001, "about 1.8 darts' hp")
-	assert_eq(PISTON.sprite_key, "enemy_vein_crawler", "borrows crawler art for now")
-	assert_eq(SINEW.sprite_key, "enemy_weaver", "borrows sine flyer art for now")
-	assert_eq(WASP.sprite_key, "enemy_hornet", "borrows wasp art for now")
+	assert_eq(PISTON.sprite_key, "enemy_piston_crawler", "its own art")
+	assert_eq(SINEW.sprite_key, "enemy_sinew_whip", "its own art")
+	assert_eq(WASP.sprite_key, "enemy_chrome_wasp", "its own art")
 
 	assert_eq(PISTON.patterns.size(), 1, "the crawler carries one volley")
 	assert_eq(PISTON.patterns[0], PISTON_SHOT)

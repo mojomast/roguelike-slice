@@ -181,6 +181,21 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
+| `enemy_bone_turret` | 24x22 | 48x44 | 1 | Level 5 biomech: parked Bone Turret emplacement with fanned barrels. |
+| `enemy_cable_snake` | 24x22 | 48x44 | 1 | Level 5 biomech: Cable Snake that slithers on a wide sine. |
+| `enemy_chrome_wasp` | 24x22 | 48x44 | 1 | Level 5 biomech: Chrome Wasp striker that sprays then dashes. |
+| `enemy_coolant_leech` | 24x22 | 48x44 | 1 | Level 5 biomech: Coolant Leech that drifts in a tight sine. |
+| `enemy_forge_drone` | 24x22 | 48x44 | 1 | Level 5 biomech: Forge Drone, a streamlined straight-flying swarm unit. |
+| `enemy_gear_grinder` | 24x22 | 48x44 | 1 | Level 5 biomech: Gear Grinder, a heavy cogwheel ram that rolls through. |
+| `enemy_hive_cell` | 24x22 | 48x44 | 1 | Level 5 biomech: Hive Cell pod that bursts into a slow ring on death. |
+| `enemy_marrow_pump` | 24x22 | 48x44 | 1 | Level 5 biomech: Marrow Pump emplacement that pulses full bullet rings. |
+| `enemy_nerve_spitter` | 24x22 | 48x44 | 1 | Level 5 biomech: Nerve Spitter that homes and spits aimed pairs. |
+| `enemy_piston_crawler` | 24x22 | 48x44 | 1 | Level 5 biomech: Piston Crawler that rides the scroll and spits bursts. |
+| `enemy_rivet_mine` | 24x22 | 48x44 | 1 | Level 5 biomech: Rivet Mine that drifts and bursts on death. |
+| `enemy_sinew_whip` | 24x22 | 48x44 | 1 | Level 5 biomech: Sinew Whip that sweeps wide and fires one fast shot. |
+| `enemy_slag_spitter` | 24x22 | 48x44 | 1 | Level 5 biomech: Slag Spitter that crawls in a wave and spits a fan. |
+| `enemy_steam_vent` | 24x22 | 48x44 | 1 | Level 5 biomech: Steam Vent floor emplacement that fires puffs. |
+| `enemy_synapse_node` | 24x22 | 48x44 | 1 | Level 5 biomech: Synapse Node that hovers and fires a fast aimed shot. |
 | `enemy_rubber_drone` | 24x22 | 48x44 | 1 | Level 4 toon: bouncy rubber drone that fires an aimed pair. |
 | `enemy_ink_blot` | 24x22 | 48x44 | 1 | Level 4 toon: drifting ink blot that spits a narrow spread. |
 | `enemy_windup_toy` | 24x22 | 48x44 | 1 | Level 4 toon: clockwork toy that marches in, then dashes. |

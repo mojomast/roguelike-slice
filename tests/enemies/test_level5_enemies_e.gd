@@ -65,9 +65,9 @@ func test_level5_e_enemies_load_and_build() -> void:
 	assert_almost_eq(PUMP.hp, 3.5 * DART.hp, 0.001, "about 3.5 darts' hp")
 	assert_almost_eq(SPITTER.hp, 2.0 * DART.hp, 0.001, "about 2 darts' hp")
 	assert_almost_eq(SYNAPSE.hp, 1.5 * DART.hp, 0.001, "about 1.5 darts' hp")
-	assert_eq(PUMP.sprite_key, "enemy_marrow_turret", "borrows marrow art for now")
-	assert_eq(SPITTER.sprite_key, "enemy_vein_crawler", "borrows crawler art for now")
-	assert_eq(SYNAPSE.sprite_key, "enemy_orbiter", "borrows floating-drone art for now")
+	assert_eq(PUMP.sprite_key, "enemy_marrow_pump", "its own art")
+	assert_eq(SPITTER.sprite_key, "enemy_slag_spitter", "its own art")
+	assert_eq(SYNAPSE.sprite_key, "enemy_synapse_node", "its own art")
 
 	assert_eq(PUMP.patterns, [PUMP_SHOT], "the pump carries its ring")
 	assert_eq(SPITTER.patterns, [SPITTER_SHOT], "the spitter carries its three-way")
