@@ -187,6 +187,10 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `boss_ink_tyrant` | 360x320 | 1080x320 (3x 360x320 strip) | 3 (one pose per phase) | Level 4 toon end boss: a towering ink tyrant (poses: Ink Wash, Brush Burst, Overpaint), with hitboxes in `data/bosses/ink_tyrant.tres`. |
 | `boss_hive_guardian` | 280x250 | 560x250 (2x 280x250 strip) | 2 (one pose per phase) | Level 5 biomech mid-boss: an armoured hive guardian (poses: Hive Volley, Overdrive), with hitboxes in `data/bosses/hive_guardian.tres`. |
 | `boss_forge_core` | 360x320 | 1080x320 (3x 360x320 strip) | 3 (one pose per phase) | Level 5 biomech end boss: a furnace core ringed by pistons (poses: Furnace, Pistons, Overheat), with hitboxes in `data/bosses/forge_core.tres`. |
+| `boss_windup_giant_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 4 toon mid-boss core for the Windup Giant: a 318x53 strip of six 53x53 frames. |
+| `boss_ink_tyrant_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 4 toon end-boss core for the Ink Tyrant: a 318x53 strip of six 53x53 frames. |
+| `boss_hive_guardian_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 5 biomech mid-boss core for the Hive Guardian: a 318x53 strip of six 53x53 frames. |
+| `boss_forge_core_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 5 biomech end-boss core for the Forge Core: a 318x53 strip of six 53x53 frames. |
 
 ### Boss
 
