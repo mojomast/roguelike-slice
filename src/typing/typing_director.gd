@@ -9,6 +9,10 @@ enum State { IDLE, GRACE, DOCKING, RUNNING }
 
 const CENTRE := Vector2(640, 360)
 const GRACE_SECONDS := 1.5
+const BOSS_GRACE_SECONDS := 0.6
+const BOSS_ARC_RADIUS := 210.0
+const BOSS_ARC_SPREAD := 2.35
+const BOSS_CLEAR_HP_MARGIN := 0.001
 const DOCK_SECONDS := 0.6
 const RING_RADIUS := 700.0
 ## Carriers appear just outside the pushed-in iris view (half view 512 x 288).
@@ -131,6 +135,8 @@ var _stage: StageDef
 var _sector_index := -1
 var _stage_clock := 0.0
 var _time_segments: Array[TypingSegmentDef] = []
+var _boss_segments: Array[TypingSegmentDef] = []
+var _boss_triggered: Dictionary = {}
 var _next_segment := 0
 var _segment: TypingSegmentDef
 var _profile: TypingDifficultyDef
@@ -152,6 +158,13 @@ var _shot_view: GlyphShotView
 var _ability_queue: Array[StringName] = []
 var _armed_abilities: Dictionary = {}
 var _slow_left := 0.0
+var _boss_entity: Entity
+var _boss_brain: BossBrain
+var _boss_phase: TypingBossPhase
+var _boss_rules: Dictionary = {}
+var _boss_target_kind: Dictionary = {}
+var _boss_damage_order: Array[int] = []
+var _boss_bonus_index := 0
 
 
 func setup(p_world: GameWorld) -> void:
@@ -181,6 +194,9 @@ func setup(p_world: GameWorld) -> void:
 	_shot_timers.clear()
 	_ability_queue.clear()
 	_armed_abilities.clear()
+	_boss_segments.clear()
+	_boss_triggered.clear()
+	_clear_boss_runtime()
 	_sync_ui_state()
 
 
@@ -217,12 +233,15 @@ func tick(dt: float) -> bool:
 		State.IDLE:
 			_stage_clock += dt
 			var due := _take_due_segment()
+			if due == null:
+				due = _take_due_boss_segment()
 			if due != null and not _world.finished:
 				_begin_segment(due)
 		State.GRACE:
 			_grace_left -= dt
 			if _grace_left <= 0.0:
-				_remove_normal_enemies()
+				if not _is_boss_segment(_segment):
+					_remove_normal_enemies()
 				_world.controller.intent_source = _neutral_intent
 				var leftover := _world.bullets.cancel_all(BulletField.Team.ENEMY)
 				if not leftover.is_empty():
@@ -233,6 +252,8 @@ func tick(dt: float) -> bool:
 				if view != null:
 					view.enter()
 		State.DOCKING:
+			if _is_boss_segment(_segment):
+				_cancel_boss_enemy_bullets()
 			_dock_elapsed += dt
 			var t := clampf(_dock_elapsed / DOCK_SECONDS, 0.0, 1.0)
 			_world.player.position = _dock_from.lerp(CENTRE, t)
@@ -241,6 +262,8 @@ func tick(dt: float) -> bool:
 				_state = State.RUNNING
 				_elapsed = 0.0
 				_spawn_timer = 0.0
+				if _boss_runtime_active():
+					_spawn_boss_phrase_words()
 		State.RUNNING:
 			_run_tick(dt)
 	if view != null:
@@ -340,10 +363,14 @@ func _configure_stage_if_needed() -> void:
 	_stage_clock = 0.0
 	_next_segment = 0
 	_time_segments.clear()
+	_boss_segments.clear()
+	_boss_triggered.clear()
 	if _stage != null:
 		for segment in _stage.typing_segments:
 			if segment != null and segment.trigger == TypingSegmentDef.Trigger.TIME:
 				_time_segments.append(segment)
+			elif segment != null:
+				_boss_segments.append(segment)
 		_time_segments.sort_custom(func(a: TypingSegmentDef, b: TypingSegmentDef) -> bool:
 			return a.at_time < b.at_time)
 	_rng = _world.ctx.rng.child("typing") if _world.ctx.rng != null else SeededRng.new(1)
@@ -365,7 +392,7 @@ func _take_due_segment() -> TypingSegmentDef:
 func _begin_segment(segment: TypingSegmentDef) -> void:
 	_segment = segment
 	_state = State.GRACE
-	_grace_left = GRACE_SECONDS
+	_grace_left = BOSS_GRACE_SECONDS if _is_boss_segment(segment) else GRACE_SECONDS
 	_profile = TypingSettings.profile()
 	if _profile == null:
 		_profile = TypingDifficultyDef.new()
@@ -385,6 +412,9 @@ func _begin_segment(segment: TypingSegmentDef) -> void:
 	_ability_queue.clear()
 	_armed_abilities.clear()
 	_glyph_rng = _rng.child("glyph_shots")
+	_clear_boss_runtime()
+	if _is_boss_segment(segment):
+		_setup_boss_segment(segment)
 	_make_glyph_field()
 	_saved_position = _world.player.position
 	# The pilot keeps flying through the grace period (so the ship can dodge
@@ -441,14 +471,281 @@ func _run_tick(dt: float) -> void:
 	_type_with_autopilot(dt)
 	_advance_carriers(dt)
 	_spawn_ability_carriers()
-	_spawn_carriers(dt)
-	_fire_glyph_shots(dt)
+	if _boss_runtime_active():
+		_run_boss_tick(dt)
+		if _state != State.RUNNING or _segment == null:
+			return
+	else:
+		_spawn_carriers(dt)
+		_fire_glyph_shots(dt)
 	if glyph_shots != null:
 		glyph_shots.step(dt)
 		if _shot_view != null:
 			_shot_view.set_shots(glyph_shots.shots())
 	if _elapsed >= _segment.duration:
 		_finish_segment()
+
+
+func _is_boss_segment(segment: TypingSegmentDef) -> bool:
+	return segment != null and segment.trigger != TypingSegmentDef.Trigger.TIME
+
+
+func _take_due_boss_segment() -> TypingSegmentDef:
+	var enabled := Settings.instance().typing_segments_enabled
+	for segment in _boss_segments:
+		if segment == null or segment.phase == null:
+			continue
+		var boss := _boss_for_segment(segment)
+		if boss == null or not is_instance_valid(boss) or boss.dead:
+			continue
+		var brain := boss.get_component(BossBrain) as BossBrain
+		if brain == null or brain.is_entering() or brain.phase_index != segment.phase_index:
+			continue
+		var key := "%s|%s|%d" % [String(segment.id), str(boss.get_instance_id()), segment.phase_index]
+		if _boss_triggered.has(key):
+			continue
+		_boss_triggered[key] = true
+		if enabled:
+			return segment
+	return null
+
+
+func _boss_for_segment(segment: TypingSegmentDef) -> Entity:
+	if segment == null or _world == null:
+		return null
+	if segment.trigger == TypingSegmentDef.Trigger.MID_BOSS_PHASE:
+		return _world.mid_boss
+	return _world.boss
+
+
+func _setup_boss_segment(segment: TypingSegmentDef) -> void:
+	_boss_entity = _boss_for_segment(segment)
+	if _boss_entity == null or not is_instance_valid(_boss_entity):
+		return
+	_boss_brain = _boss_entity.get_component(BossBrain) as BossBrain
+	if _boss_brain == null or segment.phase == null:
+		_boss_entity = null
+		return
+	_boss_phase = TypingBossPhase.new()
+	_boss_phase.setup(segment.phase)
+	_boss_rules = TypingMechanicRules.rules_for(segment.phase.mechanic)
+	_boss_bonus_index = 0
+	_engine.allow_shared_first = true
+	_boss_brain.set_typing_hold(true)
+
+
+func _boss_runtime_active() -> bool:
+	return _is_boss_segment(_segment) and _boss_phase != null and _boss_brain != null
+
+
+func _run_boss_tick(dt: float) -> void:
+	if _boss_entity == null or not is_instance_valid(_boss_entity) or _boss_entity.dead:
+		_finish_segment()
+		return
+	_cancel_boss_enemy_bullets()
+	_boss_phase.step(dt)
+	_update_boss_lock_flags()
+	if _boss_phase.timed_out():
+		if _segment.phase.fail_pattern != null:
+			_boss_brain.fire_pattern(_segment.phase.fail_pattern, _world.ctx)
+		_boss_phase.restart_phrase()
+		_spawn_boss_phrase_words()
+	if _boss_phase.done():
+		_advance_boss_phase_by_hp()
+		_finish_segment()
+	elif not _boss_phase.timed_out() and not _has_live_boss_damage_word() and not _boss_phase.current_phrase().is_empty():
+		_spawn_boss_phrase_words()
+
+
+func _cancel_boss_enemy_bullets() -> void:
+	if _state == State.RUNNING and not _boss_has_escorts():
+		return
+	var cancelled := _world.bullets.cancel_all(BulletField.Team.ENEMY)
+	if not cancelled.is_empty():
+		EventBus.bullets_cancelled.emit(CENTRE, cancelled.size())
+
+
+func _boss_has_escorts() -> bool:
+	if _world == null or _boss_entity == null:
+		return false
+	for e: Entity in _world.ctx.enemies:
+		if e == _boss_entity or e == _world.boss or e == _world.mid_boss:
+			continue
+		if not e.dead:
+			return true
+	return false
+
+
+func _spawn_boss_phrase_words() -> void:
+	if _engine == null or _boss_phase == null or _segment == null:
+		return
+	_clear_boss_targets()
+	var words := TypingMechanicRules.phrase_words(_boss_phase.current_phrase())
+	if words.is_empty():
+		return
+	var bonus_words := PackedStringArray()
+	var bonus_count := int(_boss_rules.get("bonus_words", 0))
+	if _segment.word_bank != null:
+		for i in bonus_count:
+			var bonus := TypingMechanicRules.bonus_word_for(_segment.word_bank.words, _boss_bonus_index)
+			_boss_bonus_index += 1
+			if not bonus.is_empty():
+				bonus_words.append(bonus)
+	var before: Dictionary = {}
+	for existing in _engine.targets():
+		before[int(existing)] = true
+	if bool(_boss_rules.get("sequential", false)):
+		_engine.add_phrase(words, 0.0)
+	else:
+		for word in words:
+			_engine.add_target(word, 0.0)
+	var damage_ids: Array[int] = []
+	for existing in _engine.targets():
+		var id := int(existing)
+		if not before.has(id):
+			damage_ids.append(id)
+	var entries: Array[Dictionary] = []
+	for id in damage_ids:
+		entries.append({"id": id, "kind": &"damage"})
+	for bonus in bonus_words:
+		var bonus_id := _engine.add_target(bonus, 0.0)
+		if bonus_id >= 0:
+			entries.append({"id": bonus_id, "kind": &"bonus"})
+	var total := entries.size()
+	for index in total:
+		var entry: Dictionary = entries[index]
+		var target_id := int(entry["id"])
+		var kind := StringName(entry["kind"])
+		var at := _boss_arc_position(index, total)
+		var carrier := TypingCarrier.new()
+		carrier.setup(target_id, null, _engine.text(target_id), at, at, 0.0)
+		add_child(carrier)
+		carriers.append(carrier)
+		_boss_target_kind[target_id] = kind
+		if kind == &"damage":
+			_boss_damage_order.append(target_id)
+	_update_boss_lock_flags()
+
+
+func _has_live_boss_damage_word() -> bool:
+	for id in _boss_damage_order:
+		if _engine_has_target(id):
+			return true
+	return false
+
+
+func _boss_arc_position(index: int, count: int) -> Vector2:
+	var angle := -PI * 0.5
+	if count > 1:
+		angle += (float(index) / float(count - 1) - 0.5) * BOSS_ARC_SPREAD
+	return CENTRE + Vector2(cos(angle), sin(angle)) * BOSS_ARC_RADIUS
+
+
+func _clear_boss_targets() -> void:
+	if _engine != null:
+		for key in _boss_target_kind.keys():
+			var id := int(key)
+			_engine.remove_target(id)
+			var carrier := _carrier_for(id)
+			if carrier != null:
+				_remove_carrier(carrier)
+	_boss_target_kind.clear()
+	_boss_damage_order.clear()
+
+
+func _engine_has_target(target_id: int) -> bool:
+	if _engine == null:
+		return false
+	for existing in _engine.targets():
+		if int(existing) == target_id:
+			return true
+	return false
+
+
+func _update_boss_lock_flags() -> void:
+	if not _boss_runtime_active() or _engine == null:
+		return
+	var simultaneous := maxi(1, int(_boss_rules.get("simultaneous", 1)))
+	if bool(_boss_rules.get("sequential", false)):
+		simultaneous = 1
+	var unlocked: Dictionary = {}
+	var seen := 0
+	for id in _boss_damage_order:
+		if not _engine_has_target(id):
+			continue
+		seen += 1
+		if seen <= simultaneous:
+			unlocked[id] = true
+	for carrier in carriers:
+		if not _boss_target_kind.has(carrier.target_id):
+			carrier.set_locked(false)
+			continue
+		var is_damage := StringName(_boss_target_kind[carrier.target_id]) == &"damage"
+		carrier.set_locked(is_damage and not unlocked.has(carrier.target_id))
+
+
+func _boss_target_is_unlocked(target_id: int) -> bool:
+	if not _boss_runtime_active() or not _boss_target_kind.has(target_id):
+		return true
+	if StringName(_boss_target_kind[target_id]) == &"bonus":
+		return true
+	var simultaneous := maxi(1, int(_boss_rules.get("simultaneous", 1)))
+	if bool(_boss_rules.get("sequential", false)):
+		simultaneous = 1
+	var seen := 0
+	for id in _boss_damage_order:
+		if not _engine_has_target(id):
+			continue
+		seen += 1
+		if id == target_id:
+			return seen <= simultaneous
+	return false
+
+
+func _complete_boss_damage_word() -> void:
+	if not _boss_runtime_active() or _boss_entity == null or not is_instance_valid(_boss_entity):
+		return
+	_boss_phase.word_done()
+	var health := _boss_entity.health()
+	if health != null:
+		_world.damage_boss_typing(_boss_entity, health.max_hp * _segment.phase.damage_per_word)
+	_update_boss_lock_flags()
+
+
+func _complete_boss_bonus_word() -> void:
+	if _boss_phase != null:
+		_boss_phase.bonus_done()
+
+
+func _advance_boss_phase_by_hp() -> void:
+	if _boss_entity == null or not is_instance_valid(_boss_entity) or _boss_entity.dead:
+		return
+	var def := _boss_entity.def as BossDef
+	var health := _boss_entity.health()
+	if def == null or health == null or _segment.phase_index < 0 or _segment.phase_index >= def.phases.size():
+		return
+	var threshold := 0.0
+	if _segment.phase_index + 1 < def.phases.size():
+		threshold = def.phases[_segment.phase_index + 1].starts_below
+	var target_hp := health.max_hp * (threshold - BOSS_CLEAR_HP_MARGIN)
+	var amount := health.hp - target_hp
+	if amount > 0.0:
+		_world.damage_boss_typing(_boss_entity, amount)
+
+
+func _release_boss() -> void:
+	if _boss_brain != null and is_instance_valid(_boss_brain):
+		_boss_brain.set_typing_hold(false)
+
+
+func _clear_boss_runtime() -> void:
+	_boss_entity = null
+	_boss_brain = null
+	_boss_phase = null
+	_boss_rules.clear()
+	_boss_target_kind.clear()
+	_boss_damage_order.clear()
+	_boss_bonus_index = 0
 
 
 func _drain_input() -> void:
@@ -462,11 +759,31 @@ func _feed_token(token: String) -> void:
 		return
 	if token == " " and not _profile.require_punctuation:
 		return
+	if _token_hits_locked_boss_word(token):
+		return
 	var deflected := false
 	if not _would_engine_accept(token):
 		var ship := _world.player.global_position
 		deflected = bool(glyph_shots.try_deflect(token, ship).get("hit", false))
 	_engine.feed(token, deflected)
+
+
+func _token_hits_locked_boss_word(token: String) -> bool:
+	if (not _boss_runtime_active() or _engine == null or _engine.locked() != 0 or _profile == null
+			or _profile.any_key_counts):
+		return false
+	var key := _normalized_key(token)
+	if key.is_empty():
+		return false
+	var locked_match := false
+	for id in _engine.targets():
+		var target_id := int(id)
+		if _engine.remaining(target_id).substr(0, 1) != key:
+			continue
+		if _boss_target_is_unlocked(target_id):
+			return false
+		locked_match = true
+	return locked_match
 
 
 func _would_engine_accept(token: String) -> bool:
@@ -538,6 +855,8 @@ func _most_urgent_target() -> int:
 	var best_distance := INF
 	var ship := _world.player.global_position
 	for carrier: TypingCarrier in carriers:
+		if carrier.locked:
+			continue
 		var distance: float = carrier.distance_to(ship)
 		if distance < best_distance:
 			best_distance = distance
@@ -690,6 +1009,7 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 	var at := CENTRE
 	var enemy: EnemyDef = null
 	var ability: StringName = &""
+	var boss_kind := StringName(_boss_target_kind.get(target_id, &""))
 	if carrier != null:
 		at = carrier.global_position
 		enemy = carrier.enemy
@@ -706,6 +1026,10 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		_world.score.add_kill(cashout, _world.ctx.rules)
 	_words += 1
 	EventBus.typing_word_completed.emit(target_id, word, chips, at)
+	if boss_kind == &"damage":
+		_complete_boss_damage_word()
+	elif boss_kind == &"bonus":
+		_complete_boss_bonus_word()
 	if ability != &"":
 		_fire_ability(ability)
 
@@ -849,6 +1173,9 @@ func _word_chips(length: int) -> int:
 
 
 func _finish_segment() -> void:
+	if _segment == null:
+		return
+	_release_boss()
 	var finished_segment := _segment
 	var final_stats := stats()
 	_clear_carriers()
@@ -870,4 +1197,5 @@ func _finish_segment() -> void:
 	_state = State.IDLE
 	EventBus.typing_segment_ended.emit(finished_segment.id, final_stats)
 	_segment = null
+	_clear_boss_runtime()
 	_sync_ui_state()

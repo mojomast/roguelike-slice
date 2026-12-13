@@ -10,7 +10,7 @@ const MID_BOSS := "Windup Giant"
 const BOSS := "Ink Tyrant"
 ## The track's boss arrives near 159 s and may fight for up to 75 s; 250 s
 ## covers the entrance and clear delay without letting a stuck run hang.
-const MAX_TICKS := 60 * 250
+const MAX_TICKS := 60 * 300
 
 var _runs: Dictionary = {}
 

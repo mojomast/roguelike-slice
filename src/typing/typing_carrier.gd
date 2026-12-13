@@ -5,6 +5,7 @@ extends Node2D
 ## word; the approach Callable is the seam for the lane/lattice/vein layouts.
 
 const FALLBACK_RADIUS := 16.0
+const LOCKED_ALPHA := 0.38
 const ABILITY_COLOUR := Color(1.0, 0.74, 0.16)
 const ABILITY_RIM := Color(1.0, 0.95, 0.52)
 
@@ -14,6 +15,10 @@ var word := ""
 var age := 0.0
 ## Ability command carried by this ship, or empty for a normal roster enemy.
 var ability: StringName = &""
+## True when this word is visible but not yet typeable (sequential boss
+## phrases). Locked carriers are dimmed; the engine remains the source of
+## truth for whether input can lock them.
+var locked := false
 ## Multiplies ageing, used by timed approach-speed effects.
 var speed_scale := 1.0
 ## Returns the carrier position for an age in seconds. The default installed
@@ -38,6 +43,8 @@ func setup(p_target_id: int, p_enemy: EnemyDef, p_word: String, spawn: Vector2, 
 	ability = p_ability
 	age = 0.0
 	speed_scale = 1.0
+	locked = false
+	modulate = Color.WHITE
 	_spawn = spawn
 	_target = target
 	_speed = maxf(speed, 0.0)
@@ -58,6 +65,12 @@ func advance(dt: float) -> void:
 	age += dt * speed_scale
 	if approach.is_valid():
 		position = approach.call(age)
+
+
+func set_locked(value: bool) -> void:
+	locked = value
+	modulate = Color(1.0, 1.0, 1.0, LOCKED_ALPHA) if locked else Color.WHITE
+	queue_redraw()
 
 
 func set_progress(n: int) -> void:
@@ -103,7 +116,7 @@ func _refresh_art_fallback() -> void:
 func _draw() -> void:
 	if not _fallback:
 		return
-	if ability != &"":
+	if ability != &"" or enemy == null:
 		var radius := FALLBACK_RADIUS + 4.0
 		var points := PackedVector2Array([
 			Vector2(0.0, -radius), Vector2(radius, 0.0), Vector2(0.0, radius), Vector2(-radius, 0.0),

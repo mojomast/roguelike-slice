@@ -67,6 +67,7 @@ var _finish_won := false
 var _hit_vfx_tick: Dictionary = {}
 var _boss_time := 0.0
 var _boss_next_salvage := 1.0
+var _typing_damage_serial := -1
 ## Picks each elite's Essence Orb; its own salt keeps every other draw intact.
 var _essence_rng := SeededRng.new()
 
@@ -333,12 +334,32 @@ func _add_entity(e: Entity) -> void:
 
 # --- Damage and death ----------------------------------------------------
 
+## Typing-mode boss words use the same damage entry point as projectiles, but
+## carry a one-call pass through the boss's typing hold.
+func damage_boss_typing(e: Entity, amount: float) -> void:
+	if e == null or e.dead or amount <= 0.0:
+		return
+	var hb := e.get_node_or_null(^"CoreHitbox") as Hitbox
+	if hb == null:
+		hb = _first_hitbox(e)
+	if hb == null:
+		return
+	_typing_damage_serial = e.serial
+	_on_damage(hb, amount, e.global_position)
+	_typing_damage_serial = -1
+
+
 func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 	var e := hb.entity()
 	if e == null or e.dead:
 		return
 	var health := e.health()
 	if health == null:
+		return
+	var brain := e.get_component(BossBrain) as BossBrain
+	if brain == null and e is BossPart and e.get_parent() != null:
+		brain = e.get_parent().get_component(BossBrain) as BossBrain
+	if brain != null and brain.typing_hold and e.serial != _typing_damage_serial:
 		return
 	var killed := health.damage(amount)
 	if e == boss or e == mid_boss:
