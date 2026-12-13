@@ -23,6 +23,8 @@ const CANCEL_SUPPRESS_MSEC := 150
 const PERCENT := 100.0
 ## OptionButton index maps straight to `Settings.gore_intensity` (0..3).
 const GORE_LABELS: Array[String] = ["Off", "Low", "Medium", "High"]
+## Typing difficulty index maps straight to `Settings.typing_difficulty` (0..3).
+const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 
 @onready var menu: VBoxContainer = %Menu
 @onready var resume_button: Button = %ResumeButton
@@ -41,6 +43,12 @@ const GORE_LABELS: Array[String] = ["Off", "Low", "Medium", "High"]
 @onready var reduced_motion_toggle: CheckButton = %ReducedMotionToggle
 @onready var crt_toggle: CheckButton = %CrtToggle
 @onready var auto_fire_toggle: CheckButton = %AutoFireToggle
+@onready var typing_difficulty_option: OptionButton = %TypingDifficultyOption
+@onready var typing_segments_toggle: CheckButton = %TypingSegmentsToggle
+@onready var typing_speed_slider: HSlider = %TypingSpeedSlider
+@onready var typing_text_slider: HSlider = %TypingTextSlider
+@onready var typing_speed_value: Label = %TypingSpeedValue
+@onready var typing_text_value: Label = %TypingTextValue
 @onready var back_button: Button = %BackButton
 
 var _settings: Settings
@@ -59,6 +67,8 @@ func _ready() -> void:
 
 	for label in GORE_LABELS:
 		gore_option.add_item(label)
+	for label in TYPING_LABELS:
+		typing_difficulty_option.add_item(label)
 
 	resume_button.pressed.connect(resume)
 	restart_button.pressed.connect(restart_seed)
@@ -77,6 +87,10 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_changed)
 	shake_slider.value_changed.connect(_on_shake_changed)
 	gore_option.item_selected.connect(_on_gore_selected)
+	typing_difficulty_option.item_selected.connect(_on_typing_difficulty_selected)
+	typing_segments_toggle.toggled.connect(_on_typing_segments_toggled)
+	typing_speed_slider.value_changed.connect(_on_typing_speed_changed)
+	typing_text_slider.value_changed.connect(_on_typing_text_changed)
 	reduced_motion_toggle.toggled.connect(_on_reduced_motion_toggled)
 	crt_toggle.toggled.connect(_on_crt_toggled)
 	auto_fire_toggle.toggled.connect(_on_auto_fire_toggled)
@@ -203,6 +217,36 @@ func _on_gore_selected(index: int) -> void:
 	_settings.gore_intensity = index
 
 
+func _on_typing_difficulty_selected(index: int) -> void:
+	if _syncing:
+		return
+	_settings.typing_difficulty = index
+
+
+func _on_typing_segments_toggled(toggled_on: bool) -> void:
+	if _syncing:
+		return
+	_settings.typing_segments_enabled = toggled_on
+
+
+func _on_typing_speed_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.typing_speed_scale = value
+	typing_speed_value.text = _percent_text(value)
+
+
+func _on_typing_text_changed(value: float) -> void:
+	if _syncing:
+		return
+	_settings.typing_text_scale = value
+	typing_text_value.text = _percent_text(value)
+
+
+func _percent_text(value: float) -> String:
+	return "%d%%" % roundi(value * PERCENT)
+
+
 func _on_reduced_motion_toggled(toggled_on: bool) -> void:
 	if _syncing:
 		return
@@ -233,6 +277,12 @@ func _sync_controls() -> void:
 	music_slider.value = _settings.music_volume
 	shake_slider.value = _settings.screen_shake * PERCENT
 	gore_option.select(_settings.gore_intensity)
+	typing_difficulty_option.select(_settings.typing_difficulty)
+	typing_segments_toggle.button_pressed = _settings.typing_segments_enabled
+	typing_speed_slider.value = _settings.typing_speed_scale
+	typing_text_slider.value = _settings.typing_text_scale
+	typing_speed_value.text = _percent_text(_settings.typing_speed_scale)
+	typing_text_value.text = _percent_text(_settings.typing_text_scale)
 	reduced_motion_toggle.button_pressed = _settings.reduced_motion_enabled
 	crt_toggle.button_pressed = _settings.crt
 	auto_fire_toggle.button_pressed = _settings.auto_fire

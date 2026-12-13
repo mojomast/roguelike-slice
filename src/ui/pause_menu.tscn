@@ -185,6 +185,81 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Auto-fire"
 
+[node name="TypingHeading" type="Label" parent="Center/Panel/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_display")
+theme_override_font_sizes/font_size = 22
+text = "Typing"
+
+[node name="TypingDifficultyRow" type="HBoxContainer" parent="Center/Panel/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/SettingsPanel/TypingDifficultyRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Typing difficulty"
+
+[node name="TypingDifficultyOption" type="OptionButton" parent="Center/Panel/VBox/SettingsPanel/TypingDifficultyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TypingSegmentsToggle" type="CheckButton" parent="Center/Panel/VBox/SettingsPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Typing segments (type instead of flying)"
+
+[node name="TypingSpeedRow" type="HBoxContainer" parent="Center/Panel/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/SettingsPanel/TypingSpeedRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Typing speed (%)"
+
+[node name="TypingSpeedSlider" type="HSlider" parent="Center/Panel/VBox/SettingsPanel/TypingSpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 1.5
+step = 0.05
+value = 1.0
+
+[node name="TypingSpeedValue" type="Label" parent="Center/Panel/VBox/SettingsPanel/TypingSpeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="TypingTextRow" type="HBoxContainer" parent="Center/Panel/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/SettingsPanel/TypingTextRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Typing text size (%)"
+
+[node name="TypingTextSlider" type="HSlider" parent="Center/Panel/VBox/SettingsPanel/TypingTextRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 1.5
+step = 0.05
+value = 1.0
+
+[node name="TypingTextValue" type="Label" parent="Center/Panel/VBox/SettingsPanel/TypingTextRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
 [node name="BackButton" type="Button" parent="Center/Panel/VBox/SettingsPanel"]
 unique_name_in_owner = true
 layout_mode = 2
