@@ -21,6 +21,10 @@ const DEFAULT_GAME_SPEED := 1.0
 const DEFAULT_HOLD_TO_FIRE_TOGGLE := false
 const DEFAULT_FLASH_REDUCTION := false
 const DEFAULT_LARGE_HUD := false
+## Dynamic difficulty reads kills, grazes and hits. Off by default so the
+## authored stage timeline stays put; steady locks it off even when dynamic is on.
+const DEFAULT_DYNAMIC_DIFFICULTY := false
+const DEFAULT_STEADY_DIFFICULTY := false
 
 const GAME_SPEED_MIN := 0.5
 const GAME_SPEED_MAX := 1.0
@@ -114,6 +118,22 @@ var large_hud: bool = DEFAULT_LARGE_HUD:
 		large_hud = value
 		_mark_changed()
 
+## When true, DifficultyDirector scales spawns, bullet speed and drops.
+var dynamic_difficulty: bool = DEFAULT_DYNAMIC_DIFFICULTY:
+	set(value):
+		if dynamic_difficulty == value:
+			return
+		dynamic_difficulty = value
+		_mark_changed()
+
+## Accessibility lock. Forces identity multipliers even when dynamic is on.
+var steady_difficulty: bool = DEFAULT_STEADY_DIFFICULTY:
+	set(value):
+		if steady_difficulty == value:
+			return
+		steady_difficulty = value
+		_mark_changed()
+
 
 ## Maps a colour through the requested deficiency simulation, then restores
 ## some of the lost signal through daltonization. Alpha is always preserved.
@@ -182,6 +202,8 @@ func save(p_path: String = DEFAULT_PATH) -> Error:
 	cfg.set_value(SECTION, "hold_to_fire_toggle", hold_to_fire_toggle)
 	cfg.set_value(SECTION, "flash_reduction", flash_reduction)
 	cfg.set_value(SECTION, "large_hud", large_hud)
+	cfg.set_value(SECTION, "dynamic_difficulty", dynamic_difficulty)
+	cfg.set_value(SECTION, "steady_difficulty", steady_difficulty)
 	return cfg.save(p_path)
 
 
@@ -199,6 +221,8 @@ func load(p_path: String = DEFAULT_PATH) -> Error:
 	hold_to_fire_toggle = bool(cfg.get_value(SECTION, "hold_to_fire_toggle", DEFAULT_HOLD_TO_FIRE_TOGGLE))
 	flash_reduction = bool(cfg.get_value(SECTION, "flash_reduction", DEFAULT_FLASH_REDUCTION))
 	large_hud = bool(cfg.get_value(SECTION, "large_hud", DEFAULT_LARGE_HUD))
+	dynamic_difficulty = bool(cfg.get_value(SECTION, "dynamic_difficulty", DEFAULT_DYNAMIC_DIFFICULTY))
+	steady_difficulty = bool(cfg.get_value(SECTION, "steady_difficulty", DEFAULT_STEADY_DIFFICULTY))
 	_loading = false
 	changed.emit()
 	return OK

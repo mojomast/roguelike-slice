@@ -15,6 +15,12 @@ var bounds := Rect2(0, 0, 1280, 720)
 var scroll_speed := 90.0
 var player_pos := Vector2(200, 360)
 var player_alive := true
+## GameWorld turns this on. Bare fixtures leave it off so MoveDef and the
+## emitter interval stay exactly what the enemy tests authored.
+var drive_behaviors := false
+## DifficultyDirector outputs. 1 and 0 while the director is locked off.
+var bullet_speed_scale := 1.0
+var drop_bonus_scale := 0.0
 var enemies: Array[Entity] = []
 ## Live pickups (Node2D) the player can collect; read by the autopilot.
 var pickups: Array[Node2D] = []

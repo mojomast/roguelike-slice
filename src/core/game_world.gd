@@ -42,6 +42,8 @@ var spawn_root: Node2D
 var player: Entity
 var controller: PlayerController
 var director := StageDirector.new()
+## Dynamic difficulty for this run. Identity until accessibility enables it.
+var difficulty := DifficultyBridge.new()
 ## TIME typing segments owned by this world; null until setup_run().
 var typing: TypingDirector
 ## The level track being played this sector, or null.
@@ -100,6 +102,9 @@ func _init() -> void:
 	ctx.bullets = bullets
 	ctx.combat = combat
 	ctx.spawn_root = spawn_root
+	ctx.drive_behaviors = true
+	difficulty.configure(AccessibilityOptions.DEFAULT_DYNAMIC_DIFFICULTY,
+		AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY)
 	ctx.damage_handler = _on_damage
 	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
 	director.spawn_requested.connect(_spawn_enemy)
@@ -153,7 +158,14 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 		add_child(typing)
 	typing.setup(self)
 	typing.set_typing_run(typing_run)
+	_apply_accessibility()
 	EventBus.lives_changed.emit(lives)
+
+
+func _apply_accessibility() -> void:
+	var opts := AccessibilityOptions.new()
+	opts.load()
+	difficulty.configure(opts.dynamic_difficulty, opts.steady_difficulty)
 
 
 ## Overflow capsules bank points through the same multiplier as grazes.
@@ -174,6 +186,7 @@ func set_intent_source(source: Variant) -> void:
 ## the track's segment waves (LevelTrackDef.compose_stage).
 func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null) -> void:
 	track = null
+	difficulty.begin_sector()
 	if p_track != null and not p_track.segments.is_empty():
 		track = TrackRuntime.new(p_track, p_stage.scroll_speed)
 		track.segment_entered.connect(_on_segment_entered)
@@ -231,6 +244,10 @@ func step(dt: float) -> void:
 	ctx.time += dt
 	ctx.dt = dt
 	ctx.player_alive = controller.alive
+	difficulty.tick(dt)
+	ctx.bullet_speed_scale = difficulty.bullet_speed()
+	ctx.drop_bonus_scale = difficulty.drop_bonus()
+	director.spawn_rate = difficulty.spawn_rate()
 	_update_rank()
 	var typing_active := typing != null and typing.tick(dt)
 	if track != null:
@@ -404,6 +421,7 @@ func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite
 	if def == null or ctx.rules == null:
 		return 0
 	stats.kills += 1
+	difficulty.note_kill()
 	var base_points := def.points
 	if elite:
 		base_points = int(round(float(base_points) * EnemyFactory.ELITE_POINTS_MULT))
@@ -425,7 +443,7 @@ func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite
 			pickups.spawn(&"capsule", at)
 			EventBus.formation_cleared.emit(at)
 	if def.drop != null:
-		var drop_id := def.drop.roll(_typing_drop_rng, ctx.rules.f("capsule_drop_bonus"))
+		var drop_id := def.drop.roll(_typing_drop_rng, ctx.rules.f("capsule_drop_bonus") + ctx.drop_bonus_scale)
 		if drop_id != &"":
 			pickups.spawn(drop_id, at)
 	if elite:
@@ -436,6 +454,7 @@ func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite
 func _kill(e: Entity, at: Vector2) -> void:
 	e.dead = true
 	stats.kills += 1
+	difficulty.note_kill()
 	var pts := score.add_kill(e.points, ctx.rules)
 	var death_vfx: StringName = e.def.get("death_vfx") if e.def else &"explode_small"
 	VFX.play(death_vfx, e.global_position)
@@ -570,6 +589,7 @@ func _resolve_player_hits() -> void:
 	var grazes := bullets.graze(BulletField.Team.ENEMY, p, PlayerController.GRAZE_RADIUS)
 	if grazes > 0:
 		stats.grazes += grazes
+		difficulty.note_grazes(grazes)
 		score.add_graze(grazes, ctx.rules)
 		EventBus.grazed.emit(p, stats.grazes)
 		var every := ctx.rules.i("graze_cursor_every")
@@ -595,10 +615,12 @@ func _player_hit(at: Vector2) -> void:
 	if not controller.is_vulnerable():
 		return
 	if controller.hit(at):
+		difficulty.note_damage()
 		EventBus.shield_hit.emit(at)
 		return
 	var p := player.global_position
 	stats.deaths += 1
+	difficulty.note_death()
 	lives -= 1
 	controller.die()
 	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)

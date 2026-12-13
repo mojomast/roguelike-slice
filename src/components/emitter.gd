@@ -19,6 +19,9 @@ signal fired(pattern: PatternDef)
 
 var spin := 0.0
 var shots_fired := 0
+## When true, the interval is owned by a behaviour or the boss attack clock.
+## In-flight bursts still finish.
+var scripted := false
 var _timer := 0.0
 var _pattern_index := 0
 var _bursts_left := 0
@@ -49,6 +52,8 @@ func tick(dt: float, world: WorldContext) -> void:
 		if _burst_timer <= 0.0:
 			_fire_volley(world)
 		return
+	if scripted:
+		return
 	var effective := interval / (1.0 + world.rank * 0.15)
 	_timer -= dt
 	if telegraph > 0.0 and not _telegraph_sent and _timer <= telegraph:
@@ -68,7 +73,7 @@ func _fire_volley(world: WorldContext) -> void:
 	var pattern := patterns[_pattern_index]
 	var target := world.player_pos
 	PatternRunner.fire(pattern, world.bullets, team, global_position, target, spin, world.rank,
-		world.rules.f("bullet_speed_mult"), world.rng)
+		world.rules.f("bullet_speed_mult") * world.bullet_speed_scale, world.rng)
 	spin += pattern.spin_deg
 	shots_fired += 1
 	if muzzle_vfx != &"":
@@ -78,3 +83,19 @@ func _fire_volley(world: WorldContext) -> void:
 	_burst_timer = pattern.burst_gap
 	if _bursts_left <= 0:
 		_pattern_index = (_pattern_index + 1) % patterns.size()
+
+
+## Points the next scripted volley at one of `patterns`.
+func select_pattern(index: int) -> void:
+	if patterns.is_empty():
+		return
+	_pattern_index = posmod(index, patterns.size())
+
+
+## Fires the current pattern immediately. Later bursts finish in tick().
+func trigger_volley(world: WorldContext) -> void:
+	if not enabled or patterns.is_empty() or world == null or world.bullets == null:
+		return
+	_bursts_left = maxi(1, patterns[_pattern_index].bursts)
+	_telegraph_sent = false
+	_fire_volley(world)

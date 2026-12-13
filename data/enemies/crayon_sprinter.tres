@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/components/move_def.gd" id="1_cs_move"]
 [ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_cs_def"]
+[ext_resource type="Resource" path="res://data/patterns/gen_ring_gap.tres" id="3_cs_ring"]
 
 [sub_resource type="Resource" id="Resource_cs_move"]
 script = ExtResource("1_cs_move")
@@ -19,3 +20,11 @@ hp = 1.2
 hitbox_radius = 9.0
 points = 90
 move = SubResource("Resource_cs_move")
+behavior_id = &"sniper_orbit"
+behavior_params = {
+"radius": 320.0,
+"period": 5.0,
+"fire_interval": 2.2,
+"life_s": 3.0
+}
+generated_pattern = ExtResource("3_cs_ring")

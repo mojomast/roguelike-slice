@@ -9,6 +9,8 @@ extends Node
 
 var t := 0.0
 var base_y := 0.0
+## A behaviour driver sets this while it owns the body's position.
+var held := false
 var _started := false
 var _phase_t := 0.0
 var _stage := 0
@@ -24,7 +26,7 @@ func set_move(m: MoveDef) -> void:
 
 func tick(dt: float, world: WorldContext) -> void:
 	var body := get_parent() as Node2D
-	if move == null or body == null:
+	if held or move == null or body == null:
 		return
 	if not _started:
 		_started = true

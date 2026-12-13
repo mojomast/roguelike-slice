@@ -45,4 +45,13 @@ extends Resource
 @export var front_shield_spark: StringName = &"hit_spark"
 ## How white the sprite flashes on a hit (0..1).
 @export_range(0.0, 1.0) var hit_flash: float = 1.0
+## Behaviour id (charge, strafe, curve_dive, flock, regroup, sniper_orbit).
+## Empty keeps MoveDef as the only motion.
+@export var behavior_id: StringName = &""
+## Tuning for `behavior_id`. Unknown keys are ignored.
+@export var behavior_params: Dictionary = {}
+## During a real run, the emitter fires this PatternGenerators volley
+## instead of `patterns`. Fixtures that leave drive_behaviors off still
+## fire `patterns`.
+@export var generated_pattern: PatternDef
 @export var scene: PackedScene

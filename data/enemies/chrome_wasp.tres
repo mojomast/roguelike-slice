@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_cw_pattern"]
 [ext_resource type="Resource" path="res://data/patterns/hornet_spray.tres" id="3_cw_spray"]
 [ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_cw_def"]
+[ext_resource type="Resource" path="res://data/patterns/gen_sine.tres" id="5_cw_sine"]
 
 [sub_resource type="Resource" id="Resource_cw_move"]
 script = ExtResource("1_cw_move")
@@ -26,3 +27,4 @@ move = SubResource("Resource_cw_move")
 patterns = Array[ExtResource("2_cw_pattern")]([ExtResource("3_cw_spray")])
 fire_interval = 2.2
 fire_delay = 0.5
+generated_pattern = ExtResource("5_cw_sine")

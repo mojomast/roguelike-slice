@@ -48,6 +48,7 @@ var _retreat_velocity := Vector2.ZERO
 var _death_total := 0.0
 var _death_interval := 0.0
 var _death_explosions := 0
+var attack_clock: BossAttackClock
 
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
@@ -181,6 +182,8 @@ func tick(dt: float, world: WorldContext) -> void:
 		if not _beams.is_empty():
 			_clear_beams(world)
 		return
+	if world.drive_behaviors:
+		_tick_attack_clock(dt, world)
 	_tick_beams(dt, world)
 
 
@@ -388,6 +391,10 @@ func _enter_phase(i: int, world: WorldContext) -> void:
 	for e in emitters():
 		e.configure(ph.patterns, ph.fire_interval, 1.2 if first else 0.9)
 		e.telegraph = ph.telegraph
+		if world.drive_behaviors:
+			e.scripted = true
+	if attack_clock != null and not first:
+		attack_clock.notify_phase(i)
 	_beam_timer = ph.beam_interval * 0.6
 	_clear_beams(world)
 	if not first:
@@ -449,6 +456,32 @@ func _clear_beams(world: WorldContext) -> void:
 		VFX.stop(b.handle)
 	_beams.clear()
 	world.hazards.clear()
+
+
+func _tick_attack_clock(dt: float, world: WorldContext) -> void:
+	if def == null:
+		return
+	if attack_clock == null:
+		attack_clock = BossAttackClock.new()
+		var seed_value := 1
+		if world.rng != null:
+			seed_value = world.rng.child("boss-attack").seed_value
+		attack_clock.setup(def, seed_value)
+	if mode == Mode.RETREAT or mode == Mode.DYING or mode == Mode.GONE:
+		return
+	var frac := health.fraction() if health != null else 1.0
+	var step := attack_clock.tick(dt, frac)
+	if attack_clock.windup_edge:
+		for e in emitters():
+			e.telegraphed.emit()
+	if String(step.get("state", "")) != AttackScheduler.STATE_FIRE:
+		return
+	var index := int(step.get("pattern_index", -1))
+	if index < 0:
+		return
+	for e in emitters():
+		e.select_pattern(index)
+		e.trigger_volley(world)
 
 
 func _exit_tree() -> void:

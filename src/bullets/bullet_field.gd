@@ -19,6 +19,8 @@ var rules: RuleSet = null
 var combat: CombatSpace
 var pools: Array[BulletPool] = []
 var spawned_total := 0
+## Shots a generator asked to release after a delay. Flushed in step().
+var _deferred: Array[Dictionary] = []
 
 var _defs: Array[BulletDef] = []
 var _def_lookup: Dictionary = {}
@@ -108,13 +110,46 @@ func count(team: int = -1) -> int:
 	return pools[0].count + pools[1].count
 
 
+func queue_spawn(def: BulletDef, p: Vector2, v: Vector2, team: int, delay: float) -> bool:
+	if delay <= 0.0:
+		return spawn(def, p, v, team)
+	_deferred.append({"def": def, "p": p, "v": v, "team": team, "t": delay})
+	return true
+
+
 func clear(team: int = -1) -> void:
 	for p in pools:
 		if team < 0 or p.team == team:
 			p.clear()
+	if team < 0:
+		_deferred.clear()
+		return
+	var kept: Array[Dictionary] = []
+	for item in _deferred:
+		if int(item["team"]) != team:
+			kept.append(item)
+	_deferred = kept
+
+
+func _flush_deferred(dt: float) -> void:
+	var i := _deferred.size() - 1
+	while i >= 0:
+		var item: Dictionary = _deferred[i]
+		var left := float(item["t"]) - dt
+		if left <= 0.0:
+			var def := item["def"] as BulletDef
+			var pos: Vector2 = item["p"]
+			var vel: Vector2 = item["v"]
+			spawn(def, pos, vel, int(item["team"]))
+			_deferred.remove_at(i)
+		else:
+			item["t"] = left
+			_deferred[i] = item
+		i -= 1
 
 
 func step(dt: float) -> void:
+	_flush_deferred(dt)
 	var bounce_limit := _bounce_limit()
 	for pool in pools:
 		var can_bounce := pool.team == Team.PLAYER and bounce_limit > 0

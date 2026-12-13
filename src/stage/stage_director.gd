@@ -38,7 +38,10 @@ var stage: StageDef
 ## when it consumed the spawn (Type Pew turns it into a word carrier).
 var spawn_interceptor := Callable()
 var time := 0.0
+## Wave cursor clock. 1 keeps spawn times identical to `time`.
+var spawn_rate := 1.0
 var phase := Phase.WAVES
+var _spawn_time := 0.0
 var _schedule: Array[Dictionary] = []
 var _telegraphs: Array[Dictionary] = []
 var _cursor := 0
@@ -53,6 +56,8 @@ var _extra_mid_boss_cursor := 0
 func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	stage = p_stage
 	time = 0.0
+	_spawn_time = 0.0
+	spawn_rate = 1.0
 	phase = Phase.WAVES
 	_cursor = 0
 	_telegraph_cursor = 0
@@ -203,6 +208,7 @@ func progress() -> float:
 
 func tick(dt: float, enemies_alive: int) -> void:
 	time += dt
+	_spawn_time += dt * maxf(spawn_rate, 0.0)
 	match phase:
 		Phase.WAVES:
 			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
@@ -218,7 +224,7 @@ func tick(dt: float, enemies_alive: int) -> void:
 				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
 				EventBus.vfx_requested.emit(PINCER_TELEGRAPH_VFX, telegraph.pos, telegraph.rotation)
 				_telegraph_cursor += 1
-			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
+			while _cursor < _schedule.size() and _schedule[_cursor].time <= _spawn_time:
 				var s: Dictionary = _schedule[_cursor]
 				var elite := bool(s.get("elite", false))
 				var consumed := false

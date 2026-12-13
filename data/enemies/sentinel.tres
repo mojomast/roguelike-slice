@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_sentpat"]
 [ext_resource type="Resource" path="res://data/patterns/sentinel_triple.tres" id="3_senttriple"]
 [ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_sentdef"]
+[ext_resource type="Resource" path="res://data/patterns/gen_lissajous.tres" id="5_sentliss"]
 
 [sub_resource type="Resource" id="Resource_sent_move"]
 script = ExtResource("1_sentmove")
@@ -30,3 +31,4 @@ fire_interval = 1.4
 fire_delay = 1.0
 telegraph = 0.5
 death_vfx = &"explode_medium"
+generated_pattern = ExtResource("5_sentliss")

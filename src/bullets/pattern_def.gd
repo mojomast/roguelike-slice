@@ -3,7 +3,7 @@ extends Resource
 ## One volley shape. Emitters fire it every interval; weapons fire it on the
 ## trigger. Angles are degrees, 0 = right (+X), 180 = left, 90 = down.
 
-enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD, WALL, ARMS }
+enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD, WALL, ARMS, GENERATED }
 
 @export var id: StringName
 @export var bullet: BulletDef
@@ -30,6 +30,16 @@ enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD, WALL, ARMS }
 ## Rank scaling: extra bullets per rank point and speed multiplier per rank.
 @export var rank_count: float = 0.0
 @export var rank_speed: float = 0.0
+## When set, PatternRunner builds the volley with PatternGenerators.
+## `generator_a/b/c` are that generator's shape arguments (turns, petals, gap...).
+@export var generator: StringName = &""
+@export var generator_a: float = 1.0
+@export var generator_b: float = 0.0
+@export var generator_c: float = 0.0
+
+
+func uses_generator() -> bool:
+	return generator != &"" or shape == Shape.GENERATED
 
 
 func bullets_at_rank(rank: float) -> int:

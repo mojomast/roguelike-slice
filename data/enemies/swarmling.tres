@@ -20,3 +20,8 @@ hp = 1.0
 hitbox_radius = 8.0
 points = 50
 move = SubResource("Resource_swml_move")
+behavior_id = &"flock"
+behavior_params = {
+"max_speed": 220.0,
+"seek_weight": 0.35
+}
