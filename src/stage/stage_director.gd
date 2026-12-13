@@ -33,6 +33,10 @@ const ELITE_BASE_CHANCE := 0.04
 const ELITE_CHANCE_CAP := 0.12
 
 var stage: StageDef
+## Optional spawn hook owned by GameWorld. It receives
+## (enemy, at, mirror, formation_id, formation_drop, elite) and returns true
+## when it consumed the spawn (Type Pew turns it into a word carrier).
+var spawn_interceptor := Callable()
 var time := 0.0
 var phase := Phase.WAVES
 var _schedule: Array[Dictionary] = []
@@ -216,10 +220,15 @@ func tick(dt: float, enemies_alive: int) -> void:
 				_telegraph_cursor += 1
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= time:
 				var s: Dictionary = _schedule[_cursor]
-				if bool(s.get("elite", false)):
-					elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
-				else:
-					spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+				var elite := bool(s.get("elite", false))
+				var consumed := false
+				if spawn_interceptor.is_valid():
+					consumed = bool(spawn_interceptor.call(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop, elite))
+				if not consumed:
+					if elite:
+						elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+					else:
+						spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
 				_cursor += 1
 			var done := _cursor >= _schedule.size()
 			if (time >= stage.duration and done and enemies_alive == 0) or time >= stage.duration + 6.0:

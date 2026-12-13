@@ -52,6 +52,8 @@ var stage: StageDef
 var power_layout: PowerBarDef
 var lives := 3
 var sector_index := 0
+## True for a Type Pew run: wave spawns become typing word carriers.
+var typing_run := false
 var boss: Entity
 ## The optional mid-boss. Defeating it does not end the sector.
 var mid_boss: Entity
@@ -70,6 +72,9 @@ var _boss_next_salvage := 1.0
 var _typing_damage_serial := -1
 ## Picks each elite's Essence Orb; its own salt keeps every other draw intact.
 var _essence_rng := SeededRng.new()
+## Type Pew death-drop rolls use their own child stream, so non-typing seeds
+## are byte-identical whether or not the mode exists.
+var _typing_drop_rng := SeededRng.new()
 
 
 func _init() -> void:
@@ -124,9 +129,11 @@ func camera_rig() -> CameraRig:
 
 
 ## Creates the player once per run; power and lives persist across sectors.
-func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant) -> void:
+func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
+		p_typing_run: bool = false) -> void:
 	power_layout = layout
 	lives = start_lives
+	typing_run = p_typing_run
 	if player:
 		player.queue_free()
 	player = PLAYER_SCENE.instantiate()
@@ -145,6 +152,7 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 		typing.name = "TypingDirector"
 		add_child(typing)
 	typing.setup(self)
+	typing.set_typing_run(typing_run)
 	EventBus.lives_changed.emit(lives)
 
 
@@ -177,6 +185,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	ctx.rules = rules
 	ctx.rng = rng
 	_essence_rng = rng.child("essence")
+	_typing_drop_rng = rng.child("typing_drops")
 	ctx.scroll_speed = stage.scroll_speed
 	ctx.time = 0.0
 	ctx.hazards.clear()
@@ -187,6 +196,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	mid_boss = null
 	controller.apply_rules(rules)
 	_update_rank()
+	director.spawn_interceptor = Callable(typing, "accept_wave_spawn") if typing_run and typing != null else Callable()
 	director.start(stage, rng.child("director"), ctx.rank)
 	_formations.clear()
 	for s in StageDirector.build_schedule(stage, rng.child("director"), ctx.rank):
@@ -232,7 +242,10 @@ func step(dt: float) -> void:
 			track.step(dt)
 			ctx.scroll_speed = track.speed()
 	if not finished and not typing_active:
-		director.tick(dt, ctx.enemies.size())
+		var enemies_alive := ctx.enemies.size()
+		if typing != null:
+			enemies_alive += typing.type_run_enemies_alive()
+		director.tick(dt, enemies_alive)
 	player.tick(dt, ctx)
 	for e in ctx.enemies.duplicate():
 		if not e.dead:
@@ -316,7 +329,9 @@ func _on_segment_entered(index: int) -> void:
 
 func _on_set_piece(index: int, piece: SetPieceDef, at: Vector2) -> void:
 	if piece.enemy != null and not finished:
-		_spawn_enemy(piece.enemy, at, false, -1, false, false)
+		var typed := typing_run and typing != null and typing.accept_wave_spawn(piece.enemy, at, false, -1, false, false)
+		if not typed:
+			_spawn_enemy(piece.enemy, at, false, -1, false, false)
 	if piece.vfx != &"":
 		VFX.play(piece.vfx, at)
 	if piece.event != &"":
@@ -378,6 +393,44 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 		var hit_vfx: StringName = e.def.get("hit_vfx") if e.def else &"hit_spark"
 		VFX.play(hit_vfx, at, {"rotation": PI})
 		EventBus.enemy_damaged.emit(e.entity_id, at)
+
+
+## Scores the death of a typing-mode word carrier through the normal kill
+## facts. Carriers are presentation-only, so entity behaviours that need a
+## live body (death bursts and death spawns) are the only parts of the death
+## path this cannot reproduce; score, events, cancel-on-kill, formations,
+## drops and elite orbs all match _kill().
+func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite: bool = false) -> int:
+	if def == null or ctx.rules == null:
+		return 0
+	stats.kills += 1
+	var base_points := def.points
+	if elite:
+		base_points = int(round(float(base_points) * EnemyFactory.ELITE_POINTS_MULT))
+	var pts := score.add_kill(base_points, ctx.rules)
+	VFX.play(def.death_vfx, at)
+	EventBus.enemy_destroyed.emit(def.id, at, pts)
+	EventBus.field_impulse.emit(at, 1.0, 160.0)
+	var cancel_r := ctx.rules.f("cancel_on_kill_radius")
+	if cancel_r > 0.0:
+		var cancelled := bullets.cancel_in_radius(BulletField.Team.ENEMY, at, cancel_r)
+		if not cancelled.is_empty():
+			stats.cancels += cancelled.size()
+			score.add_cancel(cancelled.size(), ctx.rules)
+			EventBus.bullets_cancelled.emit(at, cancelled.size())
+	if formation_id >= 0 and _formations.has(formation_id):
+		var f: Dictionary = _formations[formation_id]
+		f.killed += 1
+		if f.killed >= f.total and not f.broken:
+			pickups.spawn(&"capsule", at)
+			EventBus.formation_cleared.emit(at)
+	if def.drop != null:
+		var drop_id := def.drop.roll(_typing_drop_rng, ctx.rules.f("capsule_drop_bonus"))
+		if drop_id != &"":
+			pickups.spawn(drop_id, at)
+	if elite:
+		_drop_essence_orb(at)
+	return pts
 
 
 func _kill(e: Entity, at: Vector2) -> void:

@@ -5,8 +5,9 @@ extends Control
 ## and the ship lane): the Pew Pressure ladder on top; the Daily Run toggle
 ## with today's gift and best, the best score for the selected mode and the
 ## Fusion Codex button below. Never takes focus, so Enter still starts the
-## run. Left/Right change pressure, D toggles daily, C opens the codex; mouse
-## clicks work on every control. Emits run_options_changed on every change.
+## run. Left/Right change pressure, D toggles daily, T toggles Type Pew and C
+## opens the codex; mouse clicks work on every control. Emits run_options_changed
+## on every change.
 
 signal codex_requested
 
@@ -20,12 +21,14 @@ const LADDER_Y := 60.0
 const ARROW_L := Rect2(196, 8, 22, 26)
 const ARROW_R := Rect2(260, 8, 22, 26)
 const DAILY_ROW := Rect2(8, 302, 276, 24)
+const TYPE_ROW := Rect2(8, 326, 276, 24)
 const CODEX_BUTTON := Rect2(10, 398, 272, 28)
 
 var profile: Profile
 var registry: UpgradeRegistry
 var pressure := 0
 var daily := false
+var typing := false
 ## --pressure=N on the command line unlocks the whole ladder (testing, filming).
 var unlock_override := false
 var date := ""
@@ -43,6 +46,9 @@ func _ready() -> void:
 	unlock_override = int(cli.pressure) >= 0
 	pressure = maxi(0, int(cli.pressure))
 	daily = bool(cli.daily)
+	typing = bool(cli.typepew)
+	if typing:
+		daily = false
 	if registry == null:
 		registry = UpgradeRegistry.load_dir()
 	if profile == null:
@@ -97,6 +103,16 @@ func step_pressure(direction: int) -> bool:
 
 func toggle_daily() -> void:
 	daily = not daily
+	if daily:
+		typing = false
+	EventBus.sound_requested.emit("ui_confirm", 1.0)
+	_changed()
+
+
+func toggle_type_pew() -> void:
+	typing = not typing
+	if typing:
+		daily = false
 	EventBus.sound_requested.emit("ui_confirm", 1.0)
 	_changed()
 
@@ -113,6 +129,13 @@ func _changed() -> void:
 
 func _emit() -> void:
 	EventBus.run_options_changed.emit(pressure, daily)
+	_ensure_type_pew_signal()
+	EventBus.emit_signal(RunOptions.TYPE_PEW_OPTIONS_SIGNAL, typing)
+
+
+func _ensure_type_pew_signal() -> void:
+	if not EventBus.has_user_signal(RunOptions.TYPE_PEW_OPTIONS_SIGNAL):
+		EventBus.add_user_signal(RunOptions.TYPE_PEW_OPTIONS_SIGNAL, [{"name": "enabled", "type": TYPE_BOOL}])
 
 
 func _process(delta: float) -> void:
@@ -134,6 +157,8 @@ func _input(event: InputEvent) -> void:
 		step_pressure(1)
 	elif _is_key(event, KEY_D) or _is_button(event, JOY_BUTTON_X):
 		toggle_daily()
+	elif _is_key(event, KEY_T):
+		toggle_type_pew()
 	elif _is_key(event, KEY_C) or _is_button(event, JOY_BUTTON_Y):
 		open_codex()
 	else:
@@ -155,6 +180,8 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	elif DAILY_ROW.has_point(p):
 		toggle_daily()
+	elif TYPE_ROW.has_point(p):
+		toggle_type_pew()
 	elif CODEX_BUTTON.has_point(p):
 		open_codex()
 	elif p.y >= LADDER_Y and p.y < LADDER_Y + ROW_H * RunOptions.MAX_PRESSURE:
@@ -180,17 +207,22 @@ static func _is_button(event: InputEvent, button: JoyButton) -> bool:
 
 func _accent() -> Color:
 	var defs := RunOptions.conditions(pressure)
-	return defs[-1].color if not defs.is_empty() and not daily else (Palette.GOLD if daily else Palette.PLAYER)
+	if not defs.is_empty() and not daily and not typing:
+		return defs[-1].color
+	if daily:
+		return Palette.GOLD
+	return Palette.SHIELD if typing else Palette.PLAYER
 
 
 func _draw() -> void:
 	var accent := _accent()
 	var pulse := 0.7 + 0.3 * sin(_time * 3.0)
 	_draw_box(PRESSURE_BOX, accent, pulse)
-	_draw_box(META_BOX, Palette.GOLD if daily else Color(0.6, 0.45, 1.0), pulse)
+	_draw_box(META_BOX, Palette.GOLD if daily else (Palette.SHIELD if typing else Color(0.6, 0.45, 1.0)), pulse)
 	_draw_pressure(accent)
 	_draw_daily()
-	draw_line(Vector2(10, 375), Vector2(size.x - 10, 375), Color(Palette.TEXT_DIM, 0.35), 1.0)
+	_draw_type_pew()
+	draw_line(Vector2(10, 381), Vector2(size.x - 10, 381), Color(Palette.TEXT_DIM, 0.35), 1.0)
 	_draw_best_and_codex()
 
 
@@ -202,7 +234,7 @@ func _draw_box(r: Rect2, accent: Color, pulse: float) -> void:
 
 func _draw_pressure(accent: Color) -> void:
 	var font := ThemeDB.fallback_font
-	var dim := daily
+	var dim := daily or typing
 	draw_string(DISPLAY_FONT, Vector2(10, 28), "PEW PRESSURE", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 		Color(1.0, 0.45, 0.8, 0.5 if dim else 1.0))
 	_draw_arrow(ARROW_L, -1, pressure > 0)
@@ -228,8 +260,9 @@ func _draw_pressure(accent: Color) -> void:
 		draw_string(DISPLAY_FONT, Vector2(12, y + 13), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 		draw_string(DISPLAY_FONT, Vector2(30, y + 13), def.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col)
 	var y2 := LADDER_Y + defs.size() * ROW_H + 14.0
-	if daily:
-		draw_string(font, Vector2(10, y2), "The Daily Run is always played at Pressure 0.", HORIZONTAL_ALIGNMENT_LEFT,
+	if daily or typing:
+		var mode_note := "The Daily Run is always played at Pressure 0." if daily else "Type Pew is always played at Pressure 0."
+		draw_string(font, Vector2(10, y2), mode_note, HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 12, Palette.TEXT_DIM)
 	elif pressure > 0 and pressure <= defs.size():
 		draw_string(font, Vector2(10, y2), "NEW: " + defs[pressure - 1].description, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
@@ -257,20 +290,40 @@ func _draw_daily() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, on_col if daily else Palette.TEXT)
 	draw_string(DISPLAY_FONT, Vector2(DAILY_ROW.position.x, DAILY_ROW.position.y + 19), "[D]", HORIZONTAL_ALIGNMENT_RIGHT,
 		DAILY_ROW.size.x, 11, Palette.TEXT_DIM)
-	var a := 1.0 if daily else 0.6
-	draw_string(font, Vector2(10, 340), "%s   ·   seed %d" % [RunOptions.pretty_date(date), RunOptions.daily_seed(date)],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(Palette.TEXT_DIM, a))
-	if gift != null:
-		draw_string(font, Vector2(10, 355), "Today's gift: %s" % gift.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
-			Color(gift.color, a))
+	if typing:
+		return
+	var a := 1.0 if daily else 0.45
+	draw_string(font, Vector2(10, 362), "%s   ·   seed %d" % [RunOptions.pretty_date(date), RunOptions.daily_seed(date)],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(Palette.TEXT_DIM, a))
+	var gift_name := gift.display_name if gift != null else "-"
 	var today_best := profile.daily_best(date) if profile != null else 0
-	draw_string(font, Vector2(10, 370), "Today's best: %s" % (str(today_best) if today_best > 0 else "-"),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(Palette.TEXT, a))
+	draw_string(font, Vector2(10, 375), "Gift: %s   ·   Best: %s" % [gift_name, str(today_best) if today_best > 0 else "-"],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(Palette.TEXT, a))
+
+
+func _draw_type_pew() -> void:
+	var font := ThemeDB.fallback_font
+	var on_col := Palette.SHIELD
+	var pill := Rect2(TYPE_ROW.position + Vector2(2, 5), Vector2(34, 16))
+	draw_rect(pill, Color(on_col, 0.85) if typing else Color(0.12, 0.13, 0.22, 0.95))
+	draw_rect(pill, Color(on_col, 0.9) if typing else Color(Palette.TEXT_DIM, 0.6), false, 1.5)
+	var knob_x := pill.end.x - 9.0 if typing else pill.position.x + 9.0
+	draw_circle(Vector2(knob_x, pill.get_center().y), 5.5, Palette.BG if typing else Palette.TEXT_DIM)
+	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x + 46, TYPE_ROW.position.y + 19), "TYPE PEW",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, on_col if typing else Palette.TEXT)
+	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x, TYPE_ROW.position.y + 19), "[T]", HORIZONTAL_ALIGNMENT_RIGHT,
+		TYPE_ROW.size.x, 11, Palette.TEXT_DIM)
+	var difficulty := TypingSettings.difficulty_name(Settings.instance().typing_difficulty).to_upper()
+	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x + 124, TYPE_ROW.position.y + 18), difficulty,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(on_col, 1.0 if typing else 0.45))
+	if typing:
+		draw_string(font, Vector2(10, 362), "%s typing   ·   words replace the waves" % difficulty,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(on_col, 0.95))
 
 
 func _draw_best_and_codex() -> void:
-	var mode := RunOptions.mode_for(0 if daily else pressure, daily)
-	var label := RunOptions.mode_label(0 if daily else pressure, daily).to_upper()
+	var mode := Profile.typing_mode_key(Settings.instance().typing_difficulty) if typing else RunOptions.mode_for(0 if daily else pressure, daily)
+	var label := RunOptions.mode_label(0 if daily else pressure, daily, "", typing).to_upper()
 	var best := profile.best(mode) if profile != null else 0
 	draw_string(DISPLAY_FONT, Vector2(10, 392), "BEST · " + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.TEXT_DIM)
 	draw_string(DISPLAY_FONT, Vector2(10, 393), str(best) if best > 0 else "-", HORIZONTAL_ALIGNMENT_RIGHT,

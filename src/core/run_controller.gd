@@ -7,15 +7,16 @@ extends Node
 ## Starting decks (data/power_bar/*.tres) supply the power bar layout (default: classic).
 ##
 ## Meta progression (docs/META.md): owns the Profile, applies the title's run
-## options (Pew Pressure, Daily Run) on every start and retry, records
+## options (Pew Pressure, Daily Run, Type Pew) on every start and retry, records
 ## discoveries and personal bests. Bot runs never write the profile.
 ##
 ## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
-##   --pressure=N  --daily
+##   --pressure=N  --daily  --typepew
 
 enum State { TITLE, PLAYING, DRAFT, ROUTE, ENDED }
 
 const POWER_BAR_DIR := "res://data/power_bar"
+const TYPING_CARD_DIR := "res://data/typing/cards"
 const POWER_BAR_PATH := "res://data/power_bar/classic.tres"
 const DEFAULT_DECK_ID := &"classic"
 const DRAFT_PICKER_PATH := "../UI/DraftPicker"
@@ -31,6 +32,7 @@ const AUTOPLAY_RESTART_DELAY := 5.0
 var state: State = State.TITLE
 var run: RunState
 var registry: UpgradeRegistry
+var typing_registry: UpgradeRegistry
 var level: LevelDef
 var stage: StageDef
 var power_layout: PowerBarDef
@@ -43,6 +45,9 @@ var route_modifiers: Dictionary = {}
 ## Options for the next start and every retry (title -> run_options_changed).
 var options := RunOptions.new()
 var profile: Profile
+## Captured at run start; the title controls may change while a run is live.
+var run_typing := false
+var run_typing_difficulty := 0
 
 var _draft_picker: DraftPicker = null
 var _sector_map: SectorMap = null
@@ -64,7 +69,7 @@ func _ready() -> void:
 	autoplay = cli.autoplay
 	film_mode = cli.film
 	_start_level = RunFlowHelpers.valid_start_level(cli.level)
-	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily))
+	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily), bool(cli.typepew))
 	profile = Profile.load_default()
 	profile.read_only = autoplay
 	_use_level(0)
@@ -79,6 +84,7 @@ func _ready() -> void:
 	EventBus.route_chosen.connect(_on_route_chosen)
 	EventBus.restart_requested.connect(func() -> void: start_run(-1))
 	EventBus.run_options_changed.connect(_on_run_options_changed)
+	_ensure_type_pew_signal()
 	EventBus.fusion_ignited.connect(_on_fusion_ignited)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -117,18 +123,21 @@ static func random_seed() -> int:
 
 
 func start_run(run_seed: int = -1) -> void:
-	var resolved := RunFlowHelpers.resolve_run_seed(run_seed, _cli_seed, options.daily)
+	var daily := options.is_daily()
+	var resolved := RunFlowHelpers.resolve_run_seed(run_seed, _cli_seed, daily)
 	run_seed = int(resolved["seed"])
 	_cli_seed = int(resolved["cli_seed"])
 	var date := String(resolved["date"])
 	get_tree().paused = false
+	run_typing = options.typing
+	run_typing_difficulty = Settings.instance().typing_difficulty
 	run = RunFlowHelpers.create_run(run_seed, _start_level, selected_deck_id,
-		options.effective_pressure(), options.daily, date, registry)
+		options.effective_pressure(), daily, date, registry)
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
-	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent())
+	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
@@ -177,12 +186,13 @@ func _on_sector_finished(won: bool) -> void:
 	if run.is_final_sector():
 		_end_run(true)
 		return
-	_offer = run.roll_draft(registry)
+	var draft_registry := _draft_registry()
+	_offer = run.roll_draft(draft_registry)
 	if _offer.is_empty():
 		_offer_routes()
 		return
 	if _draft_picker:
-		_draft_picker.setup(registry, run._draft_rng, run.upgrade_ids)
+		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
 	EventBus.upgrades_offered.emit(_offer)
 
@@ -270,9 +280,10 @@ static func autoplay_pick_route(offer: Array[RunState.RouteNode]) -> RunState.Ro
 func _end_run(won: bool) -> void:
 	if state == State.ENDED:
 		return
-	var mode := run.mode()
+	var mode := _run_mode()
 	var is_best := _record_run(won)
 	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
+	stats["mode_label"] = RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
 	world.running = false
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
 	EventBus.run_ended.emit(won, stats)
@@ -280,13 +291,43 @@ func _end_run(won: bool) -> void:
 		EventBus.new_best.emit(run.score, mode)
 
 
+func _run_mode() -> String:
+	if run_typing:
+		return Profile.typing_mode_key(run_typing_difficulty)
+	return run.mode()
+
+
+func _draft_registry() -> UpgradeRegistry:
+	if not run_typing:
+		return registry
+	if typing_registry == null:
+		typing_registry = UpgradeRegistry.load_dir(TYPING_CARD_DIR)
+	return typing_registry
+
+
 ## Folds the run into the profile. Bot runs leave it untouched.
 func _record_run(won: bool) -> bool:
-	return RunFlowHelpers.record_run(profile, run, won, autoplay)
+	if autoplay or profile == null:
+		return false
+	var is_best := profile.record_run(_run_mode(), run.score, won, run.pressure, run.daily_date)
+	profile.save()
+	return is_best
 
 
 func _on_run_options_changed(pressure: int, daily: bool) -> void:
-	options = RunOptions.new(pressure, daily)
+	options = RunOptions.new(pressure, daily, options.typing)
+
+
+func _ensure_type_pew_signal() -> void:
+	if not EventBus.has_user_signal(RunOptions.TYPE_PEW_OPTIONS_SIGNAL):
+		EventBus.add_user_signal(RunOptions.TYPE_PEW_OPTIONS_SIGNAL, [{"name": "enabled", "type": TYPE_BOOL}])
+	var callback := Callable(self, "_on_type_pew_options_changed")
+	if not EventBus.is_connected(RunOptions.TYPE_PEW_OPTIONS_SIGNAL, callback):
+		EventBus.connect(RunOptions.TYPE_PEW_OPTIONS_SIGNAL, callback)
+
+
+func _on_type_pew_options_changed(enabled: bool) -> void:
+	options = RunOptions.new(options.pressure, false if enabled else options.daily, enabled)
 
 
 func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
