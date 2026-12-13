@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_tyfs"]
+
+[resource]
+script = ExtResource("1_tyfs")
+id = &"typing_flow_state"
+display_name = "Flow State"
+description = "Your combo never drops below 5."
+rarity = 2
+color = Color(1, 0.85, 0.35, 1)
+glyph = "FS"
+tags = PackedStringArray("typing")
+effects = {
+"typing_combo_floor": 5
+}
