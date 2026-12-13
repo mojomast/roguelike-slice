@@ -16,6 +16,9 @@ CANNON or the extremely unbalanced OMEGA SHOTTY. See
 - **Pew Pressure** is an 8-step ladder of opt-in conditions for bigger scores.
 - The **Daily Run** gives everyone the same seed and gift card each day.
 - Personal bests are kept for every mode.
+- The **Neon Storm** streams energy motes past the ship and blows them outward on
+  every explosion. It runs on a CPU MultiMesh backend on every machine, with a
+  GPU compute backend for Forward+ (see ARCHITECTURE.md §10).
 
 See [docs/META.md](docs/META.md) and
 [docs/REPLAYABILITY_RESEARCH.md](docs/REPLAYABILITY_RESEARCH.md).
@@ -73,6 +76,25 @@ PATH or in `%GODOT%`, it uses that instead.
 
 **On Linux or macOS,** run `godot --path .`. Add `-- --autoplay --seed=7` for the
 bot.
+
+## Typing mode
+
+Typing mode turns stretches of a level or boss fight into a typing game: the ship
+docks, glyph shots drift in, and you type words instead of flying. Typed letters
+match the live targets, finished words score, and combos climb five tiers that grant
+shields, ability words and multiplier boosts. Its four-stop difficulty ladder (Super
+Easy, Easy, Medium, Hard) is separate from Pew Pressure, and `Settings` can turn
+segments on or off; a stage opts in through `StageDef.typing_segments`.
+
+- **How to start it.** "Type Pew" is a third run mode next to normal and Daily.
+  Press `T` on the title run options panel, or pass `--typepew` on the command
+  line. The whole level then plays as typing, with every wave becoming a word
+  carrier.
+- **Where it lives.** The engine, directors, approaches and lock-on view are in
+  `src/typing/`. Segment content is in `data/typing/segments/` (alongside
+  `data/typing/difficulty/`, `words/`, `rewards/` and `cards/`). The GUT tests are
+  in `tests/typing/`.
+- **Read more.** [docs/TYPING.md](docs/TYPING.md) is the developer guide.
 
 ## Test
 
