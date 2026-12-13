@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Resource" path="res://data/patterns/windup_giant_a.tres" id="1_jx7q5"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="2_g8pjg"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_3hod5"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_jaf8m"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_3a0wm"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="6_ve2t7"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="7_0jdwh"]
+[ext_resource type="Resource" path="res://data/typing/words/cel_shock.tres" id="8_r0ajs"]
+
+[sub_resource type="Resource" id="Resource_rpcu3"]
+script = ExtResource("2_g8pjg")
+mechanic = 7
+phrases = PackedStringArray("The giant winds down slow.", "Gears grind to a halt.", "Springs relax and settle.", "Watch the hammer fall still.")
+damage_per_word = 0.12
+phrase_time = 18.0
+fail_pattern = ExtResource("1_jx7q5")
+
+[resource]
+script = ExtResource("7_0jdwh")
+id = &"l4_mid_boss"
+trigger = 1
+phase_index = 1
+duration = 24.0
+approach = 3
+word_bank = ExtResource("8_r0ajs")
+roster = Array[ExtResource("3_3hod5")]([ExtResource("4_jaf8m"), ExtResource("5_3a0wm"), ExtResource("6_ve2t7")])
+max_live_words = 3
+phase = SubResource("Resource_rpcu3")

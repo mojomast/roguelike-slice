@@ -32,6 +32,11 @@
 [ext_resource type="Resource" path="res://data/enemies/jelly_blob.tres" id="30_jelly"]
 [ext_resource type="Resource" path="res://data/enemies/crayon_sprinter.tres" id="31_crayon"]
 [ext_resource type="Resource" path="res://data/enemies/stamp_press.tres" id="32_stamp"]
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="33_typseg"]
+[ext_resource type="Resource" path="res://data/typing/segments/l4_time.tres" id="34_l4time"]
+[ext_resource type="Resource" path="res://data/typing/segments/l4_time2.tres" id="35_l4time2"]
+[ext_resource type="Resource" path="res://data/typing/segments/l4_mid_boss.tres" id="36_l4mid"]
+[ext_resource type="Resource" path="res://data/typing/segments/l4_end_boss.tres" id="37_l4end"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -504,3 +509,4 @@ scroll_speed = 95.0
 layer_speeds = PackedFloat32Array(8, 24, 62, 160)
 layer_tints = PackedColorArray(0.72, 0.78, 0.88, 1, 0.8, 0.84, 0.92, 1, 0.85, 0.88, 0.94, 1, 1, 1, 1, 1)
 ambient = Color(0.84, 0.86, 0.92, 1)
+typing_segments = Array[ExtResource("33_typseg")]([ExtResource("34_l4time"), ExtResource("35_l4time2"), ExtResource("36_l4mid"), ExtResource("37_l4end")])
