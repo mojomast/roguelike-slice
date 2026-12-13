@@ -121,7 +121,7 @@ func test_codex_shows_discovered_count() -> void:
 
 func test_codex_fits_every_recipe_on_screen() -> void:
 	var codex: CodexPanel = add_child_autofree(CodexPanel.new())
-	var rows := ceili(float(FusionLibrary.recipes().size()) / CodexPanel.COLUMNS)
+	var rows := ceili(float(FusionLibrary.recipes().size()) / CodexPanel.columns_for(FusionLibrary.recipes().size()))
 	var card_h := (CodexPanel.VIEW.y - CodexPanel.TOP - CodexPanel.BOTTOM - CodexPanel.GAP * (rows - 1)) / rows
 	assert_gt(card_h, 100.0, "cards stay readable at 1280x720")
 	codex.open(_profile(-1))

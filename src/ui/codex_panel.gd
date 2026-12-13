@@ -12,6 +12,12 @@ signal closed
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const VIEW := Vector2(1280, 720)
 const COLUMNS := 6
+## Past 30 recipes six columns would squeeze cards below 100 px at 720p, so
+## the grid widens: seven columns up to 35 recipes, eight up to 40.
+const COLUMNS_MID := 7
+const COLUMNS_MAX := 8
+const BASE_CAPACITY := 30
+const MID_CAPACITY := 35
 const MARGIN := 36.0
 const GAP := 10.0
 const TOP := 92.0
@@ -60,6 +66,32 @@ func header_text() -> String:
 	return "FUSION CODEX   %d / %d   DISCOVERED" % [discovered_count(), FusionLibrary.recipes().size()]
 
 
+## Columns used for `count` cards. Thirty or fewer keep the original six so
+## the common layout is untouched; larger sets widen to keep cards readable.
+static func columns_for(count: int) -> int:
+	if count > MID_CAPACITY:
+		return COLUMNS_MAX
+	if count > BASE_CAPACITY:
+		return COLUMNS_MID
+	return COLUMNS
+
+
+## Card rectangles for `recipes` in a `view`-sized panel. `_draw` uses this
+## same layout, so tests can exercise capacity without a renderer.
+func card_rects(recipes: Array[FusionRecipeDef], view: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var canvas := view if view.x > 0.0 and view.y > 0.0 else VIEW
+	var cols := columns_for(recipes.size())
+	var rows := maxi(1, ceili(float(recipes.size()) / cols))
+	var card := Vector2((canvas.x - MARGIN * 2.0 - GAP * (cols - 1)) / cols,
+		(canvas.y - TOP - BOTTOM - GAP * (rows - 1)) / rows)
+	for i in recipes.size():
+		var col := i % cols
+		var row := floori(float(i) / cols)
+		out.append(Rect2(Vector2(MARGIN + col * (card.x + GAP), TOP + row * (card.y + GAP)), card))
+	return out
+
+
 func _known(r: FusionRecipeDef) -> bool:
 	return profile != null and profile.is_discovered(r.id)
 
@@ -101,15 +133,10 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(0, 74), "Fuse guns in a run to ignite recipes.   Esc / C / click to close",
 		HORIZONTAL_ALIGNMENT_CENTER, w, 13, Palette.TEXT_DIM)
 	var recipes := FusionLibrary.recipes()
-	var rows := maxi(1, ceili(float(recipes.size()) / COLUMNS))
-	var card := Vector2((w - MARGIN * 2.0 - GAP * (COLUMNS - 1)) / COLUMNS,
-		(view.y - TOP - BOTTOM - GAP * (rows - 1)) / rows)
+	var rects := card_rects(recipes, view)
 	var hints := discovered_count() >= HINT_AFTER
 	for i in recipes.size():
-		var col := i % COLUMNS
-		var row := floori(float(i) / COLUMNS)
-		var r := Rect2(Vector2(MARGIN + col * (card.x + GAP), TOP + row * (card.y + GAP)), card)
-		_draw_card(r, recipes[i], hints)
+		_draw_card(rects[i], recipes[i], hints)
 
 
 func _draw_card(r: Rect2, recipe: FusionRecipeDef, hints: bool) -> void:
