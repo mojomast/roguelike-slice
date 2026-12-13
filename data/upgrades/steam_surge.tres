@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_steamsur"]
+
+[resource]
+script = ExtResource("1_steamsur")
+id = &"steam_surge"
+display_name = "Steam Surge"
+description = "Vent steam for +1 speed level; 7 seconds without a hit regains a shield."
+rarity = 0
+color = Color(0.55, 0.95, 0.8, 1)
+glyph = "SS"
+tags = PackedStringArray("power")
+effects = {
+"speed_bonus": 1,
+"shield_regen_time": 7.0
+}

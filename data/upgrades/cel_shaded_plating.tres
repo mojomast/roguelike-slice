@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_celplate"]
+
+[resource]
+script = ExtResource("1_celplate")
+id = &"cel_shaded_plating"
+display_name = "Cel-Shaded Plating"
+description = "Bold cel outlines add 1 shield hit and trim your hitbox by 5%."
+rarity = 1
+color = Color(0.3, 0.55, 0.9, 1)
+glyph = "CP"
+tags = PackedStringArray("power")
+effects = {
+"shield_hits": 1,
+"hitbox_mult": 0.95
+}

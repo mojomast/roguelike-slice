@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_hiveres"]
+
+[resource]
+script = ExtResource("1_hiveres")
+id = &"hive_resonance"
+display_name = "Hive Resonance"
+description = "Hive kills burst into points nearby, and your chain lingers 0.4s longer."
+rarity = 1
+color = Color(0.75, 0.6, 1, 1)
+glyph = "HR"
+tags = PackedStringArray("power")
+effects = {
+"cancel_on_kill_radius": 30.0,
+"chain_window": 0.4
+}

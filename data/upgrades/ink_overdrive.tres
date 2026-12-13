@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_inkover"]
+
+[resource]
+script = ExtResource("1_inkover")
+id = &"ink_overdrive"
+display_name = "Ink Overdrive"
+description = "Overcharged ink fires 12% faster and pulls capsules in from a short distance."
+rarity = 0
+color = Color(0.45, 0.3, 0.75, 1)
+glyph = "OV"
+tags = PackedStringArray("power")
+effects = {
+"fire_rate_mult": 1.12,
+"capsule_magnet": 18.0
+}
