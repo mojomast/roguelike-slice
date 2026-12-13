@@ -42,6 +42,8 @@ var spawn_root: Node2D
 var player: Entity
 var controller: PlayerController
 var director := StageDirector.new()
+## TIME typing segments owned by this world; null until setup_run().
+var typing: TypingDirector
 ## The level track being played this sector, or null.
 var track: TrackRuntime
 var hitstop := HitStop.new()
@@ -125,6 +127,11 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 	controller.weapons.setup(spawn_root)
 	(player.get_component(Hitbox) as Hitbox).attach(combat)
 	set_intent_source(intent_source)
+	if typing == null:
+		typing = TypingDirector.new()
+		typing.name = "TypingDirector"
+		add_child(typing)
+	typing.setup(self)
 	EventBus.lives_changed.emit(lives)
 
 
@@ -205,7 +212,8 @@ func step(dt: float) -> void:
 	if track != null:
 		track.step(dt)
 		ctx.scroll_speed = track.speed()
-	if not finished:
+	var typing_active := typing != null and typing.tick(dt)
+	if not finished and not typing_active:
 		director.tick(dt, ctx.enemies.size())
 	player.tick(dt, ctx)
 	for e in ctx.enemies.duplicate():
