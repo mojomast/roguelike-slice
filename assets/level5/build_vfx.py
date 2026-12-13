@@ -795,9 +795,9 @@ def build_muzzle_flash():
             core = np.exp(-(core_d ** 2.0)) * smoothstep(-0.44, -0.18, x) * (1.0 - smoothstep(0.32, 0.72, x))
             fb.add_glow(_pal("amber_hot"), core * 1.50, alpha_gain=0.98)
 
-            # Biomech side-vent flare jets (angled slightly forward-up and forward-down)
+            # Biomech side-vent flare jets sweep BACK from the lance so the chevron reads as pointing forward (+X)
             for sign in (-1.0, 1.0):
-                d_vent, seg_t = segment_dist(x, y, -0.24, 0.0, 0.12, sign * 0.52)
+                d_vent, seg_t = segment_dist(x, y, -0.02, 0.0, -0.40, sign * 0.52)
                 vent = np.exp(-((d_vent / (0.095 * (1.0 - 0.45 * seg_t))) ** 2)) * (1.0 - 0.35 * seg_t)
                 fb.add_glow(_pal("teal_bright"), vent * 0.92, alpha_gain=0.88)
                 fb.add_glow(_pal("chrome_hot"), np.exp(-((d_vent / 0.042) ** 2)) * 0.80, alpha_gain=0.90)
