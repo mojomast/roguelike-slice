@@ -12,8 +12,11 @@ const GRACE_SECONDS := 1.5
 const DOCK_SECONDS := 0.6
 const RING_RADIUS := 700.0
 ## Carriers appear just outside the pushed-in iris view (half view 512 x 288).
-const SPAWN_RADIUS_X := 640.0
-const SPAWN_RADIUS_Y := 360.0
+const SPAWN_RADIUS_X := 700.0
+const SPAWN_RADIUS_Y := 420.0
+## Reference travel distance: carriers spawned closer to the centre (top and bottom
+## edges) are slowed in proportion so every carrier takes the same time to arrive.
+const SPAWN_REFERENCE_DISTANCE := 700.0
 const BASE_APPROACH_SPEED := 70.0
 const HIT_RADIUS := 36.0
 const BASE_SPAWN_INTERVAL := 0.9
@@ -23,6 +26,7 @@ const HARD_MISTAKE_RATE := 0.06
 ## The headless autopilot is a competent typist: it types this much faster than
 ## the difficulty's target wpm so seeded runs stay winnable.
 const BOT_SKILL := 1.8
+const BOT_MIN_WPM := 44.0
 ## Above the Lock-On Iris overlay (layer 20) so the ticker and tags are never dimmed.
 const UI_LAYER := 25
 const GLYPH_SHOT_SPEED := 150.0
@@ -406,7 +410,7 @@ func _make_autopilot() -> void:
 	if not (_saved_intent is Autopilot):
 		return
 	var mistake_rate := HARD_MISTAKE_RATE if _profile.id == &"hard" else MEDIUM_OR_EASIER_MISTAKE_RATE
-	var wpm := _profile.target_wpm * BOT_SKILL * Settings.instance().typing_speed_scale
+	var wpm := maxf(_profile.target_wpm * BOT_SKILL, BOT_MIN_WPM) * Settings.instance().typing_speed_scale
 	_bot = TypingAutopilot.new()
 	_bot.setup(_rng.child("autopilot"), wpm, mistake_rate)
 
@@ -585,7 +589,7 @@ func _spawn_carrier() -> bool:
 		return false
 	var angle := _rng.randf() * TAU
 	var spawn := CENTRE + Vector2(cos(angle) * SPAWN_RADIUS_X, sin(angle) * SPAWN_RADIUS_Y)
-	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale
+	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale * _spawn_time_scale(spawn)
 	var carrier := TypingCarrier.new()
 	_install_approach(carrier, spawn, target_id)
 	carrier.setup(target_id, enemy, word, spawn, CENTRE, speed)
@@ -596,14 +600,20 @@ func _spawn_carrier() -> bool:
 	return true
 
 
+func _spawn_time_scale(spawn: Vector2) -> float:
+	return clampf(spawn.distance_to(CENTRE) / SPAWN_REFERENCE_DISTANCE, 0.3, 1.0)
+
+
 func _install_approach(carrier: TypingCarrier, spawn: Vector2, target_id: int) -> void:
 	var path := TypingApproach.create(_approach_id(_segment.approach))
 	if path == null:
 		return
-	path.base_speed = BASE_APPROACH_SPEED
+	path.base_speed = BASE_APPROACH_SPEED * _spawn_time_scale(spawn)
 	path.speed_mult = _profile.approach_speed_mult * Settings.instance().typing_speed_scale
 	var seed := SeededRng.derive(_rng.seed_value, "typing_approach:%s:%d" % [String(_segment.id), target_id])
 	path.setup(spawn, CENTRE, seed)
+	# Hex snaps the spawn to a cell, so scale by the point the path really starts at.
+	path.base_speed = BASE_APPROACH_SPEED * _spawn_time_scale(path.spawn)
 	carrier.approach_source = path
 	carrier.approach = Callable(path, "position_at")
 
@@ -787,7 +797,7 @@ func _spawn_ability_carrier(ability: StringName) -> bool:
 		return false
 	var angle := _rng.randf() * TAU
 	var spawn := CENTRE + Vector2(cos(angle) * SPAWN_RADIUS_X, sin(angle) * SPAWN_RADIUS_Y)
-	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale
+	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale * _spawn_time_scale(spawn)
 	var carrier := TypingCarrier.new()
 	_install_approach(carrier, spawn, target_id)
 	carrier.setup_ability(target_id, ability, word, spawn, CENTRE, speed)
