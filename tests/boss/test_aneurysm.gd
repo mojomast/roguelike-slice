@@ -62,7 +62,7 @@ func test_aneurysm_builds_from_def() -> void:
 	assert_eq(BOSS.display_name, "Aneurysm")
 	assert_eq(BOSS.phases.size(), 2, "the Aneurysm has two phases")
 	assert_eq(BOSS.parts.size(), 1, "one destructible vessel weak point")
-	assert_eq(BOSS.sprite_key, "boss_clot_colossus", "placeholder blood-boss hull until boss_aneurysm art lands")
+	assert_eq(BOSS.sprite_key, "boss_aneurysm", "its own hull")
 	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared blood-boss core")
 
 	assert_almost_eq(_total_hp(BOSS), _total_hp(CLOT), 4.0,
