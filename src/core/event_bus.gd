@@ -90,6 +90,12 @@ signal elite_spawned(position: Vector2)
 
 # --- Scoring (core -> ui) ----------------------------------------------------
 signal score_changed(score: int, base_points: int, chain_mult: float, chain: int)
+## Kill streak from CombatFeel. This is not the score chain: points stay on ScoreKeeper.
+signal combo_changed(combo: int, multiplier: float, best: int)
+## Dash and bomb charges for the HUD (CombatFeel -> ui).
+signal ability_charges_changed(dash_charges: int, bomb_charges: int)
+## Gore milestone name. Emitted only while gore_intensity is above zero.
+signal blood_milestone_unlocked(milestone_name: String)
 ## A capsule past the power bar's last slot banked points (power -> core/vfx).
 signal overflow_scored(points: int, position: Vector2)
 

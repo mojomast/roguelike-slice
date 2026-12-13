@@ -83,7 +83,10 @@ pure `RefCounted`.
 `fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
 (an Essence Orb entered the core), `run_options_changed` (title -> RunController:
 Pew Pressure level and Daily Run for the next start and retries), `new_best`
-(per-mode personal best) and `elite_spawned`. Pew Pressure conditions are
+(per-mode personal best), `elite_spawned`, `combo_changed` (CombatFeel kill streak;
+the score chain stays on ScoreKeeper), `ability_charges_changed` (dash and bomb
+charges) and `blood_milestone_unlocked` (a gore milestone name, only while gore
+is on). Pew Pressure conditions are
 UpgradeDefs in `data/pressure/`, applied by `RunState.rules()` on top of the
 drafted upgrades. Pressure 0 leaves the rules untouched. The Profile never feeds
 gameplay except through that explicit choice, and `--autoplay` runs leave it
@@ -105,7 +108,7 @@ GameWorld._physics_process (60 Hz fixed) -> step(1/60):
                           each hit is reported to WeaponSystem.on_projectile_hit)
    resolve player hits    (graze, enemy bullets, body contact, boss beams)
    PickupField.tick       (drift, magnet, collect -> PowerBar.collect)
-   cull, ScoreKeeper.tick, boss time limit
+   cull, ScoreKeeper.tick, CombatFeel.tick (combo, status, ability cooldowns), boss time limit
         |
         +--> EventBus facts: enemy_destroyed, player_died, power_activated, score_changed ...
         +--> VFX.play(id) / EventBus.vfx_requested -> VfxBus -> pooled VfxInstance

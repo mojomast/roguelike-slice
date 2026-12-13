@@ -8,5 +8,7 @@ const KNOWN_PARAMS: Array[String] = ["chroma", "flash", "duration"]
 func _start() -> void:
 	if Settings.reduced_motion():
 		return
-	EventBus.post_pulse_requested.emit(float(p("chroma", 0.006)), float(p("flash", 0.0)),
-		float(p("duration", 0.2)))
+	var flash := float(p("flash", 0.0))
+	if AccessibilityOptions.live().flash_reduction:
+		flash = 0.0
+	EventBus.post_pulse_requested.emit(float(p("chroma", 0.006)), flash, float(p("duration", 0.2)))

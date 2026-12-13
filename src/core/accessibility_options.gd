@@ -12,6 +12,16 @@ extends RefCounted
 
 signal changed
 
+static var _live: AccessibilityOptions
+
+
+## The options the running game reads. Loaded once from the player file.
+static func live() -> AccessibilityOptions:
+	if _live == null:
+		_live = AccessibilityOptions.new()
+		_live.load()
+	return _live
+
 const DEFAULT_PATH := "user://accessibility.cfg"
 const SECTION := "accessibility"
 

@@ -47,6 +47,8 @@ var typing: TypingDirector
 ## The level track being played this sector, or null.
 var track: TrackRuntime
 var hitstop := HitStop.new()
+## Player-feel glue: combo, abilities, status, juice. Created with the world.
+var feel: CombatFeel
 var score := ScoreKeeper.new()
 var stage: StageDef
 var power_layout: PowerBarDef
@@ -108,6 +110,11 @@ func _init() -> void:
 	director.mid_boss_requested.connect(_spawn_mid_boss)
 	pickups.collected.connect(_on_pickup)
 	EventBus.hitstop_requested.connect(hitstop.request)
+	feel = CombatFeel.new()
+	feel.name = "CombatFeel"
+	add_child(feel)
+	feel.bind(self)
+	ctx.status_handler = Callable(feel, "note_weapon_hit")
 
 
 func _ready() -> void:
@@ -145,6 +152,7 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 	if not controller.receiver.overflow_scored.is_connected(_on_overflow_scored):
 		controller.receiver.overflow_scored.connect(_on_overflow_scored)
 	controller.weapons.setup(spawn_root)
+	controller.feel = feel
 	(player.get_component(Hitbox) as Hitbox).attach(combat)
 	set_intent_source(intent_source)
 	if typing == null:
@@ -205,6 +213,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 			f.total += 1
 			_formations[s.formation] = f
 	backdrop.setup(stage, track)
+	feel.note_sector()
 	running = true
 
 
@@ -230,6 +239,7 @@ func step(dt: float) -> void:
 	ctx.tick = tick_count
 	ctx.time += dt
 	ctx.dt = dt
+	feel.note_time(ctx.time)
 	ctx.player_alive = controller.alive
 	_update_rank()
 	var typing_active := typing != null and typing.tick(dt)
@@ -249,7 +259,9 @@ func step(dt: float) -> void:
 	player.tick(dt, ctx)
 	for e in ctx.enemies.duplicate():
 		if not e.dead:
+			var before: Vector2 = e.position
 			e.tick(dt, ctx)
+			feel.constrain_motion(e, before)
 	bullets.step(dt)
 	if track != null:
 		_stop_shots_on_terrain()
@@ -262,6 +274,7 @@ func step(dt: float) -> void:
 			_boss_escape()
 	_cull()
 	score.tick(dt)
+	feel.tick(dt)
 	if tick_count % 15 == 0:
 		EventBus.stage_progress.emit(director.progress())
 	if _finish_timer >= 0.0:
@@ -388,8 +401,10 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 	if int(_hit_vfx_tick.get(e.serial, -99)) + 3 <= tick_count:
 		_hit_vfx_tick[e.serial] = tick_count
 		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
+		var flash_strength := float(e.def.get("hit_flash")) if e.def else 1.0
 		if sprite:
-			sprite.flash(0.08, float(e.def.get("hit_flash")) if e.def else 1.0)
+			feel.flash_sprite(sprite, 0.08, flash_strength)
+		feel.juice_for_damage(amount, false)
 		var hit_vfx: StringName = e.def.get("hit_vfx") if e.def else &"hit_spark"
 		VFX.play(hit_vfx, at, {"rotation": PI})
 		EventBus.enemy_damaged.emit(e.entity_id, at)
@@ -410,6 +425,7 @@ func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite
 	var pts := score.add_kill(base_points, ctx.rules)
 	VFX.play(def.death_vfx, at)
 	EventBus.enemy_destroyed.emit(def.id, at, pts)
+	feel.note_kill(pts)
 	EventBus.field_impulse.emit(at, 1.0, 160.0)
 	var cancel_r := ctx.rules.f("cancel_on_kill_radius")
 	if cancel_r > 0.0:
@@ -440,6 +456,7 @@ func _kill(e: Entity, at: Vector2) -> void:
 	var death_vfx: StringName = e.def.get("death_vfx") if e.def else &"explode_small"
 	VFX.play(death_vfx, e.global_position)
 	EventBus.enemy_destroyed.emit(e.entity_id, e.global_position, pts)
+	feel.note_kill(pts)
 	EventBus.field_impulse.emit(e.global_position, 1.0 if e != boss else 4.0, 160.0 if e != boss else 520.0)
 	var cancel_r := ctx.rules.f("cancel_on_kill_radius")
 	if cancel_r > 0.0:
@@ -582,6 +599,8 @@ func _resolve_player_hits() -> void:
 		return
 	var hits := bullets.take_hits(BulletField.Team.ENEMY, p, hb.radius, player.get_instance_id())
 	if not hits.is_empty():
+		var bullet_def: BulletDef = hits[0].def
+		feel.note_player_bullet(bullet_def)
 		_player_hit(hits[0].position)
 		return
 	for hit in combat.overlap_circle(p, hb.radius + 6.0, CombatSpace.Layer.ENEMY_HURT, 8):
@@ -596,6 +615,7 @@ func _player_hit(at: Vector2) -> void:
 		return
 	if controller.hit(at):
 		EventBus.shield_hit.emit(at)
+		feel.note_shield_hit()
 		return
 	var p := player.global_position
 	stats.deaths += 1
@@ -604,6 +624,7 @@ func _player_hit(at: Vector2) -> void:
 	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
 	EventBus.bullets_cancelled.emit(p, cancelled.size())
 	EventBus.player_died.emit(p, lives)
+	feel.note_player_died()
 	EventBus.lives_changed.emit(lives)
 	if lives <= 0:
 		controller.can_respawn = false

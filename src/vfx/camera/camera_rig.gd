@@ -73,16 +73,18 @@ func _process(delta: float) -> void:
 
 func advance(delta: float) -> void:
 	_time += delta
-	trauma = maxf(0.0, trauma - decay_per_second * delta)
+	# Pass reduced_motion false so a stored trauma value still decays instead of
+	# being wiped. add_trauma already refuses new trauma while motion is reduced.
+	trauma = JuiceCurves.decay_trauma(trauma, delta, false)
 	_zoom_kick = maxf(0.0, _zoom_kick - delta * ZOOM_DECAY_PER_SECOND)
 	if _is_reduced_motion():
 		_zoom_kick = 0.0
-	var active_cap := REDUCED_MOTION_SHAKE_CAP if _is_reduced_motion() else 1.0
-	var k := trauma * trauma * active_cap
-	if Settings.shake_scale() <= 0.0:
-		k = 0.0
+	var suppress := _is_reduced_motion() or Settings.shake_scale() <= 0.0
+	if suppress:
 		_zoom_kick = 0.0
-	offset = base_offset + Vector2(max_offset.x * k * _noise.get_noise_2d(_time * NOISE_SAMPLE_RATE, 0.0),
-		max_offset.y * k * _noise.get_noise_2d(0.0, _time * NOISE_SAMPLE_RATE))
-	rotation = deg_to_rad(max_roll_deg) * k * _noise.get_noise_2d(_time * NOISE_SAMPLE_RATE, 100.0)
+	var sample := JuiceCurves.shake_offset(trauma, _time, _noise.seed, suppress)
+	var nx := sample.x / JuiceCurves.MAX_SHAKE_AMPLITUDE
+	var ny := sample.y / JuiceCurves.MAX_SHAKE_AMPLITUDE
+	offset = base_offset + Vector2(max_offset.x * nx, max_offset.y * ny)
+	rotation = deg_to_rad(max_roll_deg) * nx
 	zoom = Vector2.ONE * (base_zoom + _zoom_kick)
