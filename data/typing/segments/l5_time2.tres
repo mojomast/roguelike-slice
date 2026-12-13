@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_segment"]
+[ext_resource type="Resource" path="res://data/typing/words/hive_forge.tres" id="2_bank"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/forge_drone.tres" id="4_forge_drone"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="5_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="6_weaver"]
+
+[resource]
+script = ExtResource("1_segment")
+id = &"l5_time2"
+trigger = 0
+at_time = 125.0
+duration = 16.0
+approach = 4
+word_bank = ExtResource("2_bank")
+roster = Array[ExtResource("3_enemy")]([ExtResource("4_forge_drone"), ExtResource("5_dart"), ExtResource("6_weaver")])
+max_live_words = 4
+glyph_shot_rate = 1.0

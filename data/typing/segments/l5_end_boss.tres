@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_segment"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="2_phase"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="3_pattern"]
+[ext_resource type="Resource" path="res://data/typing/words/hive_forge.tres" id="4_bank"]
+[ext_resource type="Resource" path="res://data/patterns/forge_core_a.tres" id="5_fail"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="6_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/forge_drone.tres" id="7_forge_drone"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="8_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="9_weaver"]
+
+[sub_resource type="Resource" id="Phase_core_cipher"]
+script = ExtResource("2_phase")
+mechanic = 10
+phrases = PackedStringArray("The furnace core remembers every cell.", "Hex code burns inside the queen.", "Cipher the heartbeat of the forge.", "Every piston hides a secret code.", "The core dreams in molten ciphers.")
+damage_per_word = 0.1
+phrase_time = 22.0
+fail_pattern = ExtResource("5_fail")
+words_per_phase = 4
+
+[resource]
+script = ExtResource("1_segment")
+id = &"l5_end_boss"
+trigger = 2
+phase_index = 2
+duration = 30.0
+approach = 4
+word_bank = ExtResource("4_bank")
+roster = Array[ExtResource("6_enemy")]([ExtResource("7_forge_drone"), ExtResource("8_dart"), ExtResource("9_weaver")])
+max_live_words = 4
+glyph_shot_rate = 1.0
+phase = SubResource("Phase_core_cipher")
