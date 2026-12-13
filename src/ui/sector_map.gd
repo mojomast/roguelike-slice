@@ -1,6 +1,6 @@
 class_name SectorMap
 extends Control
-## Between-draft branching route picker. Shows the seeded 3-column sector map
+## Between-draft branching route picker. Shows the seeded sector map
 ## and lets the player pick one of the two reachable routes by clicking a card
 ## or pressing 1 / 2. Instantiated by RunController when UI is present.
 
@@ -35,7 +35,7 @@ func _ready() -> void:
 			visible = false)
 
 
-## Supplies the full 3-column map, current node id and visited path so the
+## Supplies the full sector map, current node id and visited path so the
 ## graph view can highlight progress and reachable branches.
 func setup(columns: Array, current_id: StringName, visited_ids: Array) -> void:
 	_columns = columns.duplicate(false)

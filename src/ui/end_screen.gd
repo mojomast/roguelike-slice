@@ -52,6 +52,22 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	stats_label.text = "Score  %d\nKills  %d\nBest chain  %d\nGrazes  %d\nCapsules  %d\nSeed  %d" % [
 		stats.score, stats.kills, stats.max_chain, stats.grazes, stats.capsules, stats.seed]
 	stats_label.text += gore_lines(_gore.summary())
+	if stats.has("scrap"):
+		stats_label.text += "\nScrap  %d" % int(stats.get("scrap", 0))
+	var relic_line := String(stats.get("relics", ""))
+	if relic_line != "":
+		stats_label.text += "\nRelics  " + relic_line
+	var waves := int(stats.get("endless_waves", 0))
+	if waves > 0:
+		stats_label.text += "\nEndless waves  %d" % waves
+	if stats.has("checkpoint"):
+		stats_label.text += "\nCheckpoint  sector %d" % int(stats.get("checkpoint", 0))
+	var unlocked: Array = stats.get("unlocks", [])
+	if not unlocked.is_empty():
+		var unlock_names := PackedStringArray()
+		for item in unlocked:
+			unlock_names.append(str(item))
+		stats_label.text += "\nUnlocked  " + ", ".join(unlock_names)
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()

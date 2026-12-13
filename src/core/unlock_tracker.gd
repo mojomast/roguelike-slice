@@ -109,6 +109,15 @@ func is_unlocked(id: String) -> bool:
 	return _unlocked.has(id)
 
 
+func title_of(id: String) -> String:
+	if not _defs.has(id):
+		return id
+	var def: UnlockDef = _defs[id] as UnlockDef
+	if def.title.is_empty():
+		return id
+	return def.title
+
+
 func progress(id: String, stats: Dictionary) -> float:
 	if _unlocked.has(id):
 		return 1.0

@@ -110,8 +110,9 @@ power-bar investment times `rank_rate`, and `src/stage/stage_director.gd` turns 
 into extra spawn members and elite odds.
 
 **Sector** — One stage play of a run, followed by a draft and a branching route
-choice. `src/core/run_state.gd` counts three sectors, stores the current index
-and rank bonus, and builds the seeded route map.
+choice, then a shop, boon or rest stop from the sector graph. `src/core/run_state.gd`
+counts five sectors, stores the current index and rank bonus, and builds the
+seeded route map.
 
 **Skin** — One art set: a `SkinDef` that resolves art keys to textures and can
 fall back to another set. `src/skins/skin_def.gd` defines it, and

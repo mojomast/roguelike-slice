@@ -6,7 +6,7 @@ extends GutTest
 func test_map_is_seeded() -> void:
 	var a := RunState.new(42)
 	var b := RunState.new(42)
-	assert_eq(a.sector_map.size(), RunState.MAP_COLUMNS, "map has 3 columns")
+	assert_eq(a.sector_map.size(), RunState.MAP_COLUMNS, "map has one column per sector")
 	for col_any in a.sector_map:
 		var col: Array = col_any
 		assert_between(col.size(), RunState.MIN_NODES_PER_COLUMN, RunState.MAX_NODES_PER_COLUMN,

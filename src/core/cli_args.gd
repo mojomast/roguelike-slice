@@ -4,11 +4,12 @@ extends RefCounted
 ##   --seed=N  --autoplay  --film  --skin=<style id>  --level=<level id>  --skip-intro
 ##   --pressure=N (Pew Pressure 0-8, ignores the profile unlock)  --daily (Daily Run)
 ##   --typepew (Type Pew typing-only run)
+##   --endless (after the last sector, keep going; human runs do this anyway)
 
 
 static func parse(args: PackedStringArray) -> Dictionary:
 	var out := {"seed": -1, "autoplay": false, "film": false, "skin": "", "level": "", "skip_intro": false,
-		"pressure": -1, "daily": false, "typepew": false}
+		"pressure": -1, "daily": false, "typepew": false, "endless": false}
 	for arg in args:
 		if arg.begins_with("--seed="):
 			out.seed = int(arg.get_slice("=", 1))
@@ -18,6 +19,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			out.daily = true
 		elif arg == "--typepew":
 			out.typepew = true
+		elif arg == "--endless":
+			out.endless = true
 		elif arg == "--autoplay":
 			out.autoplay = true
 		elif arg == "--film":

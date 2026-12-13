@@ -11,6 +11,10 @@ var parent: Node
 var world: GameWorld
 var run: RunState
 var registry := UpgradeRegistry.load_dir()
+## Same between-sector shop, boon and rest a real run takes. A five-sector
+## replay of stage 1 uses these stops, so the bot is not flying a longer
+## route with none of the scrap and relics a player would have.
+var meta: RunMeta
 ## Level track to play the stage on (null = the plain timeline).
 var track: LevelTrackDef
 var _result: Variant = null
@@ -26,13 +30,18 @@ func start(run_seed: int) -> void:
 	world.set_physics_process(false)
 	world.sector_finished.connect(func(won: bool) -> void: _result = won)
 	run = RunState.new(run_seed)
+	meta = RunMeta.new()
+	meta.begin(run, null, registry)
 	world.setup_run(LAYOUT, run.rules(), run.start_lives(), Autopilot.new())
 
 
 ## Plays one sector to its end (or the tick cap). Returns true/false/null.
 func play_sector() -> Variant:
 	_result = null
-	world.begin_sector(STAGE, run.rules(), run.sector_rng(), run.sector, track)
+	var rules := run.rules()
+	if meta != null:
+		rules = meta.apply_relics(rules)
+	world.begin_sector(STAGE, rules, run.sector_rng(), run.sector, track)
 	for i in MAX_SECTOR_TICKS * (3 if track else 1):
 		world.step(GameWorld.DT)
 		if _result != null:
@@ -64,9 +73,15 @@ func play(run_seed: int, sectors: int = RunState.TOTAL_SECTORS) -> Dictionary:
 			break
 		cleared += 1
 		if s < sectors - 1:
+			if meta != null:
+				meta.on_sector_cleared(run.sector)
 			var pick := draft()
 			if pick:
 				picks.append(String(pick.id))
+			if meta != null:
+				var kind := meta.commit(0)
+				if meta.needs_prompt(kind):
+					meta.resolve(kind, world)
 	return {"seed": run_seed, "cleared": cleared, "outcome": outcome, "score": world.score.score,
 		"lives": world.lives, "kills": world.stats.kills, "deaths": world.stats.deaths,
 		"ticks": world.tick_count, "picks": picks}

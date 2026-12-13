@@ -33,11 +33,14 @@ become a piercing rail gun, DOUBLE can become chain lightning, the cursor can ju
 two boxes or stay put after you buy, and Options can orbit and eat bullets. The
 game is built in Godot 4.8, with neon glow, beams, shockwaves and screen-shake.
 
-The slice is three sectors of level 1, "Neon Reef", in the neon synthwave art
-style, with rising rank. Levels are data (`data/levels/*.tres`), so later levels can
-swap in other art styles without code. Each ends with
-the Core Warden, a three-phase boss. You get a draft after every sector, and an
-autoplay bot can fly the whole run for filming.
+A normal run is five sectors, one for each level from Neon Reef through Hive
+Forge, with rising rank. Levels are data (`data/levels/*.tres`). Between sectors
+you draft a rule-bender, pick a branch, and then hit a shop, a boon, or a rest
+stop. Scrap from wrecks pays for the shop. After the final boss is killed, a
+human run keeps going into endless waves until the ship is lost. If that boss
+warps out, the run is a loss and endless does not start. `--autoplay` ends on
+the fifth-sector win unless you also pass `--endless`. The bot can fly a whole
+run for filming.
 
 ## Play (Windows, one click)
 

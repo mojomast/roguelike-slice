@@ -61,6 +61,14 @@ var boss: Entity
 var mid_boss: Entity
 var running := false
 var finished := false
+## When valid, step() asks this instead of the stage director.
+## Signature: (dt: float, enemies_alive: int) -> void. Endless mode uses it.
+var step_hook: Callable = Callable()
+## A boss kill must not end the sector while endless waves are running.
+var hold_victory := false
+## Set when the boss warps out. The run loop reads it on sector_finished:
+## an earlier sector still clears, but the finale is a loss with no kill rewards.
+var boss_fled := false
 var tick_count := 0
 var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "cancels": 0, "shots": 0}
 
@@ -205,6 +213,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	clear_field()
 	finished = false
 	_finish_timer = -1.0
+	boss_fled = false
 	boss = null
 	mid_boss = null
 	controller.apply_rules(rules)
@@ -258,7 +267,12 @@ func step(dt: float) -> void:
 		else:
 			track.step(dt)
 			ctx.scroll_speed = track.speed()
-	if not finished and not typing_active:
+	if not finished and step_hook.is_valid():
+		var hooked_alive := ctx.enemies.size()
+		if typing != null:
+			hooked_alive += typing.type_run_enemies_alive()
+		step_hook.call(dt, hooked_alive)
+	elif not finished and not typing_active:
 		var enemies_alive := ctx.enemies.size()
 		if typing != null:
 			enemies_alive += typing.type_run_enemies_alive()
@@ -297,6 +311,21 @@ func _update_rank() -> void:
 
 func _spawn_elite(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, drop: bool) -> void:
 	_spawn_enemy(def, at, mirror, formation_id, drop, true)
+
+
+## Extra spawn for endless waves. Uses the same factory path as a stage wave.
+func spawn_extra(def: EnemyDef, at: Vector2) -> void:
+	if def == null or finished:
+		return
+	_spawn_enemy(def, at, false, -1, false, false)
+
+
+func spawn_extra_boss(def: BossDef) -> void:
+	if def == null or finished:
+		return
+	if boss != null and not boss.dead:
+		return
+	_spawn_boss(def)
 
 
 func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool,
@@ -509,10 +538,19 @@ func _boss_escape() -> void:
 	boss.dead = true
 	ctx.enemies.erase(boss)
 	boss.despawn()
+	# Escape is not a kill: no drops, no boss_defeated, no loot. The sector
+	# still finishes as a clear. RunController turns a final-sector escape
+	# into a loss so it cannot win or enter endless. Endless (hold_victory)
+	# swallows the clear and keeps going, so the flag must not stick.
+	boss_fled = true
 	_finish(true, BOSS_CLEAR_DELAY)
+	if not finished:
+		boss_fled = false
 
 
 func _finish(won: bool, delay: float) -> void:
+	if hold_victory and won:
+		return
 	if finished:
 		return
 	finished = true
