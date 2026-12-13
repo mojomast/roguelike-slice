@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"lucky_streak"
+display_name = "Lucky Streak"
+description = "More capsules and longer chains  ·  Score x0.85"
+color = Color(1, 0.85, 0.45, 1)
+effects = {
+"capsule_drop_bonus": 0.2,
+"chain_window": 0.3,
+"score_mult": 0.85
+}

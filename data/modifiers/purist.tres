@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"purist"
+display_name = "Purist"
+description = "No capsule drops, pure score  ·  Score x1.35"
+color = Color(0.55, 0.8, 0.65, 1)
+effects = {
+"capsule_drop_bonus": -0.2,
+"score_mult": 1.35
+}
