@@ -68,6 +68,9 @@ const DALTONIZE_STRENGTH := 0.7
 ## High-contrast bullets lift HSV value to at least this (hue and saturation kept).
 const CONTRAST_BULLET_MIN_VALUE := 0.9
 
+## The menu shell's live copy, so HUD and flashes can read it without a node path.
+static var live: AccessibilityOptions = null
+
 var _loading := false
 
 var colorblind_mode: int = DEFAULT_COLORBLIND_MODE:
@@ -226,6 +229,14 @@ func load(p_path: String = DEFAULT_PATH) -> Error:
 	_loading = false
 	changed.emit()
 	return OK
+
+
+static func flashes_reduced() -> bool:
+	return live != null and live.flash_reduction
+
+
+static func fire_is_toggle() -> bool:
+	return live != null and live.hold_to_fire_toggle
 
 
 func _mark_changed() -> void:

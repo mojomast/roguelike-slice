@@ -71,6 +71,9 @@ var _state_timer := 0.0
 var _cli_seed := -1
 var _start_level: StringName = &""
 var _run_discoveries: Array[String] = []
+## Meta shell: continue a saved run, or play an input tape back.
+var resume_state: RunState = null
+var replay_recording: InputRecording = null
 
 
 func _ready() -> void:
@@ -146,6 +149,11 @@ static func _initial_history_path() -> String:
 
 
 func start_run(run_seed: int = -1) -> void:
+	if resume_state != null:
+		var resumed := resume_state
+		resume_state = null
+		_start_resumed(resumed)
+		return
 	var daily := options.is_daily()
 	var resolved := RunFlowHelpers.resolve_run_seed(run_seed, _cli_seed, daily)
 	run_seed = int(resolved["seed"])
@@ -172,7 +180,52 @@ func start_run(run_seed: int = -1) -> void:
 
 
 func _make_intent() -> Variant:
-	return Autopilot.new() if autoplay else HumanIntent.new()
+	if autoplay:
+		return Autopilot.new()
+	if replay_recording != null:
+		var replay := ReplayIntent.new(replay_recording)
+		replay_recording = null
+		return replay
+	var human := HumanIntent.new()
+	human.follow_settings = true
+	human.auto_fire = Settings.instance().auto_fire
+	return human
+
+
+## Continues a snapshot the meta shell loaded. The sector starts over; score,
+## upgrades and the route come back with the player.
+func _start_resumed(resumed: RunState) -> void:
+	get_tree().paused = false
+	run_typing = options.typing
+	run_typing_difficulty = Settings.instance().typing_difficulty
+	run = resumed
+	_run_discoveries.clear()
+	_offer = []
+	_route_offer = []
+	_meta_open = false
+	meta = RunMeta.new()
+	meta.begin(run, profile, _draft_registry())
+	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
+		EventBus.enemy_destroyed.connect(_on_loot_kill)
+	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
+	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
+	world.score.score = run.score
+	world.score.max_chain = int(run.stats.get("max_chain", 0))
+	for key in ["kills", "grazes", "deaths", "capsules"]:
+		world.stats[key] = int(run.stats.get(key, 0))
+	EventBus.run_started.emit(run.run_seed)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_begin_sector()
+
+
+## Pause → Quit. The snapshot, if the shell saved one, is what Continue loads.
+func return_to_title() -> void:
+	get_tree().paused = false
+	if world != null:
+		world.running = false
+	_offer.clear()
+	_route_offer.clear()
+	_set_state(State.TITLE)
 
 
 ## Activates the level for a sector (only when it changes, so re-skins and

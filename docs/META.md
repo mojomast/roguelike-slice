@@ -92,4 +92,25 @@ multiplies `score_mult` by 1.15, so the bonus compounds:
     it also reveals its first ingredient.
   - Esc, C, Enter or a click closes the codex.
 - **End screen** shows the mode line, a pulsing NEW BEST! when `new_best` fired,
-  and the fusions discovered this run.
+  and the fusions discovered this run. A second block under the raw score line
+  formats the same numbers (grouped score, recent runs, local rank) and a
+  read-only share code. The raw score line stays the ungrouped number.
+
+## Shell screens
+
+`TitleScreen` adds one `MetaShell` to the UI layer for the session. It is not
+an autoload. Headless runs write its files under `user://meta_shell_scratch`
+unless a test points the static paths elsewhere.
+
+| What you see | Where | Module |
+|---|---|---|
+| LOCAL SCORES, BESTIARY, SEED, ACCESS, WEEKLY, pilot name | Title, right column. D-pad / arrows follow the focus chain from Start. | LocalLeaderboard, Bestiary, SeedCode, AccessibilityOptions, DailySeed, StringTable |
+| CONTINUE / REPLAY | Same column, only when a snapshot or a tape exists | RunSnapshot, InputRecording |
+| Seed field | A number starts that seed. A share code also sets Pew Pressure or Daily. WEEKLY starts this UTC week's seed and shows three featured upgrade ids; it does not grant them. The D toggle is still the local Daily Run. | SeedCode, DailySeed |
+| Pause: BESTIARY, SEED, ACCESS | Inserted above Quit. Quit saves the sector and returns to the title. | Bestiary, SeedCode, AccessibilityOptions, RunSnapshot |
+| Fog map | Lower left while playing | MinimapModel |
+| First-run hints | Gold line above the toast | HintScheduler, StringTable |
+| Game over detail | Formatted rows, local rank, share code. Recent runs stay on the history list the run controller already writes | RunStatsModel, LocalLeaderboard, SeedCode |
+| ACCESS | Colour assist, contrast, speed, fire toggle, flashes, large HUD, hints, local telemetry | AccessibilityOptions, RunTelemetry |
+
+Telemetry stays off until ACCESS opts in, and it only writes a CSV on this machine. Colour assist tints the palette. Bullets that do not read `Palette` keep their own colours. Resume restarts the saved sector with score, upgrades and route; it does not restore mid-combat positions. Replay plays the last input tape through `ReplayIntent`.

@@ -68,9 +68,9 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-placeholder_text = "seed (optional)"
+placeholder_text = "seed or share code"
 alignment = 1
-max_length = 9
+max_length = 64
 
 [node name="StartButton" type="Button" parent="VBox/Row"]
 unique_name_in_owner = true
