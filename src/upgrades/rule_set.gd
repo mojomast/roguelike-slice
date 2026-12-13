@@ -57,10 +57,16 @@ const DEFAULTS := {
 	# Difficulty
 	"rank_rate": 1.0,
 	"bullet_speed_mult": 1.0,
+	# Typing mode
+	"typing_mult_bonus": 0.0, # added to the typing combo mult
+	"typing_chip_mult": 1.0, # multiplies chips per word
+	"typing_phrase_shield": 0, # shield hits granted per finished phrase
+	"typing_mistake_forgive": 0, # wrong letters forgiven per word before a mistake counts
+	"typing_combo_floor": 0, # combo never drops below this when a mistake resets it
 }
 
 const MULTIPLY_KEYS := ["damage_mult", "fire_rate_mult", "laser_width_mult", "hitbox_mult",
-	"score_mult", "rank_rate", "bullet_speed_mult", "fusion_potency"]
+	"score_mult", "rank_rate", "bullet_speed_mult", "fusion_potency", "typing_chip_mult"]
 
 var values: Dictionary = DEFAULTS.duplicate()
 
