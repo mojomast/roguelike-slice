@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"hive_mind"
+display_name = "Hive Mind"
+description = "Swarm hits harder, slower to fire  ·  Score x1.25"
+color = Color(0.62, 0.82, 0.18, 1)
+effects = {
+"damage_mult": 1.25,
+"fire_rate_mult": 0.85,
+"rank_rate": 1.1,
+"score_mult": 1.25
+}
