@@ -13,11 +13,15 @@ static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vec
 		return 0
 	var headings := headings_for(pattern, origin, target, spin, rank, rng)
 	var speed := pattern.speed_at_rank(rank) * speed_mult
+	var spawn_origin := origin + pattern.offset
 	var spawned := 0
 	for i in headings.size():
 		var dir := Vector2.from_angle(deg_to_rad(headings[i]))
 		var v := dir * (speed + pattern.speed_step * i * speed_mult)
-		if field.spawn(pattern.bullet, origin + pattern.offset, v, team):
+		var bullet_origin := spawn_origin
+		if pattern.shape == PatternDef.Shape.WALL:
+			bullet_origin += _wall_offset(pattern, i, headings[i], rank)
+		if field.spawn(pattern.bullet, bullet_origin, v, team):
 			spawned += 1
 	return spawned
 
@@ -48,4 +52,23 @@ static func headings_for(pattern: PatternDef, origin: Vector2, target: Vector2, 
 			for i in n:
 				var r := rng.randf() if rng else 0.5
 				out.append(base + (r - 0.5) * pattern.spread_deg)
+		PatternDef.Shape.WALL:
+			for i in n:
+				if i != pattern.gap_index:
+					out.append(base)
+		PatternDef.Shape.ARMS:
+			var arms := maxi(1, pattern.arm_count)
+			for i in n:
+				out.append(base + 360.0 * (i % arms) / arms)
 	return out
+
+
+static func _wall_offset(pattern: PatternDef, index: int, heading: float, rank: float) -> Vector2:
+	var n := pattern.bullets_at_rank(rank)
+	if n == 1:
+		return Vector2.ZERO
+	var slot := index
+	if pattern.gap_index >= 0 and pattern.gap_index < n and index >= pattern.gap_index:
+		slot += 1
+	var distance := pattern.wall_width * (float(slot) / float(n - 1) - 0.5)
+	return Vector2.from_angle(deg_to_rad(heading + 90.0)) * distance
