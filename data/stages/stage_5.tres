@@ -32,6 +32,12 @@
 [ext_resource type="Resource" path="res://data/enemies/chrome_wasp.tres" id="30_chrome_wasp"]
 [ext_resource type="Resource" path="res://data/enemies/bone_turret.tres" id="31_bone_turret"]
 [ext_resource type="Resource" path="res://data/enemies/gear_grinder.tres" id="32_gear_grinder"]
+[ext_resource type="Resource" path="res://data/enemies/steam_vent.tres" id="38_steam_vent"]
+[ext_resource type="Resource" path="res://data/enemies/cable_snake.tres" id="39_cable_snake"]
+[ext_resource type="Resource" path="res://data/enemies/hive_cell.tres" id="40_hive_cell"]
+[ext_resource type="Resource" path="res://data/enemies/marrow_pump.tres" id="41_marrow_pump"]
+[ext_resource type="Resource" path="res://data/enemies/slag_spitter.tres" id="42_slag_spitter"]
+[ext_resource type="Resource" path="res://data/enemies/synapse_node.tres" id="43_synapse_node"]
 [ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="33_typing_segment"]
 [ext_resource type="Resource" path="res://data/typing/segments/l5_time.tres" id="34_l5_time"]
 [ext_resource type="Resource" path="res://data/typing/segments/l5_time2.tres" id="35_l5_time2"]
@@ -394,9 +400,9 @@ y = 0.72
 [sub_resource type="Resource" id="Resource_forge_08"]
 script = ExtResource("3_wave")
 time = 68.6
-enemy = ExtResource("31_bone_turret")
+enemy = ExtResource("38_steam_vent")
 count = 1
-y = 0.35
+y = 0.94
 mirrorable = false
 
 [sub_resource type="Resource" id="Resource_forge_09"]
@@ -411,8 +417,9 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_forge_10"]
 script = ExtResource("3_wave")
 time = 84.5
-enemy = ExtResource("32_gear_grinder")
+enemy = ExtResource("40_hive_cell")
 count = 1
+y = 0.5
 mirrorable = false
 
 [sub_resource type="Resource" id="Resource_forge_11"]
@@ -454,7 +461,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_forge_15"]
 script = ExtResource("3_wave")
 time = 98.2
-enemy = ExtResource("31_bone_turret")
+enemy = ExtResource("41_marrow_pump")
 count = 1
 y = 0.65
 mirrorable = false
@@ -462,7 +469,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_forge_16"]
 script = ExtResource("3_wave")
 time = 100.8
-enemy = ExtResource("29_nerve_spitter")
+enemy = ExtResource("39_cable_snake")
 count = 2
 interval = 1
 y = 0.45
@@ -487,7 +494,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_forge_19"]
 script = ExtResource("3_wave")
 time = 109.2
-enemy = ExtResource("32_gear_grinder")
+enemy = ExtResource("43_synapse_node")
 count = 1
 y = 0.4
 mirrorable = false
@@ -523,10 +530,10 @@ y = 0.7
 [sub_resource type="Resource" id="Resource_forge_23"]
 script = ExtResource("3_wave")
 time = 120.5
-enemy = ExtResource("26_piston_crawler")
+enemy = ExtResource("42_slag_spitter")
 count = 2
 interval = 1.4
-y = 0.95
+y = 0.9
 mirrorable = false
 
 [sub_resource type="Resource" id="Resource_forge_24"]
