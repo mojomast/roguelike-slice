@@ -3,7 +3,7 @@ extends Resource
 ## One volley shape. Emitters fire it every interval; weapons fire it on the
 ## trigger. Angles are degrees, 0 = right (+X), 180 = left, 90 = down.
 
-enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD }
+enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD, WALL, ARMS }
 
 @export var id: StringName
 @export var bullet: BulletDef
@@ -11,6 +11,9 @@ enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD }
 @export var count: int = 1
 ## Total arc for FAN and RANDOM_SPREAD.
 @export var spread_deg: float = 30.0
+@export var wall_width: float = 240.0
+@export var gap_index: int = -1
+@export var arm_count: int = 3
 @export var speed: float = 220.0
 ## Extra speed per bullet index: count=5, speed_step=20 makes a stacked line.
 @export var speed_step: float = 0.0
