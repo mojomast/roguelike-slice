@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TypingRewardDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_reward_def.gd" id="1_trd"]
+
+[resource]
+script = ExtResource("1_trd")
+tier = 4
+banner = "INFERNO"
+rewards = Array[Dictionary]([{
+"ability": &"lance",
+"amount": 0,
+"kind": 2
+}, {
+"ability": &"",
+"amount": 1,
+"kind": 1
+}])
