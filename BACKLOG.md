@@ -47,8 +47,8 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
 | LVL-3 | Level 3: blood (Crimson Vein) | DeepSeek Flash | done (#123, plus the blood stage, enemies, bosses and gore tickets below) |
-| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | todo (unheld Dec 12; contract written) |
-| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | todo (unheld Dec 12; contract written) |
+| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L4 merged; legacy stage-2 opening enemies and boss core sprite wiring open) |
+| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L5 merged; legacy stage-2 opening enemies and boss core sprite wiring open) |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
@@ -84,7 +84,7 @@ needs a change writes a progress note asking that ticket's owner.
 | VFX-12 | Weapon and explosion VfxDef set | DeepSeek Flash | done |
 | VFX-13 | VFX gallery and performance overlay | SWE-2.1 | done |
 | VFX-14 | Event binder | SWE-2.1 | done |
-| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Kimi 3.1 Pro, SWE-2.1 review | todo (unheld Dec 12; T4 capture pending) |
+| VFX-15 | Cloud GPU: "Neon Storm" compute field with CPU fallback | Kimi 3.1 Pro, SWE-2.1 review | partial (GPU path, shader, bench, tests and review merged; T4 capture and review fixes open) |
 | ENM-3 | Sniper enemy (parks, telegraphs, one fast aimed shot) | DeepSeek Flash | done (#57) |
 | ENM-4 | Mine enemy and DeathBurst component (EnemyDef.death_pattern) | DeepSeek Flash | done (#58) |
 | SCR-1 | Overflow power-ups score through ScoreKeeper | DeepSeek Flash | done (#60) |
@@ -257,7 +257,7 @@ glyph fonts read `*_map.json` sidecars, so the export filter needs `*.json`.
 
 ### LVL-2: Full-length horizontally scrolling level tracks (Opus)
 
-In review. A level can point at a `LevelTrackDef`
+Done. A level can point at a `LevelTrackDef`
 (`data/levels/tracks/*.tres`): an ordered list of `SegmentDef`s, each with its
 own parallax layers, optional terrain strip, set pieces, waves, stage event and
 music cue. The `TrackStreamer` loads segments ahead of the camera and frees the
@@ -351,11 +351,25 @@ procedural placeholders and the art set falls back to level 2, then level 1.
 
 ### LVL-4: Level 4: Cel Shock (DeepSeek Flash)
 
-Unheld on Dec 12, 2026 (Kyle). A full level like levels 1 to 3: the neon ship stays the
-protagonist, **eight** full-length horizontal segments (about three minutes), a
-dedicated enemy set, a mid-boss and an end boss, and stage hooks. The order is: this
-data ticket first (it fixes the segment names), then the art and enemy tickets in
-parallel, then the hook ticket.
+**Status: partial.** Merged: the `LVL-4` data set (level, art set, palette,
+tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
+`sky`/`far`/`mid`/`near` art (`ART-L4A-D`), the nine stage enemies (`ENM-L4A-C`:
+rubber drone, ink blot, windup toy, paint can, comic bubble, balloon bomber, jelly
+blob, crayon sprinter, stamp press), the Windup Giant mid-boss and Ink Tyrant end
+boss with their sprites (`BOS-L4M/E`, `ART-BOS-L4M/E`), the toon enemy bullets and
+capsule/medal/bomb pickups (`ART-L4BUL`, `ART-L4PICK`), and `HOOK-L4` (a 24-wave
+toon stretch from 55 s to 145 s, mid-boss at 80 s, end boss in the arena; the
+level 4 sims win seeds 0-7). Still open: every stage enemy keeps a stand-in sprite
+key (for example `rubber_drone` -> `enemy_swarmling`, `ink_blot` ->
+`enemy_clotter`) because the intended keys are not in
+`docs/ASSET_CONTRACT.md`, so the rendered level 4 enemy PNGs are not drawn; six
+further authored toon enemies from `ENM-L4D/E` (`pencil_dart`, `sticker_swarm`,
+`eraser_block`, `glue_gunner`, `scribble_wisp`, `origami_crane`) are not placed in
+`stage_4`; the four level 4/5 bosses still share the `boss_core_warden_core` core
+sprite; the rendered `assets/level4/boss_bg/` backdrop is not wired into
+`LevelDef.boss_backgrounds`; and the track carries no set pieces.
+
+The neon ship stays the protagonist. The original contract follows.
 
 - **Owns (LVL-4, data only):**
   - `data/levels/level_4.tres`
@@ -404,11 +418,26 @@ Look: a flat-shaded toon world with heavy ink outlines, cel shading, saturated f
 
 ### LVL-5: Level 5: Hive Forge (DeepSeek Flash)
 
-Unheld on Dec 12, 2026 (Kyle). A full level like levels 1 to 3: the neon ship stays the
-protagonist, **eight** full-length horizontal segments (about three minutes), a
-dedicated enemy set, a mid-boss and an end boss, and stage hooks. The order is: this
-data ticket first (it fixes the segment names), then the art and enemy tickets in
-parallel, then the hook ticket.
+**Status: partial.** Merged: the `LVL-5` data set (level, art set, palette,
+tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
+`sky`/`far`/`mid`/`near` art (`ART-L5A-D`), the nine stage enemies (`ENM-L5A-C`:
+piston crawler, sinew whip, chrome wasp, nerve spitter, bone turret, forge drone,
+coolant leech, rivet mine, gear grinder), the Hive Guardian mid-boss and Forge Core
+end boss with their sprites (`BOS-L5M/E`, `ART-BOS-L5M/E`), the biomech enemy
+bullets and capsule/medal/bomb pickups (`ART-L5BUL`, `ART-L5PICK`), and `HOOK-L5`
+(a 64-wave timeline from 0.8 s to 139.6 s, Hive Guardian at 82 s, Forge Core at the
+end; the level 5 sims win seeds 0-7). Still open: the nine stage enemies keep
+stand-in sprite keys (for example `piston_crawler` -> `enemy_vein_crawler`,
+`forge_drone` -> `enemy_swarmling`); six further authored biomech enemies from
+`ENM-L5D/E` (`cable_snake`, `hive_cell`, `marrow_pump`, `slag_spitter`,
+`steam_vent`, `synapse_node`) are not placed in `stage_5`; the four level 4/5
+bosses still share the `boss_core_warden_core` core sprite; the rendered
+`assets/level5/boss_bg/` backdrop is not wired into `LevelDef.boss_backgrounds`;
+the stage keeps the copied `stage_2` opening waves because the read-only
+`test_stage_5_waves_name_known_enemies` pins them (recorded in HOOK-L5); and the
+track carries no set pieces.
+
+The neon ship stays the protagonist. The original contract follows.
 
 - **Owns (LVL-5, data only):**
   - `data/levels/level_5.tres`
@@ -519,11 +548,11 @@ Small, data-driven tickets. Each one owns its files and named tests; details liv
 - **ART-L2 / ART-L1X:** `assets/level2/` and `assets/level1/extras/`.
 - **HOOK-2A:** sniper and mine waves appended to `stage_1` and `stage_2`. The bosses stay unchanged.
 - **HOOK-2B:** `StageDef.mid_boss` and `mid_boss_time`. Defeating a mid-boss does not clear the stage.
-- **HOOK-3 (todo):** assign the Gatekeeper as a mid-boss once HOOK-2B lands.
+- **HOOK-3 (done #72):** the Gatekeeper is stage_2's mid-boss (stage 2 only).
 - **ENM-5 Splitter:** `src/components/death_spawn.gd`. On death it bursts into three darts.
 - **OPT-1:** `option_formation = "seek"`: options hunt nearby enemies on a leash.
 - **UPG-4 Spin-Up:** the fire rate ramps up while you hold fire.
-- **Batch 13 (in progress):** Lancer (dash mover), Bomber, Helix weapon, Second Wind, Dreadnought boss, plus their art.
+- **Batch 13 (done):** Lancer (dash mover), Bomber, Helix weapon, Second Wind, Dreadnought boss, plus their art.
 
 ## Enemies
 
@@ -939,10 +968,8 @@ only the remaining scope.
   - Canvas-background WorldEnvironment glow, HDR 2D on Forward+, and a
     threshold-glow Compatibility profile with caps.
   - Per-level `VfxTintProfile`: a colour multiplier, over-bright and glow tuning.
-- **Remaining:**
-  - Colour-role remap in the tint (for example, explosions become green fire in
-    biomech) without duplicating VfxDefs.
-  - Test: `test_tint_remaps_named_color_roles`.
+- **Remaining:** none; the colour-role remap landed in VFX-03B
+  (`test_vfx_tint_roles.gd`, `test_vfx_role_colors.gd`).
 
 ### VFX-04: Shake, hit-stop and zoom punch (SWE-2.1): done
 
@@ -956,11 +983,10 @@ only the remaining scope.
   - Zoom punch.
   - Deterministic tick-skipping hit-stop. This is a deviation: no
     `Engine.time_scale` (see ARCHITECTURE.md §6.6).
-- **Remaining:**
-  - Scale shake and zoom by `Settings.screen_shake` and `reduced_motion` (from UI-1).
-  - Add `test_reduced_motion_disables_zoom_punch`.
+- **Remaining:** none; VFX-04B scales shake and zoom by `Settings` and disables
+  zoom punch under reduced motion (`test_camera_rig_settings.gd`).
 
-### VFX-05: Emitter, flipbook, glow sprite and light pop blocks (SWE-2.1): partial
+### VFX-05: Emitter, flipbook, glow sprite and light pop blocks (SWE-2.1): done
 
 - **Owns:**
   - `src/vfx/blocks/emitter_block.gd`, `glow_sprite_block.gd`, `light_pop_block.gd`,
@@ -968,11 +994,10 @@ only the remaining scope.
   - `src/vfx/vfx_textures.gd`
   - `tests/vfx/test_emitter_block.gd` (new)
 - **Landed:** CPU and GPU particle emitters with `restart()`, the additive HDR glow
-  sprite, and pooled light pops with a global cap.
-- **Remaining:**
-  - A flipbook block (sprite-sheet explosions from `assets/vfx/textures/`).
-  - Tests: `test_emitter_restarts_not_emit_particle`, `test_compat_uses_cpu_path`,
-    `test_light_pop_respects_cap`.
+  sprite, pooled light pops with a global cap, and the flipbook block (sprite-sheet
+  explosions).
+- **Remaining:** none. The four contract tests in `tests/vfx/test_emitter_block.gd`
+  pass.
 
 ### VFX-06: Beam core block with beam, orb and plasma shaders (Gemini Neon): done
 
@@ -985,10 +1010,8 @@ only the remaining scope.
   - Continuous laser and instant rail with afterimage.
   - Enemy beam with a warning beam.
   - Orb and flare glows.
-- **Remaining:**
-  - Pulse, wavy and charge beam modes.
-  - A plasma shader for the boss beam.
-  - Tests: `test_beam_length_param_updates`, `test_instant_beam_fades_out`.
+- **Remaining:** none; pulse, wavy and charge beam modes and the plasma boss beam
+  landed in VFX-06B (`test_beam_core.gd`, `test_boss_beam_plasma.gd`).
 
 ### VFX-07: Lightning arc and chain targeting (SWE-2.1): done
 
@@ -1000,19 +1023,18 @@ only the remaining scope.
 - **Landed:** seeded midpoint displacement with forks. Chain targeting lives in
   WeaponSystem (no repeat targets, hop cap), tested in `test_weapon_system.gd`.
 
-### VFX-08: Ribbon, line and afterimage trails (SWE-2.1): partial
+### VFX-08: Ribbon, line and afterimage trails (SWE-2.1): done
 
 - **Owns:**
   - `src/vfx/blocks/line_trail_block.gd`, `ribbon_trail_block.gd` (new),
     `afterimage_block.gd` (new)
   - `assets/vfx/shaders/ribbon.gdshader` (new)
   - `tests/vfx/test_line_trail.gd`, `tests/vfx/test_trails.gd` (new)
-- **Landed:** missile smoke trail with a hot core, and option glow trails.
-- **Remaining:**
-  - A MultiMesh ribbon trail for 200+ missiles.
-  - A ship afterimage at high speed.
-  - Tests: `test_ribbon_ring_buffer_wraps_without_alloc`,
-    `test_afterimage_fades`.
+- **Landed:** the missile smoke trail with a hot core, option glow trails, the
+  MultiMesh ribbon trail sized for 200+ missiles (`missile_ribbon`), and the ship
+  afterimage (`ship_afterimage`, also wired at Speed 2+ in
+  `player_controller.gd`).
+- **Remaining:** none. The three `tests/vfx/test_trails.gd` contracts pass.
 
 ### VFX-09: BulletField with tracer shader (Gemini Neon): done
 
@@ -1039,13 +1061,10 @@ only the remaining scope.
   - The fixed order distortion, grade, CRT, with two BackBufferCopy nodes.
   - Ring and line warps through uniform arrays.
   - Chroma and flash pulses, and the F6 CRT toggle.
-- **Remaining:**
-  - A heat-haze region (behind the boss engines and over beams).
-  - `post_pulse` respects reduced motion.
-  - Tests: `test_heat_haze_region_hidden_when_idle`,
-    `test_reduced_motion_blocks_flash`.
+- **Remaining:** none; heat haze and the reduced-motion flash guard landed in
+  VFX-10B (`test_heat_haze.gd`, `test_heat_haze_hookup.gd`).
 
-### VFX-11: Hit flash, dissolve and shield ripple (DeepSeek Flash): partial
+### VFX-11: Hit flash, dissolve and shield ripple (DeepSeek Flash): done
 
 - **Owns:**
   - `assets/vfx/shaders/hit_flash.gdshader`, `shield.gdshader`,
@@ -1054,12 +1073,11 @@ only the remaining scope.
   - `src/vfx/blocks/flash_event_block.gd` (new)
   - `tests/vfx/test_flash_event.gd` (new)
 - **Landed:** an instance-uniform hit flash on every SkinnedSprite (one shared
-  material), and the shield bubble shader.
-- **Remaining:**
-  - A dissolve on enemy death.
-  - A `flash_event` block, so VfxDefs can flash a target.
-  - Eight independent shield ripples.
-  - Tests: `test_flash_uses_instance_uniform`, `test_dissolve_completes`.
+  material), the shield bubble shader with eight independent ripples, the
+  `flash_event` and `dissolve` blocks with one shared dissolve material, and the
+  `enemy_dissolve` VfxDef.
+- **Remaining:** `data/vfx/event_map.tres` still has no `enemy_destroyed` ->
+  `enemy_dissolve` binding, so enemy death does not play the dissolve yet.
 
 ### VFX-12: Weapon and explosion VfxDef set (DeepSeek Flash): done
 
@@ -1075,7 +1093,10 @@ only the remaining scope.
   - This is a deviation: weapon effects are ids on `WeaponDef`, with no
     `data/vfx/weapons/`.
 
-### VFX-13: VFX gallery and performance overlay (SWE-2.1): todo
+### VFX-13: VFX gallery and performance overlay (SWE-2.1): done
+
+Done in VFX-13 and VFX-13B: the gallery, the F9 overlay, and the `main.tscn` /
+`GameWorld.bullets` hookup. Both contract tests pass.
 
 - **Owns:**
   - `tools/vfx_gallery.tscn`, `tools/vfx_gallery.gd` (new)
@@ -1102,12 +1123,18 @@ only the remaining scope.
 
 ### VFX-15: Cloud GPU: "Neon Storm" compute field with CPU fallback (Kimi 3.1 Pro, reviewed by SWE-2.1)
 
-Unheld on Dec 12, 2026 (Kyle). A multi-file architecture ticket: Kimi 3.1 Pro builds it
-and a different model (a SWE-2.1 bee) reviews the diff, never the author. The full plan
-is in ARCHITECTURE.md section 10. The bee builds everything that can be proven headless:
-the `GpuField` compute path, the shader, the CPU fallback, the bench scene and the
-headless tests. The T4 build and 1080p capture needs the cloud GPU session (Kyle's), so
-it stays listed as pending until it has run.
+**Status: partial (reviewed).** Merged: `src/gpu_fx/gpu_field_compute.gd` with the
+`neon_storm.glsl` compute shader, the GPU/CPU backend selection and 1,200-mote
+fallback in `gpu_field.gd`, the fixed-size impulse ring, `tools/gpu_bench.*`, and
+the three `tests/gpu_fx/test_neon_storm.gd` contracts. The headless suite passes
+and `docs/progress/VFX-15-REVIEW.md` records an independent review with no
+API-level blocker. Still open: the T4 1080p run, `captures/gpu_bench.json` and the
+CPU/GPU capture pair; the hardware-only `test_impulse_semantics_match_cpu` (it
+pends without a `RenderingDevice`); and the review's should-fix items S2 (GPU
+render time is never enabled), S3 (vsync-limited pass metric), S4 (status and
+parity tests cannot catch a supported-but-failed init), S5/S6 (explicit barrier,
+single-buffered uniform), S7 (GPU/CPU visual parity) and S8 (the Compatibility
+bench overwrites the GPU JSON). The full plan is in ARCHITECTURE.md section 10.
 
 - **Owns:**
   - `src/gpu_fx/*`
@@ -1130,10 +1157,10 @@ it stays listed as pending until it has run.
   - `test_status_reports_backend`
   - The existing `tests/gpu_fx/test_gpu_field.gd` stays green.
 
-### SPP-1: Shotty Pew Pew 2: rename, title sequence, intro cinematic, Fusion Core foundation (Opus): review
+### SPP-1: Shotty Pew Pew 2: rename, title sequence, intro cinematic, Fusion Core foundation (Opus): done (#138)
 
-User-requested in one PR. Progress note: `docs/progress/SPP-1.md`. Design:
-`docs/FUSION.md`. Needs a review by a different model (rule 7).
+User-requested in one PR (#138). Progress note: `docs/progress/SPP-1.md`. Design:
+`docs/FUSION.md`. Merged; the index above records the PR as done.
 
 - **Owns:**
   - `src/weapons/fusion/*` (new), `data/fusion/**` (new)
@@ -1158,12 +1185,12 @@ User-requested in one PR. Progress note: `docs/progress/SPP-1.md`. Design:
 - **Tests:** `tests/weapons/test_fusion.gd` (19), `tests/ui/test_title_sequence.gd` (7);
   `test_autopilot_v2.gd::test_seeds_zero_to_seven_win` stays green.
 
-### SPP-2: Polish, replayability, graphics and sound pass (Opus): review
+### SPP-2: Polish, replayability, graphics and sound pass (Opus): done (#175)
 
-User-requested in one PR. It was built by four parallel workers, each in its
+User-requested in one PR (#175). It was built by four parallel workers, each in its
 own worktree with a disjoint file set, and integrated by the coordinator. The
 research behind it is in `docs/REPLAYABILITY_RESEARCH.md`. Progress note:
-`docs/progress/SPP-2.md`. It needs a review by a different model (rule 7).
+`docs/progress/SPP-2.md`. Merged; the index above records the PR as done.
 
 - **Owns:**
   - **Meta:** `src/core/profile.gd`, `src/core/run_options.gd`,
