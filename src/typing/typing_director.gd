@@ -501,6 +501,7 @@ func _is_word_char(ch: String) -> bool:
 func _type_with_autopilot(dt: float) -> void:
 	if _bot == null or _engine == null:
 		return
+	_bot_deflect_glyph_shots()
 	var id := _engine.locked()
 	if id == 0:
 		id = _most_urgent_target()
@@ -508,6 +509,20 @@ func _type_with_autopilot(dt: float) -> void:
 		return
 	for token in _bot.chars_for_tick(_engine.remaining(id), dt):
 		_feed_token(token)
+
+
+## The headless autopilot reacts to glyph shots the way a good player would:
+## it types the letter of every shot that reaches the deflect ring.
+func _bot_deflect_glyph_shots() -> void:
+	if glyph_shots == null:
+		return
+	var ship := _world.player.global_position
+	for shot: Dictionary in glyph_shots.shots():
+		if bool(shot["reflected"]):
+			continue
+		var at: Vector2 = shot["pos"]
+		if at.distance_to(ship) <= GlyphShotField.DEFLECT_RADIUS:
+			_feed_token(String(shot["letter"]))
 
 
 func _most_urgent_target() -> int:
