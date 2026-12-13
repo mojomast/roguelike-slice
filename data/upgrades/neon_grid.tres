@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_neongrid"]
+
+[resource]
+script = ExtResource("1_neongrid")
+id = &"neon_grid"
+display_name = "Neon Grid"
+description = "The power cursor bounces between the ends of the bar, and capsules drift toward you from 60 pixels away."
+color = Color(0.35, 0.95, 1, 1)
+glyph = "NG"
+tags = PackedStringArray("power")
+effects = {
+"cursor_wraps_back": true,
+"capsule_magnet": 60.0
+}

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_arcadecombo"]
+
+[resource]
+script = ExtResource("1_arcadecombo")
+id = &"arcade_combo"
+display_name = "Arcade Combo"
+description = "Chains last 0.4 seconds longer and score 8% more."
+color = Color(1, 0.9, 0.4, 1)
+glyph = "AK"
+tags = PackedStringArray()
+effects = {
+"chain_window": 0.4,
+"score_mult": 1.08
+}
