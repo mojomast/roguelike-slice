@@ -30,6 +30,11 @@ var _score := 0
 var _shown_score := 0.0
 var _mult := 1.0
 var _chain := 0
+var _combo := 0
+var _combo_mult := 1.0
+var _dash_charges := 1
+var _bomb_charges := 2
+var _graze_meter := 0.0
 var _lives := 3
 var _sector := 0
 var _sectors := RunState.TOTAL_SECTORS
@@ -86,6 +91,20 @@ func _ready() -> void:
 	blood_meter.position = Vector2(-BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN, BLOOD_METER_TOP)
 	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
+	EventBus.combo_changed.connect(func(combo: int, mult: float, _best: int) -> void:
+		_combo = combo
+		_combo_mult = mult)
+	EventBus.ability_charges_changed.connect(func(dash_charges: int, bomb_charges: int) -> void:
+		_dash_charges = dash_charges
+		_bomb_charges = bomb_charges)
+	EventBus.graze_meter_changed.connect(func(meter: float) -> void:
+		if _graze_meter < 0.999 and meter >= 0.999:
+			_show_banner("GRAZE", "near miss", Palette.GOLD, 1.2)
+		_graze_meter = meter)
+	EventBus.blood_milestone_unlocked.connect(func(milestone_name: String) -> void:
+		if Settings.instance().gore_intensity <= 0:
+			return
+		_show_banner(milestone_name.to_upper(), "blood milestone", Palette.DANGER, 2.2))
 	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
 		_score = s
 		_mult = mult
@@ -222,6 +241,7 @@ func _draw() -> void:
 		layout.score_align_right)
 	if _chain > 1:
 		_draw_chain(font)
+	_draw_feel(fallback)
 	_draw_lives()
 	_draw_aligned(font, layout.sector_rect, "SECTOR %d/%d" % [_sector + 1, _sectors], Palette.TEXT_DIM,
 		layout.sector_align_right)
@@ -270,6 +290,17 @@ func _draw_text(sheet: GlyphSheet, font: Font, rect: Rect2, text: String, color:
 		sheet.draw_text(self, rect, text, color, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT)
 	else:
 		_draw_aligned(font, rect, text, color, right)
+
+
+func _draw_feel(font: Font) -> void:
+	if _combo > 1:
+		draw_string(font, Vector2(360, 76), "COMBO %d  x%.1f" % [_combo, _combo_mult],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)
+	draw_string(font, Vector2(360, 96), "C DASH %d    V BOMB %d" % [_dash_charges, _bomb_charges],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.TEXT_DIM)
+	if _graze_meter > 0.01:
+		draw_string(font, Vector2(360, 114), "GRAZE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.TEXT_DIM)
+		draw_rect(Rect2(418, 106, 84.0 * _graze_meter, 5), Palette.GOLD)
 
 
 func _draw_aligned(font: Font, rect: Rect2, text: String, color: Color, right: bool) -> void:

@@ -114,19 +114,22 @@ func tick(dt: float, world: WorldContext) -> void:
 	while i < live.size():
 		var m: Missile = live[i]
 		m.life += dt
-		var desired := m.velocity.normalized()
-		if not m.fragment:
-			var targets := world.targets_near(m.position, 700.0)
-			for t in targets:
+		var speed := minf(m.weapon.missile_speed, m.velocity.length() + 900.0 * dt)
+		var heading := m.velocity.angle() if m.velocity.length_squared() > 0.0001 else 0.0
+		if m.fragment:
+			m.velocity = Vector2.from_angle(heading) * speed
+		else:
+			# Same "first target ahead" pick as before. HomingSteer does the turn.
+			var desired := Vector2.from_angle(heading)
+			for t in world.targets_near(m.position, HomingSteer.ACQUIRE_RADIUS):
 				if t.global_position.x > m.position.x - 40.0:
 					desired = (t.global_position - m.position).normalized()
 					break
-		var speed := minf(m.weapon.missile_speed, m.velocity.length() + 900.0 * dt)
-		var heading := m.velocity.angle()
-		heading = rotate_toward(heading, desired.angle(), m.weapon.missile_turn * dt)
-		m.velocity = Vector2.from_angle(heading) * speed
+			var aim: Array[Vector2] = [m.position + desired * 100.0]
+			var boosted := Vector2.from_angle(heading) * speed
+			m.velocity = HomingSteer.steer(m.position, boosted, aim, m.weapon.missile_turn, dt, speed)
 		m.position += m.velocity * dt
-		m.rotation = heading
+		m.rotation = m.velocity.angle()
 		if not (m.fragment and m.life < FRAGMENT_ARM_TIME):
 			var hits := world.combat.overlap_circle(m.position, 6.0, CombatSpace.Layer.ENEMY_HURT, 8)
 			if not hits.is_empty() and _try_impact(m, world, hits):
@@ -152,6 +155,7 @@ func _try_impact(m: Missile, world: WorldContext, hits: Array) -> bool:
 		if m.pattern == PATTERN_PHOTON and not m.pierced:
 			m.pierced = true
 			world.damage(hb, _hit_damage(m, world, hb), hb.global_position)
+			world.report_status(e, m.weapon.essence, m.weapon.damage * m.damage_scale)
 			_report(m, hb, hb.global_position)
 			return false
 		_explode(m, world)
@@ -171,6 +175,7 @@ func _explode(m: Missile, world: WorldContext) -> void:
 			continue
 		done[hb.entity()] = true
 		world.damage(hb, _hit_damage(m, world, hb), m.position)
+		world.report_status(hb.entity(), m.weapon.essence, m.weapon.damage * m.damage_scale)
 		_report(m, hb, m.position)
 	if m.weapon.impact_vfx != &"":
 		VFX.play(m.weapon.impact_vfx, m.position)
