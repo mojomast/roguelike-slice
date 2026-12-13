@@ -8,8 +8,8 @@ extends RefCounted
 ## seconds to wait before the shot is spawned. All functions are static and
 ## deterministic: no RNG, no time, no node tree.
 ##
-## These shapes are not registered in PatternDef or PatternRunner; a calling
-## system converts the dictionaries to its own shot format.
+## PatternDef.generator names one of these shapes. PatternRunner converts the
+## dictionaries into BulletField shots, including per-shot delay.
 
 ## Hard ceiling on emitted shots so a bad caller cannot flood the pool.
 const MAX_SHOTS := 4096

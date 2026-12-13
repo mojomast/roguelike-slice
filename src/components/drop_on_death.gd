@@ -21,6 +21,6 @@ func _ready() -> void:
 func _on_died() -> void:
 	if table == null or _world == null:
 		return
-	var id := table.roll(_world.rng, _world.rules.f("capsule_drop_bonus"))
+	var id := table.roll(_world.rng, _world.rules.f("capsule_drop_bonus") + _world.drop_bonus_scale)
 	if id != &"":
 		_world.spawn_pickup(id, (get_parent() as Node2D).global_position)

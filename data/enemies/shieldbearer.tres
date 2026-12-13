@@ -30,3 +30,8 @@ fire_interval = 1.6
 fire_delay = 0.8
 front_shield_arc = 100.0
 death_vfx = &"explode_medium"
+behavior_id = &"regroup"
+behavior_params = {
+"threshold": 0.5,
+"retreat_dx": 200.0
+}

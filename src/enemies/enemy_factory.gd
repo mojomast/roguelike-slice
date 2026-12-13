@@ -79,6 +79,11 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool 
 		_apply_elite(e, def)
 	e.def = def
 	e.position = at
+	if def.behavior_id != &"" or def.generated_pattern != null:
+		var driver := BehaviorDriver.new()
+		driver.name = "Behavior"
+		driver.setup_from(def)
+		e.add_child(driver)
 	return e
 
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_hornet_pattern"]
 [ext_resource type="Resource" path="res://data/patterns/hornet_spray.tres" id="3_hornet_spray"]
 [ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_hornet_def"]
+[ext_resource type="Resource" path="res://data/patterns/gen_spiral.tres" id="5_hornet_spiral"]
 
 [sub_resource type="Resource" id="Resource_hornet_move"]
 script = ExtResource("1_hornet_move")
@@ -26,3 +27,4 @@ move = SubResource("Resource_hornet_move")
 patterns = Array[ExtResource("2_hornet_pattern")]([ExtResource("3_hornet_spray")])
 fire_interval = 2.4
 fire_delay = 0.45
+generated_pattern = ExtResource("5_hornet_spiral")

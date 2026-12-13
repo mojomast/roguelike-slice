@@ -99,7 +99,8 @@ GameWorld._physics_process (60 Hz fixed) -> step(1/60):
    StageDirector.tick  -> spawn_requested / boss_requested -> EnemyFactory / BossFactory
    player.tick         -> movement, WeaponSystem.update (fusion observe -> fire/report hits
                           -> FusionPayloads.flush), OptionTrail, power buys
-   enemies.tick        -> Mover, Emitter (PatternRunner -> BulletField), BossBrain
+   enemies.tick        -> Mover, Emitter (PatternRunner -> BulletField), BehaviorDriver,
+                          BossBrain (BossAttackClock -> AttackScheduler)
    BulletField.step    -> integrate, cull, write MultiMesh transforms, sync areas
    resolve player shots   (BulletField.take_hits per enemy Hitbox, CombatSpace;
                           each hit is reported to WeaponSystem.on_projectile_hit)
@@ -140,8 +141,9 @@ Behaviour is the sum of its children:
 |---|---|
 | `Health` | HP, an invulnerability timer, and the `damaged` and `died` signals |
 | `Hitbox` | A circle in the CombatSpace: team, `armored`, `damage_mult`, `contact_damage` |
-| `Mover` | Runs a `MoveDef`: LINEAR, SINE, HOMING_Y, STOP_AND_GO, SCROLL or HOVER |
-| `Emitter` | Cycles `PatternDef`s on an interval, with telegraph and spin. Rank speeds it up. |
+| `Mover` | Runs a `MoveDef`: LINEAR, SINE, HOMING_Y, STOP_AND_GO, SCROLL or HOVER. A behaviour can hold it. |
+| `Emitter` | Cycles `PatternDef`s on an interval, with telegraph and spin. Rank speeds it up. A generated pattern or the boss attack clock can take over the interval. |
+| `BehaviorDriver` | On a real run, plays the `EnemyDef.behavior_id` (charge, strafe, flock, curve dive, regroup, sniper orbit). |
 | `DropOnDeath` | Rolls a `DropTable` when Health dies |
 | `PowerUpReceiver` | Owns the player's `PowerBar` and announces it |
 | `SkinnedSprite` | Draws the skin texture or a placeholder. Hit flash goes through the shared `hit_flash` material. |
@@ -412,8 +414,13 @@ Each recipe is data first. Run the named tests afterwards.
 2. Set `sprite_key = "enemy_<id>"`, and add the key to docs/ASSET_CONTRACT.md (the
    contract test enforces this).
 3. Put it in a stage wave.
-4. For bespoke behaviour, add a component in `src/components/` and set
-   `EnemyDef.scene`, or extend `EnemyFactory`.
+4. For bespoke behaviour, set `behavior_id` and `behavior_params` on the
+   `EnemyDef` (charge, strafe, flock, curve_dive, regroup, sniper_orbit), or
+   add a component in `src/components/` and set `EnemyDef.scene`. A
+   `generated_pattern` swaps the volley for a PatternGenerators shape during
+   a real run. `DifficultyDirector` scales spawn rate, bullet speed and drops
+   when accessibility dynamic difficulty is on. That option ships off so the
+   authored timeline stays put; steady difficulty locks the scales at 1.
 5. Tests: `tests/enemies/test_enemy_factory.gd`.
 
 **A stage.**

@@ -21,3 +21,11 @@ hp = 1.5
 hitbox_radius = 14.0
 points = 200
 move = SubResource("Resource_lancr_move")
+behavior_id = &"charge"
+behavior_params = {
+"idle": 0.15,
+"telegraph": 0.45,
+"dash_speed": 700.0,
+"dash_distance": 1600.0,
+"recover": 0.05
+}

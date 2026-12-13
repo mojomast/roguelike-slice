@@ -37,3 +37,8 @@ fire_delay = 1.2
 telegraph = 0.8
 drop = SubResource("Resource_sn_drop")
 death_vfx = &"explode_small"
+behavior_id = &"strafe"
+behavior_params = {
+"speed": 55.0,
+"lane_width": 48.0
+}

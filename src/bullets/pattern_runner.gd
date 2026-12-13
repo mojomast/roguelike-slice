@@ -11,6 +11,8 @@ static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vec
 		rng: SeededRng = null) -> int:
 	if pattern == null or pattern.bullet == null or field == null:
 		return 0
+	if pattern.uses_generator():
+		return _fire_generated(pattern, field, team, origin, target, spin, rank, speed_mult)
 	var headings := headings_for(pattern, origin, target, spin, rank, rng)
 	var speed := pattern.speed_at_rank(rank) * speed_mult
 	var spawn_origin := origin + pattern.offset
@@ -60,6 +62,10 @@ static func headings_for(pattern: PatternDef, origin: Vector2, target: Vector2, 
 			var arms := maxi(1, pattern.arm_count)
 			for i in n:
 				out.append(base + 360.0 * (i % arms) / arms)
+		PatternDef.Shape.GENERATED:
+			for shot in _generated_shots(pattern, deg_to_rad(spin)):
+				var entry: Dictionary = shot
+				out.append(rad_to_deg(float(entry["angle"])))
 	return out
 
 
@@ -72,3 +78,54 @@ static func _wall_offset(pattern: PatternDef, index: int, heading: float, rank: 
 		slot += 1
 	var distance := pattern.wall_width * (float(slot) / float(n - 1) - 0.5)
 	return Vector2.from_angle(deg_to_rad(heading + 90.0)) * distance
+
+
+## PatternGenerators shots, aimed or rotated, with per-shot speed and delay.
+static func _fire_generated(pattern: PatternDef, field: BulletField, team: int, origin: Vector2,
+		target: Vector2, spin: float, rank: float, speed_mult: float) -> int:
+	var extra := deg_to_rad(spin)
+	if pattern.aimed:
+		extra += (target - origin - pattern.offset).angle()
+	elif pattern.angle_deg != 0.0:
+		extra += deg_to_rad(pattern.angle_deg)
+	var ring := pattern.generator == &"ring_with_gap"
+	var shots := _generated_shots(pattern, extra if ring else 0.0)
+	var rank_scale := 1.0 + pattern.rank_speed * rank
+	var spawn_origin := origin + pattern.offset
+	var spawned := 0
+	for shot in shots:
+		var entry: Dictionary = shot
+		var angle := float(entry["angle"])
+		if not ring:
+			angle += extra
+		var speed := float(entry["speed"]) * speed_mult * rank_scale
+		var delay := float(entry["delay"])
+		var velocity := Vector2.from_angle(angle) * speed
+		if field.queue_spawn(pattern.bullet, spawn_origin, velocity, team, delay):
+			spawned += 1
+	return spawned
+
+
+static func _generated_shots(pattern: PatternDef, ring_rotate: float) -> Array[Dictionary]:
+	var kind := String(pattern.generator)
+	var count := pattern.count
+	var speed := pattern.speed
+	match kind:
+		"spiral":
+			return PatternGenerators.spiral(count, pattern.generator_a, speed, pattern.generator_b)
+		"rose":
+			return PatternGenerators.rose(maxi(int(pattern.generator_a), 1), count, speed)
+		"lissajous":
+			return PatternGenerators.lissajous(maxi(int(pattern.generator_a), 1),
+				maxi(int(pattern.generator_b), 1), count, speed)
+		"fan_with_gap":
+			return PatternGenerators.fan_with_gap(count, pattern.generator_a, pattern.generator_b,
+				pattern.generator_c, speed)
+		"ring_with_gap":
+			return PatternGenerators.ring_with_gap(count, int(pattern.generator_a),
+				int(pattern.generator_b), speed, ring_rotate)
+		"sine_column":
+			return PatternGenerators.sine_column(count, pattern.generator_a, speed, pattern.generator_b)
+		_:
+			var empty: Array[Dictionary] = []
+			return empty

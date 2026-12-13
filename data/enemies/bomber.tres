@@ -24,3 +24,9 @@ patterns = Array[ExtResource("2_bm_pattern")]([ExtResource("3_bm_drop")])
 fire_interval = 1.1
 fire_delay = 0.5
 death_vfx = &"explode_small"
+behavior_id = &"curve_dive"
+behavior_params = {
+"duration": 1.7,
+"control_x": -160.0,
+"control_y": -200.0
+}

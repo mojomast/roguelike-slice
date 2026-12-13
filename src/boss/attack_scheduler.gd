@@ -16,6 +16,9 @@ var _pending: Dictionary = {}
 var _windup_left: float = 0.0
 var _last_attack_id: String = ""
 var _repeat_count: int = 0
+## Optional phase key `gap_s`: after a shot, selection waits this long.
+## 0 keeps the original "fire again as soon as an attack is eligible" rule.
+var _gap_left: float = 0.0
 
 
 func setup(phases: Array, rng: RandomNumberGenerator) -> void:
@@ -35,6 +38,7 @@ func set_phase(id: String) -> void:
 	_windup_left = 0.0
 	_last_attack_id = ""
 	_repeat_count = 0
+	_gap_left = 0.0
 	for phase: Dictionary in _phases:
 		if String(phase.get("id", "")) == id:
 			_active_phase = phase
@@ -44,6 +48,10 @@ func set_phase(id: String) -> void:
 func tick(dt: float, hp_ratio: float) -> Dictionary:
 	var step: float = maxf(dt, 0.0)
 	_tick_cooldowns(step, hp_ratio)
+	if _pending.is_empty() and _gap_left > 0.0:
+		_gap_left = maxf(0.0, _gap_left - step)
+		if _gap_left > 0.0:
+			return _result("", STATE_IDLE)
 	if not _pending.is_empty():
 		_windup_left = maxf(0.0, _windup_left - step)
 		if _windup_left > 0.0:
@@ -113,6 +121,7 @@ func _fire_pending() -> Dictionary:
 		_repeat_count = 1
 	_pending = {}
 	_windup_left = 0.0
+	_gap_left = maxf(0.0, float(_active_phase.get("gap_s", 0.0)))
 	return _result(id, STATE_FIRE)
 
 
