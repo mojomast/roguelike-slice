@@ -21,6 +21,12 @@
   makes the bot enter endless; a human always does.
 - `GameWorld.step_hook` and `hold_victory` let endless spawn without the stage
   director ending the sector on a clear.
+- A boss that warps out is not a kill: no drops, no `boss_defeated`, no loot.
+  An earlier sector still clears. The final boss has to be killed. A
+  final-sector escape is a loss and does not enter endless, even with
+  `--endless`. `#408` already writes `RunHistory` once from `_end_run` and
+  shows it once on the end screen; this branch reuses those calls.
+  `AccessibilityOptions` is still unused by the live loop, so it stays unwired.
 
 ## Skipped
 
@@ -36,11 +42,12 @@
 
 `tests/run/test_run_loop_wiring.gd` drives `main.tscn`: five levels, loot and
 scrap on a kill, autoplay shop then rest relic, the human shop prompt, a
-profile unlock, and an endless wave that spawns.
+profile unlock, an endless wave that spawns, and a final-boss escape that
+ends the run as a loss.
 
 The headless autopilot sim (`tests/helpers/run_sim.gd`) takes the same first
 route between sectors, so a five-sector replay of stage 1 still shops, rests
 and keeps relics. Seeds 0-7 still win.
 
-Full suite after the rebase: 386 scripts, 1654 tests, 1651 passing, 3 pending
-(the existing Neon Storm cases that need a RenderingDevice), 0 failing.
+Full suite after rebasing onto `#408`: 389 scripts, 1668 tests, 1665 passing,
+3 pending (the existing Neon Storm cases that need a RenderingDevice), 0 failing.

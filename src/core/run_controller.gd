@@ -212,10 +212,16 @@ func _begin_sector() -> void:
 
 
 func _on_sector_finished(won: bool) -> void:
+	var fled := world.boss_fled
+	world.boss_fled = false
 	if meta != null and meta.endless_active:
 		if not won:
 			_end_run(meta.campaign_cleared)
 		return
+	# The final boss has to be killed. Warping out clears nothing, pays no
+	# boss rewards, and must not open endless.
+	if won and fled and run.is_final_sector():
+		won = false
 	run.record_sector(world.stats, world.score.score, world.score.max_chain, won)
 	if won and meta != null:
 		meta.on_sector_cleared(run.sector)

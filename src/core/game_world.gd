@@ -64,6 +64,9 @@ var finished := false
 var step_hook: Callable = Callable()
 ## A boss kill must not end the sector while endless waves are running.
 var hold_victory := false
+## Set when the boss warps out. The run loop reads it on sector_finished:
+## an earlier sector still clears, but the finale is a loss with no kill rewards.
+var boss_fled := false
 var tick_count := 0
 var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "cancels": 0, "shots": 0}
 
@@ -197,6 +200,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	clear_field()
 	finished = false
 	_finish_timer = -1.0
+	boss_fled = false
 	boss = null
 	mid_boss = null
 	controller.apply_rules(rules)
@@ -515,7 +519,14 @@ func _boss_escape() -> void:
 	boss.dead = true
 	ctx.enemies.erase(boss)
 	boss.despawn()
+	# Escape is not a kill: no drops, no boss_defeated, no loot. The sector
+	# still finishes as a clear. RunController turns a final-sector escape
+	# into a loss so it cannot win or enter endless. Endless (hold_victory)
+	# swallows the clear and keeps going, so the flag must not stick.
+	boss_fled = true
 	_finish(true, BOSS_CLEAR_DELAY)
+	if not finished:
+		boss_fled = false
 
 
 func _finish(won: bool, delay: float) -> void:

@@ -113,6 +113,60 @@ func test_unlocks_persist_in_the_profile() -> void:
 	get_tree().paused = false
 
 
+func test_final_boss_escape_is_a_loss_and_skips_endless() -> void:
+	var main: Node = add_child_autofree(MAIN.instantiate())
+	var rc := main.get_node("RunController") as RunController
+	rc.autoplay = true
+	rc.want_endless = true
+	EventBus.start_requested.emit(6)
+	rc.world.set_physics_process(false)
+	rc.run.sector = RunState.TOTAL_SECTORS - 1
+	rc._begin_sector()
+	assert_not_null(rc.stage.boss)
+	rc.world.spawn_extra_boss(rc.stage.boss)
+	var scrap_before := rc.meta.scrap.scrap
+	var rolls_before := rc.meta.loot_rolls
+	watch_signals(EventBus)
+	_escape_the_boss(rc.world)
+	assert_eq(rc.state, RunController.State.ENDED, "a final-boss escape ends the run")
+	assert_false(rc.meta.endless_active, "an escape does not enter endless")
+	assert_false(rc.meta.campaign_cleared)
+	assert_false(rc.world.step_hook.is_valid())
+	assert_signal_emitted(EventBus, "run_ended")
+	var ended: Array = get_signal_parameters(EventBus, "run_ended")
+	assert_false(bool(ended[0]), "the run is a loss")
+	assert_signal_emitted(EventBus, "boss_escaped")
+	assert_signal_not_emitted(EventBus, "boss_defeated")
+	assert_eq(rc.meta.loot_rolls, rolls_before, "an escape rolls no boss loot")
+	assert_eq(rc.meta.scrap.scrap, scrap_before, "an escape pays no clear scrap")
+	assert_eq(int(rc.run.stats.sectors_cleared), 0, "an escape does not clear the finale")
+	get_tree().paused = false
+
+
+func test_earlier_boss_escape_still_clears_the_sector() -> void:
+	var main: Node = add_child_autofree(MAIN.instantiate())
+	var rc := main.get_node("RunController") as RunController
+	rc.autoplay = true
+	rc.want_endless = true
+	EventBus.start_requested.emit(6)
+	rc.world.set_physics_process(false)
+	assert_false(rc.run.is_final_sector())
+	assert_not_null(rc.stage.boss)
+	rc.world.spawn_extra_boss(rc.stage.boss)
+	var rolls_before := rc.meta.loot_rolls
+	watch_signals(EventBus)
+	_escape_the_boss(rc.world)
+	assert_eq(rc.state, RunController.State.DRAFT, "an earlier escape still clears the sector")
+	assert_eq(rc.run.sector, 0)
+	assert_false(rc.meta.endless_active)
+	assert_signal_not_emitted(EventBus, "run_ended")
+	assert_signal_emitted(EventBus, "boss_escaped")
+	assert_signal_not_emitted(EventBus, "boss_defeated")
+	assert_eq(rc.meta.loot_rolls, rolls_before, "an escape rolls no boss loot")
+	assert_gt(rc.meta.scrap.scrap, 0, "clearing the sector still pays scrap")
+	get_tree().paused = false
+
+
 func test_endless_director_spawns_after_the_final_sector() -> void:
 	var main: Node = add_child_autofree(MAIN.instantiate())
 	var rc := main.get_node("RunController") as RunController
@@ -134,6 +188,24 @@ func test_endless_director_spawns_after_the_final_sector() -> void:
 	rc._on_sector_finished(false)
 	assert_eq(rc.state, RunController.State.ENDED)
 	get_tree().paused = false
+
+
+## Steps through the 75s timeout and the clear delay, including hit-stop frames
+## that skip the simulation. Leftover ships are removed after the escape so a
+## stray kill cannot look like a boss reward.
+func _escape_the_boss(world: GameWorld) -> void:
+	world._boss_time = GameWorld.BOSS_TIME_LIMIT
+	world.step(GameWorld.DT)
+	for e in world.ctx.enemies.duplicate():
+		var enemy := e as Entity
+		enemy.dead = true
+		world.ctx.enemies.erase(enemy)
+		enemy.despawn()
+	world.bullets.clear()
+	var guard := 0
+	while world.running and guard < 300:
+		world.step(GameWorld.DT)
+		guard += 1
 
 
 func _autopilot_through_draft(rc: RunController) -> void:

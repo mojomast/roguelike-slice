@@ -36,10 +36,11 @@ game is built in Godot 4.8, with neon glow, beams, shockwaves and screen-shake.
 A normal run is five sectors, one for each level from Neon Reef through Hive
 Forge, with rising rank. Levels are data (`data/levels/*.tres`). Between sectors
 you draft a rule-bender, pick a branch, and then hit a shop, a boon, or a rest
-stop. Scrap from wrecks pays for the shop. After the fifth sector a human run
-keeps going into endless waves until the ship is lost. `--autoplay` ends on the
-fifth-sector win unless you also pass `--endless`. The bot can fly a whole run
-for filming.
+stop. Scrap from wrecks pays for the shop. After the final boss is killed, a
+human run keeps going into endless waves until the ship is lost. If that boss
+warps out, the run is a loss and endless does not start. `--autoplay` ends on
+the fifth-sector win unless you also pass `--endless`. The bot can fly a whole
+run for filming.
 
 ## Play (Windows, one click)
 

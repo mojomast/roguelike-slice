@@ -31,7 +31,7 @@ leave the cursor in place, and Options can orbit and eat bullets.
    spiral-spraying spinners. Later levels swap in other art styles through data (§8).
    Between sectors the player drafts a card, picks a branch, then spends scrap
    in a shop or takes a boon. A human run continues into endless waves after
-   sector five.
+   the final boss is killed. If that boss warps out, the run is a loss.
 2. Each sector ends with the **Core Warden**: a three-phase boss with an exposed
    core, armoured hull, bullet spirals, and telegraphed screen-wide beams.
 3. After each sector you pick one of three upgrade cards. The first draft always
