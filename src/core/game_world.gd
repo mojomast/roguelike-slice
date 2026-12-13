@@ -209,10 +209,15 @@ func step(dt: float) -> void:
 	ctx.dt = dt
 	ctx.player_alive = controller.alive
 	_update_rank()
-	if track != null:
-		track.step(dt)
-		ctx.scroll_speed = track.speed()
 	var typing_active := typing != null and typing.tick(dt)
+	if track != null:
+		if typing_active:
+			# A typing segment holds the level track still, like a boss lock,
+			# so terrain cannot scroll into the docked ship.
+			ctx.scroll_speed = 0.0
+		else:
+			track.step(dt)
+			ctx.scroll_speed = track.speed()
 	if not finished and not typing_active:
 		director.tick(dt, ctx.enemies.size())
 	player.tick(dt, ctx)

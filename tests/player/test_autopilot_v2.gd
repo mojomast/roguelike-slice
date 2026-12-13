@@ -13,9 +13,16 @@ func _world(player: Vector2) -> WorldContext:
 
 
 func _play(run_seed: int, sectors: int) -> Dictionary:
+	# This contract is about the shooter autopilot over repeated sector 1 runs.
+	# Typing segments (covered by the typing tests and the level 3 and 5 sims)
+	# are switched off so a typing break cannot reshuffle which seeds are marginal.
+	var settings := Settings.instance()
+	var was_enabled := settings.typing_segments_enabled
+	settings.typing_segments_enabled = false
 	var sim := RunSim.new(self)
 	var out := sim.play(run_seed, sectors)
 	sim.dispose()
+	settings.typing_segments_enabled = was_enabled
 	return out
 
 

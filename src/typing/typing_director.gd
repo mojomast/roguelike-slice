@@ -16,6 +16,9 @@ const BASE_SPAWN_INTERVAL := 0.9
 const START_BANNER := "TYPE TO SURVIVE"
 const MEDIUM_OR_EASIER_MISTAKE_RATE := 0.02
 const HARD_MISTAKE_RATE := 0.06
+## The headless autopilot is a competent typist: it types this much faster than
+## the difficulty's target wpm so seeded runs stay winnable.
+const BOT_SKILL := 1.8
 
 
 class NeutralIntent extends RefCounted:
@@ -112,6 +115,10 @@ func tick(dt: float) -> bool:
 			_grace_left -= dt
 			if _grace_left <= 0.0:
 				_remove_normal_enemies()
+				_world.controller.intent_source = _neutral_intent
+				var leftover := _world.bullets.cancel_all(BulletField.Team.ENEMY)
+				if not leftover.is_empty():
+					EventBus.bullets_cancelled.emit(CENTRE, leftover.size())
 				_state = State.DOCKING
 				_dock_elapsed = 0.0
 				_dock_from = _world.player.position
@@ -176,8 +183,9 @@ func _begin_segment(segment: TypingSegmentDef) -> void:
 	_words = 0
 	_best_combo = 0
 	_saved_position = _world.player.position
+	# The pilot keeps flying through the grace period (so the ship can dodge
+	# what the doomed enemies still fire); the ship is neutralised at docking.
 	_saved_intent = _world.controller.intent_source
-	_world.controller.intent_source = _neutral_intent
 	input.active = true
 	input.drain()
 	_make_autopilot()
@@ -193,7 +201,7 @@ func _make_autopilot() -> void:
 	if not (_saved_intent is Autopilot):
 		return
 	var mistake_rate := HARD_MISTAKE_RATE if _profile.id == &"hard" else MEDIUM_OR_EASIER_MISTAKE_RATE
-	var wpm := _profile.target_wpm * Settings.instance().typing_speed_scale
+	var wpm := _profile.target_wpm * BOT_SKILL * Settings.instance().typing_speed_scale
 	_bot = TypingAutopilot.new()
 	_bot.setup(_rng.child("autopilot"), wpm, mistake_rate)
 
