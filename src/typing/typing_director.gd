@@ -11,6 +11,9 @@ const CENTRE := Vector2(640, 360)
 const GRACE_SECONDS := 1.5
 const DOCK_SECONDS := 0.6
 const RING_RADIUS := 700.0
+## Carriers appear just outside the pushed-in iris view (half view 512 x 288).
+const SPAWN_RADIUS_X := 640.0
+const SPAWN_RADIUS_Y := 360.0
 const BASE_APPROACH_SPEED := 70.0
 const HIT_RADIUS := 36.0
 const BASE_SPAWN_INTERVAL := 0.9
@@ -20,7 +23,8 @@ const HARD_MISTAKE_RATE := 0.06
 ## The headless autopilot is a competent typist: it types this much faster than
 ## the difficulty's target wpm so seeded runs stay winnable.
 const BOT_SKILL := 1.8
-const UI_LAYER := 15
+## Above the Lock-On Iris overlay (layer 20) so the ticker and tags are never dimmed.
+const UI_LAYER := 25
 const GLYPH_SHOT_SPEED := 150.0
 const GLYPH_SHOTS_PER_SECOND := 0.35
 const RETURNED_SHOT_POINTS := 10
@@ -580,7 +584,7 @@ func _spawn_carrier() -> bool:
 	if target_id < 0:
 		return false
 	var angle := _rng.randf() * TAU
-	var spawn := CENTRE + Vector2.RIGHT.rotated(angle) * RING_RADIUS
+	var spawn := CENTRE + Vector2(cos(angle) * SPAWN_RADIUS_X, sin(angle) * SPAWN_RADIUS_Y)
 	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale
 	var carrier := TypingCarrier.new()
 	_install_approach(carrier, spawn, target_id)
@@ -782,7 +786,7 @@ func _spawn_ability_carrier(ability: StringName) -> bool:
 	if target_id < 0:
 		return false
 	var angle := _rng.randf() * TAU
-	var spawn := CENTRE + Vector2.RIGHT.rotated(angle) * RING_RADIUS
+	var spawn := CENTRE + Vector2(cos(angle) * SPAWN_RADIUS_X, sin(angle) * SPAWN_RADIUS_Y)
 	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale
 	var carrier := TypingCarrier.new()
 	_install_approach(carrier, spawn, target_id)
