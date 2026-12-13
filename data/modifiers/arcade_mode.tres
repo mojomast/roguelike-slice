@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/run/modifier_def.gd" id="1_mod1"]
+
+[resource]
+script = ExtResource("1_mod1")
+id = &"arcade_mode"
+display_name = "Arcade Mode"
+description = "More capsules, faster enemy fire  ·  Score x1.15"
+color = Color(1, 0.95, 0.25, 1)
+effects = {
+"capsule_drop_bonus": 0.12,
+"bullet_speed_mult": 1.15,
+"score_mult": 1.15
+}
