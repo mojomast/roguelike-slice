@@ -1,0 +1,159 @@
+class_name TypingWordTags
+extends Node2D
+## Small word tags drawn above enemy carriers in typing mode. The node stores
+## only display data, keyed by carrier id: the game sets text and progress,
+## marks one tag locked, and this node draws the pills with the locked tag
+## last so its reticle is never covered.
+
+const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
+const RETICLE_PATH := "res://assets/ui/typing/lock_reticle.png"
+
+const MAX_TAGS := 6
+const UNTARGETED_ALPHA := 0.7
+const TAG_FONT_SIZE := 18
+const TAG_SCALE := 0.8
+const BASELINE_RATIO := 0.34
+const PILL_BORDER_WIDTH := 1
+const PILL_HEIGHT := 30.0
+const PILL_PADDING := 12.0
+const PILL_GAP := 4.0
+const PILL_BG := Color(0.02, 0.01, 0.05, 0.82)
+const PILL_RIM := Color(0.25, 0.92, 1.0, 0.45)
+const COLOR_TYPED := Color(0.25, 0.92, 1.0)
+const COLOR_NEXT := Color(1.0, 1.0, 1.0)
+const COLOR_REMAINING := Color(0.86, 0.89, 0.96)
+const RETICLE_COLOR := Color(1.0, 1.0, 1.0)
+const RETICLE_PADDING := 10.0
+const RETICLE_ARM := 11.0
+const RETICLE_THICKNESS := 2.0
+
+var _tags: Dictionary = {}
+var _locked := 0
+var _pill: StyleBoxFlat
+var _reticle: Texture2D
+var _reticle_checked := false
+
+
+func set_tag(id: int, text: String, progress: int, world_pos: Vector2) -> void:
+	if not _tags.has(id) and _tags.size() >= MAX_TAGS:
+		return
+	_tags[id] = {"text": text, "progress": progress, "pos": world_pos}
+	queue_redraw()
+
+
+func clear_tag(id: int) -> void:
+	if not _tags.has(id):
+		return
+	_tags.erase(id)
+	if _locked == id:
+		_locked = 0
+	queue_redraw()
+
+
+func set_locked(id: int) -> void:
+	_locked = id
+	queue_redraw()
+
+
+func tag_count() -> int:
+	return _tags.size()
+
+
+func is_locked_tag(id: int) -> bool:
+	return _locked != 0 and _locked == id
+
+
+func tag_alpha(id: int) -> float:
+	return 1.0 if is_locked_tag(id) else UNTARGETED_ALPHA
+
+
+func _draw() -> void:
+	if _tags.is_empty():
+		return
+	if _pill == null:
+		_pill = StyleBoxFlat.new()
+		_pill.set_corner_radius_all(int(PILL_HEIGHT * 0.5))
+	var order: Array[int] = []
+	for key in _tags.keys():
+		var id := int(key)
+		if id != _locked:
+			order.append(id)
+	order.sort()
+	if _locked != 0 and _tags.has(_locked):
+		order.append(_locked)
+	for id in order:
+		_draw_tag(id)
+
+
+func _draw_tag(id: int) -> void:
+	var tag: Dictionary = _tags[id]
+	var text := String(tag["text"])
+	var progress := int(tag["progress"])
+	var pos: Vector2 = tag["pos"]
+	var locked := is_locked_tag(id)
+	var alpha := tag_alpha(id)
+	var glyphs := TypingGlyphLayout.layout(text, progress, FONT, TAG_FONT_SIZE, TAG_SCALE)
+	var text_width := TypingGlyphLayout.width(glyphs)
+	var rect := Rect2(pos.x - (text_width + PILL_PADDING * 2.0) * 0.5,
+		pos.y - PILL_HEIGHT * 0.5 - PILL_GAP, text_width + PILL_PADDING * 2.0, PILL_HEIGHT)
+	_pill.bg_color = Color(PILL_BG, PILL_BG.a * alpha)
+	_pill.border_color = Color(PILL_RIM, PILL_RIM.a * alpha)
+	_pill.set_border_width_all(PILL_BORDER_WIDTH)
+	draw_style_box(_pill, rect)
+	var baseline := rect.position.y + rect.size.y * 0.5 + float(TAG_FONT_SIZE) * TAG_SCALE * BASELINE_RATIO
+	var font_size := maxi(1, int(round(float(TAG_FONT_SIZE) * TAG_SCALE)))
+	var x := rect.position.x + PILL_PADDING
+	for i in glyphs.size():
+		var glyph: Dictionary = glyphs[i]
+		var color := _glyph_color(int(glyph["state"]), alpha)
+		var offset: Vector2 = glyph["pos"]
+		draw_string(FONT, Vector2(x + offset.x, baseline), String(glyph["ch"]),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	if locked:
+		_draw_reticle(rect, alpha)
+
+
+func _glyph_color(state: int, alpha: float) -> Color:
+	var color := COLOR_REMAINING
+	if state == TypingGlyphLayout.GlyphState.TYPED:
+		color = COLOR_TYPED
+	elif state == TypingGlyphLayout.GlyphState.NEXT:
+		color = COLOR_NEXT
+	return Color(color, alpha)
+
+
+func _draw_reticle(rect: Rect2, alpha: float) -> void:
+	var texture := _reticle_texture()
+	if texture != null:
+		var area := rect.grow(RETICLE_PADDING)
+		draw_texture_rect(texture, area, false, Color(RETICLE_COLOR, alpha))
+		return
+	_draw_reticle_lines(rect, alpha)
+
+
+func _reticle_texture() -> Texture2D:
+	if not _reticle_checked:
+		_reticle_checked = true
+		if ResourceLoader.exists(RETICLE_PATH):
+			_reticle = load(RETICLE_PATH) as Texture2D
+	return _reticle
+
+
+func _draw_reticle_lines(rect: Rect2, alpha: float) -> void:
+	var area := rect.grow(RETICLE_PADDING)
+	var color := Color(RETICLE_COLOR, alpha)
+	var left := area.position.x
+	var right := area.end.x
+	var top := area.position.y
+	var bottom := area.end.y
+	_draw_corner(Vector2(left, top), Vector2(1, 1), color)
+	_draw_corner(Vector2(right, top), Vector2(-1, 1), color)
+	_draw_corner(Vector2(left, bottom), Vector2(1, -1), color)
+	_draw_corner(Vector2(right, bottom), Vector2(-1, -1), color)
+
+
+func _draw_corner(corner: Vector2, direction: Vector2, color: Color) -> void:
+	var dx := Vector2(RETICLE_ARM * direction.x, 0.0)
+	var dy := Vector2(0.0, RETICLE_ARM * direction.y)
+	draw_line(corner, corner + dx, color, RETICLE_THICKNESS)
+	draw_line(corner, corner + dy, color, RETICLE_THICKNESS)
