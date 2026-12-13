@@ -18,6 +18,8 @@ var _last := -1.0
 func _build() -> void:
 	_duration = maxf(float(p("duration", 0.08)), 0.01)
 	_strength = clampf(float(p("strength", 1.0)), 0.0, 1.0)
+	if AccessibilityOptions.flashes_reduced():
+		_strength *= 0.25
 
 
 func _start() -> void:
@@ -63,4 +65,7 @@ func _apply(amount: float) -> void:
 	if is_equal_approx(value, _last):
 		return
 	_last = value
+	if _target is SkinnedSprite:
+		(_target as SkinnedSprite).flash(_duration, value)
+		return
 	_target.set_instance_shader_parameter(&"flash", value)

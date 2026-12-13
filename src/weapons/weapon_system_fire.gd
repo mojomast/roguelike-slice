@@ -86,6 +86,7 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 			var at: Vector2 = o + Vector2(length, 0)
 			if hb.is_damageable():
 				world.damage(hb, w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at)
+				world.report_status(hb.entity(), w.essence, w.damage * dt)
 				system.hits_landed += 1
 				if spark:
 					system.payloads.report(hb, at, w.damage * WeaponSystem.BEAM_PROC_SCALE, w.essence)
@@ -122,6 +123,7 @@ static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o
 		hit_entities[hb.entity()] = true
 		var at := Vector2(hb.global_position.x, o.y)
 		world.damage(hb, w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at)
+		world.report_status(hb.entity(), w.essence, w.damage * damage_scale)
 		system.hits_landed += 1
 		system.payloads.report(hb, at, w.damage * damage_scale, w.essence)
 		if w.impact_vfx != &"":
@@ -147,6 +149,7 @@ static func fire_chain(system: WeaponSystem, w: WeaponDef, world: WorldContext, 
 		visited[next.entity()] = true
 		points.append(next.global_position)
 		world.damage(next, w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult, next.global_position)
+		world.report_status(next.entity(), w.essence, w.damage * damage_scale)
 		system.hits_landed += 1
 		system.payloads.report(next, next.global_position, w.damage * damage_scale, w.essence)
 		if w.impact_vfx != &"":

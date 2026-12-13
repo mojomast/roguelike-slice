@@ -38,6 +38,13 @@ class RippleRing:
 var missiles: MissileSwarm
 var shots_fired := 0
 var hits_landed := 0
+## Visual charge on guns that have no charge_time. A release does not add a shot.
+var accent_model := ChargeShotModel.new()
+var accent_releases := 0
+var last_accent_payload: Dictionary = {}
+## Mirrors a real charge_time weapon. The shot still uses WeaponDef.charge_damage_mult.
+var charge_model := ChargeShotModel.new()
+var last_charge_payload: Dictionary = {}
 ## Live rings, oldest first. Read by tests and the HUD; gameplay owns them.
 var ripples: Array[RippleRing] = []
 var fusion := FusionCore.new()
@@ -55,6 +62,7 @@ var _charge_weapon: StringName = &""
 var _charge_handle := 0
 var _spin_up := 0.0
 var _fire_release := 0.0
+var _accent_handle := 0
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -103,6 +111,7 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		stop_beams()
 	if missiles:
 		missiles.tick(dt, world)
+	_tick_accent(dt, firing, main, origins)
 	payloads.flush(world)
 
 
@@ -177,6 +186,8 @@ func _tick_charge(dt: float, w: WeaponDef, origins: Array[Vector2]) -> void:
 		if w.charge_vfx != &"":
 			_charge_handle = VFX.play(w.charge_vfx, origins[0])
 	_charge = minf(_charge + dt, w.charge_time)
+	var scale := ChargeShotModel.MAX_CHARGE_S / maxf(w.charge_time, 0.0001)
+	charge_model.hold(dt * scale)
 	if _charge_handle > 0:
 		VFX.set_param(_charge_handle, &"position", origins[0])
 
@@ -184,6 +195,10 @@ func _tick_charge(dt: float, w: WeaponDef, origins: Array[Vector2]) -> void:
 func _release_charge(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 		option_fire_angles: Array[float] = []) -> void:
 	var full := w != null and _charge >= w.charge_time - CHARGE_EPSILON
+	if full and charge_model.is_charging():
+		last_charge_payload = charge_model.release()
+	else:
+		charge_model.cancel()
 	_cancel_charge()
 	if full and w != null:
 		_fire(w, world, origins, w.charge_damage_mult, maxi(1, w.charge_pattern_mult), w.charge_spread_deg,
@@ -197,6 +212,35 @@ func _cancel_charge() -> void:
 	_charging = false
 	_charge = 0.0
 	_charge_weapon = &""
+	charge_model.cancel()
+
+
+## A full accent orb on a normal gun. Releasing it never increments shots_fired.
+func _tick_accent(dt: float, firing: bool, w: WeaponDef, origins: Array[Vector2]) -> void:
+	if w == null or w.kind == WeaponDef.Kind.BEAM or _supports_charge(w) or not firing:
+		_drop_accent()
+		return
+	accent_model.hold(dt)
+	if origins.is_empty():
+		return
+	if _accent_handle <= 0:
+		_accent_handle = VFX.play(&"ripple_charge", origins[0])
+	else:
+		VFX.set_param(_accent_handle, &"position", origins[0])
+	if accent_model.is_charged():
+		last_accent_payload = accent_model.release()
+		accent_releases += 1
+		if _accent_handle > 0:
+			VFX.stop(_accent_handle)
+		_accent_handle = 0
+
+
+func _drop_accent() -> void:
+	if accent_model.is_charging():
+		accent_model.cancel()
+	if _accent_handle > 0:
+		VFX.stop(_accent_handle)
+	_accent_handle = 0
 
 
 # --- Ripple ----------------------------------------------------------------
@@ -273,6 +317,7 @@ func on_power_lost(rules: RuleSet) -> void:
 
 func _exit_tree() -> void:
 	_cancel_charge()
+	_drop_accent()
 	stop_beams()
 	fusion_view.stop()
 	payloads.clear()

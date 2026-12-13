@@ -23,6 +23,10 @@ const AFTERIMAGE_SPEED_LEVEL := 2
 
 ## Anything with read(world, can_activate) -> PlayerIntent.
 var intent_source: Variant
+## Set by GameWorld. Null in fixtures that drive the controller alone.
+var feel: CombatFeel
+## Seconds left on a dash. Speed and i-frames read this.
+var dash_time := 0.0
 var alive := true
 var can_respawn := true
 var shield_hp := 0
@@ -56,7 +60,10 @@ func _ready() -> void:
 
 
 func speed() -> float:
-	return BASE_SPEED + SPEED_PER_LEVEL * receiver.bar.level(&"speed")
+	var base := BASE_SPEED + SPEED_PER_LEVEL * receiver.bar.level(&"speed")
+	if dash_time > 0.0:
+		return base * CombatFeel.DASH_SPEED_MULT
+	return base
 
 
 func apply_rules(rules: RuleSet) -> void:
@@ -77,6 +84,8 @@ func tick(dt: float, world: WorldContext) -> void:
 	var intent: PlayerIntent = intent_source.read(world, bar.highlighted() != &"" and not bar.is_maxed(bar.highlighted())) \
 		if intent_source else PlayerIntent.new()
 	last_intent = intent
+	if feel != null:
+		feel.apply_player_intent(self, intent, world)
 	var before := body.position
 	var move := intent.move.limit_length(1.0)
 	var p := body.position + move * speed() * dt
@@ -92,6 +101,8 @@ func tick(dt: float, world: WorldContext) -> void:
 	var origins: Array[Vector2] = [p + Vector2(26, 0)]
 	origins.append_array(options.positions())
 	weapons.update(dt, world, intent.fire, origins, bar, options.option_angles())
+	if dash_time > 0.0:
+		dash_time = maxf(0.0, dash_time - dt)
 	_update_bank(dt, move.y)
 	_update_blink(dt)
 

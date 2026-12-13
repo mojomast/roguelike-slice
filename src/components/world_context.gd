@@ -34,6 +34,8 @@ var spawn_root: Node2D
 var damage_handler: Callable
 ## pickup_handler(pickup_id: StringName, at: Vector2) -> void
 var pickup_handler: Callable
+## status_handler(entity: Entity, essence: StringName, damage: float) -> void
+var status_handler: Callable
 
 
 func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
@@ -41,6 +43,12 @@ func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
 		damage_handler.call(hitbox, amount, at)
 	elif hitbox.health():
 		hitbox.health().damage(amount)
+
+
+func report_status(entity: Entity, essence: StringName, damage: float) -> void:
+	if entity == null or not status_handler.is_valid():
+		return
+	status_handler.call(entity, essence, damage)
 
 
 func spawn_pickup(pickup_id: StringName, at: Vector2) -> void:
