@@ -12,6 +12,7 @@ built-in chip engines, using our own instrument settings and no factory samples 
 | `title` | Capsule Drive | Title screen loop | 132 | 32 | 58.2 s |
 | `stage_neon_synthwave` | Neon Reef | Level 1 (neon synthwave): arpeggios, driving saw bass, PWM lead | 140 | 64 | 109.7 s |
 | `stage_hardsurface_pixel` | Iron Lattice | Hard-surface pixel levels: NES-style march, pulse duet, triangle bass | 150 | 64 | 102.4 s |
+| `stage_blood_flesh` | Crimson Vein | Level 3 blood/flesh: slow heartbeat kick, growling saw bass, choir pad, bell drips, sad detuned lead | 100 | 48 | 115.2 s |
 | `stage_lowpoly_flat` | Facet Drift | Low-poly flat levels: airy Lydian, triangle lead, FM bells, sparse beat | 104 | 48 | 110.8 s |
 | `stage_toon_cel` | Ink & Bounce | Toon cel levels: bouncy shuffle, oom-pah bass, offbeat stabs | 156 | 64 | 98.5 s |
 | `stage_biomech` | Marrow Engine | Biomech levels: Phrygian, detuned leads, buzzing PSG bass, metal hits | 96 | 40 | 100.0 s |
