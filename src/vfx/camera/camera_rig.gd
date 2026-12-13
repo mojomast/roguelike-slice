@@ -17,6 +17,10 @@ const NOISE_SAMPLE_RATE := 30.0
 @export var reduced_motion := false
 
 var trauma := 0.0
+## Render-only zoom/offset held by other systems (e.g. the typing lock-on).
+## Defaults keep the shake-only behaviour unchanged.
+var base_zoom := 1.0
+var base_offset := Vector2.ZERO
 var _zoom_kick := 0.0
 var _noise := FastNoiseLite.new()
 var _time := 0.0
@@ -78,7 +82,7 @@ func advance(delta: float) -> void:
 	if Settings.shake_scale() <= 0.0:
 		k = 0.0
 		_zoom_kick = 0.0
-	offset = Vector2(max_offset.x * k * _noise.get_noise_2d(_time * NOISE_SAMPLE_RATE, 0.0),
+	offset = base_offset + Vector2(max_offset.x * k * _noise.get_noise_2d(_time * NOISE_SAMPLE_RATE, 0.0),
 		max_offset.y * k * _noise.get_noise_2d(0.0, _time * NOISE_SAMPLE_RATE))
 	rotation = deg_to_rad(max_roll_deg) * k * _noise.get_noise_2d(_time * NOISE_SAMPLE_RATE, 100.0)
-	zoom = Vector2.ONE * (1.0 + _zoom_kick)
+	zoom = Vector2.ONE * (base_zoom + _zoom_kick)
