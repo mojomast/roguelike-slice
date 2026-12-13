@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_segment"]
+[ext_resource type="Script" path="res://src/typing/typing_phase_def.gd" id="2_phase"]
+[ext_resource type="Resource" path="res://data/typing/words/crimson_vein.tres" id="3_bank"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_enemy_script"]
+[ext_resource type="Resource" path="res://data/enemies/plasma_cell.tres" id="5_cell"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="6_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/clotter.tres" id="7_clotter"]
+[ext_resource type="Resource" path="res://data/patterns/clot_spray.tres" id="8_fail"]
+
+[sub_resource type="Resource" id="Phase_clot_burst"]
+script = ExtResource("2_phase")
+mechanic = 5
+phrases = PackedStringArray("The clot seals the vein.", "Iron veins never forget.", "Clot and seal the wound.", "Every pulse leaves a stain.")
+damage_per_word = 0.12
+phrase_time = 18.0
+fail_pattern = ExtResource("8_fail")
+words_per_phase = 3
+
+[resource]
+script = ExtResource("1_segment")
+id = &"l3_mid_boss"
+trigger = 1
+at_time = 0.0
+phase_index = 1
+duration = 24.0
+approach = 2
+word_bank = ExtResource("3_bank")
+roster = Array[ExtResource("4_enemy_script")]([ExtResource("5_cell"), ExtResource("6_weaver"), ExtResource("7_clotter")])
+max_live_words = 3
+glyph_shot_rate = 1.0
+phase = SubResource("Phase_clot_burst")
