@@ -29,6 +29,17 @@ typing profile does not raise Pew Pressure, and a high-pressure run does not
 make words longer. A stage opts into segments with `StageDef.typing_segments`,
 and `Settings.typing_segments_enabled` turns the whole feature on or off.
 
+## Grace period
+
+The first level opens with a **typing grace**: `StageDef.typing_grace_time`
+(seconds of stage clock) during which no hybrid `TIME` segment or boss typing
+phase starts. Inside the window a due `TIME` segment stays pending and begins
+once the grace has elapsed; a boss phase that triggers inside it is consumed as
+a skip, so the boss plays as a normal shooter fight and is never put into a
+typing hold. The grace belongs to the stage clock and resets with a new stage or
+sector. `stage_1.tres` sets it to 60 s; other stages leave it at 0, which is
+identical to the pre-grace behaviour. Type Pew ignores the grace.
+
 ## Module map
 
 One row per script under `src/typing/`.

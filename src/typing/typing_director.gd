@@ -545,10 +545,20 @@ func _generated_phrases(bank: WordBankDef) -> PackedStringArray:
 	return out
 
 
+## The stage's opening grace window, from StageDef. Type Pew is exempt.
+func _in_start_grace() -> bool:
+	if _typing_run:
+		return false
+	var grace := _stage.typing_grace_time if _stage != null else 0.0
+	return _stage_clock < grace
+
+
 ## Takes the next due TIME segment in at_time order. Disabled segments are
 ## consumed here too, so they stay skipped if the setting is later re-enabled.
+## During the stage's start grace nothing is consumed: segments stay pending
+## and begin normally once the grace has elapsed.
 func _take_due_segment() -> TypingSegmentDef:
-	if _typing_run:
+	if _typing_run or _in_start_grace():
 		return null
 	while _next_segment < _time_segments.size():
 		var segment := _time_segments[_next_segment]
@@ -681,6 +691,7 @@ func _is_boss_segment(segment: TypingSegmentDef) -> bool:
 
 
 func _take_due_boss_segment() -> TypingSegmentDef:
+	var gate_closed := _in_start_grace()
 	var enabled := Settings.instance().typing_segments_enabled or _typing_run
 	for segment in _boss_segments:
 		if segment == null or segment.phase == null:
@@ -695,7 +706,7 @@ func _take_due_boss_segment() -> TypingSegmentDef:
 		if _boss_triggered.has(key):
 			continue
 		_boss_triggered[key] = true
-		if enabled:
+		if enabled and not gate_closed:
 			return segment
 	return null
 
