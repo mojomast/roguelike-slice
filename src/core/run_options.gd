@@ -9,6 +9,11 @@ const PRESSURE_DIR := "res://data/pressure"
 const MAX_PRESSURE := 8
 const MODE_NORMAL := "normal"
 const MODE_DAILY := "daily"
+const MODE_TYPING := "typing"
+## Side-channel used by the title panel because the original two-argument
+## run_options_changed signal is a frozen shared contract. It carries only
+## whether Type Pew is enabled; pressure and daily still use the old signal.
+const TYPE_PEW_OPTIONS_SIGNAL := &"type_pew_options_changed"
 ## Daily seeds stay within the title's 9-digit seed field.
 const DAILY_SEED_RANGE := 1000000000
 const FNV_OFFSET := 0x811C9DC5
@@ -18,34 +23,49 @@ static var _pressure_defs: Array[UpgradeDef] = []
 
 var pressure := 0
 var daily := false
+var typing := false
 
 
-func _init(p_pressure: int = 0, p_daily: bool = false) -> void:
+func _init(p_pressure: int = 0, p_daily: bool = false, p_typing: bool = false) -> void:
 	pressure = clampi(p_pressure, 0, MAX_PRESSURE)
-	daily = p_daily
+	typing = p_typing
+	daily = p_daily and not typing
 
 
-## The pressure a run actually uses: the Daily Run is always played at
-## pressure 0 so everyone races the same rules.
+## The pressure a run actually uses: the Daily Run and Type Pew are always
+## played at pressure 0 so everyone races the same rules.
 func effective_pressure() -> int:
-	return 0 if daily else pressure
+	return 0 if is_daily() or typing else pressure
+
+
+## Type Pew wins when both mode flags are set (the CLI can pass both).
+func is_daily() -> bool:
+	return daily and not typing
 
 
 func mode() -> String:
-	return mode_for(effective_pressure(), daily)
+	return mode_for(effective_pressure(), is_daily(), typing)
 
 
-static func mode_for(p_pressure: int, p_daily: bool) -> String:
+static func mode_for(p_pressure: int, p_daily: bool, p_typing: bool = false) -> String:
+	if p_typing:
+		return MODE_TYPING
 	if p_daily:
 		return MODE_DAILY
 	return "pressure_%d" % p_pressure if p_pressure > 0 else MODE_NORMAL
 
 
-## "Normal", "Pressure 3" or "Daily 2026-12-12" for screens.
-static func mode_label(p_pressure: int, p_daily: bool, date: String = "") -> String:
+## "Normal", "Pressure 3", "Daily 2026-12-12" or "Type Pew" for screens.
+static func mode_label(p_pressure: int, p_daily: bool, date: String = "", p_typing: bool = false) -> String:
+	if p_typing:
+		return "Type Pew"
 	if p_daily:
 		return "Daily %s" % pretty_date(date) if date != "" else "Daily"
 	return "Pressure %d" % p_pressure if p_pressure > 0 else "Normal"
+
+
+func label(date: String = "") -> String:
+	return mode_label(effective_pressure(), is_daily(), date, typing)
 
 
 # --- Pew Pressure ----------------------------------------------------------

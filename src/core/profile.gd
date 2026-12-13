@@ -118,6 +118,14 @@ func best(mode: String) -> int:
 	return int(bests.get(mode, 0))
 
 
+## Type Pew keeps a separate best for each typing difficulty id, parallel to
+## the pressure_<n> keys. The save format is unchanged: these are ordinary
+## keys in the existing bests section.
+static func typing_mode_key(difficulty_index: int) -> String:
+	var clamped := clampi(difficulty_index, 0, TypingSettings.DIFFICULTY_IDS.size() - 1)
+	return "%s_%s" % [RunOptions.MODE_TYPING, TypingSettings.DIFFICULTY_IDS[clamped]]
+
+
 func daily_best(date: String) -> int:
 	return int(daily_bests.get(date, 0))
 
@@ -132,7 +140,7 @@ func record_run(mode: String, score: int, won: bool, pressure: int, daily_date: 
 	runs_played += 1
 	if won:
 		runs_won += 1
-		if mode != RunOptions.MODE_DAILY:
+		if mode != RunOptions.MODE_DAILY and not mode.begins_with(RunOptions.MODE_TYPING):
 			highest_pressure_cleared = maxi(highest_pressure_cleared, pressure)
 	if mode == RunOptions.MODE_DAILY and daily_date != "":
 		daily_bests[daily_date] = maxi(daily_best(daily_date), score)

@@ -43,6 +43,23 @@ const SURGE_WORD_COUNT := 5
 const SHIELD_OVERLAP_GRACE := 15.0 / 60.0
 const ABILITIES_BANK: WordBankDef = preload("res://data/typing/words/abilities.tres")
 const SUPPORTED_ABILITIES: Array[StringName] = [&"mend", &"purge", &"slow", &"lance", &"surge"]
+## Type Pew's wave conversion is one runtime-built segment. It deliberately
+## outlives the stage; boss phases and the sector result end it instead.
+const TYPE_RUN_SEGMENT_ID := &"type_pew_waves"
+const TYPE_RUN_DURATION := 9999.0
+const WAVE_Y_REFERENCE := 320.0
+const GENERATED_PHASE_DURATION := 45.0
+const GENERATED_PHRASE_TIME := 24.0
+const GENERATED_DAMAGE_PER_WORD := 0.08
+const GENERATED_WORDS_PER_PHASE := 3
+const GENERATED_PHRASE_COUNT := 5
+const GENERATED_FALLBACK_PHRASES := [
+	"Type the shining key.",
+	"Break the silent circuit.",
+	"Open the neon gate.",
+	"Speak the final word.",
+	"Carry the light onward.",
+]
 
 
 class NeutralIntent extends RefCounted:
@@ -165,6 +182,13 @@ var _boss_rules: Dictionary = {}
 var _boss_target_kind: Dictionary = {}
 var _boss_damage_order: Array[int] = []
 var _boss_bonus_index := 0
+## Type Pew mode. Wave spawns are queued because the opening dock can still be
+## in progress when the first authored wave time arrives.
+var _typing_run := false
+var _type_run_intent_captured := false
+var _wave_spawn_queue: Array[Dictionary] = []
+## target_id -> formation/elite metadata for a carrier converted from a wave.
+var _carrier_formations: Dictionary = {}
 
 
 func setup(p_world: GameWorld) -> void:
@@ -197,7 +221,41 @@ func setup(p_world: GameWorld) -> void:
 	_boss_segments.clear()
 	_boss_triggered.clear()
 	_clear_boss_runtime()
+	_typing_run = false
+	_type_run_intent_captured = false
+	_wave_spawn_queue.clear()
+	_carrier_formations.clear()
 	_sync_ui_state()
+
+
+func set_typing_run(value: bool) -> void:
+	_typing_run = value
+
+
+func typing_run_enabled() -> bool:
+	return _typing_run
+
+
+## StageDirector spawn hook. Returning true consumes the normal spawn; the
+## enemy is represented by a typing carrier as soon as live-word capacity opens.
+func accept_wave_spawn(enemy: EnemyDef, at: Vector2, _mirror: bool, formation_id: int,
+		formation_drop: bool, elite: bool = false) -> bool:
+	if not _typing_run or enemy == null:
+		return false
+	_wave_spawn_queue.append({
+		"enemy": enemy,
+		"at": at,
+		"formation": formation_id,
+		"formation_drop": formation_drop,
+		"elite": elite,
+	})
+	return true
+
+
+## Carriers and queued wave conversions are the Type Pew form of live wave
+## enemies, so the director's normal end-of-wave grace still applies to them.
+func type_run_enemies_alive() -> int:
+	return (carriers.size() + _wave_spawn_queue.size()) if _typing_run else 0
 
 
 func is_active() -> bool:
@@ -232,8 +290,8 @@ func tick(dt: float) -> bool:
 	match _state:
 		State.IDLE:
 			_stage_clock += dt
-			var due := _take_due_segment()
-			if due == null:
+			var due := _make_type_run_segment() if _typing_run else _take_due_segment()
+			if due == null and not _typing_run:
 				due = _take_due_boss_segment()
 			if due != null and not _world.finished:
 				_begin_segment(due)
@@ -269,6 +327,11 @@ func tick(dt: float) -> bool:
 	if view != null:
 		view.tick(dt)
 	_sync_ui_state()
+	# Type Pew's wave state needs the StageDirector clock to keep moving so
+	# authored wave times, the warning and the boss still happen. Boss typing
+	# phases own the clock exactly like ordinary typing segments.
+	if _typing_run and not _is_boss_segment(_segment):
+		return false
 	return was_active or is_active()
 
 
@@ -373,12 +436,120 @@ func _configure_stage_if_needed() -> void:
 				_boss_segments.append(segment)
 		_time_segments.sort_custom(func(a: TypingSegmentDef, b: TypingSegmentDef) -> bool:
 			return a.at_time < b.at_time)
+	_add_type_run_boss_segments()
+	_type_run_intent_captured = false
+	_wave_spawn_queue.clear()
+	_carrier_formations.clear()
 	_rng = _world.ctx.rng.child("typing") if _world.ctx.rng != null else SeededRng.new(1)
+
+
+func _first_time_segment() -> TypingSegmentDef:
+	return _time_segments[0] if not _time_segments.is_empty() else null
+
+
+## The wave half of Type Pew is the level's first TIME segment with its clock
+## removed: same word bank, approach style, live-word cap and difficulty
+## response, but spawn order comes from the WaveDef timeline instead of the
+## segment's random roster picker.
+func _make_type_run_segment() -> TypingSegmentDef:
+	var template := _first_time_segment()
+	if template == null or template.word_bank == null:
+		return null
+	var segment := template.duplicate(true) as TypingSegmentDef
+	segment.id = TYPE_RUN_SEGMENT_ID
+	segment.at_time = 0.0
+	segment.duration = TYPE_RUN_DURATION
+	return segment
+
+
+## In Type Pew every boss hp phase is a typing phase. Authored boss segments
+## stay authoritative for phases that have one; missing phase indexes are
+## runtime copies of that boss's authored typing data (or a small data-driven
+## fallback built from the same word bank), never a second content set.
+func _add_type_run_boss_segments() -> void:
+	if not _typing_run or _stage == null:
+		return
+	_add_generated_boss_segments_for(_stage.mid_boss, TypingSegmentDef.Trigger.MID_BOSS_PHASE, &"type_pew_mid")
+	for extra in _stage.extra_mid_bosses:
+		_add_generated_boss_segments_for(extra, TypingSegmentDef.Trigger.MID_BOSS_PHASE, &"type_pew_mid")
+	_add_generated_boss_segments_for(_stage.boss, TypingSegmentDef.Trigger.BOSS_PHASE, &"type_pew_boss")
+
+
+func _add_generated_boss_segments_for(boss_def: BossDef, trigger: int, prefix: StringName) -> void:
+	if boss_def == null:
+		return
+	for phase_index in boss_def.phases.size():
+		if _has_boss_segment(trigger, phase_index):
+			continue
+		var template := _boss_template_for(trigger)
+		if template == null:
+			template = _boss_template_for(TypingSegmentDef.Trigger.MID_BOSS_PHASE)
+		if template == null:
+			template = _boss_template_for(TypingSegmentDef.Trigger.BOSS_PHASE)
+		var generated: TypingSegmentDef = null
+		if template != null:
+			generated = template.duplicate(true) as TypingSegmentDef
+		else:
+			generated = _fallback_boss_segment()
+		if generated == null or generated.phase == null:
+			continue
+		generated.id = StringName("%s_%d" % [String(prefix), phase_index])
+		generated.trigger = trigger
+		generated.phase_index = phase_index
+		generated.duration = maxf(generated.duration, GENERATED_PHASE_DURATION)
+		_boss_segments.append(generated)
+
+
+func _has_boss_segment(trigger: int, phase_index: int) -> bool:
+	for segment in _boss_segments:
+		if segment != null and segment.trigger == trigger and segment.phase_index == phase_index:
+			return true
+	return false
+
+
+func _boss_template_for(trigger: int) -> TypingSegmentDef:
+	for segment in _boss_segments:
+		if segment != null and segment.trigger == trigger and segment.phase != null:
+			return segment
+	return null
+
+
+func _fallback_boss_segment() -> TypingSegmentDef:
+	var time_segment := _first_time_segment()
+	if time_segment == null or time_segment.word_bank == null:
+		return null
+	var segment := TypingSegmentDef.new()
+	segment.id = &"type_pew_generated"
+	segment.duration = GENERATED_PHASE_DURATION
+	segment.approach = time_segment.approach
+	segment.word_bank = time_segment.word_bank
+	segment.max_live_words = time_segment.max_live_words
+	segment.glyph_shot_rate = 0.0
+	var phase := TypingPhaseDef.new()
+	phase.mechanic = TypingPhaseDef.Mechanic.PASSCODE
+	phase.phrases = _generated_phrases(time_segment.word_bank)
+	phase.damage_per_word = GENERATED_DAMAGE_PER_WORD
+	phase.phrase_time = GENERATED_PHRASE_TIME
+	phase.words_per_phase = GENERATED_WORDS_PER_PHASE
+	segment.phase = phase
+	return segment
+
+
+func _generated_phrases(bank: WordBankDef) -> PackedStringArray:
+	var out := PackedStringArray()
+	if bank != null:
+		for i in mini(GENERATED_PHRASE_COUNT, bank.phrases.size()):
+			out.append(bank.phrases[i])
+	if out.is_empty():
+		out = PackedStringArray(GENERATED_FALLBACK_PHRASES)
+	return out
 
 
 ## Takes the next due TIME segment in at_time order. Disabled segments are
 ## consumed here too, so they stay skipped if the setting is later re-enabled.
 func _take_due_segment() -> TypingSegmentDef:
+	if _typing_run:
+		return null
 	while _next_segment < _time_segments.size():
 		var segment := _time_segments[_next_segment]
 		if segment.at_time > _stage_clock:
@@ -390,6 +561,9 @@ func _take_due_segment() -> TypingSegmentDef:
 
 
 func _begin_segment(segment: TypingSegmentDef) -> void:
+	_clear_carriers()
+	if glyph_shots != null:
+		glyph_shots.clear()
 	_segment = segment
 	_state = State.GRACE
 	_grace_left = BOSS_GRACE_SECONDS if _is_boss_segment(segment) else GRACE_SECONDS
@@ -416,10 +590,15 @@ func _begin_segment(segment: TypingSegmentDef) -> void:
 	if _is_boss_segment(segment):
 		_setup_boss_segment(segment)
 	_make_glyph_field()
-	_saved_position = _world.player.position
+	# Type Pew nests boss phases inside its continuous wave state. Capture the
+	# pilot's real intent and position only at the outermost entry; otherwise
+	# the neutral dock intent would replace the autopilot/human forever.
+	if not _typing_run or not _type_run_intent_captured:
+		_saved_position = _world.player.position
+		_saved_intent = _world.controller.intent_source
+		_type_run_intent_captured = true
 	# The pilot keeps flying through the grace period (so the ship can dodge
 	# what the doomed enemies still fire); the ship is neutralised at docking.
-	_saved_intent = _world.controller.intent_source
 	input.active = true
 	input.drain()
 	if ticker != null:
@@ -465,6 +644,14 @@ func _remove_normal_enemies() -> void:
 
 
 func _run_tick(dt: float) -> void:
+	if _typing_run and not _is_boss_segment(_segment):
+		var due := _take_due_boss_segment()
+		if due != null:
+			_begin_segment(due)
+			return
+		if _world.finished:
+			_finish_segment()
+			return
 	_elapsed += dt
 	_slow_left = maxf(0.0, _slow_left - dt)
 	_drain_input()
@@ -476,13 +663,16 @@ func _run_tick(dt: float) -> void:
 		if _state != State.RUNNING or _segment == null:
 			return
 	else:
-		_spawn_carriers(dt)
+		if _typing_run:
+			_spawn_wave_carriers()
+		else:
+			_spawn_carriers(dt)
 		_fire_glyph_shots(dt)
 	if glyph_shots != null:
 		glyph_shots.step(dt)
 		if _shot_view != null:
 			_shot_view.set_shots(glyph_shots.shots())
-	if _elapsed >= _segment.duration:
+	if _elapsed >= _segment.duration and not (_typing_run and _is_boss_segment(_segment)):
 		_finish_segment()
 
 
@@ -491,7 +681,7 @@ func _is_boss_segment(segment: TypingSegmentDef) -> bool:
 
 
 func _take_due_boss_segment() -> TypingSegmentDef:
-	var enabled := Settings.instance().typing_segments_enabled
+	var enabled := Settings.instance().typing_segments_enabled or _typing_run
 	for segment in _boss_segments:
 		if segment == null or segment.phase == null:
 			continue
@@ -882,6 +1072,56 @@ func _advance_carriers(dt: float) -> void:
 			_typing_player_hit(at)
 
 
+## Drains wave conversions. The StageDirector has already applied the
+## WaveDef's authored time; the queue only waits for live-word capacity or a lockable first letter.
+func _spawn_wave_carriers() -> void:
+	if _segment == null:
+		return
+	while not _wave_spawn_queue.is_empty() and carriers.size() < _segment.max_live_words:
+		var item: Dictionary = _wave_spawn_queue[0]
+		if not _spawn_wave_carrier(item):
+			break
+		_wave_spawn_queue.pop_front()
+
+
+func _spawn_wave_carrier(item: Dictionary) -> bool:
+	var enemy := item.get("enemy") as EnemyDef
+	if enemy == null or _segment == null or _segment.word_bank == null or _engine == null:
+		return false
+	var word := _segment.word_bank.pick(
+		_rng, _profile.min_word_len, _profile.max_word_len, _engine.first_letters_in_use())
+	if word.is_empty():
+		word = _segment.word_bank.pick(_rng, _profile.min_word_len, _profile.max_word_len)
+	if word.is_empty():
+		return false
+	var target_id := _engine.add_target(word, 0.0)
+	if target_id < 0:
+		return false
+	var authored: Vector2 = item.get("at", CENTRE)
+	var spawn := _wave_spawn_position(authored)
+	var speed := BASE_APPROACH_SPEED * _profile.approach_speed_mult * Settings.instance().typing_speed_scale * _spawn_time_scale(spawn)
+	var carrier := TypingCarrier.new()
+	_install_approach(carrier, spawn, target_id)
+	carrier.setup(target_id, enemy, word, spawn, CENTRE, speed)
+	carrier.speed_scale = SLOW_SPEED_SCALE if _slow_left > 0.0 else 1.0
+	add_child(carrier)
+	carriers.append(carrier)
+	_shot_timers[target_id] = 0.0
+	_carrier_formations[target_id] = {
+		"formation": int(item.get("formation", -1)),
+		"elite": bool(item.get("elite", false)),
+	}
+	return true
+
+
+## Wave x authorship becomes the side of the iris the carrier enters from;
+## wave y authorship is preserved proportionally inside the typing ring.
+func _wave_spawn_position(at: Vector2) -> Vector2:
+	var side := -1.0 if at.x < CENTRE.x else 1.0
+	var y := clampf((at.y - CENTRE.y) / WAVE_Y_REFERENCE, -1.0, 1.0)
+	return CENTRE + Vector2(side * SPAWN_RADIUS_X, y * SPAWN_RADIUS_Y)
+
+
 func _spawn_carriers(dt: float) -> void:
 	if carriers.size() >= _segment.max_live_words:
 		return
@@ -1009,18 +1249,28 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 	var at := CENTRE
 	var enemy: EnemyDef = null
 	var ability: StringName = &""
+	var formation_id := -1
+	var elite := false
 	var boss_kind := StringName(_boss_target_kind.get(target_id, &""))
+	var wave_kill := false
 	if carrier != null:
 		at = carrier.global_position
 		enemy = carrier.enemy
 		ability = carrier.ability
+		var meta: Dictionary = _carrier_formations.get(target_id, {})
+		wave_kill = not meta.is_empty()
+		formation_id = int(meta.get("formation", -1))
+		elite = bool(meta.get("elite", false))
 		_remove_carrier(carrier)
-	if VFX.has_def(&"explode_small"):
+	if enemy == null and VFX.has_def(&"explode_small"):
 		VFX.play(&"explode_small", at)
 	if enemy != null:
-		var pts := _world.score.add_kill(enemy.points, _world.ctx.rules)
-		EventBus.enemy_destroyed.emit(enemy.id, at, pts)
-		_world.stats.kills += 1
+		if wave_kill:
+			_world.score_typing_kill(enemy, at, formation_id, elite)
+		else:
+			var pts := _world.score.add_kill(enemy.points, _world.ctx.rules)
+			EventBus.enemy_destroyed.emit(enemy.id, at, pts)
+			_world.stats.kills += 1
 	var cashout := _cashout_chips(chips)
 	if cashout > 0:
 		_world.score.add_kill(cashout, _world.ctx.rules)
@@ -1052,6 +1302,7 @@ func _carrier_for(target_id: int) -> TypingCarrier:
 func _remove_carrier(carrier: TypingCarrier) -> void:
 	carriers.erase(carrier)
 	_shot_timers.erase(carrier.target_id)
+	_carrier_formations.erase(carrier.target_id)
 	if tags != null:
 		tags.clear_tag(carrier.target_id)
 	carrier.queue_free()
@@ -1061,6 +1312,7 @@ func _clear_carriers() -> void:
 	for carrier in carriers.duplicate():
 		_remove_carrier(carrier)
 	carriers.clear()
+	_carrier_formations.clear()
 
 
 func _on_combo_changed(combo: int, tier: int) -> void:
@@ -1178,6 +1430,7 @@ func _finish_segment() -> void:
 	_release_boss()
 	var finished_segment := _segment
 	var final_stats := stats()
+	var resume_waves := _typing_run and _is_boss_segment(finished_segment) and not _world.finished
 	_clear_carriers()
 	if glyph_shots != null:
 		glyph_shots.clear()
@@ -1186,16 +1439,21 @@ func _finish_segment() -> void:
 	if ticker != null:
 		ticker.bind(null)
 		ticker.set_queue(PackedStringArray())
-	if view != null:
+	if view != null and not resume_waves:
 		view.exit()
 	input.active = false
 	input.drain()
-	_world.player.position = _saved_position
-	_world.ctx.player_pos = _saved_position
-	if _saved_intent != null:
-		_world.controller.intent_source = _saved_intent
+	if not resume_waves:
+		_world.player.position = _saved_position
+		_world.ctx.player_pos = _saved_position
+		if _saved_intent != null:
+			_world.controller.intent_source = _saved_intent
 	_state = State.IDLE
 	EventBus.typing_segment_ended.emit(finished_segment.id, final_stats)
 	_segment = null
 	_clear_boss_runtime()
 	_sync_ui_state()
+	if resume_waves:
+		var wave_segment := _make_type_run_segment()
+		if wave_segment != null:
+			_begin_segment(wave_segment)
