@@ -7,22 +7,9 @@
 [ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_weaver"]
 [ext_resource type="Resource" path="res://data/enemies/marrow_turret.tres" id="6_turret"]
 [ext_resource type="Resource" path="res://data/enemies/clotter.tres" id="7_spinner"]
-[ext_resource type="Resource" path="res://data/enemies/carrier.tres" id="8_carrier"]
-[ext_resource type="Resource" path="res://data/enemies/hatch.tres" id="9_hatch"]
 [ext_resource type="Resource" path="res://data/enemies/vein_crawler.tres" id="10_walker"]
-[ext_resource type="Resource" path="res://data/enemies/mine.tres" id="11_mine"]
-[ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="12_sniper"]
 [ext_resource type="Resource" path="res://data/bosses/clot_colossus.tres" id="13_gatekeeper"]
-[ext_resource type="Resource" path="res://data/enemies/bomber.tres" id="14_bomber"]
-[ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="15_shieldbearer"]
-[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="16_splitter"]
-[ext_resource type="Resource" path="res://data/enemies/lancer.tres" id="17_lancer"]
-[ext_resource type="Resource" path="res://data/enemies/stalker.tres" id="18_stalker"]
-[ext_resource type="Resource" path="res://data/enemies/pulsar.tres" id="19_pulsar"]
 [ext_resource type="Resource" path="res://data/enemies/leech.tres" id="20_swarmling"]
-[ext_resource type="Resource" path="res://data/enemies/hornet.tres" id="21_hornet"]
-[ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="22_orbiter"]
-[ext_resource type="Resource" path="res://data/enemies/sentinel.tres" id="23_sentinel"]
 [ext_resource type="Resource" path="res://data/enemies/bile_spitter.tres" id="24_bile"]
 [ext_resource type="Resource" path="res://data/enemies/platelet_mine.tres" id="25_platelet"]
 [ext_resource type="Resource" path="res://data/enemies/antibody.tres" id="26_antibody"]
@@ -35,6 +22,14 @@
 [ext_resource type="Resource" path="res://data/typing/segments/l3_time.tres" id="33_l3_time"]
 [ext_resource type="Resource" path="res://data/typing/segments/l3_mid_boss.tres" id="34_l3_mid_boss"]
 [ext_resource type="Resource" path="res://data/typing/segments/l3_end_boss.tres" id="35_l3_end_boss"]
+[ext_resource type="Resource" path="res://data/enemies/thrombus.tres" id="36_thrombus"]
+[ext_resource type="Resource" path="res://data/enemies/lymph_node.tres" id="37_lymph"]
+[ext_resource type="Resource" path="res://data/enemies/neutrophil.tres" id="38_neutrophil"]
+[ext_resource type="Resource" path="res://data/enemies/dendritic_cell.tres" id="39_dendritic"]
+[ext_resource type="Resource" path="res://data/enemies/prion.tres" id="40_prion"]
+[ext_resource type="Resource" path="res://data/enemies/mast_cell.tres" id="41_mast"]
+[ext_resource type="Resource" path="res://data/enemies/eosinophil.tres" id="42_eosinophil"]
+[ext_resource type="Resource" path="res://data/enemies/basophil.tres" id="43_basophil"]
 
 [sub_resource type="Resource" id="Resource_w01"]
 script = ExtResource("3_wave")
@@ -63,7 +58,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w03"]
 script = ExtResource("3_wave")
 time = 7.0
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("42_eosinophil")
 count = 4
 interval = 0.45
 formation = 3
@@ -91,14 +86,14 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w06"]
 script = ExtResource("3_wave")
 time = 15.5
-enemy = ExtResource("8_carrier")
+enemy = ExtResource("36_thrombus")
 count = 1
 y = 0.35
 
 [sub_resource type="Resource" id="Resource_w07"]
 script = ExtResource("3_wave")
 time = 19.0
-enemy = ExtResource("9_hatch")
+enemy = ExtResource("6_turret")
 count = 2
 interval = 1.8
 y = 0.97
@@ -107,7 +102,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_w08"]
 script = ExtResource("3_wave")
 time = 21.5
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("42_eosinophil")
 count = 4
 interval = 0.35
 formation = 5
@@ -117,7 +112,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w09"]
 script = ExtResource("3_wave")
 time = 25.0
-enemy = ExtResource("7_spinner")
+enemy = ExtResource("5_weaver")
 count = 1
 
 [sub_resource type="Resource" id="Resource_w10"]
@@ -141,14 +136,14 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w12"]
 script = ExtResource("3_wave")
 time = 33.0
-enemy = ExtResource("8_carrier")
+enemy = ExtResource("36_thrombus")
 count = 1
 y = 0.65
 
 [sub_resource type="Resource" id="Resource_w13"]
 script = ExtResource("3_wave")
 time = 36.0
-enemy = ExtResource("5_weaver")
+enemy = ExtResource("42_eosinophil")
 count = 5
 interval = 0.28
 formation = 4
@@ -178,7 +173,7 @@ formation_drop = true
 [sub_resource type="Resource" id="Resource_w16"]
 script = ExtResource("3_wave")
 time = 43.5
-enemy = ExtResource("9_hatch")
+enemy = ExtResource("6_turret")
 count = 2
 interval = 1.4
 y = 0.97
@@ -187,7 +182,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_mine_a"]
 script = ExtResource("3_wave")
 time = 18.0
-enemy = ExtResource("11_mine")
+enemy = ExtResource("25_platelet")
 count = 3
 interval = 0.7
 y = 0.65
@@ -195,7 +190,7 @@ y = 0.65
 [sub_resource type="Resource" id="Resource_sniper_a"]
 script = ExtResource("3_wave")
 time = 23.5
-enemy = ExtResource("12_sniper")
+enemy = ExtResource("38_neutrophil")
 count = 2
 interval = 1.0
 y = 0.3
@@ -204,7 +199,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_mine_b"]
 script = ExtResource("3_wave")
 time = 26.5
-enemy = ExtResource("11_mine")
+enemy = ExtResource("25_platelet")
 count = 3
 interval = 0.7
 y = 0.55
@@ -212,7 +207,7 @@ y = 0.55
 [sub_resource type="Resource" id="Resource_sniper_b"]
 script = ExtResource("3_wave")
 time = 37.0
-enemy = ExtResource("12_sniper")
+enemy = ExtResource("38_neutrophil")
 count = 2
 interval = 1.0
 y = 0.65
@@ -221,7 +216,7 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_bomber_a"]
 script = ExtResource("3_wave")
 time = 8.6
-enemy = ExtResource("14_bomber")
+enemy = ExtResource("24_bile")
 count = 2
 interval = 0.6
 y = 0.25
@@ -229,14 +224,14 @@ y = 0.25
 [sub_resource type="Resource" id="Resource_shieldbearer_a"]
 script = ExtResource("3_wave")
 time = 20.2
-enemy = ExtResource("15_shieldbearer")
+enemy = ExtResource("43_basophil")
 count = 1
 y = 0.5
 
 [sub_resource type="Resource" id="Resource_splitter_a"]
 script = ExtResource("3_wave")
 time = 27.2
-enemy = ExtResource("16_splitter")
+enemy = ExtResource("39_dendritic")
 count = 2
 interval = 0.9
 y = 0.45
@@ -244,7 +239,7 @@ y = 0.45
 [sub_resource type="Resource" id="Resource_lancer_a"]
 script = ExtResource("3_wave")
 time = 42.3
-enemy = ExtResource("17_lancer")
+enemy = ExtResource("40_prion")
 count = 2
 interval = 0.4
 y = 0.55
@@ -252,7 +247,7 @@ y = 0.55
 [sub_resource type="Resource" id="Resource_stalker_a"]
 script = ExtResource("3_wave")
 time = 11.2
-enemy = ExtResource("18_stalker")
+enemy = ExtResource("26_antibody")
 count = 2
 interval = 0.8
 y = 0.3
@@ -260,7 +255,7 @@ y = 0.3
 [sub_resource type="Resource" id="Resource_pulsar_a"]
 script = ExtResource("3_wave")
 time = 22.5
-enemy = ExtResource("19_pulsar")
+enemy = ExtResource("41_mast")
 count = 1
 y = 0.5
 
@@ -275,7 +270,7 @@ y = 0.7
 [sub_resource type="Resource" id="Resource_hornet_a"]
 script = ExtResource("3_wave")
 time = 28.4
-enemy = ExtResource("21_hornet")
+enemy = ExtResource("28_sickle")
 count = 2
 interval = 0.9
 y = 0.2
@@ -284,14 +279,14 @@ mirrorable = false
 [sub_resource type="Resource" id="Resource_orbiter_a"]
 script = ExtResource("3_wave")
 time = 47.5
-enemy = ExtResource("22_orbiter")
+enemy = ExtResource("37_lymph")
 count = 1
 y = 0.35
 
 [sub_resource type="Resource" id="Resource_sentinel_a"]
 script = ExtResource("3_wave")
 time = 47.7
-enemy = ExtResource("23_sentinel")
+enemy = ExtResource("7_spinner")
 count = 1
 y = 0.65
 

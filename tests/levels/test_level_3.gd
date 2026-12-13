@@ -112,11 +112,45 @@ func test_stage_3_waves_name_known_enemies() -> void:
 			assert_gt(wave.time, STAGE_2.duration, "extra wave %d comes after the mirrored waves" % i)
 			continue
 		var source: WaveDef = STAGE_2.waves[i]
-		# HOOK-8: stage_2's swarmlings, spinners and walkers become blood enemies.
-		var swapped := {&"swarmling": &"leech", &"spinner": &"clotter", &"walker": &"vein_crawler", &"turret": &"marrow_turret", &"dart": &"plasma_cell"}
-		assert_eq(wave.enemy.id, swapped.get(source.enemy.id, source.enemy.id),
-			"wave %d keeps stage_2's enemy or its blood counterpart" % i)
 		assert_almost_eq(wave.time, source.time, 0.001, "wave %d keeps stage_2's time" % i)
+
+
+func test_stage_3_has_no_stage_2_enemy_at_the_same_time() -> void:
+	var level := LevelLibrary.by_id(LEVEL_ID)
+	assert_not_null(level)
+	var stage := level.stage
+	assert_not_null(stage, "level_3 has a stage")
+	for wave: WaveDef in stage.waves:
+		assert_not_null(wave)
+		assert_not_null(wave.enemy)
+		for source: WaveDef in STAGE_2.waves:
+			if absf(wave.time - source.time) <= 0.001:
+				assert_ne(wave.enemy.id, source.enemy.id,
+					"%s at %.2fs is themed away from stage_2's %s"
+					% [wave.enemy.id, wave.time, source.enemy.id])
+
+
+func test_stage_3_wave_times_and_counts_match_stage_2_prefix() -> void:
+	var level := LevelLibrary.by_id(LEVEL_ID)
+	assert_not_null(level)
+	var stage := level.stage
+	assert_not_null(stage, "level_3 has a stage")
+	assert_gte(stage.waves.size(), STAGE_2.waves.size(), "stage_3 keeps stage_2's wave prefix")
+	for i in STAGE_2.waves.size():
+		var wave: WaveDef = stage.waves[i]
+		var source: WaveDef = STAGE_2.waves[i]
+		assert_almost_eq(wave.time, source.time, 0.001, "wave %d keeps stage_2's time" % i)
+		assert_eq(wave.count, source.count, "wave %d keeps stage_2's count" % i)
+		assert_almost_eq(wave.interval, source.interval, 0.001, "wave %d keeps stage_2's interval" % i)
+		assert_eq(wave.formation, source.formation, "wave %d keeps stage_2's formation" % i)
+		assert_almost_eq(wave.y, source.y, 0.001, "wave %d keeps stage_2's path height" % i)
+		assert_almost_eq(wave.spacing, source.spacing, 0.001, "wave %d keeps stage_2's spacing" % i)
+		assert_almost_eq(wave.snake_amplitude, source.snake_amplitude, 0.001,
+			"wave %d keeps stage_2's snake amplitude" % i)
+		assert_almost_eq(wave.snake_period, source.snake_period, 0.001,
+			"wave %d keeps stage_2's snake period" % i)
+		assert_eq(wave.mirrorable, source.mirrorable, "wave %d keeps stage_2's mirroring" % i)
+		assert_eq(wave.formation_drop, source.formation_drop, "wave %d keeps stage_2's drop rule" % i)
 
 
 func test_level_3_tint_enables_blood_role() -> void:
