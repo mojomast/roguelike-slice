@@ -78,4 +78,23 @@ func tick(dt: float, world: WorldContext) -> void:
 					_stage = 2
 			else:
 				p += _dash_dir * move.dash_speed * dt
+		MoveDef.Kind.ZIGZAG:
+			p.x += move.velocity.x * dt
+			base_y += move.velocity.y * dt
+			var triangle := 1.0 - 4.0 * absf(fposmod(t * move.frequency + 0.25, 1.0) - 0.5)
+			p.y = base_y + triangle * move.amplitude * sign_y
+		MoveDef.Kind.ORBIT:
+			if _stage == 0:
+				p.x = maxf(move.stop_x, p.x + move.velocity.x * dt)
+				if p.x <= move.stop_x:
+					_stage = 1
+					_phase_t = 0.0
+			elif _stage == 1:
+				var angle := _phase_t * TAU * move.frequency
+				p.x = move.stop_x + cos(angle) * move.amplitude
+				p.y = base_y + sin(angle) * move.amplitude * sign_y
+				if _phase_t >= move.hold_time:
+					_stage = 2
+			else:
+				p += move.exit_velocity * dt
 	body.position = p
