@@ -64,7 +64,7 @@ func test_leech_queen_builds_from_def() -> void:
 	assert_eq(BOSS.phases.size(), 2, "the Leech Queen has two phases")
 	assert_eq(BOSS.parts.size(), 2, "two destructible brood sacs")
 	assert_false(BOSS.sprite_key.is_empty(), "the hull names a sprite key")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared blood-boss core")
+	assert_eq(BOSS.core_sprite_key, "boss_leech_queen_core", "its own core art")
 
 	assert_almost_eq(_total_hp(BOSS), _total_hp(GATEKEEPER), 4.0,
 			"its full pool is close to the Gatekeeper's")

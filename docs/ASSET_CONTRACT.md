@@ -224,6 +224,15 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `boss_ink_tyrant_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 4 toon end-boss core for the Ink Tyrant: a 318x53 strip of six 53x53 frames. |
 | `boss_hive_guardian_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 5 biomech mid-boss core for the Hive Guardian: a 318x53 strip of six 53x53 frames. |
 | `boss_forge_core_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 5 biomech end-boss core for the Forge Core: a 318x53 strip of six 53x53 frames. |
+| `boss_heart_of_the_vein_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 3 blood-flesh end-boss core for the Heart of the Vein: a 318x53 strip of six 53x53 frames. |
+| `boss_clot_colossus_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 3 blood-flesh mid-boss core for the Clot Colossus: a 318x53 strip of six 53x53 frames. |
+| `boss_plaque_titan_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 3 blood-flesh mid-boss core for the Plaque Titan: a 318x53 strip of six 53x53 frames. |
+| `boss_aneurysm_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 3 blood-flesh mid-boss core for the Aneurysm: a 318x53 strip of six 53x53 frames. |
+| `boss_leech_queen_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 3 blood-flesh mid-boss core for the Leech Queen: a 318x53 strip of six 53x53 frames. |
+| `boss_gatekeeper_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 1 mid-boss core for the Gatekeeper: a 318x53 strip of six 53x53 frames. |
+| `boss_dreadnought_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 2 end-boss core for the Dreadnought: a 318x53 strip of six 53x53 frames. |
+| `boss_seraph_engine_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 2 end-boss core for the Seraph Engine: a 318x53 strip of six 53x53 frames. |
+| `boss_hive_mother_core` | 53x53 | 106x106 | strip 6 (pulse) | Level 2 mid-boss core for the Hive Mother: a 318x53 strip of six 53x53 frames. |
 
 ### Boss
 

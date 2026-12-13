@@ -67,7 +67,7 @@ func test_heart_builds_from_def() -> void:
 	# ART-BOS8 landed boss_heart_of_the_vein; HOOK-8 switched the key from the
 	# boss_overseer placeholder.
 	assert_eq(BOSS.sprite_key, "boss_heart_of_the_vein", "real ART-BOS8 sprite key (HOOK-8)")
-	assert_eq(BOSS.core_sprite_key, "boss_core_warden_core", "the shared glowing core")
+	assert_eq(BOSS.core_sprite_key, "boss_heart_of_the_vein_core", "its own core art")
 	assert_gt(BOSS.core_radius, 0.0, "the weak point has a hurtbox")
 	assert_false(BOSS.hull_circles.is_empty(), "armoured plates ring the core")
 
