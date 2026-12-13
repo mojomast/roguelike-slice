@@ -105,14 +105,19 @@ aliases = {
 "shield": PackedStringArray("shield_bubble")
 }
 frame_counts = {
+"boss_dreadnought": 3,
 "boss_final": 3,
 "boss_forge_core": 3,
 "boss_forge_core_core": 6,
+"boss_gatekeeper": 3,
 "boss_hive_guardian": 2,
 "boss_hive_guardian_core": 6,
+"boss_hive_mother": 2,
 "boss_ink_tyrant": 3,
 "boss_ink_tyrant_core": 6,
 "boss_mid": 2,
+"boss_overseer": 3,
+"boss_seraph_engine": 3,
 "boss_windup_giant": 2,
 "boss_windup_giant_core": 6,
 "charge_orb": 4,
@@ -136,11 +141,16 @@ frame_counts = {
 "smoke_puff": 6
 }
 loop_frames = {
+"boss_dreadnought": 1,
 "boss_final": 1,
 "boss_forge_core": 1,
+"boss_gatekeeper": 1,
 "boss_hive_guardian": 1,
+"boss_hive_mother": 1,
 "boss_ink_tyrant": 1,
 "boss_mid": 1,
+"boss_overseer": 1,
+"boss_seraph_engine": 1,
 "boss_windup_giant": 1,
 "enemy_carrier": 2,
 "enemy_dart": 2,
