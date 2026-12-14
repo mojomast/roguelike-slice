@@ -91,6 +91,21 @@ static func choose_essence(rng: SeededRng, present: Array[StringName]) -> String
 	return StringName(picked)
 
 
+## Loads a parked gun's essences and lets the next observe() adopt the live
+## power-bar weapon without absorbing it into this core.
+func adopt(p_absorbed: Array[StringName], p_infused: Array[StringName]) -> void:
+	absorbed.clear()
+	for id in p_absorbed:
+		absorbed.append(id)
+	infused.clear()
+	for id in p_infused:
+		infused.append(id)
+	primary = &""
+	missile = &""
+	recipe = null
+	_resolve()
+
+
 ## Gradius death penalty: the core empties along with the power bar.
 func clear() -> void:
 	var had := not absorbed.is_empty() or not infused.is_empty() or recipe != null

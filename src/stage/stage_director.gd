@@ -49,6 +49,10 @@ var _telegraph_cursor := 0
 var _warning_left := 0.0
 var _formation_seq := 0
 var _mid_boss_fired := false
+## One extra enemy a variety run mixes into the wave phase. Null in classic play.
+var bonus_enemy: EnemyDef
+var bonus_at := 8.0
+var _bonus_fired := false
 var _extra_mid_boss_schedule: Array[Dictionary] = []
 var _extra_mid_boss_cursor := 0
 ## IntensityCurve lead. GameWorld turns this off for a typing run.
@@ -66,6 +70,7 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	_borrowed = 0.0
 	spawn_rate = 1.0
 	phase = Phase.WAVES
+	_bonus_fired = false
 	_cursor = 0
 	_telegraph_cursor = 0
 	_mid_boss_fired = false
@@ -238,6 +243,9 @@ func tick(dt: float, enemies_alive: int) -> void:
 	_spawn_time += dt * maxf(spawn_rate, 0.0)
 	match phase:
 		Phase.WAVES:
+			if bonus_enemy != null and not _bonus_fired and time >= bonus_at:
+				_bonus_fired = true
+				spawn_requested.emit(bonus_enemy, Vector2(RIGHT_SPAWN_X, 360.0), false, -1, false)
 			if compress_gaps:
 				var extra := pacing.catch_up(time, _spawn_time, next_spawn_time(), enemies_alive)
 				_spawn_time += extra

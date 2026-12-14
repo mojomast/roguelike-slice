@@ -45,6 +45,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Bomb | V |
   | Parry | Q |
   | Charge shot (hold) | F |
+  | Swap guns | Tab (pad L3) |
   | Lock-on (hold, release to fire) | E |
   | Pick a draft card | 1, 2 or 3 |
   | Pause | Esc or P |

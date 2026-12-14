@@ -7,12 +7,13 @@ extends RefCounted
 ##   --endless (after the last sector, keep going; human runs do this anyway)
 ##   --weave-live (woven volley at full scale; normal runs use LayerBalance.LIVE_SCALE)
 ##   --weave=<combo id|demo|layer,layer> (lock the bar to that combination)
+##   --swap-demo (film: Sun Lance up, Event Horizon parked, swap once, then quit)
 
 
 static func parse(args: PackedStringArray) -> Dictionary:
 	var out := {"seed": -1, "autoplay": false, "film": false, "skin": "", "level": "", "skip_intro": false,
 		"pressure": -1, "daily": false, "typepew": false, "endless": false,
-		"weave_live": false, "weave": ""}
+		"weave_live": false, "weave": "", "swap_demo": false}
 	for arg in args:
 		if arg.begins_with("--seed="):
 			out.seed = int(arg.get_slice("=", 1))
@@ -38,6 +39,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			out.weave_live = true
 		elif arg.begins_with("--weave="):
 			out.weave = arg.get_slice("=", 1)
+		elif arg == "--swap-demo":
+			out.swap_demo = true
 	return out
 
 

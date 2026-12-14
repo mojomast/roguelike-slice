@@ -17,11 +17,12 @@ func apply_elements(shot: WeaveShot, hb: Hitbox, serial: int, amount: float, wor
 		var def := LayerLibrary.layer(id)
 		if def == null or def.mode == LayerDef.AMP:
 			continue
+		var scaled := amount * def.damage_scale * shot.element_scale
 		if def.mode == LayerDef.DOT:
 			var rack := _rack(serial)
-			rack[String(id)] = {"dps": amount * def.damage_scale, "left": def.duration, "hb": hb.get_instance_id(), "at": shot.pos}
+			rack[String(id)] = {"dps": scaled, "left": def.duration, "hb": hb.get_instance_id(), "at": shot.pos}
 		else:
-			hurt(world, hb, amount * def.damage_scale * amp, shot.pos)
+			hurt(world, hb, scaled * amp, shot.pos)
 			if def.count > 0:
 				chain(shot.pos, serial, amount * def.damage_scale, mini(def.count, LayerBalance.MAX_CHAIN), shot.depth, world)
 	_react(serial, amount * amp, shot.pos, shot.depth, world)

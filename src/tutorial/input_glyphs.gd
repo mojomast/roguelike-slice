@@ -66,7 +66,7 @@ static func note_event(event: InputEvent) -> void:
 ## parentheses. Unknown tokens are left alone.
 static func format(text: String) -> String:
 	var out := text
-	for action in ["move", "fire", "power", "dash", "bomb", "parry", "charge", "lock_on", "pause", "confirm"]:
+	for action in ["move", "fire", "power", "dash", "bomb", "parry", "charge", "lock_on", "pause", "confirm", "weapon_swap"]:
 		var token := "{%s}" % action
 		if out.contains(token):
 			out = out.replace(token, line(action))

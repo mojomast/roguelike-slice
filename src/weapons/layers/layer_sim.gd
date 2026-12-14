@@ -15,6 +15,8 @@ var peak_live := 0
 var max_depth_seen := 0
 var procs := 0
 var damage_dealt := 0.0
+## Copied onto each shot of the next on_shot. Weapon swap sets this above 1.
+var element_boost := 1.0
 var leech := 0.0
 var reaction_ids: Array[StringName] = []
 
@@ -50,6 +52,13 @@ func reset() -> void:
 	_stack = null
 
 
+func first_element_scale() -> float:
+	for shot in _pool:
+		if shot.alive:
+			return shot.element_scale
+	return 1.0
+
+
 func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float) -> int:
 	if scale <= 0.0 or stack == null or stack.is_empty():
 		return 0
@@ -62,6 +71,7 @@ func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float) ->
 		if shot == null:
 			break
 		WeaveVolley.arm(self, shot, origin, plan, i, count, damage * scale, 0)
+		shot.element_scale = element_boost
 		spawned += 1
 	return spawned
 
@@ -228,6 +238,7 @@ func _alloc() -> WeaveShot:
 			shot.hit.clear()
 			shot.elements.clear()
 			shot.triggers.clear()
+			shot.element_scale = 1.0
 			live_count += 1
 			peak_live = maxi(peak_live, live_count)
 			return shot

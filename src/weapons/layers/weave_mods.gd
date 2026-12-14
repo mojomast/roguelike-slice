@@ -14,6 +14,13 @@ static var from_drafts: Array[StringName] = []
 static var seen_combos: Array[StringName] = []
 static var _listening := false
 static var _capsules := 0
+## Empty means the fixed CAPSULE_LAYERS order. A variety run shuffles this.
+static var ladder: Array[StringName] = []
+## Mods slotted alongside the capsule ladder, one per layer step.
+static var mod_queue: Array[StringName] = []
+static var mod_cursor := 0
+## Active build that should mirror the live banks. Null in tests and on the title.
+static var mirror: WeaponBuild = null
 
 ## One layer per this many power capsules, so a normal run walks the ladder.
 const CAPSULES_PER_LAYER := 5
@@ -42,27 +49,65 @@ static func slot(id: StringName) -> void:
 	if id == &"" or manual.has(id):
 		return
 	manual.append(id)
+	_mirror_out()
+
+
+static func active_ladder() -> Array[StringName]:
+	if ladder.is_empty():
+		return CAPSULE_LAYERS
+	return ladder
+
+
+static func capture_bank(build: WeaponBuild) -> void:
+	if build == null:
+		return
+	build.manual.clear()
+	build.manual.assign(manual)
+	build.from_capsules.clear()
+	build.from_capsules.assign(from_capsules)
+	build.seen_combos.clear()
+	build.seen_combos.assign(seen_combos)
+	build.capsules = _capsules
+
+
+static func load_bank(build: WeaponBuild) -> void:
+	if build == null:
+		return
+	manual.clear()
+	manual.assign(build.manual)
+	from_capsules.clear()
+	from_capsules.assign(build.from_capsules)
+	seen_combos.clear()
+	seen_combos.assign(build.seen_combos)
+	_capsules = build.capsules
+	mirror = build
 
 
 static func note_combo(id: StringName) -> void:
 	if id == &"" or seen_combos.has(id):
 		return
 	seen_combos.append(id)
+	_mirror_out()
 
 
 static func on_power_lost(keep: bool) -> void:
 	if keep:
 		return
 	manual.clear()
+	_mirror_out()
 
 
 static func clear_all() -> void:
+	mirror = null
 	manual.clear()
 	from_upgrades.clear()
 	from_capsules.clear()
 	from_drafts.clear()
 	seen_combos.clear()
 	_capsules = 0
+	ladder.clear()
+	mod_queue.clear()
+	mod_cursor = 0
 
 
 static func _on_run_started(_seed: int) -> void:
@@ -75,12 +120,17 @@ static func _on_pickup(pickup_id: StringName, _at: Vector2) -> void:
 	_capsules += 1
 	if _capsules % CAPSULES_PER_LAYER != 0:
 		return
+	var layers := active_ladder()
 	var step := _capsules / CAPSULES_PER_LAYER - 1
-	if step < 0:
+	if step < 0 or layers.is_empty():
 		return
-	var id := CAPSULE_LAYERS[step % CAPSULE_LAYERS.size()]
+	var id := layers[step % layers.size()]
 	if not from_capsules.has(id):
 		from_capsules.append(id)
+	if not mod_queue.is_empty():
+		slot(mod_queue[mod_cursor % mod_queue.size()])
+		mod_cursor += 1
+	_mirror_out()
 
 
 static func _on_upgrades(active: Array) -> void:
@@ -97,6 +147,12 @@ static func _on_upgrades(active: Array) -> void:
 			var layer := DRAFT_LAYERS[_index(upgrade.id, DRAFT_LAYERS.size())]
 			if not from_drafts.has(layer):
 				from_drafts.append(layer)
+
+
+static func _mirror_out() -> void:
+	if mirror == null:
+		return
+	capture_bank(mirror)
 
 
 static func _index(id: StringName, n: int) -> int:

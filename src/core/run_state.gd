@@ -98,6 +98,10 @@ var pressure_conditions: Array[UpgradeDef] = []
 var daily_date := ""
 ## 1 keeps the shipped level order. 2-4 rotate regions 1-4 and leave the finale last.
 var campaign_start := 1
+## -1 keeps the classic draft roller. A live run sets this to run_seed.
+var variety_seed := -1
+## Two guns. `upgrades` is always the active slot's array.
+var rack := WeaponRack.new()
 
 var _draft_rng: SeededRng
 var _route_by_id: Dictionary = {}
@@ -111,6 +115,8 @@ func _init(p_seed: int, p_start_level: StringName = &"", p_deck_id: StringName =
 	deck_id = p_deck_id if p_deck_id != &"" else DEFAULT_DECK_ID
 	campaign_start = StageCampaign.clamp_start(p_campaign_start)
 	_draft_rng = SeededRng.new(SeededRng.derive(p_seed, "draft"))
+	upgrades = rack.current().upgrades
+	upgrade_ids = rack.current().upgrade_ids
 	_build_sector_map()
 
 
@@ -167,6 +173,8 @@ func sector_rng() -> SeededRng:
 ## The first draft always offers one weapon-transforming card so every run
 ## gets to see the slot rewiring (Balatro shops always show a Joker).
 func roll_draft(registry: UpgradeRegistry) -> Array[UpgradeDef]:
+	if variety_seed >= 0:
+		return RunVariety.roll_offer(self, registry)
 	var tag := "weapon" if sector == 0 else ""
 	var rarity_bonus := active_route.rarity_bonus if active_route != null else 0.0
 	if rarity_bonus <= 0.0:
