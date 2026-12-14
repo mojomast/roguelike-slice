@@ -256,6 +256,7 @@ func test_fuzz_random_stacks_and_heavy_fire_stay_in_fixed_pools() -> void:
 			bursts.emit(&"trigger", look, Vector2.ZERO, trigger)
 		bursts.draw(batch)
 		peak = maxi(peak, bursts.live)
+		bounded = bounded and bursts.drawn_signatures == bursts.signatures
 		var active := 0
 		for i in bursts.live:
 			active += bursts.pool[i].particles
@@ -268,3 +269,36 @@ func test_fuzz_random_stacks_and_heavy_fire_stay_in_fixed_pools() -> void:
 	bursts.advance(1.0)
 	assert_eq(bursts.live, 0)
 	assert_eq(bursts.particles, 0)
+
+
+func test_full_shot_budget_leaves_space_for_every_signature() -> void:
+	var bursts := WeaveBursts.new()
+	var look := WeaveLook.resolve(&"shot", PackedStringArray(["burn", "poison"]))
+	var reactions := LayerLibrary.reactions()
+	for i in WeaveBursts.MAX_EMITTERS:
+		bursts.emit(&"reaction", look, Vector2(i, 12), reactions[i % reactions.size()].id)
+	batch.begin(0.12, false, false)
+	batch.count = WeaveBatch.SHOT_BUDGET
+	bursts.draw(batch)
+	assert_eq(bursts.drawn_signatures, WeaveBursts.MAX_EMITTERS)
+	assert_eq(batch.dropped, 0)
+
+
+func test_split_inherits_the_launch_profile_after_a_weapon_swap() -> void:
+	var view := WeavePlayback.new()
+	var sim := LayerSim.new()
+	var missile := WeaveLook.resolve(&"missile", PackedStringArray(["split"]))
+	var main := WeaveLook.resolve(&"double", PackedStringArray(["split"]))
+	view.remember(30, missile, false)
+	view._tick = 36
+	var parent := sim._pool[3]
+	parent.age = 0.1
+	parent.pos = Vector2(200, 120)
+	parent.hit[3] = true
+	var child := sim._pool[0]
+	child.alive = true
+	child.origin = parent.pos
+	child.depth = 1
+	view.sample(sim, batch, WeaveBursts.new(), main)
+	assert_same(view._looks[0], missile)
+	sim.fx.sim = null

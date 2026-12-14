@@ -6,7 +6,7 @@ extends RefCounted
 const MAX_EMITTERS := 32
 const MAX_PARTICLES := 160
 const LOD_START := 12
-const SIGIL_BUDGET := 32
+const SIGIL_BUDGET := (WeaveBatch.CAP - WeaveBatch.SHOT_BUDGET) / MAX_EMITTERS
 
 class Burst:
 	var kind: StringName
@@ -19,10 +19,13 @@ class Burst:
 	var radius: float
 	var particles: int
 	var spread: Vector2
+	var signature: bool
 
 var pool: Array[Burst] = []
 var live := 0
 var particles := 0
+var signatures := 0
+var drawn_signatures := 0
 var intensity := 2
 var quiet := false
 var contrast := false
@@ -37,6 +40,8 @@ func _init() -> void:
 func reset() -> void:
 	live = 0
 	particles = 0
+	signatures = 0
+	drawn_signatures = 0
 	for item in pool:
 		item.look = null
 
@@ -57,6 +62,9 @@ func emit(kind: StringName, look: WeaveLook, at: Vector2, id: StringName = &"",
 	var item := pool[live]
 	live += 1
 	item.kind = kind
+	item.signature = kind == &"combo" or kind == &"recipe" or kind == &"reaction"
+	if item.signature:
+		signatures += 1
 	item.look = look
 	item.at = at
 	item.end = end
@@ -92,6 +100,8 @@ func advance(dt: float) -> void:
 		item.age += dt
 		if item.age >= item.lifetime:
 			particles -= item.particles
+			if item.signature:
+				signatures -= 1
 			item.look = null
 			live -= 1
 			pool[i] = pool[live]
@@ -101,17 +111,17 @@ func advance(dt: float) -> void:
 func draw(batch: WeaveBatch) -> void:
 	# Draw entire signatures first, then spend the remaining space on
 	# secondary bursts. Never run out halfway through a contact glyph.
-	for pass_index in 2:
-		_draw_pass(batch, pass_index == 0)
+	drawn_signatures = 0
+	_draw_pass(batch, true)
+	_draw_pass(batch, false)
 
 
 func _draw_pass(batch: WeaveBatch, signature_pass: bool) -> void:
 	for i in range(live - 1, -1, -1):
 		var item := pool[i]
-		var signature := item.kind == &"combo" or item.kind == &"recipe" or item.kind == &"reaction"
-		if signature != signature_pass:
+		if item.signature != signature_pass:
 			continue
-		if batch.count + SIGIL_BUDGET + item.particles > WeaveBatch.CAP:
+		if batch.count + SIGIL_BUDGET > WeaveBatch.CAP:
 			return
 		var age := item.age / item.lifetime
 		var t := 0.4 if batch.quiet else age
@@ -128,6 +138,7 @@ func _draw_pass(batch: WeaveBatch, signature_pass: bool) -> void:
 					batch.core(item.at + Vector2.from_angle(angle) * length * 0.44,
 							angle, length, 11.0, item.look.elements, a, b)
 			&"reaction", &"combo", &"recipe":
+				drawn_signatures += 1
 				var center := item.at + item.spread * r * 0.68
 				WeaveSigils.draw(batch, item.kind, item.id, center,
 						r if item.spread.is_zero_approx() else r * 0.55, t, a, b)
@@ -140,6 +151,7 @@ func _draw_pass(batch: WeaveBatch, signature_pass: bool) -> void:
 		if batch.quiet:
 			continue
 		var count := item.particles if batch.detail else mini(item.particles, 2)
+		count = mini(count, WeaveBatch.CAP - batch.count - (signatures - drawn_signatures) * SIGIL_BUDGET)
 		for j in count:
 			var angle := j * 2.39996 + item.look.fan
 			var travel := (item.look.length + item.radius) * (1.0 - t if item.id == &"implode" else t)

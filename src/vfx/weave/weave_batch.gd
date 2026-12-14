@@ -3,7 +3,10 @@ extends MultiMeshInstance2D
 ## One draw for tracers, filaments, particles and sigils. Keep the packed CPU
 ## mirror for headless checks; never resize or read back a GPU buffer in play.
 
-const CAP := 1024
+const SHOT_BUDGET := 512
+# Enough for all 32 simultaneous signature emitters even at 32 primitives
+# each. Filaments and loose particles may only spend unreserved space.
+const CAP := SHOT_BUDGET + 1024
 const STRIDE := 16
 var buffer := PackedFloat32Array()
 var count := 0

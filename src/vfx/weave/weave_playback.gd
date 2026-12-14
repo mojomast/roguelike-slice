@@ -106,10 +106,14 @@ func draw(batch: WeaveBatch, bursts: WeaveBursts, main: WeaveLook, by_gun: Dicti
 		base_shots(batch, world.bullets, by_gun)
 	if is_instance_valid(system.missiles):
 		for missile: MissileSwarm.Missile in system.missiles.live:
+			if batch.count >= WeaveBatch.SHOT_BUDGET:
+				break
 			var look: WeaveLook = by_gun.get(missile.weapon.id)
 			if look:
 				WeaveStrokes.dart(batch, look, missile.position, missile.rotation, 0.9, false)
 	for ring in system.ripples:
+		if batch.count >= WeaveBatch.SHOT_BUDGET:
+			break
 		batch.arc(ring.position, ring.radius, -main.fan, main.fan * 2, 2.5, main.head)
 
 
@@ -128,6 +132,21 @@ func base_shots(batch: WeaveBatch, field: BulletField, by_gun: Dictionary) -> vo
 			WeaveStrokes.dart(batch, look, bullets.pos[i], bullets.vel[i].angle(), 1.0, false)
 
 
+## Split children retain their parent's contact position as their origin,
+## even if the parent retired or occupies a later slot in the same tick.
+func _owner(sim: LayerSim, shot: WeaveShot) -> WeaveLook:
+	if shot.depth == 0:
+		return at_birth(_tick - roundi(shot.age * 60.0), true)
+	for i in SLOTS:
+		var parent := sim._pool[i]
+		if parent.depth + 1 != shot.depth or parent.hit.is_empty() or parent.pos != shot.origin:
+			continue
+		if _looks[i] and parent.age >= _ages[i]:
+			return _looks[i]
+		return _owner(sim, parent)
+	return null
+
+
 func sample(sim: LayerSim, batch: WeaveBatch, bursts: WeaveBursts, main: WeaveLook) -> void:
 	if sim.get_instance_id() != _source or sim.reaction_ids.size() < _cursor:
 		_reset_slots()
@@ -141,7 +160,7 @@ func sample(sim: LayerSim, batch: WeaveBatch, bursts: WeaveBursts, main: WeaveLo
 			continue
 		var fresh := _ages[i] < 0 or shot.age + 0.0001 < _ages[i]
 		if fresh:
-			var owner := at_birth(_tick - roundi(shot.age * 60.0), true) if shot.depth == 0 else null
+			var owner := _owner(sim, shot)
 			_looks[i] = owner if owner else main
 			_hits[i] = 0
 		var look := _looks[i]

@@ -24,9 +24,9 @@ static func dart(batch: WeaveBatch, look: WeaveLook, at: Vector2, angle: float,
 			length *= 0.7
 	var root := at - d * length * 0.33
 	batch.core(root, angle, length, width, look.elements, a, b)
-	# Reserve half the batch for impacts. Leave enough room for one core
+	# Reserve the impact budget. Leave enough room for one core
 	# per remaining shot (including base rounds and missile fragments).
-	if batch.count >= WeaveBatch.CAP / 2 - 160:
+	if batch.count >= WeaveBatch.SHOT_BUDGET - 160:
 		return
 	# Gun-specific vanes stay outside the skinned projectile.
 	if not woven:
