@@ -19,6 +19,9 @@ const LETTER_GAP := 0.07
 const LETTER_SLAM := 0.18
 const TWO_AT := 1.25
 const PROMPT_AT := 1.9
+## Right-hand meta column (menu_root offsets -250..-12) plus a gap, so the
+## tagline cannot run into the pilot / loadout buttons.
+const MENU_RESERVE := 270.0
 
 @onready var seed_edit: LineEdit = %SeedEdit
 @onready var start_button: Button = %StartButton
@@ -58,6 +61,7 @@ func _ready() -> void:
 		if visible:
 			start_button.grab_focus.call_deferred())
 	_build_meta_ui()
+	_fit_tagline.call_deferred()
 	if should_play_intro(CliArgs.from_os()):
 		intro = IntroCinematic.new()
 		intro.name = "IntroCinematic"
@@ -120,6 +124,28 @@ static func should_play_intro(cli: Dictionary) -> bool:
 	if IntroCinematic.played or bool(cli.get("autoplay", false)) or bool(cli.get("skip_intro", false)):
 		return false
 	return DisplayServer.get_name() != "headless"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		_fit_tagline()
+
+
+## Shrinks the tagline until its ink, including the outline, ends before the
+## menu column. The label stays centred.
+func _fit_tagline() -> void:
+	if tagline == null or size.x < 200.0:
+		return
+	var font := tagline.get_theme_font("font")
+	if font == null:
+		return
+	var outline := float(tagline.get_theme_constant("outline_size"))
+	var limit := maxf(200.0, size.x - MENU_RESERVE * 2.0 - outline * 2.0)
+	var text := tagline.text
+	var fs := 26
+	while fs > 14 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > limit:
+		fs -= 1
+	tagline.add_theme_font_size_override("font_size", fs)
 
 
 func _process(delta: float) -> void:

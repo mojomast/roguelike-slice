@@ -24,9 +24,10 @@ const STRINGS := {
 const FONT_SIZE := 20
 const PLATE_HEIGHT := 34.0
 const PLATE_PADDING_X := 18.0
-const MAX_PLATE_WIDTH := 760.0
-## Bottom of the plate sits just above the default power bar (top y 662).
-const BOTTOM_MARGIN := 66.0
+const MAX_PLATE_WIDTH := 680.0
+## Plate sits between the typing ticker (bottom y 598) and the power bar
+## (top y 650): the plate occupies y 606-640.
+const BOTTOM_MARGIN := 80.0
 const CORNER_RADIUS := 8
 const PLATE_BG := Color(0.01, 0.01, 0.02, 0.82)
 const TEXT_COLOR := Color.WHITE
@@ -150,16 +151,19 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-	var width := minf(MAX_PLATE_WIDTH, text_size.x + PLATE_PADDING_X * 2.0)
 	var view := size
 	if view.x <= 0.0 or view.y <= 0.0:
 		view = get_viewport_rect().size
-	var rect := Rect2(Vector2((view.x - width) * 0.5, view.y - BOTTOM_MARGIN - PLATE_HEIGHT),
-		Vector2(width, PLATE_HEIGHT))
+	var rect := plate_rect(view, text_size.x)
 	draw_style_box(_plate, rect)
 	var baseline := rect.position.y + (PLATE_HEIGHT + font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
 	draw_string(font, Vector2(rect.position.x, baseline), text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x,
 		FONT_SIZE, TEXT_COLOR)
+
+
+static func plate_rect(view: Vector2, text_width: float) -> Rect2:
+	var width := minf(MAX_PLATE_WIDTH, text_width + PLATE_PADDING_X * 2.0)
+	return Rect2((view.x - width) * 0.5, view.y - BOTTOM_MARGIN - PLATE_HEIGHT, width, PLATE_HEIGHT)
 
 
 func _current_key() -> String:
