@@ -19,6 +19,7 @@ var _pools: Dictionary = {}
 var _by_slot: Array[VfxInstance] = []
 var _slot_of: Dictionary = {}
 var _unknown_warned: Dictionary = {}
+var weave: WeaveFx
 
 
 static func overbright() -> float:
@@ -35,6 +36,9 @@ func _ready() -> void:
 		play(id, pos, {"rotation": rot}))
 	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: use_tint(tint))
 	use_tint(tint)
+	if name == &"VFX":
+		weave = WeaveFx.new()
+		add_child(weave)
 
 
 ## Every pooled instance is a child of this node, so one modulate tints all.
@@ -77,6 +81,8 @@ func play(id: StringName, at: Vector2, opts: Dictionary = {}) -> int:
 	if inst == null:
 		return 0
 	inst.play(at, opts)
+	if weave:
+		weave.style(inst, id, at, opts)
 	return _handle(inst)
 
 
@@ -124,6 +130,8 @@ func prewarm(ids: Array = []) -> void:
 
 
 func clear_all() -> void:
+	if weave:
+		weave.reset()
 	for pool: VfxPool in _pools.values():
 		pool.clear()
 
