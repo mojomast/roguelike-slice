@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cjhbsf2fb5ifa"
+path="res://.godot/imported/neon_storm.glsl-89906fb655f5e568bddac957b393db2a.res"
+
+[deps]
+
+source_file="res://assets/vfx/shaders/compute/neon_storm.glsl"
+dest_files=["res://.godot/imported/neon_storm.glsl-89906fb655f5e568bddac957b393db2a.res"]
+
+[params]
+
