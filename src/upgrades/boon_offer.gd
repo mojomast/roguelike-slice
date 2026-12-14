@@ -92,6 +92,16 @@ func current_offer() -> Array[Dictionary]:
 	return out
 
 
+## Replaces the cards on screen. A locked offer stays as it was picked.
+func set_offer(next: Array[Dictionary]) -> void:
+	if _locked:
+		return
+	var replaced: Array[Dictionary] = []
+	for boon in next:
+		replaced.append(boon.duplicate(true))
+	_offer = replaced
+
+
 func pool() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for boon in _pool:

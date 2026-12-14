@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/vfx/tints/hardsurface_pixel.tres" id="7_tint"]
 [ext_resource type="Resource" path="res://data/music/stage_hardsurface_pixel.tres" id="8_music"]
 [ext_resource type="Resource" path="res://data/music/boss_hardsurface_pixel.tres" id="9_boss_music"]
+[ext_resource type="Resource" path="res://data/ui/hud_hardsurface_pixel.tres" id="10_hud"]
 
 [sub_resource type="Resource" id="Resource_bg_sky"]
 script = ExtResource("2_bg")
@@ -71,5 +72,6 @@ palette = ExtResource("3_pal")
 vfx_tint = ExtResource("7_tint")
 backgrounds = Array[ExtResource("2_bg")]([SubResource("Resource_bg_sky"), SubResource("Resource_bg_far"), SubResource("Resource_bg_mid"), SubResource("Resource_bg_near")])
 boss_backgrounds = Array[ExtResource("2_bg")]([SubResource("Resource_boss_far"), SubResource("Resource_boss_mid"), SubResource("Resource_boss_near")])
+hud = ExtResource("10_hud")
 music = ExtResource("8_music")
 boss_music = ExtResource("9_boss_music")

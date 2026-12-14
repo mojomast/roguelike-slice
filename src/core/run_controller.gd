@@ -125,6 +125,59 @@ func select_starting_deck(deck_id: StringName) -> bool:
 	return true
 
 
+## The shell's meta group, or null when the title has not spawned it yet.
+## Headless tests that start a run in the same frame as main.tscn stay on the
+## vanilla path because the shell is added on the next idle frame.
+func _live_group() -> MetaGroup:
+	var ui := get_node_or_null(UI_LAYER_PATH)
+	if ui == null:
+		return null
+	var shell := ui.get_node_or_null("MetaShell") as MetaShell
+	if shell == null:
+		return null
+	return shell.group
+
+
+## Resets to the classic deck, then applies the selected preset's ship.
+## Returns the validated loadout, or {} when nothing is selected.
+func _apply_loadout_deck() -> Dictionary:
+	var group := _live_group()
+	if group == null:
+		return {}
+	select_starting_deck(DEFAULT_DECK_ID)
+	var loadout := group.applied(WeaponLibrary.ids(), _modifier_ids())
+	if not bool(loadout.get("found", false)):
+		return {}
+	_select_loadout_ship(StringName(String(loadout.get("ship", &"standard"))))
+	return loadout
+
+
+func _select_loadout_ship(ship: StringName) -> void:
+	if ship == &"" or ship == &"standard" or ship == &"classic":
+		select_starting_deck(DEFAULT_DECK_ID)
+		return
+	if select_starting_deck(ship):
+		return
+	SkinLibrary.select(String(ship))
+
+
+func _modifier_ids() -> Array:
+	var ids: Array = []
+	for def in ModifierDef.load_all():
+		ids.append(def.id)
+	return ids
+
+
+## Fresh balancer and ghost for this run. Safe when the shell is absent.
+func _arm_meta(seed: int) -> void:
+	var group := _live_group()
+	if group == null or meta == null or world == null:
+		return
+	group.begin_run(seed)
+	meta.shaper = group
+	group.attach_ghost(world)
+
+
 func _ensure_sector_map() -> void:
 	var ui_layer := get_node_or_null(UI_LAYER_PATH)
 	if ui_layer == null:
@@ -162,8 +215,12 @@ func start_run(run_seed: int = -1) -> void:
 	get_tree().paused = false
 	run_typing = options.typing
 	run_typing_difficulty = Settings.instance().typing_difficulty
+	var loadout := _apply_loadout_deck()
 	run = RunFlowHelpers.create_run(run_seed, _start_level, selected_deck_id,
 		options.effective_pressure(), daily, date, registry)
+	var group := _live_group()
+	if group != null and bool(loadout.get("found", false)):
+		group.grant_rules(run, loadout)
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
@@ -175,6 +232,9 @@ func start_run(run_seed: int = -1) -> void:
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
 	_set_typing_modal(false)
+	if group != null and bool(loadout.get("found", false)):
+		group.grant_options(world, loadout)
+	_arm_meta(run.run_seed)
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
@@ -211,6 +271,7 @@ func _start_resumed(resumed: RunState) -> void:
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
 	_set_typing_modal(false)
+	_arm_meta(run.run_seed)
 	world.score.score = run.score
 	world.score.max_chain = int(run.stats.get("max_chain", 0))
 	for key in ["kills", "grazes", "deaths", "capsules"]:
@@ -294,6 +355,16 @@ func _on_sector_finished(won: bool) -> void:
 		return
 	var draft_registry := _draft_registry()
 	_offer = run.roll_draft(draft_registry)
+	var group := _live_group()
+	if group != null and not _offer.is_empty():
+		var salt := SeededRng.derive(run.run_seed, "draft-balance:%d" % run.sector)
+		var shaped: Array = group.balance_offer(draft_registry, run.upgrade_ids, salt, _offer)
+		var next: Array[UpgradeDef] = []
+		for item in shaped:
+			if item is UpgradeDef:
+				next.append(item as UpgradeDef)
+		if not next.is_empty():
+			_offer = next
 	if _offer.is_empty():
 		_offer_routes()
 		return
@@ -558,6 +629,9 @@ func _end_run(won: bool) -> void:
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
 	EventBus.run_ended.emit(won, stats)
 	if is_best:
+		var group := _live_group()
+		if group != null:
+			group.keep_best()
 		EventBus.new_best.emit(run.score, mode)
 
 
