@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - 'v*'
+  pull_request:
+    # Only PRs that can change what ships: export settings, the engine pin, release tooling.
+    paths:
+      - 'export_presets.cfg'
+      - 'project.godot'
+      - 'tools/godot_version.txt'
+      - 'tools/export.ps1'
+      - 'tools/release/**'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/build-linux-web.yml'
   workflow_dispatch:
 
 permissions:
@@ -117,6 +127,14 @@ jobs:
             Write-Error "Expected release zip at $zipPath."
             exit 1
           }
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShottyPewPew2-windows-x86_64
+          path: build/ShottyPewPew2-windows-x86_64.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Attach zip to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
