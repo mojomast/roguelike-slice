@@ -253,6 +253,8 @@ static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet
 
 
 func _begin_sector() -> void:
+	if world.backdrop != null:
+		world.backdrop.ambient_seed = run.run_seed
 	_use_level(run.sector)
 	var sector_rules := rules_with_modifier(run.rules(), _current_modifier())
 	if meta != null:

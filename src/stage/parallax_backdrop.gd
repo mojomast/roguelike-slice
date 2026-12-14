@@ -21,7 +21,10 @@ const CROSSFADE := 2.0
 ## (TrackStreamer.TERRAIN_Z) and the ships.
 const BOSS_OVERLAY_Z := -50
 
+@export var ambient_seed: int = 0
+
 var stage: StageDef
+var ambient: AmbientDrift
 var layers: Array[Parallax2D] = []
 ## Boss-approach overlay layers on tracked levels (empty on tiled levels).
 var boss_layers: Array[Parallax2D] = []
@@ -169,6 +172,7 @@ func _ensure_boss_layers(count: int) -> void:
 func _apply() -> void:
 	if stage == null:
 		return
+	_apply_ambient()
 	if streamer != null:
 		for px in layers:
 			px.visible = false
@@ -208,6 +212,18 @@ func _apply() -> void:
 		px.autoscroll = Vector2(-d.speed, 0)
 		px.z_index = FRONT_Z if d.front else -100 + back
 		back += 0 if d.front else 1
+
+
+func _apply_ambient() -> void:
+	if ambient == null:
+		ambient = AmbientDrift.new()
+		ambient.name = "AmbientDrift"
+		add_child(ambient)
+	var level := LevelLibrary.current()
+	var salt := "ambient:%s" % (String(level.id) if level != null else "none")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SeededRng.derive(ambient_seed, salt)
+	ambient.setup(SkinLibrary.lookup, rng, level.ambient_count if level != null else 0)
 
 
 ## Draws (or hides) the boss-approach layers over a streamed track. They sit
