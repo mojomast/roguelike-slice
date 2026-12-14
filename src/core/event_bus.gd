@@ -79,6 +79,10 @@ signal fusion_ignited(recipe_id: StringName, position: Vector2)
 signal fusion_discovered(recipe_id: StringName)
 ## An essence orb was collected and infused into the core (weapons -> ui/vfx/audio).
 signal essence_infused(essence_id: StringName, position: Vector2)
+## The woven layer stack changed (weapons -> ui). summary is the compact bar
+## line, layer_ids are distinct layers in stack order, combo_id is a
+## WeaveComboDef id or empty. Tutorials read LayerLibrary.describe(id).
+signal weave_changed(summary: String, layer_ids: PackedStringArray, combo_id: StringName)
 
 # --- Meta progression (core <-> ui) ------------------------------------------
 ## Title-screen run options for the next start_requested: Pew Pressure level

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"orbit"
+display_name = "Orbit"
+kind = 0
+glyph = "OR"
+color = Color(0.7, 0.55, 1, 1)
+blurb = "Shots circle the ship as they drift forward."
+mode = 0
+motion = 4
+stack_cap = 2
+count = 4
+speed = 280
+duration = 1.4
+radius = 10
+spread_deg = 0
+damage_scale = 1.0

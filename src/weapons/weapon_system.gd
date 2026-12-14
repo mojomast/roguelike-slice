@@ -50,6 +50,10 @@ var ripples: Array[RippleRing] = []
 var fusion := FusionCore.new()
 var payloads := FusionPayloads.new()
 var fusion_view := FusionPresenter.new()
+## Orthogonal layer weave on top of the Fusion Core. See docs/WEAVE.md.
+var weave := LayerStack.new()
+var weave_sim := LayerSim.new()
+var weave_view := WeavePresenter.new()
 
 var _cooldowns: Dictionary = {}
 var _beam_handles: Array[int] = []
@@ -110,6 +114,7 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
 	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
+	weave_view.update(self, world)
 	var gun := _gun_that_fires(main)
 	payloads.tick(dt, world)
 	if _charging and (gun == null or not _supports_charge(gun) or gun.id != _charge_weapon):
@@ -342,6 +347,8 @@ func on_power_lost(rules: RuleSet) -> void:
 		return
 	fusion.clear()
 	payloads.clear()
+	weave_sim.reset()
+	weave_view.on_power_lost(false)
 
 
 func _exit_tree() -> void:

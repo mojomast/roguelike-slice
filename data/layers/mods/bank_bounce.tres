@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LayerModDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_mod_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bank_bounce"
+display_name = "Bank Bounce"
+blurb = "Slots bounce. Drafting Bank Shot slots it too."
+grants = PackedStringArray("bounce")
+color = Color(1, 0.85, 0.4, 1)
+upgrade_id = &"bank_shot"

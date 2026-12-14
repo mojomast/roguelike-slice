@@ -151,11 +151,30 @@ static func mod_name(slot: PowerSlotDef) -> String:
 
 
 static func mod_hint(slot: PowerSlotDef) -> String:
-	return "Buy %s with {power}. It changes how the ship fights." % mod_name(slot)
+	return _with_weave("Buy %s with {power}. It changes how the ship fights." % mod_name(slot), slot)
 
 
 static func mod_step_body(slot: PowerSlotDef) -> String:
-	return "The bar is on %s. Press {power} to install it." % mod_name(slot)
+	return _with_weave("The bar is on %s. Press {power} to install it." % mod_name(slot), slot)
+
+
+## What this mod weaves in, from LayerLibrary.describe. Empty when the gun
+## has no layers.
+static func weave_note(slot: PowerSlotDef) -> String:
+	var ids := _layer_ids(slot)
+	if ids.is_empty():
+		return ""
+	var lead := LayerLibrary.describe(ids[0])
+	if ids.size() == 1:
+		return lead
+	var rest := PackedStringArray()
+	for i in range(1, ids.size()):
+		var def := LayerLibrary.layer(ids[i])
+		var title := def.display_name if def != null and def.display_name != "" else String(ids[i])
+		rest.append(title)
+	if lead == "":
+		return "Weave: %s." % ", ".join(rest)
+	return "%s Also %s." % [lead, ", ".join(rest)]
 
 
 static func shield_step_body(slot: PowerSlotDef) -> String:
@@ -205,7 +224,7 @@ static func _power_body(layout: PowerBarDef) -> String:
 		if slot.id == &"shield":
 			lines.append("%s: buys the shield. Hits spend it before a life." % slot_title(slot))
 		elif is_weapon_mod(slot):
-			lines.append("%s: weapon mod." % mod_name(slot))
+			lines.append(_with_weave("%s: weapon mod." % mod_name(slot), slot))
 		else:
 			lines.append("%s: power-bar upgrade." % slot_title(slot))
 	return "\n".join(lines)
@@ -217,6 +236,32 @@ static func _both(action: String) -> String:
 
 static func _section(title: String, body: String) -> Dictionary:
 	return {"title": title, "body": body}
+
+
+static func _with_weave(base: String, slot: PowerSlotDef) -> String:
+	var note := weave_note(slot)
+	if note == "":
+		return base
+	return "%s %s" % [base, note]
+
+
+static func _layer_ids(slot: PowerSlotDef) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var weapon := _weapon_for(slot)
+	if weapon == null:
+		return out
+	var bind := LayerLibrary.layers_for_weapon(weapon.id)
+	if bind == null:
+		return out
+	if bind.pattern != &"":
+		out.append(bind.pattern)
+	for id in bind.behaviors:
+		out.append(StringName(id))
+	for id in bind.elements:
+		out.append(StringName(id))
+	for id in bind.triggers:
+		out.append(StringName(id))
+	return out
 
 
 static func _weapon_for(slot: PowerSlotDef) -> WeaponDef:

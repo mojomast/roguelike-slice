@@ -171,6 +171,9 @@ func camera_rig() -> CameraRig:
 ## Creates the player once per run; power and lives persist across sectors.
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
 		p_typing_run: bool = false) -> void:
+	# Capsule and draft layers are run-scoped. Sim tests build a world without
+	# going through RunController, so clear here as well as on run_started.
+	WeaveMods.clear_all()
 	power_layout = layout
 	lives = start_lives
 	_life_chip = 0.0

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"siphon"
+display_name = "Siphon"
+blurb = "Bleed and void siphon a burst of damage."
+a = &"bleed"
+b = &"void"
+color = Color(0.7, 0.3, 0.55, 1)
+damage_scale = 1.75
+radius = 40
+spawn = 0

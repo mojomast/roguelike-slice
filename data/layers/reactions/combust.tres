@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"combust"
+display_name = "Combust"
+blurb = "Burn and poison combust in a wide blast."
+a = &"burn"
+b = &"poison"
+color = Color(1, 0.45, 0.15, 1)
+damage_scale = 1.9
+radius = 64
+spawn = 0

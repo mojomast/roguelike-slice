@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"explode"
+display_name = "Explode"
+kind = 3
+glyph = "XP"
+color = Color(1, 0.55, 0.2, 1)
+blurb = "The hit splashes everything nearby."
+mode = 0
+stack_cap = 2
+count = 0
+damage_scale = 0.7
+on_kill = false
+radius = 56

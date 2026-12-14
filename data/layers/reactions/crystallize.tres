@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crystallize"
+display_name = "Crystallize"
+blurb = "Freeze crystallizes a bleed into shards."
+a = &"freeze"
+b = &"bleed"
+color = Color(0.8, 0.7, 0.95, 1)
+damage_scale = 1.55
+radius = 34
+spawn = 2

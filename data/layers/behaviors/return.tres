@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"return"
+display_name = "Return"
+kind = 1
+glyph = "RT"
+color = Color(0.5, 1, 0.75, 1)
+blurb = "The shot turns around and flies back."
+mode = 5
+stack_cap = 2
+count = 1
+damage_scale = 1.0

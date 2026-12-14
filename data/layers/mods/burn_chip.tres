@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LayerModDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_mod_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"burn_chip"
+display_name = "Burn Chip"
+blurb = "Slots burn into the woven weapon."
+grants = PackedStringArray("burn")
+color = Color(1, 0.45, 0.2, 1)
