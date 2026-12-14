@@ -42,6 +42,9 @@ colours to `Palette`, VFX tint to `VfxBus`, clear colour to the renderer, then
 - **Sector order.** `RunState.TOTAL_SECTORS` is 5, so a normal run plays levels
   1-5. `for_sector(n)` walks by `order` and repeats the last level; `--level=`
   shifts the start, so `--level=level_4` plays 4, then 5 for the rest of the run.
+  The title's stage select is separate: starting at region N (1-4) plays the
+  remaining regions of 1-4 in order, wrapping, and only then level 5. Region 5
+  is not a start. `--level=` is unchanged.
 
 ## Level reference
 

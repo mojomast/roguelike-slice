@@ -48,8 +48,9 @@ static func resolve_run_seed(requested_seed: int, cli_seed: int, daily: bool) ->
 
 
 static func create_run(run_seed: int, start_level: StringName, deck_id: StringName,
-		pressure: int, daily: bool, date: String, registry: UpgradeRegistry) -> RunState:
-	var new_run := RunState.new(run_seed, start_level, deck_id)
+		pressure: int, daily: bool, date: String, registry: UpgradeRegistry,
+		campaign_start: int = 1) -> RunState:
+	var new_run := RunState.new(run_seed, start_level, deck_id, campaign_start)
 	new_run.set_pressure(pressure)
 	new_run.daily_date = date
 	var gift: UpgradeDef = RunOptions.daily_gift(registry, date) if daily else null

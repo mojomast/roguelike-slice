@@ -54,7 +54,9 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | CRT pass | F6 |
   | Film mode | F2 |
   | Fullscreen | F11 |
-  | Title: Pew Pressure down / up | Left / Right |
+  | Title: stage select | S |
+  | Stage select: briefing / recon / boss | Q / E |
+| Title: Pew Pressure down / up | Left / Right |
   | Title: cycle difficulty | [ / ] |
   | Title: toggle Daily Run | D |
   | Title: Fusion Codex | C (Esc closes) |

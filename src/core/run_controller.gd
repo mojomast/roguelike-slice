@@ -77,6 +77,8 @@ var _route_offer: Array[RunState.RouteNode] = []
 var _state_timer := 0.0
 var _cli_seed := -1
 var _start_level: StringName = &""
+## Region armed by the title. 1 is a normal campaign. Retry keeps the last value.
+var _campaign_start := 1
 var _run_discoveries: Array[String] = []
 ## Meta shell: continue a saved run, or play an input tape back.
 var resume_state: RunState = null
@@ -214,7 +216,9 @@ func start_run(run_seed: int = -1) -> void:
 	if resume_state != null:
 		var resumed := resume_state
 		resume_state = null
+		StageCampaign.disarm()
 		_start_resumed(resumed)
+		_campaign_start = run.campaign_start if run != null else 1
 		return
 	var daily := options.is_daily()
 	var resolved := RunFlowHelpers.resolve_run_seed(run_seed, _cli_seed, daily)
@@ -225,8 +229,10 @@ func start_run(run_seed: int = -1) -> void:
 	run_typing = options.typing
 	run_typing_difficulty = Settings.instance().typing_difficulty
 	var loadout := _apply_loadout_deck()
+	var campaign_start := StageCampaign.take_pending(_campaign_start)
+	_campaign_start = campaign_start
 	run = RunFlowHelpers.create_run(run_seed, _start_level, selected_deck_id,
-		options.effective_pressure(), daily, date, registry)
+		options.effective_pressure(), daily, date, registry, campaign_start)
 	var group := _live_group()
 	if group != null and bool(loadout.get("found", false)):
 		group.grant_rules(run, loadout)
@@ -922,7 +928,7 @@ func _end_run(won: bool) -> void:
 		arcade.stamp(stats)
 	stats["difficulty"] = DifficultyLevel.id_name(run_difficulty)
 	stats["difficulty_label"] = DifficultyLevel.label(run_difficulty)
-	if not DifficultyLevel.ranked(run_difficulty):
+	if not _score_is_ranked(won):
 		stats["unranked"] = true
 	var mode_text := RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
 	if run_difficulty != DifficultyLevel.Id.NORMAL:
@@ -962,6 +968,13 @@ func _apply_difficulty_extras() -> void:
 		arcade.continues.continue_limit = ContinueRules.MAX_CONTINUES + extra
 
 
+## Region 1 keeps the old board rule. A later start is ranked only on a full clear.
+func _score_is_ranked(won: bool) -> bool:
+	var continued := arcade != null and arcade.continues.disqualifies_leaderboard()
+	var start := run.campaign_start if run != null else 1
+	return StageCampaign.score_is_ranked(start, won, run_difficulty, continued)
+
+
 func _run_mode() -> String:
 	if run_typing:
 		return Profile.typing_mode_key(run_typing_difficulty)
@@ -982,7 +995,7 @@ func _record_run(won: bool) -> bool:
 		return false
 	# A continue keeps the clear and the play, but the score stays off the
 	# board and off the profile best. Posting 0 cannot raise a best.
-	var ranked: bool = (arcade == null or not arcade.continues.disqualifies_leaderboard()) and DifficultyLevel.ranked(run_difficulty)
+	var ranked: bool = _score_is_ranked(won)
 	var posted := run.score if ranked else 0
 	var is_best := profile.record_run(_run_mode(), posted, won, run.pressure, run.daily_date)
 	profile.save()

@@ -8,7 +8,7 @@ const REQUIRED_KEYS := [
 	"mode", "pressure", "daily_date", "score", "stats", "upgrade_ids",
 	"current_route_id", "active_route_id", "visited_route_ids",
 ]
-const INTEGER_KEYS := ["version", "run_seed", "sector", "rank_bonus", "pressure", "score"]
+const INTEGER_KEYS := ["version", "run_seed", "sector", "rank_bonus", "pressure", "score", "campaign_start"]
 const STRING_KEYS := [
 	"deck_id", "start_level_id", "mode", "daily_date", "current_route_id", "active_route_id",
 ]
@@ -27,6 +27,7 @@ static func capture(run_state: RunState) -> Dictionary:
 		"rank_bonus": run_state.rank_bonus,
 		"deck_id": String(run_state.deck_id),
 		"start_level_id": String(run_state.start_level_id),
+		"campaign_start": run_state.campaign_start,
 		"mode": run_state.mode(),
 		"pressure": run_state.pressure,
 		"daily_date": run_state.daily_date,
@@ -90,8 +91,11 @@ static func restore(snapshot: Dictionary, errors: Array[String] = []) -> RunStat
 	last_errors = errors.duplicate()
 	if not errors.is_empty():
 		return null
+	var campaign_start := 1
+	if snapshot.has("campaign_start"):
+		campaign_start = int(snapshot["campaign_start"])
 	var run := RunState.new(int(snapshot["run_seed"]), StringName(snapshot["start_level_id"]),
-		StringName(snapshot["deck_id"]))
+		StringName(snapshot["deck_id"]), campaign_start)
 	run.sector = int(snapshot["sector"])
 	run.rank_bonus = int(snapshot["rank_bonus"])
 	run.score = int(snapshot["score"])

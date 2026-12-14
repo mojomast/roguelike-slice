@@ -181,6 +181,7 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 | Accept a continue / cash out the bonus rush | Enter | Start |
 | Decline a continue | Esc or P | Back |
 | Pause and settings | Esc or P | Back |
+| Title: stage select | S | LB |
 | Title: cycle difficulty | [ or ] | |
 | Fullscreen | F11 | |
 | Film mode (hide debug text) | F2 | |
@@ -190,7 +191,15 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 On the title screen, Left and Right change the Pew Pressure level, [ and ]
 cycle the difficulty (Story, Easy, Normal, Hard), D toggles the Daily Run,
 T toggles Type Pew mode, L cycles the starting loadout and C opens the Fusion
-Codex. Normal is the standard game. Story and Easy are casual runs: they are
+Codex. S, LB or the STAGES button opens the stage select. Regions 1-4 start
+a run there and then play the rest of those four in order, wrapping around,
+with region 5 last. Region 5 is shown locked. On the select screen, Q and E
+or the shoulder buttons switch the Briefing, Recon and Boss pages. The
+difficulty chosen on the title (or with [ and ] on the select screen) is the
+difficulty of that run.
+A run that starts after region 1 is ranked only when it clears all five
+sectors; region 1 keeps the usual board rule. Normal is the standard game.
+Story and Easy are casual runs: they are
 marked on the results screen and left off the ranked and daily boards. The
 same difficulty control is in the pause menu's Settings, and it applies the
 next time a run starts.
