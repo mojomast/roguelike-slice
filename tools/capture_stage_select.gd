@@ -1,10 +1,11 @@
 extends SceneTree
-## Stage-select proof shots at 1600x900, one file per highlighted region.
-## Game scripts load at run time so autoloads exist (see capture_stage_previews.gd).
+## Stage-select proof shots at 1600x900: briefing, recon and boss for each
+## region, plus a short recon-sprite frame sequence for level 1.
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . \
 ##     --rendering-method gl_compatibility -s tools/capture_stage_select.gd
 
 const OUT := "/opt/cursor/artifacts"
+const TABS: PackedStringArray = ["briefing", "recon", "boss"]
 
 
 func _init() -> void:
@@ -35,18 +36,38 @@ func _go() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for index in 5:
 		screen.call("select_index", index)
-		var until := Time.get_ticks_msec() + 450
+		for tab in TABS.size():
+			screen.call("set_tab", tab)
+			var until := Time.get_ticks_msec() + 320
+			while Time.get_ticks_msec() < until:
+				await process_frame
+			var image := vp.get_texture().get_image()
+			if image == null or image.is_empty():
+				push_error("empty stage select shot %d %s" % [index + 1, TABS[tab]])
+				quit(1)
+				return
+			var path := "%s/stage_select_l%d_%s.png" % [OUT, index + 1, TABS[tab]]
+			var err := image.save_png(path)
+			print("saved %s %dx%d err=%d" % [path, image.get_width(), image.get_height(), err])
+			if err != OK:
+				quit(1)
+				return
+	screen.call("select_index", 0)
+	screen.call("set_tab", 1)
+	var frames := OUT.path_join("recon_frames")
+	DirAccess.make_dir_recursive_absolute(frames)
+	for frame in 18:
+		var until := Time.get_ticks_msec() + 70
 		while Time.get_ticks_msec() < until:
 			await process_frame
 		var image := vp.get_texture().get_image()
 		if image == null or image.is_empty():
-			push_error("empty stage select shot %d" % (index + 1))
+			push_error("empty recon frame %d" % frame)
 			quit(1)
 			return
-		var path := "%s/stage_select_%02d.png" % [OUT, index + 1]
-		var err := image.save_png(path)
-		print("saved %s %dx%d err=%d" % [path, image.get_width(), image.get_height(), err])
+		var err := image.save_png("%s/frame_%02d.png" % [frames, frame])
 		if err != OK:
 			quit(1)
 			return
+	print("saved recon frames -> %s" % frames)
 	quit(0)

@@ -55,6 +55,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Film mode | F2 |
   | Fullscreen | F11 |
   | Title: stage select | S |
+  | Stage select: briefing / recon / boss | Q / E |
 | Title: Pew Pressure down / up | Left / Right |
   | Title: cycle difficulty | [ / ] |
   | Title: toggle Daily Run | D |

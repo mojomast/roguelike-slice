@@ -1,8 +1,7 @@
 class_name StageSelectScreen
 extends Control
 ## Full-screen stage select. Regions 1-4 launch a wrapping campaign. Region 5
-## is shown locked. Drawn with the title's neon frames; motion is a handful of
-## lines and a 6px preview drift, safe for the gl_compatibility web export.
+## stays classified. Briefing, recon, and boss share the detail panel as tabs.
 
 signal launch_requested(stage_number: int)
 signal closed
@@ -12,12 +11,14 @@ const BODY_FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 const CYAN := Color(0.45, 1.0, 1.05)
 const MAGENTA := Color(1.0, 0.38, 0.78)
 const GOLD := Color(1.0, 0.82, 0.24)
+const TAB_NAMES: PackedStringArray = ["BRIEFING", "RECON", "BOSS"]
 
 static var _blocking := false
 
 var _dossiers: Array[StageDossier] = []
 var _layout: Dictionary = {}
 var _index := 0
+var _tab := 0
 var _time := 0.0
 var _fade := 1.0
 var _deny := 0.0
@@ -25,14 +26,9 @@ var _stars: PackedVector2Array = PackedVector2Array()
 
 var _frame: Control
 var _image: TextureRect
-var _locked: Label
-var _copy: Control
-var _region: Label
-var _flavor: Label
-var _threat: Label
-var _hazards: Label
-var _boss: Label
-var _enemies: Label
+var _overlay: StageSelectOverlay
+var _copy: StageSelectCopy
+var _tabs: Array[Button] = []
 var _heading: Label
 var _difficulty: Label
 var _hint: Label
@@ -74,6 +70,10 @@ func can_launch() -> bool:
 	return _index >= 0 and _index < _dossiers.size() and _dossiers[_index].selectable
 
 
+func tab_index() -> int:
+	return _tab
+
+
 func open() -> void:
 	var parent := get_parent()
 	if parent != null:
@@ -81,6 +81,7 @@ func open() -> void:
 	visible = true
 	_blocking = true
 	_index = 0
+	_tab = 0
 	_fade = 1.0
 	_deny = 0.0
 	_apply_layout()
@@ -106,6 +107,16 @@ func select_index(index: int, play_sound: bool = false) -> void:
 	if play_sound:
 		EventBus.sound_requested.emit("ui_move", 0.92)
 	_show_selection()
+
+
+func set_tab(index: int) -> void:
+	var next := posmod(index, TAB_NAMES.size())
+	if next == _tab:
+		_apply_tab()
+		return
+	_tab = next
+	EventBus.sound_requested.emit("ui_move", 1.0)
+	_apply_tab()
 
 
 func confirm_selection() -> void:
@@ -138,6 +149,10 @@ func _process(delta: float) -> void:
 		var diff := "DIFFICULTY  " + DifficultyLevel.label(Settings.instance().difficulty)
 		if _difficulty.text != diff:
 			_difficulty.text = diff
+	if _overlay != null:
+		_overlay.time = _time
+		_overlay.tab = _tab
+		_overlay.queue_redraw()
 	queue_redraw()
 
 
@@ -164,6 +179,10 @@ func _input(event: InputEvent) -> void:
 		_cycle_difficulty(-1)
 	elif key != null and (key.keycode == KEY_BRACKETRIGHT or key.physical_keycode == KEY_BRACKETRIGHT):
 		_cycle_difficulty(1)
+	elif _tab_key(key, joy, -1):
+		set_tab(_tab - 1)
+	elif _tab_key(key, joy, 1):
+		set_tab(_tab + 1)
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("move_up") or event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"):
 		select_index(_index - 1, true)
 	elif event.is_action_pressed("ui_down") or event.is_action_pressed("move_down") or event.is_action_pressed("ui_right") or event.is_action_pressed("move_right"):
@@ -173,6 +192,16 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause") or (joy != null and joy.button_index == JOY_BUTTON_B):
 		close()
 	get_viewport().set_input_as_handled()
+
+
+func _tab_key(key: InputEventKey, joy: InputEventJoypadButton, direction: int) -> bool:
+	if direction < 0:
+		if key != null and (key.keycode == KEY_Q or key.physical_keycode == KEY_Q):
+			return true
+		return joy != null and joy.button_index == JOY_BUTTON_LEFT_SHOULDER
+	if key != null and (key.keycode == KEY_E or key.physical_keycode == KEY_E):
+		return true
+	return joy != null and joy.button_index == JOY_BUTTON_RIGHT_SHOULDER
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -216,20 +245,13 @@ func _build() -> void:
 	_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_frame.add_child(_image)
-	_locked = _make_label("LockedMark", DISPLAY_FONT, 42, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
-	_locked.text = "???"
-	_locked.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_frame.add_child(_locked)
-	_copy = Control.new()
-	_copy.name = "Copy"
-	_copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_copy = StageSelectCopy.new()
 	add_child(_copy)
-	_region = _bind(_copy, "Region", DISPLAY_FONT, 26, CYAN)
-	_flavor = _bind(_copy, "Flavor", BODY_FONT, 15, Color(0.82, 0.86, 0.95))
-	_threat = _bind(_copy, "Threat", DISPLAY_FONT, 16, GOLD)
-	_hazards = _bind(_copy, "Hazards", BODY_FONT, 14, Color(0.78, 0.9, 0.95))
-	_boss = _bind(_copy, "Boss", BODY_FONT, 14, Color(1.0, 0.78, 0.9))
-	_enemies = _bind(_copy, "Enemies", BODY_FONT, 14, Color(0.75, 0.95, 1.0))
+	for i in TAB_NAMES.size():
+		var button := _chrome("Tab%d" % i, TAB_NAMES[i], Color(0.05, 0.08, 0.12, 0.92), Color(CYAN, 0.45))
+		var tab_index := i
+		button.pressed.connect(func() -> void: set_tab(tab_index))
+		_tabs.append(button)
 	_heading = _make_label("Heading", DISPLAY_FONT, 28, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 	_heading.text = "STAGE SELECT"
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -238,23 +260,16 @@ func _build() -> void:
 	_difficulty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_difficulty)
 	_hint = _make_label("Hint", BODY_FONT, 13, Color(0.6, 0.66, 0.82), HORIZONTAL_ALIGNMENT_LEFT)
-	_hint.text = "Arrows move    1-4 jump    Enter launch    [ ] difficulty    Esc back"
+	_hint.text = "Arrows move   1-4 jump   Q/E or LB/RB tabs   Enter launch   Esc back"
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_hint)
 	_back = _chrome("BackButton", "BACK", Color(0.08, 0.1, 0.16, 0.95), Color(MAGENTA, 0.85))
 	_back.pressed.connect(close)
 	_launch = _chrome("LaunchButton", "LAUNCH", Color(0.05, 0.14, 0.16, 0.96), CYAN)
 	_launch.pressed.connect(confirm_selection)
-
-
-func _bind(parent: Control, node_name: String, font: Font, font_px: int, color: Color) -> Label:
-	var label := _make_label(node_name, font, font_px, color, HORIZONTAL_ALIGNMENT_LEFT)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.clip_text = true
-	label.add_theme_constant_override("line_spacing", 0)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	parent.add_child(label)
-	return label
+	_overlay = StageSelectOverlay.new()
+	_overlay.name = "Overlay"
+	add_child(_overlay)
 
 
 func _make_label(node_name: String, font: Font, font_px: int, color: Color, align: HorizontalAlignment) -> Label:
@@ -275,21 +290,27 @@ func _chrome(node_name: String, text: String, fill: Color, border: Color) -> But
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override("font", DISPLAY_FONT)
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_font_size_override("font_size", 13)
 	button.add_theme_color_override("font_color", Color.WHITE)
-	for state_name in ["normal", "hover", "pressed", "disabled"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = fill if state_name != "disabled" else Color(fill, 0.45)
-		box.border_color = border if state_name != "disabled" else Color(border, 0.35)
-		box.set_border_width_all(2)
-		box.set_corner_radius_all(8)
-		box.content_margin_left = 8
-		box.content_margin_right = 8
-		box.content_margin_top = 2
-		box.content_margin_bottom = 2
-		button.add_theme_stylebox_override(state_name, box)
+	_style_button(button, fill, border, false)
 	add_child(button)
 	return button
+
+
+func _style_button(button: Button, fill: Color, border: Color, active: bool) -> void:
+	for state_name in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(fill, 0.95) if active else fill
+		if state_name == "disabled":
+			box.bg_color = Color(fill, 0.45)
+		box.border_color = GOLD if active else border
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(6)
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		box.content_margin_top = 1
+		box.content_margin_bottom = 1
+		button.add_theme_stylebox_override(state_name, box)
 
 
 func _apply_layout() -> void:
@@ -298,17 +319,22 @@ func _apply_layout() -> void:
 	_layout = StageSelectLayout.rects(size)
 	_copy.position = Vector2.ZERO
 	_copy.size = size
+	_overlay.position = Vector2.ZERO
+	_overlay.size = size
+	_overlay.layout = _layout
 	_place(_heading, _rect("heading"))
 	_place(_difficulty, _rect("difficulty"))
 	_place(_hint, _rect("hint"))
 	_place(_back, _rect("back"))
 	_place(_launch, _rect("launch"))
+	var tabs := _rect("tabs")
+	var tab_w := tabs.size.x / float(TAB_NAMES.size())
+	for i in _tabs.size():
+		_place(_tabs[i], Rect2(tabs.position + Vector2(tab_w * float(i), 0), Vector2(tab_w - 6.0, tabs.size.y)))
 	var preview := _rect("preview")
 	_frame.position = preview.position
 	_frame.size = preview.size
 	_image.size = preview.size + Vector2(16, 12)
-	_locked.position = Vector2.ZERO
-	_locked.size = preview.size
 	_fit_label(_heading, 28)
 	_fit_label(_difficulty, 14)
 	_fit_label(_hint, 13)
@@ -322,32 +348,29 @@ func _show_selection() -> void:
 	var copy: Dictionary = card.presented()
 	_launch.text = String(copy["launch"])
 	_launch.disabled = not card.selectable
-	_locked.visible = not card.selectable
-	# Width has to be set before the text. An autowrap label shaped at width 0
-	# reports a huge minimum height, and Control refuses to shrink below it.
-	_fill(_region, String(copy["region"]), "region", 26)
-	_fill(_flavor, String(copy["flavor"]), "flavor", 15)
-	_fill(_threat, String(copy["threat"]), "threat", 16)
-	_fill(_hazards, String(copy["hazards"]), "hazards", 14)
-	_fill(_boss, String(copy["boss"]), "boss", 14)
-	_fill(_enemies, String(copy["enemies"]), "enemies", 14)
+	_copy.show_card(card, _layout, _tab)
 	_image.texture = StageSelectDraw.thumb(card)
-	_image.modulate = Color(0.22, 0.16, 0.28) if not card.selectable else Color.WHITE
+	_image.modulate = Color(0.16, 0.12, 0.2) if not card.selectable else Color.WHITE
+	_overlay.card = card
+	_overlay.layout = _layout
+	_overlay.tab = _tab
+	_apply_tab()
+
+
+func _apply_tab() -> void:
+	if _copy != null:
+		_copy.apply_tab(_tab)
+	for i in _tabs.size():
+		_style_button(_tabs[i], Color(0.05, 0.1, 0.14, 0.95) if i == _tab else Color(0.04, 0.05, 0.08, 0.9),
+			Color(CYAN, 0.9) if i == _tab else Color(CYAN, 0.35), i == _tab)
+	if _overlay != null:
+		_overlay.tab = _tab
+		_overlay.queue_redraw()
 
 
 func _place(node: Control, rect: Rect2) -> void:
 	node.position = rect.position
 	node.size = rect.size
-
-
-func _fill(label: Label, text: String, key: String, max_px: int) -> void:
-	var rect := _rect(key)
-	label.text = ""
-	label.add_theme_font_size_override("font_size", max_px)
-	_place(label, rect)
-	label.text = text
-	_fit_label(label, max_px, rect.size)
-	_place(label, rect)
 
 
 func _rect(key: String) -> Rect2:

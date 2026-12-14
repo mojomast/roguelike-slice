@@ -193,8 +193,10 @@ cycle the difficulty (Story, Easy, Normal, Hard), D toggles the Daily Run,
 T toggles Type Pew mode, L cycles the starting loadout and C opens the Fusion
 Codex. S, LB or the STAGES button opens the stage select. Regions 1-4 start
 a run there and then play the rest of those four in order, wrapping around,
-with region 5 last. Region 5 is shown locked. The difficulty chosen on the
-title (or with [ and ] on the select screen) is the difficulty of that run.
+with region 5 last. Region 5 is shown locked. On the select screen, Q and E
+or the shoulder buttons switch the Briefing, Recon and Boss pages. The
+difficulty chosen on the title (or with [ and ] on the select screen) is the
+difficulty of that run.
 A run that starts after region 1 is ranked only when it clears all five
 sectors; region 1 keeps the usual board rule. Normal is the standard game.
 Story and Easy are casual runs: they are

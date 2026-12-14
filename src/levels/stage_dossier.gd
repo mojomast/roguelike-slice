@@ -1,27 +1,42 @@
 class_name StageDossier
 extends RefCounted
-## One stage-select card, built from the level, stage, boss and spawn data.
-## Names and facts come from those resources. The finale is real data inside
-## and "???" once presented.
+## One stage-select card. Names, briefings, and recon notes come from the
+## level, track, boss, and spawn data. The finale keeps that data inside and
+## presents only the redacted side.
 
 const PREVIEW_DIR := "res://assets/ui/stage_select"
 const LOCK_LINE := "Clear all 4 regions to unlock"
 const UNKNOWN := "???"
+const CLASSIFIED := "CLASSIFIED"
 const THREAT_LABELS: Array[String] = ["", "SCOUT", "GUARDED", "HOSTILE", "SEVERE", "EXTREME"]
-const NOTABLE_LIMIT := 5
 
 var stage_number := 1
 var level_id: StringName = &""
 var selectable := true
 var region_name := ""
+var tagline := ""
+var briefing := ""
 var flavor := ""
 var threat_pips := 1
 var threat_label := ""
 var hazards := ""
 var boss_name := ""
+var boss_line := ""
 var boss_intel := ""
+var weak_point := ""
+var boss_sprite := ""
+var phases: PackedStringArray = PackedStringArray()
 var enemy_names: PackedStringArray = PackedStringArray()
 var enemies_line := ""
+var recon: Array[StageNote] = []
+var hazard_notes: Array[StageNote] = []
+var art: SkinDef
+var density := 0.0
+var boss_rank := 0.0
+var route_rank := 0.0
+var density_label := ""
+var boss_rank_label := ""
+var route_label := ""
 var accent := Color(0.45, 1.0, 1.0)
 var preview_path := ""
 
@@ -46,29 +61,28 @@ func presented() -> Dictionary:
 	if selectable:
 		return {
 			"region": "%02d   %s" % [stage_number, region_name],
+			"tagline": tagline,
+			"briefing": briefing,
 			"flavor": flavor,
-			"threat": "%s   %s" % [_pips(), threat_label],
-			"hazards": "HAZARDS   " + hazards,
-			"boss": "BOSS   " + boss_name + "\n" + boss_intel,
-			"enemies": "HOSTILES   " + enemies_line,
+			"threat": threat_label,
+			"hazards": hazards,
+			"boss": boss_name + "\n" + boss_line + "\n" + weak_point,
+			"weak": weak_point,
+			"enemies": enemies_line,
 			"launch": "LAUNCH",
 		}
 	return {
-		"region": "%02d   %s" % [stage_number, UNKNOWN],
+		"region": "%02d   %s" % [stage_number, CLASSIFIED],
+		"tagline": CLASSIFIED,
+		"briefing": LOCK_LINE,
 		"flavor": LOCK_LINE,
 		"threat": "LOCKED",
 		"hazards": "HAZARDS   " + UNKNOWN,
-		"boss": "BOSS   " + UNKNOWN + "\n" + UNKNOWN,
+		"boss": "BOSS   " + UNKNOWN,
+		"weak": UNKNOWN,
 		"enemies": "HOSTILES   " + UNKNOWN,
 		"launch": "LOCKED",
 	}
-
-
-func _pips() -> String:
-	var marks := ""
-	for i in 5:
-		marks += "◆" if i < threat_pips else "◇"
-	return marks
 
 
 static func _from_level(level: LevelDef, number: int, can_pick: bool) -> StageDossier:
@@ -76,216 +90,114 @@ static func _from_level(level: LevelDef, number: int, can_pick: bool) -> StageDo
 	card.stage_number = number
 	card.level_id = level.id
 	card.selectable = can_pick
+	card.art = level.art
 	card.region_name = level.display_name if level.display_name != "" else String(level.id)
-	card.preview_path = "%s/%s.jpg" % [PREVIEW_DIR, String(level.id)]
+	card.preview_path = "%s/%s.webp" % [PREVIEW_DIR, String(level.id)]
 	card.threat_pips = clampi(level.order, 1, 5)
 	card.threat_label = THREAT_LABELS[card.threat_pips]
 	if level.palette != null:
 		card.accent = level.palette.player
 	var stage := level.stage
-	var spawned := _spawned_defs(level)
-	card.flavor = _flavor(level, stage)
-	card.hazards = _hazards(stage, spawned)
+	var spawned := StageRecon.spawned(level)
+	card.tagline = StageBriefing.tagline(String(level.id))
+	card.briefing = StageBriefing.body(String(level.id))
+	if card.briefing == "":
+		card.briefing = _fallback_briefing(level, stage)
+	card.flavor = card.briefing
+	card.hazard_notes = StageRecon.hazards(level, stage, spawned)
+	card.hazards = _hazard_line(card.hazard_notes)
 	if stage != null and stage.boss != null:
-		card.boss_name = stage.boss.display_name if stage.boss.display_name != "" else String(stage.boss.id)
-		card.boss_intel = _boss_intel(stage.boss)
-	var notable := _notable(spawned, NOTABLE_LIMIT)
-	for enemy in notable:
-		var label := _enemy_name(enemy)
-		if not card.enemy_names.has(label):
-			card.enemy_names.append(label)
+		var boss := stage.boss
+		card.boss_name = boss.display_name if boss.display_name != "" else String(boss.id)
+		card.boss_sprite = boss.sprite_key
+		card.phases = _phase_names(boss)
+		card.boss_line = _boss_line(card.phases)
+		card.weak_point = _weak_line(boss)
+		card.boss_intel = card.boss_line + " " + card.weak_point
+		card.boss_rank = clampf(boss.hp / 420.0, 0.15, 1.0)
+		card.boss_rank_label = "HP %d" % int(round(boss.hp))
+		card.route_rank = clampf(stage.duration / 180.0, 0.15, 1.0)
+		card.route_label = "%.0fs route" % stage.duration
+	card.recon = StageRecon.notes(level, spawned)
+	for note in card.recon:
+		if not card.enemy_names.has(note.title):
+			card.enemy_names.append(note.title)
 	card.enemies_line = ", ".join(card.enemy_names)
-	var extra := spawned.size() - card.enemy_names.size()
-	if extra > 0:
-		card.enemies_line += "   +%d" % extra
+	card.density = clampf(float(spawned.size()) / 20.0, 0.12, 1.0)
+	card.density_label = "%d types" % spawned.size()
 	return card
 
 
-static func _flavor(level: LevelDef, stage: StageDef) -> String:
+static func _fallback_briefing(level: LevelDef, stage: StageDef) -> String:
+	var where := level.display_name
+	if stage != null and stage.boss != null and stage.boss.display_name != "":
+		return "%s. %s holds the end of the route." % [where, stage.boss.display_name]
+	return where
+
+
+static func _hazard_line(notes: Array[StageNote]) -> String:
 	var bits: PackedStringArray = []
-	if level.music != null and level.music.display_name != "":
-		bits.append("%s · %d bpm" % [level.music.display_name, int(round(level.music.bpm))])
-	if level.track != null and not level.track.segments.is_empty():
-		var first := level.track.segments[0]
-		var last := level.track.segments[level.track.segments.size() - 1]
-		var from_name := first.display_name if first.display_name != "" else String(first.id)
-		var to_name := last.display_name if last.display_name != "" else String(last.id)
-		bits.append("%d stretches, %s to %s" % [level.track.segments.size(), from_name, to_name])
-		var biomes := _biomes(level)
-		if not biomes.is_empty():
-			bits.append(", ".join(biomes))
-	elif stage != null and stage.display_name != "":
-		bits.append(stage.display_name)
-	if bits.is_empty():
-		bits.append(level.display_name)
-	return _clip(" · ".join(bits), 180)
-
-
-static func _biomes(level: LevelDef) -> PackedStringArray:
-	var out: PackedStringArray = []
-	if level.track == null:
-		return out
-	for seg in level.track.segments:
-		if seg.biome != "" and not out.has(seg.biome):
-			out.append(seg.biome)
-	return out
-
-
-static func _hazards(stage: StageDef, spawned: Array[EnemyDef]) -> String:
-	var bits: PackedStringArray = []
-	if stage != null:
-		bits.append("Scroll %.0f · %.0fs clock" % [stage.scroll_speed, stage.duration])
-		if stage.mid_boss != null:
-			var mid := stage.mid_boss.display_name if stage.mid_boss.display_name != "" else String(stage.mid_boss.id)
-			bits.append("Mid-boss %s at %.0fs" % [mid, stage.mid_boss_time])
-	var shields: PackedStringArray = []
-	var spawners: PackedStringArray = []
-	var splitters: PackedStringArray = []
-	for enemy in spawned:
-		var label := _enemy_name(enemy)
-		if enemy.front_shield_arc > 0.0 and not shields.has(label):
-			shields.append(label)
-		if enemy.spawn_id != &"" and not spawners.has(label):
-			spawners.append(label)
-		if (enemy.death_spawn != null or enemy.death_spawn_count > 0) and not splitters.has(label):
-			splitters.append(label)
-	if not shields.is_empty():
-		bits.append("Front shield: " + ", ".join(shields))
-	if not spawners.is_empty():
-		bits.append("Spawner: " + ", ".join(spawners))
-	if not splitters.is_empty():
-		bits.append("Splits: " + ", ".join(splitters))
+	for note in notes:
+		bits.append(note.title)
 	if bits.is_empty():
 		return "No special hazard logged"
-	return _clip(". ".join(bits), 220)
+	return "Hazards: " + ", ".join(bits)
 
 
-static func _boss_intel(boss: BossDef) -> String:
-	var phases: PackedStringArray = []
-	var attacks: PackedStringArray = []
-	var beams: PackedStringArray = []
+static func _phase_names(boss: BossDef) -> PackedStringArray:
+	var out := PackedStringArray()
 	for phase in boss.phases:
 		if phase == null:
 			continue
 		var pname := phase.display_name if phase.display_name != "" else "Phase"
-		if phase.starts_below < 0.99:
-			pname += " ≤%d%%" % int(round(phase.starts_below * 100.0))
-		phases.append(pname)
-		for pattern in phase.patterns:
-			var phrase := _pattern_phrase(pattern)
-			if phrase != "" and not attacks.has(phrase):
-				attacks.append(phrase)
-		if phase.beam_interval > 0.0:
-			if phase.beam_count > 1:
-				beams.append("%s x%d" % [phase.display_name, phase.beam_count])
-			else:
-				beams.append(phase.display_name)
-	var bits: PackedStringArray = []
-	if not phases.is_empty():
-		bits.append("Phases " + ", ".join(phases))
-	if not attacks.is_empty():
-		bits.append("Attacks " + ", ".join(attacks))
-	if not beams.is_empty():
-		bits.append("Beams " + ", ".join(beams))
-	bits.append(_weak_line(boss))
-	return _clip(". ".join(bits), 280)
+		if not out.has(pname):
+			out.append(pname)
+	return out
+
+
+static func _boss_line(phases: PackedStringArray) -> String:
+	if phases.is_empty():
+		return "One continuous phase."
+	if phases.size() == 1:
+		return "Fights in a single phase, %s." % phases[0]
+	var rest := PackedStringArray()
+	for i in range(1, phases.size()):
+		rest.append(phases[i])
+	return "Opens in %s, then %s." % [phases[0], ", ".join(rest)]
 
 
 static func _weak_line(boss: BossDef) -> String:
 	var exposing: PackedStringArray = []
 	for part in boss.parts:
 		if part != null and part.exposes_core:
-			exposing.append(_pretty(String(part.id)))
+			exposing.append(_part_name(String(part.id)))
 	if not exposing.is_empty():
-		return "Weak point: break " + ", ".join(exposing) + " to open the core"
-	if boss.core_damage_mult > 1.01:
-		return "Weak point: core takes x%.1f" % boss.core_damage_mult
+		return "Break the %s to open the core." % _and_join(exposing)
 	if boss.hull_circles.size() > 0:
-		return "Weak point: the core behind an armored hull"
-	return "Weak point: the core"
+		return "The core sits behind an armored hull."
+	if boss.core_damage_mult > 1.01:
+		return "The core takes extra damage once it is open."
+	return "The core is the weak point."
 
 
-static func _pattern_phrase(pattern: PatternDef) -> String:
-	if pattern == null:
-		return ""
-	var raw := String(pattern.id).trim_prefix("boss_").replace("_", " ").strip_edges()
-	if raw == "":
-		var shapes: PackedStringArray = ["shot", "fan", "ring", "spread", "wall", "arms", "generated"]
-		raw = shapes[clampi(int(pattern.shape), 0, shapes.size() - 1)]
-	if pattern.aimed:
-		raw = "aimed " + raw
-	if not is_zero_approx(pattern.spin_deg):
-		raw += " spiral"
-	return raw
+static func _part_name(id: String) -> String:
+	if id.begins_with("turret_"):
+		return id.trim_prefix("turret_").replace("_", " ") + " turret"
+	if id.begins_with("gate_"):
+		return id.trim_prefix("gate_").replace("_", " ") + " gate"
+	return _pretty(id)
 
 
-static func _spawned_defs(level: LevelDef) -> Array[EnemyDef]:
-	var out: Array[EnemyDef] = []
-	var seen := {}
-	if level.stage != null:
-		_take_waves(level.stage.waves, out, seen)
-	if level.track != null:
-		for seg in level.track.segments:
-			_take_waves(seg.waves, out, seen)
-	return out
-
-
-static func _take_waves(waves: Array[WaveDef], out: Array[EnemyDef], seen: Dictionary) -> void:
-	for wave in waves:
-		if wave == null or wave.enemy == null:
-			continue
-		if seen.has(wave.enemy.id):
-			continue
-		seen[wave.enemy.id] = true
-		out.append(wave.enemy)
-
-
-static func _notable(spawned: Array[EnemyDef], limit: int) -> Array[EnemyDef]:
-	var ranked: Array[EnemyDef] = []
-	for enemy in spawned:
-		ranked.append(enemy)
-	ranked.sort_custom(func(a: EnemyDef, b: EnemyDef) -> bool:
-		var sa := _notability(a)
-		var sb := _notability(b)
-		if sa == sb:
-			return _enemy_name(a) < _enemy_name(b)
-		return sa > sb)
-	var out: Array[EnemyDef] = []
-	for i in mini(limit, ranked.size()):
-		out.append(ranked[i])
-	return out
-
-
-static func _notability(enemy: EnemyDef) -> int:
-	var score := int(round(enemy.hp))
-	if enemy.front_shield_arc > 0.0:
-		score += 40
-	if enemy.spawn_id != &"":
-		score += 30
-	if enemy.death_spawn != null or enemy.death_spawn_count > 0:
-		score += 24
-	if enemy.behavior_id != &"":
-		score += 16
-	score += mini(enemy.patterns.size(), 4) * 4
-	return score
-
-
-static func _enemy_name(enemy: EnemyDef) -> String:
-	if enemy.display_name != "":
-		return enemy.display_name
-	return _pretty(String(enemy.id))
+static func _and_join(parts: PackedStringArray) -> String:
+	if parts.size() == 1:
+		return parts[0]
+	if parts.size() == 2:
+		return "%s and %s" % [parts[0], parts[1]]
+	var head := PackedStringArray()
+	for i in parts.size() - 1:
+		head.append(parts[i])
+	return "%s, and %s" % [", ".join(head), parts[parts.size() - 1]]
 
 
 static func _pretty(id: String) -> String:
 	return id.replace("_", " ").strip_edges()
-
-
-static func _clip(text: String, max_chars: int) -> String:
-	var clean := text.strip_edges()
-	if clean.length() <= max_chars:
-		return clean
-	var cut := clean.substr(0, max_chars)
-	var space := cut.rfind(" ")
-	if space > max_chars / 2:
-		cut = cut.substr(0, space)
-	return cut

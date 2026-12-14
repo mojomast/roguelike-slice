@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5cbod8j2uvnj"
-path="res://.godot/imported/level_1.jpg-fb0be231ee1dfca6974cd9197d29fdb4.ctex"
+uid="uid://cp8kgkvijjid"
+path="res://.godot/imported/level_1.webp-ec87def73a7e7d87d3cf9862e321337b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/stage_select/level_1.jpg"
-dest_files=["res://.godot/imported/level_1.jpg-fb0be231ee1dfca6974cd9197d29fdb4.ctex"]
+source_file="res://assets/ui/stage_select/level_1.webp"
+dest_files=["res://.godot/imported/level_1.webp-ec87def73a7e7d87d3cf9862e321337b.ctex"]
 
 [params]
 

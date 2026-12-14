@@ -21,10 +21,12 @@ func test_finale_is_not_selectable_and_hides_intel() -> void:
 	assert_false(finale.selectable)
 	assert_eq(finale.level_id, &"level_5")
 	var hidden: Dictionary = finale.presented()
-	for key in ["region", "flavor", "threat", "hazards", "boss", "enemies", "launch"]:
+	for key in ["region", "tagline", "briefing", "flavor", "threat", "hazards", "boss", "weak", "enemies", "launch"]:
 		var text := String(hidden[key])
 		assert_false(text.contains(finale.boss_name), "locked %s leaked %s" % [key, finale.boss_name])
 		assert_false(text.contains(finale.region_name), "locked %s leaked the region" % key)
+		assert_false(text.contains(finale.tagline), "locked %s leaked the tagline" % key)
+		assert_false(text.contains(finale.briefing), "locked %s leaked the briefing" % key)
 	assert_string_contains(String(hidden["flavor"]), StageDossier.LOCK_LINE)
 	assert_string_contains(String(hidden["boss"]), "???")
 	assert_eq(String(hidden["launch"]), "LOCKED")
@@ -44,6 +46,14 @@ func test_dossier_facts_come_from_the_level() -> void:
 		assert_gt(card.enemy_names.size(), 0, card.region_name)
 		for enemy_name in card.enemy_names:
 			assert_true(spawned.has(enemy_name), "%s is not spawned in %s" % [enemy_name, card.region_name])
+		assert_string_contains(card.briefing, card.boss_name)
+		assert_gte(card.recon.size(), 3, card.region_name)
+		assert_lte(card.recon.size(), 4, card.region_name)
+		for note in card.recon:
+			assert_true(spawned.has(note.title), "%s recon is not a real spawn" % card.region_name)
+			assert_gt(note.note.length(), 0, note.title)
+		assert_gt(card.hazard_notes.size(), 0, card.region_name)
+		assert_lte(card.hazard_notes.size(), 3, card.region_name)
 
 
 func test_screen_refuses_to_launch_the_finale() -> void:
@@ -76,11 +86,14 @@ func test_layout_fits_every_requested_viewport() -> void:
 				for item in value:
 					var rect: Rect2 = item
 					_assert_inside(bounds, rect, "%s %s" % [view, key])
-					assert_gt(rect.size.y, 48.0, "card is tall enough for a name")
-					assert_false(rect.intersects(detail.grow(-1.0)), "cards overlap the dossier")
-					if previous.size.y > 0.0:
-						assert_false(rect.intersects(previous), "cards overlap each other")
-					previous = rect
+					if key == "cards":
+						assert_gt(rect.size.y, 48.0, "card is tall enough for a name")
+						assert_false(rect.intersects(detail.grow(-1.0)), "cards overlap the dossier")
+						if previous.size.y > 0.0:
+							assert_false(rect.intersects(previous), "cards overlap each other")
+						previous = rect
+					else:
+						assert_true(detail.grow(1.0).encloses(rect), "%s %s sits in the detail panel" % [view, key])
 			else:
 				var rect: Rect2 = value
 				_assert_inside(bounds, rect, "%s %s" % [view, key])
@@ -109,16 +122,32 @@ func test_title_stages_button_and_s_key() -> void:
 	assert_false(StageSelectScreen.is_blocking())
 
 
-func test_stage_previews_are_small_jpegs() -> void:
-	for number in 5:
+func test_stage_previews_are_small_webps() -> void:
+	for number in range(1, 6):
 		var card := StageDossier.for_number(number)
+		assert_true(card.preview_path.ends_with(".webp"), card.preview_path)
 		assert_true(FileAccess.file_exists(card.preview_path), card.preview_path)
 		var raw := FileAccess.get_file_as_bytes(card.preview_path)
 		var image := Image.new()
-		assert_eq(image.load_jpg_from_buffer(raw), OK, card.preview_path)
+		assert_eq(image.load_webp_from_buffer(raw), OK, card.preview_path)
 		assert_eq(image.get_width(), 480)
 		assert_eq(image.get_height(), 270)
 		assert_lt(raw.size(), 80000, "%s is %d bytes" % [card.preview_path, raw.size()])
+
+
+func test_locked_labels_hide_the_finale() -> void:
+	var screen := _mount(Vector2(1600, 900))
+	var finale := StageDossier.for_number(5)
+	screen.select_index(4)
+	for tab in 3:
+		screen.set_tab(tab)
+		for node in screen.find_children("*", "Label", true, false):
+			var label := node as Label
+			if label == null or not label.visible or label.text == "":
+				continue
+			assert_false(label.text.contains(finale.boss_name), label.text)
+			assert_false(label.text.contains(finale.region_name), label.text)
+			assert_false(label.text.contains(finale.briefing), label.name)
 
 
 func _assert_screen_fits(view: Vector2) -> void:
@@ -126,24 +155,26 @@ func _assert_screen_fits(view: Vector2) -> void:
 	var bounds := Rect2(screen.get_global_rect().position, view).grow(1.0)
 	for index in 5:
 		screen.select_index(index)
-		for node in screen.find_children("*", "Control", true, false):
-			var child := node as Control
-			if child == null or child.name == "PreviewImage" or not child.visible:
-				continue
-			var rect := child.get_global_rect()
-			_assert_inside(bounds, rect, "%s %s at %s" % [view, child.name, index + 1])
-			var label := child as Label
-			if label == null or label.text == "":
-				continue
-			var font := label.get_theme_font("font")
-			var px := label.get_theme_font_size("font_size")
-			var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, px)
-			assert_lte(measured.y, label.size.y + 1.0,
-				"%s %s text is %.1fpx in a %.1fpx box (%s)" % [view, label.name, measured.y, label.size.y, label.text.substr(0, 48)])
-			if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
-				var wide := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-				assert_lte(wide, label.size.x + 1.0,
-					"%s %s text is %.1fpx wide in a %.1fpx box" % [view, label.name, wide, label.size.x])
+		for tab in 3:
+			screen.set_tab(tab)
+			for node in screen.find_children("*", "Control", true, false):
+				var child := node as Control
+				if child == null or child.name == "PreviewImage" or not child.visible:
+					continue
+				var rect := child.get_global_rect()
+				_assert_inside(bounds, rect, "%s %s tab %s stage %s" % [view, child.name, tab, index + 1])
+				var label := child as Label
+				if label == null or label.text == "":
+					continue
+				var font := label.get_theme_font("font")
+				var px := label.get_theme_font_size("font_size")
+				var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, px)
+				assert_lte(measured.y, label.size.y + 1.0,
+					"%s %s text is %.1fpx in a %.1fpx box (%s)" % [view, label.name, measured.y, label.size.y, label.text.substr(0, 48)])
+				if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
+					var wide := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+					assert_lte(wide, label.size.x + 1.0,
+						"%s %s text is %.1fpx wide in a %.1fpx box" % [view, label.name, wide, label.size.x])
 
 
 func _mount(view: Vector2) -> StageSelectScreen:
