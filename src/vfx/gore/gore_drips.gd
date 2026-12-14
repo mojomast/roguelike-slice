@@ -11,7 +11,7 @@ extends Node2D
 const BLOOD_ROLE := &"blood"
 const BLOOD_BASE := Color(0.58, 0.045, 0.055, 1.0)
 
-const DROPS_PER_SECOND := 1.0
+const DROPS_PER_SECOND := 2.4
 const MAX_DROPS := 24
 const FORM_TIME := Vector2(0.5, 1.2)
 const DROP_GRAVITY := 780.0
@@ -46,11 +46,17 @@ var _length := PackedFloat32Array()
 
 var _spawn_accum := 0.0
 var _splashes := 0
+var _drip_tex: Array[Texture2D] = []
 
 
 func _ready() -> void:
 	z_index = 25
 	_rng.seed = RNG_SEED
+	for path in ["res://assets/level3/gore/drip_1.png", "res://assets/level3/gore/drip_2.png"]:
+		var res: Resource = load(path)
+		var tex := res as Texture2D
+		if tex != null:
+			_drip_tex.append(tex)
 	EventBus.level_changed.connect(_on_level_changed)
 
 
@@ -171,12 +177,18 @@ func advance(dt: float) -> void:
 
 func _draw() -> void:
 	var color := _blood_color()
-	var tint := Color(color.r, color.g, color.b, 0.9)
+	var tint := Color(1.0, 0.78, 0.74, 0.95)
 	for i in _x.size():
 		var tip := Vector2(_x[i], _y[i])
-		var tail := tip - Vector2(0.0, _length[i])
-		draw_line(tail, tip, tint, _width[i], true)
-		draw_circle(tip, _width[i] * 0.9, tint)
+		var length := maxf(_length[i], 18.0)
+		if not _drip_tex.is_empty():
+			var tex := _drip_tex[i % _drip_tex.size()]
+			var w := maxf(_width[i] * 5.5, 12.0)
+			draw_texture_rect(tex, Rect2(tip.x - w * 0.5, tip.y - length, w, length), false, tint)
+		else:
+			var tail := tip - Vector2(0.0, length)
+			draw_line(tail, tip, color, _width[i], true)
+			draw_circle(tip, _width[i] * 0.9, color)
 
 
 func _splash(x: float, y: float) -> void:
