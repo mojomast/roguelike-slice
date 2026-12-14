@@ -28,10 +28,24 @@ const ORB_HOME_RATE := 0.5
 ## Orbs are pulled in from at least this far, magnet rule or not.
 const ORB_MAGNET := 120.0
 const ORB_COLLECT_RADIUS := 34.0
+## Floor for the magnet pull speed, in px/s: the original flat pull. The magnet
+## model may only make a pull faster than this, never slower, so pickup timing
+## (and pinned autopilot seeds) match the pre-model behaviour.
+const PULL_FLOOR := 420.0
 
 var live: Array[Node2D] = []
 var total_collected := 0
 var medal_chain: MedalChain = MedalChain.new()
+## The pickup magnet: reach bonus and vacuum burst state. Public so a later
+## pickup or ability can call `magnet.start_vacuum`.
+var magnet: MagnetModel = MagnetModel.new()
+
+
+## Pull speed for a pickup at `at` inside the magnet `radius` (or anywhere while
+## a vacuum burst is active): the MagnetModel speed, floored at PULL_FLOOR.
+func pull_speed(at: Vector2, player_pos: Vector2, radius: float) -> float:
+	var model_speed := magnet.velocity_for(at, player_pos, radius, Vector2.ZERO).length()
+	return maxf(PULL_FLOOR, model_speed)
 
 
 ## The pickup id of an Essence Orb carrying `essence`.
@@ -76,7 +90,8 @@ func _track(c: Node2D, pickup_id: StringName, at: Vector2) -> Node2D:
 
 
 func tick(dt: float, world: WorldContext) -> void:
-	var magnet := world.rules.f("capsule_magnet")
+	var magnet_rule := world.rules.f("capsule_magnet")
+	magnet.tick(dt)
 	var i := 0
 	while i < live.size():
 		var c := live[i]
@@ -89,9 +104,10 @@ func tick(dt: float, world: WorldContext) -> void:
 		if world.player_alive:
 			var to := world.player_pos - p
 			var d := to.length()
-			var reach := maxf(magnet, ORB_MAGNET) if orb else magnet
-			if reach > 0.0 and d < reach:
-				p += to.normalized() * minf(d, 420.0 * dt)
+			var reach := maxf(magnet_rule, ORB_MAGNET) if orb else magnet_rule
+			var radius := magnet.effective_radius(reach)
+			if d > 0.0 and (magnet.is_vacuum_active() or (radius > 0.0 and d < radius)):
+				p += to.normalized() * minf(d, pull_speed(p, world.player_pos, radius) * dt)
 			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
