@@ -181,6 +181,22 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
+| `enemy_antibody` | 56x56 | 112x112 | 1 | Level 3 blood: Y-shaped antibody hunter that homes on the player and fires aimed darts. |
+| `enemy_basophil` | 52x46 | 104x92 | 1 | Level 3 blood: pale-violet basophil that drifts straight in and drops a medal. |
+| `enemy_bile_spitter` | 56x48 | 112x96 | 1 | Level 3 blood: wave-riding spitter that lobs bile globs. |
+| `enemy_dendritic_cell` | 50x44 | 100x88 | 1 | Level 3 blood: homing dendritic cell that chases the player's lane. |
+| `enemy_eosinophil` | 46x40 | 92x80 | 1 | Level 3 blood: wide-sine flyer that sheds eosinophil granules. |
+| `enemy_fibrin_weaver` | 52x44 | 104x88 | 1 | Level 3 blood: weaver that parks and spins a fibrin web. |
+| `enemy_lymph_node` | 56x52 | 112x104 | 1 | Level 3 blood: lymph node that parks and bursts a lymph ring. |
+| `enemy_macrophage` | 72x64 | 144x128 | 1 | Level 3 blood: slow armoured macrophage blocker. |
+| `enemy_mast_cell` | 48x48 | 96x96 | 1 | Level 3 blood: parked mast cell that bursts histamine rings. |
+| `enemy_neutrophil` | 44x38 | 88x76 | 1 | Level 3 blood: fast curving neutrophil that spits aimed pairs. |
+| `enemy_parasite` | 24x20 | 48x40 | 1 | Level 3 blood: tiny homing parasite fodder. |
+| `enemy_platelet_mine` | 40x40 | 80x80 | 1 | Level 3 blood: drifting platelet mine that bursts on death. |
+| `enemy_prion` | 26x22 | 52x44 | 1 | Level 3 blood: tiny fast prion that weaves on a sine. |
+| `enemy_sickle_cell` | 48x40 | 96x80 | 1 | Level 3 blood: sickle cell that sweeps a sine and fires a slash. |
+| `enemy_tapeworm_head` | 72x48 | 144x96 | 1 | Level 3 blood: tapeworm head that rides a wide sine and drops a medal. |
+| `enemy_thrombus` | 80x70 | 160x140 | 1 | Level 3 blood: slow heavy thrombus blocker. |
 | `enemy_bone_turret` | 24x22 | 48x44 | 1 | Level 5 biomech: parked Bone Turret emplacement with fanned barrels. |
 | `enemy_cable_snake` | 24x22 | 48x44 | 1 | Level 5 biomech: Cable Snake that slithers on a wide sine. |
 | `enemy_chrome_wasp` | 24x22 | 48x44 | 1 | Level 5 biomech: Chrome Wasp striker that sprays then dashes. |
