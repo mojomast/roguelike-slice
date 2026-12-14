@@ -168,6 +168,10 @@ func _nearest_capsule(world: WorldContext, p: Vector2) -> Vector2:
 	for c in world.pickups:
 		if c.global_position.x < p.x - 80.0:
 			continue
+		# Lane resupplies drift into the ship on their own. Chasing them
+		# pulls a tuned run out of the lane the soak seeds were built for.
+		if bool(c.get_meta("supply", false)):
+			continue
 		if best == Vector2.INF or c.global_position.distance_squared_to(p) < best.distance_squared_to(p):
 			best = c.global_position
 	return best

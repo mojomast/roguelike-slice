@@ -32,6 +32,15 @@ const ORB_COLLECT_RADIUS := 34.0
 ## model may only make a pull faster than this, never slower, so pickup timing
 ## (and pinned autopilot seeds) match the pre-model behaviour.
 const PULL_FLOOR := 420.0
+## Visual only. Cyan and gold stay readable on neon (no brown, tan or rust)
+## and pop against the blood-red of Crimson Vein.
+const HALO_CYAN := Color(0.25, 1.75, 1.95, 0.5)
+const HALO_GOLD := Color(1.9, 1.55, 0.28, 0.72)
+const HALO_RIM := Color(1.0, 1.0, 1.0, 0.95)
+const BOB_AMPLITUDE := 14.0
+const BOB_HZ := 4.2
+const PULSE_AMPLITUDE := 0.16
+const PULSE_HZ := 5.5
 
 var live: Array[Node2D] = []
 var total_collected := 0
@@ -98,30 +107,36 @@ func tick(dt: float, world: WorldContext) -> void:
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
 		var orb := c is EssenceOrb
-		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
+		var logical: Vector2 = c.get_meta("logical", c.position)
+		logical += (ORB_DRIFT if orb else DRIFT) * dt
 		if orb:
-			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
+			logical.y += (ORB_HOME_Y - logical.y) * minf(1.0, ORB_HOME_RATE * dt)
 		if world.player_alive:
-			var to := world.player_pos - p
+			var to := world.player_pos - logical
 			var d := to.length()
 			var reach := maxf(magnet_rule, ORB_MAGNET) if orb else magnet_rule
 			var radius := magnet.effective_radius(reach)
 			if d > 0.0 and (magnet.is_vacuum_active() or (radius > 0.0 and d < radius)):
-				p += to.normalized() * minf(d, pull_speed(p, world.player_pos, radius) * dt)
+				logical += to.normalized() * minf(d, pull_speed(logical, world.player_pos, radius) * dt)
 			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
-				collected.emit(id, p)
+				collected.emit(id, logical)
 				# Orbs announce themselves as essence_infused (GameWorld), not as a capsule.
 				if not orb:
-					EventBus.pickup_collected.emit(id, p)
+					EventBus.pickup_collected.emit(id, logical)
 				if id == MEDAL_ID:
-					EventBus.overflow_scored.emit(medal_chain.collect(), p)
+					EventBus.overflow_scored.emit(medal_chain.collect(), logical)
 				c.queue_free()
 				live.remove_at(i)
 				continue
-		c.position = p
-		if p.x < -40.0:
+		c.set_meta("logical", logical)
+		var bob := 0.0 if orb else sin(age * BOB_HZ) * BOB_AMPLITUDE
+		c.position = logical + Vector2(0.0, bob)
+		if not orb and c is CanvasItem:
+			var pulse := 1.0 + PULSE_AMPLITUDE * sin(age * PULSE_HZ)
+			(c as CanvasItem).scale = Vector2(pulse, pulse)
+		if c.position.x < -40.0:
 			if c.get_meta("pickup_id") == MEDAL_ID:
 				medal_chain.miss()
 			c.queue_free()
@@ -129,6 +144,18 @@ func tick(dt: float, world: WorldContext) -> void:
 			continue
 		i += 1
 	world.pickups = live
+	queue_redraw()
+
+
+func _draw() -> void:
+	for c in live:
+		if not is_instance_valid(c) or c is EssenceOrb:
+			continue
+		var at := c.position
+		var pulse := c.scale.x
+		draw_circle(at, 22.0 * pulse, HALO_CYAN)
+		draw_circle(at, 13.0 * pulse, HALO_GOLD)
+		draw_arc(at, 16.0 * pulse, 0.0, TAU, 24, HALO_RIM, 2.0)
 
 
 func clear() -> void:

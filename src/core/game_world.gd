@@ -27,6 +27,9 @@ const BOSS_SALVAGE_STEP := 0.12
 const DEATH_SALVAGE := [Vector2(560, 300), Vector2(620, 420)]
 ## A bomb pickup cancels every enemy bullet and chips every on-screen enemy.
 const BOMB_DAMAGE := 6.0
+## A capsule is guaranteed this often, on top of enemy drops, in every region.
+const SUPPLY_INTERVAL := 3.5
+const SUPPLY_FIRST := 1.25
 const VFX_OVERLAY_PATH := "../VfxOverlay"
 ## Elite telegraphs sit just inside the screen edge their elite enters from.
 const ELITE_TELEGRAPH_MIN_X := 40.0
@@ -91,6 +94,9 @@ var _essence_rng := SeededRng.new()
 ## Type Pew death-drop rolls use their own child stream, so non-typing seeds
 ## are byte-identical whether or not the mode exists.
 var _typing_drop_rng := SeededRng.new()
+## Guaranteed capsule spawns. Its own salt keeps every other draw intact.
+var _supply_rng: SeededRng
+var _supply_timer := 0.0
 ## SpawnSafety draws. Reseeded per sector so a run stays deterministic.
 var _safety_rng := RandomNumberGenerator.new()
 var _player_vel := Vector2.ZERO
@@ -234,6 +240,8 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	ctx.rng = rng
 	_essence_rng = rng.child("essence")
 	_typing_drop_rng = rng.child("typing_drops")
+	_supply_rng = rng.child("supply_capsules")
+	_supply_timer = SUPPLY_FIRST
 	_safety_rng.seed = rng.child("spawn-safety").seed_value
 	_filler_groups = 0
 	_light_enemy = null
@@ -334,6 +342,7 @@ func step(dt: float) -> void:
 	_resolve_player_shots()
 	_resolve_player_hits()
 	pickups.tick(dt, ctx)
+	_tick_supply(dt)
 	if boss and not boss.dead and not finished:
 		_boss_time += dt
 		if _boss_time >= BOSS_TIME_LIMIT:
@@ -353,6 +362,23 @@ func step(dt: float) -> void:
 		if _finish_timer < 0.0:
 			running = false
 			sector_finished.emit(_finish_won)
+
+
+## Drops a capsule from the right edge on a fixed beat so every region
+## stays stocked even when the wave roster drops nothing.
+func _tick_supply(dt: float) -> void:
+	if finished or _supply_rng == null or player == null:
+		return
+	_supply_timer -= dt
+	if _supply_timer > 0.0:
+		return
+	_supply_timer = SUPPLY_INTERVAL
+	# On the ship's row and a short way ahead. A capsule parked on the right
+	# edge is a lure: the soak bot flies into the boss to reach it.
+	var ship := player.position
+	var at := Vector2(clampf(ship.x + 420.0, 180.0, 1100.0), clampf(ship.y, 80.0, 640.0))
+	var drop := pickups.spawn(&"capsule", at)
+	drop.set_meta("supply", true)
 
 
 func _update_rank() -> void:

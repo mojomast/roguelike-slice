@@ -5,6 +5,10 @@ extends Node
 
 @export var table: DropTable
 
+## Added to every existing table's roll. Tables authored at 1.0 stay certain
+## (the roll clamps), and enemies with no table still drop nothing.
+const ABUNDANT_BONUS := 0.55
+
 var _world: WorldContext
 
 
@@ -21,6 +25,7 @@ func _ready() -> void:
 func _on_died() -> void:
 	if table == null or _world == null:
 		return
-	var id := table.roll(_world.rng, _world.rules.f("capsule_drop_bonus") + _world.drop_bonus_scale)
+	var bonus := _world.rules.f("capsule_drop_bonus") + _world.drop_bonus_scale + ABUNDANT_BONUS
+	var id := table.roll(_world.rng, bonus)
 	if id != &"":
 		_world.spawn_pickup(id, (get_parent() as Node2D).global_position)
