@@ -176,6 +176,7 @@ class Manual:
 			self.difficulty(),
 			self.weapons(),
 			self.fusions(),
+			self.builds(),
 			self.enemies(),
 			self.bosses(),
 			self.hazards(),
@@ -737,6 +738,10 @@ class Manual:
 				},
 			],
 		}
+
+	def builds(self) -> dict:
+		from builds import gallery
+		return gallery(self.root)
 
 	def enemies(self) -> dict:
 		defaults = export_defaults(read(self.src / "enemies" / "enemy_def.gd"))

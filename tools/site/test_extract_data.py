@@ -9,8 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from builds import loadouts_html  # noqa: E402
 from extract_data import build_manual  # noqa: E402
-from tres import repo_root_from  # noqa: E402
+from tres import load_tres, repo_root_from  # noqa: E402
 
 
 ROOT = repo_root_from(Path(__file__).resolve())
@@ -140,6 +141,43 @@ class ExtractDataTest(unittest.TestCase):
 		self.assertEqual(rows["flash_reduction"]["default"], "false")
 		self.assertEqual(rows["colorblind_mode"]["default"], "0")
 		self.assertIn("0 off", rows["gore_intensity"]["note"])
+
+	def test_builds_gallery_quotes_layer_data(self) -> None:
+		section_doc = section(self.manual, "builds")
+		cards = {card["id"]: card for card in section_doc["cards"]}
+		named = [card for card in cards.values() if card["kind"] == "named"]
+		wild = [card for card in cards.values() if card["kind"] == "wild"]
+		self.assertEqual(len(named), 14)
+		self.assertGreaterEqual(len(wild), 3)
+		spread = load_tres(ROOT / "data" / "layers" / "patterns" / "spread.tres")
+		sun = cards["sun_lance"]
+		self.assertEqual(sun["layers"][0]["describe"], spread["fields"]["blurb"])
+		self.assertEqual([row["id"] for row in sun["layers"]], ["spread", "pierce", "burn"])
+		granted = set()
+		for piece in sun["loadouts"][0]["pieces"]:
+			for grant in piece["grants"]:
+				granted.add(grant["id"])
+		self.assertTrue({"spread", "pierce", "burn"} <= granted)
+		self.assertEqual(sun["loadouts"][0]["slot"], "primary")
+		self.assertEqual(len(sun["loadouts"]), 1)
+		shatter = load_tres(ROOT / "data" / "layers" / "reactions" / "shatter.tres")
+		glass = cards["shatterglass"]
+		self.assertEqual(glass["reactions"][0]["id"], "shatter")
+		self.assertEqual(glass["reactions"][0]["describe"], shatter["fields"]["blurb"])
+		self.assertEqual(cards["sun_lance"]["reactions"], [])
+		fan_kinds = {piece["kind"] for piece in cards["plasma_fan"]["loadouts"][0]["pieces"]}
+		self.assertIn("capsules", fan_kinds)
+		fan_grants = {grant["id"] for piece in cards["plasma_fan"]["loadouts"][0]["pieces"] for grant in piece["grants"]}
+		self.assertIn("fork", fan_grants)
+		levels = {card["capture"]["level"] for card in cards.values()}
+		self.assertEqual(levels, {"level_1", "level_2", "level_3", "level_4", "level_5"})
+		second = loadouts_html([
+			sun["loadouts"][0],
+			{"slot": "secondary", "pieces": sun["loadouts"][0]["pieces"], "missing": []},
+		])
+		self.assertIn("This ship", second)
+		self.assertIn("Second ship", second)
+		self.assertIn("How to assemble", loadouts_html(sun["loadouts"]))
 
 
 if __name__ == "__main__":
