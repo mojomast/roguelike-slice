@@ -44,6 +44,13 @@ jobs:
       - name: Install export templates (Linux + single-threaded Web)
         run: tools/release/install_templates.sh linux web
 
+      - name: Install ffmpeg (web export re-encodes music)
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
       - name: Export Linux and Web
         run: tools/release/export.sh linux web
 

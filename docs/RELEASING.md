@@ -9,9 +9,15 @@ version.
 |---|---|---|---|
 | Windows x86_64 | `Windows Desktop` (PCK embedded) | `build/ShottyPewPew2.exe` | 284 MB exe, 221 MB zipped |
 | Linux x86_64 | `Linux` (PCK embedded) | `build/linux/ShottyPewPew2.x86_64` | 257 MB, 214 MB as `.tar.gz` |
-| Web (HTML5) | `Web` (single-threaded) | `build/web/index.html` + `.pck` `.wasm` `.js` | 215 MB (193 MB pck + 32 MB wasm), 194 MB zipped |
+| Web (HTML5) | `Web` (single-threaded) | `build/web/index.html` + `.pck` `.wasm` `.js` | 65 MB (34 MB pck + 31 MB wasm), 41 MB zipped |
 
-Almost all of the size is the lossless level art (about 160 MB) and music (about 25 MB).
+Desktop builds still ship lossless textures and the original 160 kbps music. The browser build is smaller
+because the Web export, and only that export, recompresses backdrops and music and leaves out editor review
+sheets. Measured on Godot 4.8-stable: the web directory went from 225,211,228 bytes (`du` 215M; pck
+192,862,844) to 67,523,159 bytes (`du` 65M; pck 35,174,776). The wasm file is unchanged at 32,012,415 bytes.
+No file in `build/web` is over 100 MiB. A Linux re-export was 268,690,872 bytes against 268,690,824 before
+this change (48 bytes: the editor-plugin path stored in the embedded `project.godot`). Windows and Linux
+import settings are untouched.
 
 ## Build locally
 
@@ -22,7 +28,9 @@ tools/release/package.sh                    # .tar.gz / .zip archives + SHA256SU
 ```
 
 `export.sh` finds Godot the same way `tools/run_tests.sh` does (`$GODOT`, `.godot-bin/`, `godot` on
-PATH, otherwise it downloads the pinned build). On Windows, `tools\export.ps1` still builds the `.exe`.
+PATH, otherwise it downloads the pinned build). The web export also needs `ffmpeg` on `PATH` (it re-encodes
+`assets/music` for that build only) and refuses to finish if `build/web` or any file in it reaches 100 MiB.
+On Windows, `tools\export.ps1` still builds the `.exe`.
 Exporting the Windows build from Linux works because the PCK is embedded and nothing is code-signed.
 
 Smoke tests:
@@ -62,8 +70,7 @@ The zip (`ShottyPewPew2-web.zip`, `index.html` at its root) runs on any static h
 needs **no** SharedArrayBuffer and **no** COOP/COEP headers.
 
 - **itch.io**: new project, kind "HTML", upload the web zip, tick "This file will be played in the browser", set the
-  viewport to 1280x720, leave "SharedArrayBuffer support" off. Check itch's current per-file size limit against the
-  193 MB pck before uploading.
+  viewport to 1280x720, leave "SharedArrayBuffer support" off. The pck is about 34 MB, under itch's usual per-file limit.
 - **GitHub Pages** (optional, off by default): the `deploy-pages` job in `build-linux-web.yml` publishes the Web build on
   a `v*` tag, but only after the repository owner changes two settings (agents must not change these):
   1. Settings, Pages, Build and deployment, Source: **GitHub Actions**.
@@ -88,13 +95,41 @@ What degrades or changes:
   affected, edges are just not multisampled.
 - **Threaded loads** (`TrackArt` uses `ResourceLoader.load_threaded_request`) still work, but the single-threaded build
   loads on the main thread, so level changes can hitch more than on desktop.
-- **Size and first load**: about 225 MB to download before the title screen. Let the host gzip/brotli text files
-  (`.js`, `.wasm`); the pck is already compressed art and does not shrink further. Shrinking the art (lossy import for
-  the Web) is the main follow-up if load time matters.
+- **Size and first load**: about 65 MB on disk (about 41 MB zipped) before the title screen. Let the host gzip/brotli
+  text files (`.js`, `.wasm`). The pck is already lossy WebP and Vorbis, so it does not shrink much further. How that
+  pck is built is below; desktop exports do not use it.
 - **Input and window**: no command-line arguments (so no `--autoplay`); browsers require a click or key press before
   audio starts; F11 uses the browser's fullscreen; Pause, Quit does nothing useful in a tab; saves live in the
   browser's IndexedDB (`user://`) and are lost if the user clears site data.
 - **Mobile browsers** are untested (keyboard-only game).
+
+### Why the web pck is smaller than desktop
+
+Godot has no per-platform import override (that is still a proposal), and changing `compress/mode` in the `.import`
+files would recompress Windows and Linux too. `tools/release/web_shrink` is an editor export plugin that runs only
+when the export feature tag is `web`. Desktop presets never take that path. Import settings stay lossless
+(`compress/mode=0`). The plugin is not an addon; GUT remains the only addon. Its scripts are on the exclude list of
+every preset so `EditorExportPlugin` is not compiled into a player binary.
+
+What the web export does:
+
+- **Backdrops.** A texture whose longer side is at least 1024 px, and that is not HUD, UI or a sprite strip, is
+  re-saved into the pck as lossy WebP (quality 0.8) when that file is strictly under 85% of the lossless `.ctex`.
+  Flat images that get larger as lossy WebP stay lossless. Sprites and HUD under that edge stay lossless, so pixel-scale
+  art and interface chrome are unchanged. On the measured export this re-saved 163 textures and cut about 115 MB
+  against the lossless `.ctex` files.
+- **Music.** Tracks in `assets/music/` of 200 KB or more (the 160 kbps loops) are re-encoded to 96 kbps Vorbis with
+  ffmpeg. Loop, BPM, beat count and bar beats are copied onto the new stream. Short stingers and everything in
+  `assets/audio/` stay as authored. The measured export re-encoded 16 tracks.
+- **Review sheets.** The web preset's exclude filter drops `*_contact.png` and `contact_sheet*` (editor contact
+  sheets, about 23 MB of lossless `.ctex`). `SkinDef` does not resolve those names as art keys, and it does not scan
+  directories whose names start with `_`. The plugin also `skip()`s them if a sheet still reaches the exporter.
+  Desktop presets still ship the sheets.
+
+`export.sh` requires ffmpeg for a web export and exits if the web directory or any file in it is 100 MiB or larger.
+Headless Chrome smoke of this build (`node tools/release/web_smoke.mjs`) reached intro, title and gameplay with no
+script errors. The console reports `single-threaded, no GDExtension support` and `crossOriginIsolated` is false, so
+the build still needs no SharedArrayBuffer and no COOP/COEP headers.
 
 ### Keeping the Web build compilable
 
