@@ -31,6 +31,8 @@ var player_status := StatusEffects.new()
 ## How many times an arc hit asked StatusEffects for a shock chain.
 var chain_queries := 0
 var world: GameWorld
+## Output-only gamepad rumble; it never feeds back into gameplay.
+var rumble: RumbleDriver
 
 var _enemy_status: Dictionary = {}
 var _clock := 0.0
@@ -54,6 +56,10 @@ var _booted := false
 
 func _ready() -> void:
 	_boot()
+	if rumble == null:
+		rumble = RumbleDriver.new()
+		rumble.name = "RumbleDriver"
+		add_child(rumble)
 
 
 func _exit_tree() -> void:
