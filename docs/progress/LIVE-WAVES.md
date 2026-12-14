@@ -34,6 +34,7 @@
 ### Named tests
 
 - `test_each_level_has_live_encounters_from_mid_boss_to_end_boss`
+- `test_dense_windows_do_not_add_fallbacks_or_formation_credit`
 - `test_real_world_resumes_within_three_seconds_after_mid_boss`
 
 ## Progress
@@ -52,10 +53,11 @@
   - `StageDef.max_live_wave_gap` opts a schedule into deterministic post-mid-boss
     continuity. Tracks default their composed stage to 3 seconds; untracked level
     2 opts in directly.
-  - `StageDirector` runs a separate wall-clock safety cadence using single-enemy
-    copies of the earliest post-mid-boss squads. The final target accounts for
-    the warning, so the gap is measured through actual `boss_requested`, not
-    merely warning start.
+  - `StageDirector` prebuilds a deterministic fallback pool using single-enemy
+    copies of the earliest post-mid-boss squads, then dispatches one only after
+    the combined authored/fallback stream develops a real wall-clock gap. Dense
+    authored windows do not get extra enemies. Fallback entries always carry
+    formation/squad id `-1` and cannot grant formation credit.
   - The safety cadence is independent of the authored spawn clock, so Story/Easy
     slowdowns and dynamic-difficulty/Hard speedups cannot compress the tail early
     or stretch a gap. A live tail starts its warning on schedule rather than
@@ -66,15 +68,16 @@
   - No director, track, or typing clock is paused, and no stage/track duration is
     changed. An undefeated boss therefore retains the existing timeout path.
 - Verification so far:
-  - `test_live_waves.gd`: 2/2 passed, 8,218 assertions across shipped composed
+  - `test_live_waves.gd`: 3/3 passed, 7,143 assertions across shipped composed
     directors, seeds 0-7, normal and changing Story/Easy/DDA/Hard spawn rates,
     both spawn signals, actual boss requests, extra mid-bosses, and the real
-    `GameWorld` resume hook.
+    `GameWorld` resume hook; it also proves dense windows consume no fallback
+    entries and fallback entries have no formation identity/credit.
   - `test_stage_schedule_audit.gd`: 2/2 passed.
 - Remaining: integrated simulation/full-suite verification by the coordinator.
 
 ## Handoff
 
-- Cherry-pick the local detached-HEAD commit reported with this handoff.
+- Cherry-pick the local detached-HEAD commits reported with this handoff.
 - The coordinator owns integrated soak/captures plus any matching
   `ARCHITECTURE.md` / `BACKLOG.md` wording.

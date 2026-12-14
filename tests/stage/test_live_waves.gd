@@ -146,6 +146,44 @@ func test_each_level_has_live_encounters_from_mid_boss_to_end_boss() -> void:
 		_assert_live_intervals(extras, "extra mid-boss synthetic", seed, true)
 
 
+func test_dense_windows_do_not_add_fallbacks_or_formation_credit() -> void:
+	var stage := StageDef.new()
+	stage.id = &"dense_live_waves"
+	stage.duration = 10.0
+	stage.boss_warning_time = 2.5
+	stage.boss = WARDEN
+	stage.mid_boss = GATEKEEPER
+	stage.mid_boss_time = 1.0
+	stage.max_live_wave_gap = 3.0
+	var waves: Array[WaveDef] = []
+	for i in 17:
+		waves.append(_wave(1.5 + float(i) * 0.5))
+	stage.waves = waves
+
+	var pool := StageDirector.build_live_pool(stage, SeededRng.new(4), 0.0)
+	assert_false(pool.is_empty(), "the dense stage still prebuilds deterministic fallbacks")
+	for entry in pool:
+		assert_eq(int(entry.formation), -1, "a fallback never owns a formation id")
+		assert_false(bool(entry.formation_drop), "a fallback never grants formation credit")
+		assert_eq(int(entry.squad), -1, "a fallback cannot collide with authored squad ids")
+
+	var director := StageDirector.new()
+	var spawns := [0]
+	var boss_requested := [false]
+	director.spawn_requested.connect(
+		func(_enemy: EnemyDef, _at: Vector2, _mirror: bool, _formation: int, _drop: bool) -> void:
+			spawns[0] += 1)
+	director.boss_requested.connect(func(_boss: BossDef) -> void: boss_requested[0] = true)
+	director.start(stage, SeededRng.new(4), 0.0)
+	for _i in int(ceil((stage.duration + stage.boss_warning_time + 0.5) / DT)):
+		director.tick(DT, 1)
+		if boss_requested[0]:
+			break
+	assert_true(boss_requested[0], "the dense stage reaches its boss")
+	assert_eq(spawns[0], waves.size(), "fallbacks do not double-populate dense authored windows")
+	assert_eq(director._live_cursor, 0, "no fallback pool entry was consumed")
+
+
 func test_real_world_resumes_within_three_seconds_after_mid_boss() -> void:
 	var stage := StageDef.new()
 	stage.id = &"live_waves_world"
