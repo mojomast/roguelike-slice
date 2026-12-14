@@ -8,17 +8,25 @@ extends Control
 const HISTORY_LIMIT := 3
 const HISTORY_FONT_SIZE := 16
 const ACHIEVEMENT_FONT_SIZE := 18
-const ACHIEVEMENT_WIDTH := 600.0
+## One "ACHIEVEMENT:" line each, up to this many. Longer unlock lists wrap as a
+## single sentence so a full codex still fits the card.
+const ACHIEVEMENT_INLINE_MAX := 3
+## Body type never goes below this while squeezing the card into the viewport.
+const BODY_FONT_MIN := 13
+## Gap between the combat column and the meta column.
+const COLUMN_GAP := 22
+## The card stays this far inside the viewport, and never wider than this.
+const CARD_EDGE := 16.0
+const CARD_MAX_WIDTH := 1180.0
 ## The headline rows the Stats block owns. The Detail block ("RUN STATS") lists
 ## only the rows outside this set, so each stat appears exactly once.
 const STATS_KEYS := ["score", "kills", "max_chain", "grazes", "capsules", "seed"]
 ## Detail-line label for the career best read from the shell's history log.
 const BEST_LABEL := "Best"
-## The panel never claims more than this fraction of the viewport height; every
-## pixel left over after the fixed header/buttons feeds the scrolling content.
+## Kept for the height-budget helper. The results card no longer scrolls: type
+## and column width shrink until the whole card sits inside the viewport.
 const PANEL_MAX_FRAC := 0.92
-## The scroll area keeps at least this many pixels even in a tiny viewport, so
-## the panel can never collapse the content to nothing.
+## Floor used by scroll_max_height when the header already eats the budget.
 const MIN_SCROLL_PX := 120
 
 @onready var title: Label = %Title
@@ -32,6 +40,8 @@ const MIN_SCROLL_PX := 120
 @onready var new_best_label: Label = %NewBest
 @onready var discoveries_label: Label = %Discoveries
 @onready var scroll: ScrollContainer = %Scroll
+@onready var columns: HBoxContainer = %Columns
+@onready var meta_box: VBoxContainer = %Meta
 
 ## Optional injected history; when null the screen loads `history_path`.
 var history: RunHistory = null
@@ -54,17 +64,18 @@ func _ready() -> void:
 	add_child(_gore)
 	detail = Label.new()
 	detail.name = "Detail"
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stats_label.get_parent().add_child(detail)
-	stats_label.get_parent().move_child(detail, stats_label.get_index() + 1)
+	meta_box.add_child(detail)
+	meta_box.move_child(detail, 0)
 	share = LineEdit.new()
 	share.name = "ShareCode"
 	share.editable = false
 	share.focus_mode = Control.FOCUS_ALL
 	share.placeholder_text = MetaShell.loc_key("meta.share")
 	share.visible = false
-	stats_label.get_parent().add_child(share)
-	stats_label.get_parent().move_child(share, detail.get_index() + 1)
+	meta_box.add_child(share)
+	meta_box.move_child(share, 1)
 	retry_button.pressed.connect(func() -> void: EventBus.start_requested.emit(_seed))
 	new_button.pressed.connect(func() -> void: EventBus.restart_requested.emit())
 	EventBus.run_ended.connect(_on_run_ended)
@@ -72,8 +83,11 @@ func _ready() -> void:
 	EventBus.state_changed.connect(func(s: String) -> void:
 		if s != "ended":
 			visible = false)
-	get_viewport().size_changed.connect(_update_scroll_height)
-	_update_scroll_height.call_deferred()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = false
+	get_viewport().size_changed.connect(_fit_panel)
+	_fit_panel.call_deferred()
 
 
 func _on_run_ended(won: bool, stats: Dictionary) -> void:
@@ -108,8 +122,9 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	_refresh_history()
 	# Rank and the share code are filled by the shell on this same signal.
 	_fill_detail.call_deferred(stats)
+	_fit_panel()
 	visible = true
-	_update_scroll_height.call_deferred()
+	_fit_panel.call_deferred()
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2(0.85, 0.85)
@@ -122,7 +137,7 @@ func _show_new_best() -> void:
 	if new_best_label.visible:
 		return
 	new_best_label.visible = true
-	_update_scroll_height.call_deferred()
+	_fit_panel.call_deferred()
 	new_best_label.pivot_offset = new_best_label.size * 0.5
 	var tw := new_best_label.create_tween().set_loops(3)
 	tw.tween_property(new_best_label, "scale", Vector2(1.15, 1.15), 0.18).from(Vector2.ONE)
@@ -180,24 +195,33 @@ func _show_achievements(ids: Array) -> void:
 	_clear_achievements()
 	if ids.is_empty():
 		return
-	var parent := stats_label.get_parent()
-	if parent == null:
+	if meta_box == null:
 		return
+	var label := Label.new()
+	label.name = "Achievements"
+	label.text = _achievement_text(ids)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Palette.GOLD)
+	label.add_theme_font_size_override("font_size", ACHIEVEMENT_FONT_SIZE)
+	meta_box.add_child(label)
+	meta_box.move_child(label, discoveries_label.get_index() + 1)
+	_achievements_label = label
+
+
+## One unlock keeps the "ACHIEVEMENT:" line the tests read. A longer list wraps
+## as one sentence so every name is on the card without a column of banners.
+func _achievement_text(ids: Array) -> String:
 	AchievementDefs.add_strings(MetaShell.strings())
+	if ids.size() > ACHIEVEMENT_INLINE_MAX:
+		var names := PackedStringArray()
+		for id: Variant in ids:
+			names.append(MetaShell.loc_key(AchievementDefs.title_key(str(id))))
+		return "Achievements  " + ", ".join(names)
 	var lines := PackedStringArray()
 	for id: Variant in ids:
 		lines.append("ACHIEVEMENT: " + MetaShell.loc_key(AchievementDefs.title_key(str(id))))
-	var label := Label.new()
-	label.name = "Achievements"
-	label.text = "\n".join(lines)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = ACHIEVEMENT_WIDTH
-	label.add_theme_color_override("font_color", Palette.GOLD)
-	label.add_theme_font_size_override("font_size", ACHIEVEMENT_FONT_SIZE)
-	parent.add_child(label)
-	parent.move_child(label, discoveries_label.get_index() + 1)
-	_achievements_label = label
+	return "\n".join(lines)
 
 
 func _clear_achievements() -> void:
@@ -245,6 +269,7 @@ func _fill_detail(stats: Dictionary) -> void:
 	detail.text = "\n".join(lines)
 	share.text = code
 	share.visible = code != ""
+	_fit_panel()
 
 
 ## Extra results lines for the blood level; empty when nothing was spilled.
@@ -320,37 +345,160 @@ static func summary_lines(stats: Dictionary, detail_keys: PackedStringArray) -> 
 	return lines
 
 
-## Fit the scroll area between the fixed top block and the buttons. Called when
-## a run ends and whenever the viewport is resized.
-func _update_scroll_height() -> void:
-	if not is_inside_tree() or scroll == null:
+## Shrink type and column width until the card's minimum size sits inside the
+## viewport. Scrolling stays off, so a line that does not fit is a smaller line,
+## not a line you have to scroll to.
+func _fit_panel() -> void:
+	if not is_inside_tree() or panel == null or stats_label == null:
 		return
-	var viewport_h := get_viewport_rect().size.y
-	scroll.custom_minimum_size.y = scroll_max_height(viewport_h, _fixed_height())
+	var vp := get_viewport_rect().size
+	if vp.x < 64.0 or vp.y < 64.0:
+		return
+	var body := _body_font_for(vp.y)
+	var title_size := _title_font_for(vp.y)
+	var spacing := _line_spacing_for(vp.y)
+	for _step in 14:
+		_apply_metrics(body, title_size, spacing, vp)
+		var min_size := panel.get_combined_minimum_size()
+		var fits := min_size.x <= vp.x - 8.0 and min_size.y <= vp.y - 8.0
+		if fits:
+			return
+		if min_size.y > vp.y - 8.0 and title_size > 34:
+			title_size -= 4
+		elif body > BODY_FONT_MIN:
+			body -= 1
+			spacing = mini(spacing, -2)
+		else:
+			return
 
 
-## Pixels the non-scrolling VBox children (title, mode, flair, subtitle,
-## buttons), their separations and the panel's own margins need at minimum.
-func _fixed_height() -> float:
+func _body_font_for(height: float) -> int:
+	if height >= 1040.0:
+		return 20
+	if height >= 860.0:
+		return 18
+	return 16
+
+
+func _title_font_for(height: float) -> int:
+	if height >= 1040.0:
+		return 52
+	if height >= 860.0:
+		return 48
+	return 42
+
+
+func _line_spacing_for(height: float) -> int:
+	if height >= 1040.0:
+		return 0
+	if height >= 860.0:
+		return -1
+	return -2
+
+
+func _apply_metrics(body: int, title_size: int, spacing: int, vp: Vector2) -> void:
 	var vbox := title.get_parent() as VBoxContainer
-	if vbox == null:
-		return 0.0
-	var separation := float(vbox.get_theme_constant("separation"))
-	var total := 0.0
-	var visible_children := 1
-	for child in vbox.get_children():
-		if child == scroll or not child is Control:
+	if vbox != null:
+		vbox.add_theme_constant_override("separation", (6 if vp.y < 860.0 else 10))
+	columns.add_theme_constant_override("separation", COLUMN_GAP)
+	title.add_theme_font_size_override("font_size", title_size)
+	subtitle.add_theme_font_size_override("font_size", (18 if vp.y < 860.0 else 22))
+	new_best_label.add_theme_font_size_override("font_size", (26 if vp.y < 860.0 else 30))
+	var button_size := 20 if body >= 16 else 16
+	retry_button.add_theme_font_size_override("font_size", button_size)
+	new_button.add_theme_font_size_override("font_size", button_size)
+	var pad := _panel_side_margin()
+	var inner := minf(vp.x - CARD_EDGE * 2.0, CARD_MAX_WIDTH) - pad
+	inner = maxf(inner, 480.0)
+	var gap := float(COLUMN_GAP)
+	var left_cap := maxf(240.0, floorf((inner - gap) * 0.58))
+	var right_cap := maxf(220.0, inner - gap - left_cap)
+	var left_w := clampf(_widest_line(stats_label, body) + 28.0, 260.0, left_cap)
+	var right_w := clampf(_meta_natural_width(body) + 28.0, 240.0, right_cap)
+	if left_w + right_w + gap + pad > vp.x - 8.0:
+		left_w = left_cap
+		right_w = right_cap
+	var left := stats_label.get_parent() as Control
+	if left != null:
+		left.custom_minimum_size.x = left_w
+	meta_box.custom_minimum_size.x = right_w
+	_style_label(stats_label, body, spacing, left_w)
+	if detail != null:
+		_style_label(detail, body, spacing, right_w)
+	_style_label(mods_label, body, spacing, right_w)
+	_style_label(discoveries_label, body, spacing, right_w)
+	_style_control(share, body, right_w)
+	if _achievements_label != null and is_instance_valid(_achievements_label):
+		_style_label(_achievements_label, body, spacing, right_w)
+		_achievements_label.add_theme_color_override("font_color", Palette.GOLD)
+	_style_history(body, spacing, right_w)
+
+
+func _style_label(label: Label, body: int, spacing: int, width: float) -> void:
+	label.custom_minimum_size.x = width
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", body)
+	label.add_theme_constant_override("line_spacing", spacing)
+
+
+func _style_control(node: Control, body: int, width: float) -> void:
+	if node == null:
+		return
+	node.custom_minimum_size.x = width
+	node.add_theme_font_size_override("font_size", body)
+
+
+func _style_history(body: int, spacing: int, width: float) -> void:
+	if _history_box == null or not is_instance_valid(_history_box):
+		return
+	_history_box.custom_minimum_size.x = width
+	var font_size := maxi(body - 1, BODY_FONT_MIN)
+	for child in _history_box.get_children():
+		var label := child as Label
+		if label == null:
 			continue
-		var control := child as Control
-		if not control.visible:
-			continue
-		total += control.get_combined_minimum_size().y
-		visible_children += 1
-	total += separation * float(maxi(0, visible_children - 1))
+		_style_label(label, font_size, spacing, width)
+		label.add_theme_color_override("font_color", Palette.TEXT_DIM)
+
+
+func _panel_side_margin() -> float:
 	var style := panel.get_theme_stylebox("panel")
-	if style != null:
-		total += style.get_margin(SIDE_TOP) + style.get_margin(SIDE_BOTTOM)
-	return total
+	if style == null:
+		return 32.0
+	return style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+
+
+func _widest_line(label: Label, font_size: int) -> float:
+	if label == null or label.text.is_empty():
+		return 0.0
+	var font := label.get_theme_font("font")
+	if font == null:
+		return 0.0
+	var widest := 0.0
+	for line in label.text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return widest
+
+
+func _meta_natural_width(font_size: int) -> float:
+	var widest := 0.0
+	if detail != null:
+		widest = maxf(widest, _widest_line(detail, font_size))
+	widest = maxf(widest, _widest_line(mods_label, font_size))
+	widest = maxf(widest, _widest_line(discoveries_label, font_size))
+	if _achievements_label != null and is_instance_valid(_achievements_label):
+		widest = maxf(widest, _widest_line(_achievements_label, font_size))
+	if share != null and share.visible:
+		var font := share.get_theme_font("font")
+		if font != null:
+			widest = maxf(widest, font.get_string_size(share.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 48.0)
+	if _history_box != null and is_instance_valid(_history_box):
+		for child in _history_box.get_children():
+			var label := child as Label
+			if label != null:
+				widest = maxf(widest, _widest_line(label, maxi(font_size - 1, BODY_FONT_MIN)))
+	return widest
 
 
 ## Past runs beneath the stats, newest first. An empty history adds nothing at
@@ -371,6 +519,7 @@ func _refresh_history() -> void:
 		label.name = "HistoryRow%d" % box.get_child_count()
 		label.text = _history_row_text(row)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_color_override("font_color", Palette.TEXT_DIM)
 		label.add_theme_font_size_override("font_size", HISTORY_FONT_SIZE)
 		box.add_child(label)
@@ -406,20 +555,16 @@ static func _history_row_text(row: Dictionary) -> String:
 	return "  ".join(parts)
 
 
-## Builds the history container in code under the existing stats column so the
-## scene file stays untouched; it sits just above the buttons.
+## Past runs sit in the meta column, under achievements. An empty log never
+## creates the box, so the column's child count stays put.
 func _ensure_history_box() -> VBoxContainer:
 	if _history_box != null and is_instance_valid(_history_box):
 		return _history_box
-	var parent := stats_label.get_parent()
-	if parent == null:
+	if meta_box == null:
 		return null
 	_history_box = VBoxContainer.new()
 	_history_box.name = "History"
-	parent.add_child(_history_box)
-	var buttons := parent.get_node_or_null("Buttons")
-	if buttons != null:
-		parent.move_child(_history_box, buttons.get_index())
+	meta_box.add_child(_history_box)
 	return _history_box
 
 
