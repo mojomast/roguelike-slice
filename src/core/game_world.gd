@@ -56,6 +56,7 @@ var stage: StageDef
 var power_layout: PowerBarDef
 var lives := 3
 var sector_index := 0
+var sector_number := 0
 ## True for a Type Pew run: wave spawns become typing word carriers.
 var typing_run := false
 var boss: Entity
@@ -202,7 +203,7 @@ func set_intent_source(source: Variant) -> void:
 
 ## Starts a sector. With a track, the director plays the stage composed with
 ## the track's segment waves (LevelTrackDef.compose_stage).
-func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null) -> void:
+func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1) -> void:
 	track = null
 	difficulty.begin_sector()
 	if p_track != null and not p_track.segments.is_empty():
@@ -212,7 +213,8 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 		p_stage = p_track.compose_stage(p_stage)
 	ctx.track = track
 	stage = p_stage
-	sector_index = index
+	sector_number = index
+	sector_index = p_sector if p_sector >= 0 else index
 	ctx.rules = rules
 	ctx.rng = rng
 	_essence_rng = rng.child("essence")
@@ -319,7 +321,7 @@ func step(dt: float) -> void:
 
 func _update_rank() -> void:
 	var power := controller.receiver.bar.total_levels() if controller else 0
-	ctx.rank = (sector_index * 1.0 + power * 0.08) * ctx.rules.f("rank_rate")
+	ctx.rank = (sector_number * 1.0 + power * 0.08) * ctx.rules.f("rank_rate")
 
 
 # --- Spawning ------------------------------------------------------------
