@@ -277,6 +277,7 @@ func attach_title(title: TitleScreen) -> void:
 	menu_root.offset_top = 16.0
 	menu_root.offset_right = -12.0
 	menu_root.offset_bottom = 470.0
+	menu_root.clip_contents = true
 	# On the shell, not the title, so hiding the title during a run does not
 	# hide the overlay and freeing the title does not free the buttons.
 	add_child(menu_root)
@@ -288,12 +289,14 @@ func attach_title(title: TitleScreen) -> void:
 	buttons.append(_menu_button("meta.access", open_access))
 	weekly_button = Button.new()
 	weekly_button.text = loc_key("meta.weekly", {"week": String(weekly_info().get("week", ""))})
+	_clip_menu_button(weekly_button)
 	weekly_button.pressed.connect(start_weekly)
 	menu_root.add_child(weekly_button)
 	buttons.append(weekly_button)
 	loadout_button = Button.new()
 	loadout_button.name = "LoadoutButton"
 	loadout_button.text = loadout_label()
+	_clip_menu_button(loadout_button)
 	loadout_button.pressed.connect(_on_loadout_pressed)
 	menu_root.add_child(loadout_button)
 	buttons.append(loadout_button)
@@ -837,9 +840,15 @@ func _apply_seed_desc(desc: Dictionary, panel: RunOptionsPanel) -> void:
 func _menu_button(key: String, handler: Callable) -> Button:
 	var button := Button.new()
 	button.text = loc_key(key)
+	_clip_menu_button(button)
 	button.pressed.connect(handler)
 	menu_root.add_child(button)
 	return button
+
+
+func _clip_menu_button(button: Button) -> void:
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _chain_focus(start: Button, buttons: Array[Button], name_field: LineEdit) -> void:

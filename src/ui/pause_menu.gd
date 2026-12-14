@@ -53,6 +53,7 @@ const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 @onready var back_button: Button = %BackButton
 
 var difficulty_option: OptionButton
+var _settings_scroll: ScrollContainer
 
 var _settings: Settings
 var _buttons: Array[Button] = []
@@ -107,9 +108,11 @@ func _ready() -> void:
 	if shell != null:
 		shell.attach_pause(self)
 
+	_contain_settings()
 	_sync_controls()
 	# Deferred so MusicDirector has created the Music bus before we set it.
 	_settings.apply_audio.call_deferred()
+	_fit_pause_panel.call_deferred()
 
 
 ## Resume, Restart and Quit all leave the pause state through the same path:
@@ -146,7 +149,7 @@ func _on_pause_toggled(paused: bool) -> void:
 func _open() -> void:
 	_hide_codex()
 	menu.visible = true
-	settings_panel.visible = false
+	_set_settings_open(false)
 	_sync_controls()
 	visible = true
 	_suppress_cancel_until = Time.get_ticks_msec() + CANCEL_SUPPRESS_MSEC
@@ -156,14 +159,15 @@ func _open() -> void:
 func _close() -> void:
 	visible = false
 	_hide_codex()
-	settings_panel.visible = false
+	_set_settings_open(false)
 	menu.visible = true
 	_settings.save()
 
 
 func _show_settings() -> void:
 	menu.visible = false
-	settings_panel.visible = true
+	_set_settings_open(true)
+	_fit_pause_panel()
 	master_slider.grab_focus.call_deferred()
 
 
@@ -191,7 +195,7 @@ func _hide_codex() -> void:
 
 func _show_main() -> void:
 	menu.visible = true
-	settings_panel.visible = false
+	_set_settings_open(false)
 	settings_button.grab_focus.call_deferred()
 
 
@@ -221,6 +225,78 @@ func _on_shake_changed(value: float) -> void:
 	if _syncing:
 		return
 	_settings.screen_shake = value / PERCENT
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		_fit_pause_panel()
+
+
+## Settings used to be taller than a 720-tall view, so CenterContainer pushed
+## "PAUSED" off the top and BACK off the bottom. The column scrolls inside the
+## viewport instead, and the title stays outside the scroll.
+func _contain_settings() -> void:
+	if settings_panel == null or _settings_scroll != null:
+		return
+	settings_panel.add_theme_constant_override("separation", 4)
+	_shrink_settings_fonts(settings_panel)
+	var host := settings_panel.get_parent()
+	var scroll := ScrollContainer.new()
+	scroll.name = "SettingsScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.visible = false
+	var index := settings_panel.get_index()
+	host.remove_child(settings_panel)
+	host.add_child(scroll)
+	host.move_child(scroll, index)
+	scroll.add_child(settings_panel)
+	settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_scroll = scroll
+
+
+func _shrink_settings_fonts(node: Node) -> void:
+	if node is Label:
+		(node as Label).add_theme_font_size_override("font_size", 16)
+	if node is Button:
+		_tighten_button(node as Button)
+	if node is HSlider:
+		var slider := node as HSlider
+		slider.custom_minimum_size = Vector2(slider.custom_minimum_size.x, 18.0)
+	for child in node.get_children():
+		_shrink_settings_fonts(child)
+
+
+func _tighten_button(button: Button) -> void:
+	button.add_theme_font_size_override("font_size", 16)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var source := button.get_theme_stylebox(state)
+		if source == null or not (source is StyleBoxFlat):
+			continue
+		var flat := source.duplicate() as StyleBoxFlat
+		flat.content_margin_top = 2.0
+		flat.content_margin_bottom = 2.0
+		button.add_theme_stylebox_override(state, flat)
+
+
+func _set_settings_open(open: bool) -> void:
+	settings_panel.visible = open
+	if _settings_scroll != null:
+		_settings_scroll.visible = open
+		if not open:
+			_settings_scroll.custom_minimum_size = Vector2.ZERO
+
+
+func _fit_pause_panel() -> void:
+	if _settings_scroll == null or not _settings_scroll.visible:
+		return
+	var limit := maxf(240.0, size.y - 24.0)
+	var title := get_node_or_null("Center/Panel/VBox/Title") as Control
+	var title_h := title.get_combined_minimum_size().y if title != null else 64.0
+	var available := maxf(160.0, limit - title_h - 36.0)
+	var content_h := settings_panel.get_combined_minimum_size().y
+	_settings_scroll.custom_minimum_size = Vector2(520.0, minf(content_h, available))
 
 
 func _build_difficulty_row() -> void:

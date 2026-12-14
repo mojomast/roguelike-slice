@@ -10,7 +10,6 @@ extends Control
 ## widget whose art the level's art set lacks is drawn procedurally.
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
-const BAR_GAP := 6.0
 const BOSS_TITLE_MIN_PX := 20
 const BOSS_TITLE_PLATE_ALPHA := 0.6
 const BOSS_TITLE_PADDING := Vector2(8.0, 4.0)
@@ -22,11 +21,10 @@ const BOSS_TITLE_DARK := Color(0.01, 0.01, 0.02, 0.95)
 ## WIRE-BOSSTRAIL: pale lagging damage trail drawn behind the boss fill.
 const BOSS_TRAIL_LIGHTEN := 0.6
 const BOSS_TRAIL_ALPHA := 0.6
-## BloodMeter placement: top-right, below the lives/sector rows (which end
-## near y 76 in the default layout), clear of the power bar (bottom centre)
-## and the fusion HUD (bottom right).
-const BLOOD_METER_TOP := 84.0
+## Blood meter sits under the kill feed. The chain readout occupies the old
+## top-right spot (chain_rect starts at y 78), so the meter cannot live there.
 const BLOOD_METER_RIGHT_MARGIN := 28.0
+const BLOOD_METER_GAP := 10.0
 
 var layout := HudLayoutDef.new()
 var popups: ScorePopups
@@ -84,7 +82,6 @@ var _results_open := false
 var debug_hud := false
 var _seed := 0
 var _time := 0.0
-var _cursor_pulse := 0.0
 var _score_font: GlyphSheet
 var _mult_font: GlyphSheet
 var _art: Dictionary = {}
@@ -115,7 +112,11 @@ func _ready() -> void:
 	blood_meter.name = "BloodMeter"
 	add_child(blood_meter)
 	blood_meter.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	blood_meter.position = Vector2(-BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN, BLOOD_METER_TOP)
+	var meter_top := blood_meter_top()
+	blood_meter.offset_left = -BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN
+	blood_meter.offset_right = -BLOOD_METER_RIGHT_MARGIN
+	blood_meter.offset_top = meter_top
+	blood_meter.offset_bottom = meter_top + BloodMeter.HEIGHT
 	kill_feed = KillFeed.new()
 	kill_feed.name = "KillFeed"
 	add_child(kill_feed)
@@ -170,8 +171,6 @@ func _ready() -> void:
 		_reset_boss_trail()
 		_show_banner("ESCAPED", n + " warped out. No bonus.", Palette.TEXT_DIM))
 	EventBus.power_bar_changed.connect(func(slots: Array, levels: Dictionary, cursor: int, labels: PackedStringArray) -> void:
-		if cursor != _cursor:
-			_cursor_pulse = 1.0
 		_labels = labels
 		_slots = slots
 		_levels = levels
@@ -250,6 +249,30 @@ static func feel_readouts_visible(prompt_open: bool, results_open: bool) -> bool
 	return not prompt_open and not results_open
 
 
+## One line in the gap between the score/sector row and the boss bar, so the
+## combo cannot sit on the boss fill. The rect is empty when that gap is gone.
+static func feel_readout_rect(layout_def: HudLayoutDef) -> Rect2:
+	var top := maxf(layout_def.score_rect.end.y, maxf(layout_def.sector_rect.end.y, layout_def.progress_rect.end.y))
+	var bottom := layout_def.boss_bar_rect.position.y
+	var left := layout_def.sector_rect.end.x + 12.0
+	var right := layout_def.score_rect.position.x - 12.0
+	right = minf(right, layout_def.chain_rect.position.x - 12.0)
+	var gap := bottom - top
+	var height := minf(18.0, maxf(0.0, gap - 6.0))
+	var y := top + maxf(0.0, (gap - height) * 0.5)
+	return Rect2(left, y, maxf(0.0, right - left), height)
+
+
+## Top of the blood meter: just under the kill feed's last line.
+static func blood_meter_top() -> float:
+	return KillFeed.TOP + KillFeed.LINE_HEIGHT * float(KillFeed.MAX_ENTRIES) + BLOOD_METER_GAP
+
+
+static func blood_meter_rect(view_width: float) -> Rect2:
+	return Rect2(view_width - BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN, blood_meter_top(),
+		BloodMeter.WIDTH, BloodMeter.HEIGHT)
+
+
 ## WIRE-BOSSTRAIL: fresh full trail whenever the boss bar hides or a new boss
 ## appears. configure() resets both the live fraction and the lagging trail.
 func _reset_boss_trail() -> void:
@@ -290,7 +313,6 @@ func _process(delta: float) -> void:
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_toast_t = maxf(0.0, _toast_t - delta)
 	hint_t = maxf(0.0, hint_t - delta)
-	_cursor_pulse = maxf(0.0, _cursor_pulse - delta * 3.0)
 	_shown_score = lerpf(_shown_score, float(_score), minf(1.0, delta * 12.0))
 	queue_redraw()
 
@@ -363,14 +385,30 @@ func _draw_text(sheet: GlyphSheet, font: Font, rect: Rect2, text: String, color:
 func _draw_feel(font: Font) -> void:
 	if not feel_readouts_visible(_prompt_open, _results_open):
 		return
+	var area := feel_readout_rect(layout)
+	if area.size.x < 8.0 or area.size.y < 8.0:
+		return
+	var parts := PackedStringArray()
 	if _combo > 1:
-		draw_string(font, Vector2(360, 76), "COMBO %d  x%.1f" % [_combo, _combo_mult],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)
-	draw_string(font, Vector2(360, 96), "C DASH %d    V BOMB %d" % [_dash_charges, _bomb_charges],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.TEXT_DIM)
+		parts.append("COMBO %d x%.1f" % [_combo, _combo_mult])
+	parts.append("C DASH %d" % _dash_charges)
+	parts.append("V BOMB %d" % _bomb_charges)
 	if _graze_meter > 0.01:
-		draw_string(font, Vector2(360, 114), "GRAZE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.TEXT_DIM)
-		draw_rect(Rect2(418, 106, 84.0 * _graze_meter, 5), Palette.GOLD)
+		parts.append("GRAZE")
+	var text := "   ".join(parts)
+	var fs := 13
+	var reserve := 70.0 if _graze_meter > 0.01 else 0.0
+	while fs > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > area.size.x - reserve:
+		fs -= 1
+	var baseline := area.position.y + area.size.y * 0.78
+	var color := Palette.GOLD if _combo > 1 else Palette.TEXT_DIM
+	draw_string(font, Vector2(area.position.x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
+	if _graze_meter > 0.01:
+		var used := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var bar_x := area.position.x + used + 8.0
+		var bar_w := minf(64.0, area.end.x - bar_x)
+		if bar_w > 4.0:
+			draw_rect(Rect2(bar_x, area.position.y + area.size.y * 0.55, bar_w * _graze_meter, 3.0), Palette.GOLD)
 
 
 func _draw_aligned(font: Font, rect: Rect2, text: String, color: Color, right: bool) -> void:
@@ -487,69 +525,65 @@ func _draw_power_bar(font: Font) -> void:
 	if _slots.is_empty():
 		return
 	var n := _slots.size()
+	var r0 := layout.power_bar_rect
 	var bar_art := art(layout.power_bar_key)
-	if not bar_art.is_empty() and n == layout.power_bar_art_slots:
-		_draw_power_bar_art(font, bar_art)
-		return
-	var r0 := layout.power_bar_rect
-	var box := Vector2((r0.size.x - (n - 1) * BAR_GAP) / n, r0.size.y)
+	var use_art := not bar_art.is_empty() and n == layout.power_bar_art_slots
+	if use_art:
+		if layout.power_bar_plate.a > 0.0:
+			draw_rect(r0, layout.power_bar_plate)
+		_draw_entry(bar_art, r0)
+	var outers := HudSlots.outer_rects(r0, n, use_art)
+	var contents := HudSlots.content_rects(r0, n, use_art)
+	var lit_art: Dictionary = art(layout.power_slot_lit_key) if use_art else {}
 	for i in n:
 		var slot: PowerSlotDef = _slots[i]
-		var r := Rect2(r0.position + Vector2(i * (box.x + BAR_GAP), 0), box)
+		var outer: Rect2 = outers[i]
+		var content: Rect2 = contents[i]
 		var lvl := int(_levels.get(slot.id, 0))
 		var lit := i == _cursor
-		var bg := Color(0.05, 0.07, 0.15, 0.85)
-		if lit:
-			var pulse := 0.75 + 0.25 * sin(_time * 10.0)
-			bg = Color(Palette.CAPSULE.r * pulse, Palette.CAPSULE.g * pulse, Palette.CAPSULE.b * pulse, 0.95)
-			r = r.grow(_cursor_pulse * 4.0)
-		draw_rect(r, bg)
-		draw_rect(r, Color(slot.color, 0.9 if lvl > 0 else 0.45), false, 2.0)
-		var label := _labels[i] if i < _labels.size() else slot.label
-		draw_string(font, r.position + Vector2(0, 23), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15,
-			Palette.TEXT if lit else (slot.color if lvl > 0 else Palette.TEXT_DIM))
-		for k in mini(lvl, 6):
-			draw_rect(Rect2(r.position + Vector2(6 + k * 9, r.size.y - 6), Vector2(6, 3)), slot.color)
-
-
-func _draw_power_bar_art(font: Font, bar_art: Dictionary) -> void:
-	var r0 := layout.power_bar_rect
-	var n := _slots.size()
-	if layout.power_bar_plate.a > 0.0:
-		draw_rect(r0, layout.power_bar_plate)
-	_draw_entry(bar_art, r0)
-	var lit_art := art(layout.power_slot_lit_key)
-	var cell_w := r0.size.x / n
-	for i in n:
-		var slot: PowerSlotDef = _slots[i]
-		var cell := Rect2(r0.position + Vector2(i * cell_w, 0), Vector2(cell_w, r0.size.y))
-		var lvl := int(_levels.get(slot.id, 0))
-		var lit := i == _cursor
-		if lit:
+		if not use_art:
+			var bg := Color(0.05, 0.07, 0.15, 0.85)
+			if lit:
+				var pulse := 0.75 + 0.25 * sin(_time * 10.0)
+				bg = Color(Palette.CAPSULE.r * pulse, Palette.CAPSULE.g * pulse, Palette.CAPSULE.b * pulse, 0.95)
+			draw_rect(outer, bg)
+			draw_rect(outer, Color(slot.color, 0.9 if lvl > 0 else 0.45), false, 2.0)
+		elif lit:
 			var pulse := 0.8 + 0.2 * sin(_time * 10.0)
-			var lr := cell.grow(_cursor_pulse * 3.0)
 			if lit_art.is_empty():
-				draw_rect(lr.grow(-cell.size.y * 0.18), Color(Palette.CAPSULE, 0.9 * pulse))
+				draw_rect(content, Color(Palette.CAPSULE, 0.9 * pulse))
 			else:
-				_draw_entry(lit_art, lr, 0, Color(pulse, pulse, pulse, 1.0))
-		var inner := cell.grow_individual(-cell.size.x * 0.12, -cell.size.y * 0.2, -cell.size.x * 0.1, -cell.size.y * 0.2)
-		var icon := art(layout.slot_icon_prefix + String(slot.id))
-		var text_x := inner.position.x
-		if not icon.is_empty():
-			var isz := inner.size.y * 1.05
-			_draw_fitted(icon, Rect2(inner.position.x - 2, inner.get_center().y - isz * 0.5, isz, isz),
-				Color(1, 1, 1, 1.0 if lvl > 0 or lit else 0.55))
-			text_x += isz + 1.0
+				_draw_entry(lit_art, outer, 0, Color(pulse, pulse, pulse, 1.0))
 		var label := _labels[i] if i < _labels.size() else slot.label
-		var col := Palette.BG if lit and not lit_art.is_empty() else (Palette.TEXT if lit else (slot.color if lvl > 0 else Palette.TEXT_DIM))
-		var room := inner.end.x - text_x + 4.0
-		var fs := int(clampf(inner.size.y * 0.62, 10.0, 15.0))
-		while fs > 8 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
-			fs -= 1
-		draw_string(font, Vector2(text_x, inner.get_center().y + fs * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER,
-			room, fs, col)
-		for k in mini(lvl, 6):
-			draw_rect(Rect2(Vector2(inner.end.x - 6 - k * 7, inner.end.y + 1), Vector2(5, 2)), slot.color)
+		var icon: Dictionary = art(layout.slot_icon_prefix + String(slot.id)) if use_art else {}
+		var placed := HudSlots.item_layout(content, label, font, not icon.is_empty())
+		var icon_rect := placed["icon"] as Rect2
+		if icon_rect.size.x > 1.0 and not icon.is_empty():
+			_draw_fitted(icon, icon_rect, Color(1, 1, 1, 1.0 if lvl > 0 or lit else 0.55))
+		var shown := String(placed["shown"])
+		if shown != "":
+			var col := Palette.BG if lit and use_art and not lit_art.is_empty() else (
+				Palette.TEXT if lit else (slot.color if lvl > 0 else Palette.TEXT_DIM))
+			var text_rect := placed["text"] as Rect2
+			draw_string(font, Vector2(text_rect.position.x, float(placed["baseline"])), shown,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, int(placed["font_size"]), col)
+		_draw_slot_pips(outer, content, lvl, slot.color)
+
+
+func _draw_slot_pips(outer: Rect2, content: Rect2, lvl: int, color: Color) -> void:
+	var count := mini(lvl, 6)
+	var row := HudSlots.pip_row(outer, content, count)
+	if row.size.x < 2.0 or count <= 0:
+		return
+	var gap := 2.0
+	var pip_w := minf(5.0, (row.size.x - gap * float(count - 1)) / float(count))
+	if pip_w < 1.5:
+		return
+	var total := float(count) * pip_w + gap * float(count - 1)
+	var x := row.get_center().x - total * 0.5
+	for _k in count:
+		draw_rect(Rect2(x, row.position.y, pip_w, row.size.y), color)
+		x += pip_w + gap
 
 
 func _draw_upgrades(font: Font) -> void:

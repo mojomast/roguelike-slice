@@ -9,7 +9,9 @@ const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 
 const BAR_WIDTH := 720.0
 const BAR_HEIGHT := 72.0
-const BAR_BOTTOM_MARGIN := 26.0
+## Clears the power bar (top y 650) and the caption plate above it.
+const BAR_BOTTOM_MARGIN := 122.0
+const BAR_INNER_PAD := 28.0
 const FONT_SIZE := 26
 const BASELINE_RATIO := 0.34
 const QUEUE_PREVIEW_MAX := 2
@@ -108,6 +110,18 @@ func set_queue(words: PackedStringArray) -> void:
 	for i in limit:
 		_queue.append(words[i])
 	queue_redraw()
+
+
+static func bar_rect(view: Vector2) -> Rect2:
+	return Rect2((view.x - BAR_WIDTH) * 0.5, view.y - BAR_BOTTOM_MARGIN - BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT)
+
+
+## Scale applied on top of `text_scale` so the locked word and the queue stay
+## inside the bar. 1 when they already fit.
+static func fit_scale(natural_width: float, inner_width: float) -> float:
+	if natural_width <= inner_width or natural_width <= 0.0 or inner_width <= 0.0:
+		return 1.0
+	return inner_width / natural_width
 
 
 func locked_text() -> String:
@@ -264,18 +278,27 @@ func _draw() -> void:
 		draw_rect(bar, FRAME_FILL)
 		draw_rect(bar, FRAME_RIM, false, FRAME_BORDER_WIDTH)
 
-	var layout := TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE,
-		text_scale)
+	var scale := text_scale
+	var layout := TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
 	var word_width := TypingGlyphLayout.width(layout)
-	var origin_x := bar.size.x * 0.5 - word_width * 0.5
-	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * text_scale * BASELINE_RATIO
-	var font_size := maxi(1, int(round(float(FONT_SIZE) * text_scale)))
+	var queue_width := _queue_width(scale)
+	var natural := word_width
+	if queue_width > 0.0:
+		natural += (QUEUE_GAP if word_width > 0.0 else 0.0) + queue_width
+	var fitted := fit_scale(natural, bar.size.x - BAR_INNER_PAD)
+	if fitted < 0.999:
+		scale *= fitted
+		layout = TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
+		word_width = TypingGlyphLayout.width(layout)
+	var origin_x := bar.size.x * 0.5 - natural * fitted * 0.5
+	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * scale * BASELINE_RATIO
+	var font_size := maxi(1, int(round(float(FONT_SIZE) * scale)))
 	var shake := shake_offset()
 	var at := Vector2(origin_x + shake, baseline)
 	if not layout.is_empty():
 		_draw_locked(layout, at, font_size)
 	var queue_x := origin_x + word_width + QUEUE_GAP if not layout.is_empty() else origin_x
-	_draw_queue(queue_x, baseline)
+	_draw_queue(queue_x, baseline, scale)
 
 
 func _draw_locked(glyphs: Array, origin: Vector2, font_size: int) -> void:
@@ -324,15 +347,28 @@ func _cue_ratio(name: StringName) -> float:
 	return clampf(cue(name) / duration, 0.0, 1.0)
 
 
-func _draw_queue(start_x: float, baseline: float) -> void:
+func _queue_width(scale: float) -> float:
+	if _queue.is_empty():
+		return 0.0
+	var queue_scale := scale * QUEUE_SCALE
+	var total := 0.0
+	for i in _queue.size():
+		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
+		total += TypingGlyphLayout.width(glyphs)
+		if i + 1 < _queue.size():
+			total += QUEUE_GAP
+	return total
+
+
+func _draw_queue(start_x: float, baseline: float, scale: float) -> void:
 	if _queue.is_empty():
 		return
-	var scale := text_scale * QUEUE_SCALE
-	var font_size := maxi(1, int(round(float(FONT_SIZE) * scale)))
+	var queue_scale := scale * QUEUE_SCALE
+	var font_size := maxi(1, int(round(float(FONT_SIZE) * queue_scale)))
 	var tint := Color(COLOR_REMAINING, QUEUE_ALPHA)
 	var x := start_x
 	for i in _queue.size():
-		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, scale)
+		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
 		for j in glyphs.size():
 			var glyph: Dictionary = glyphs[j]
 			var pos: Vector2 = glyph["pos"]

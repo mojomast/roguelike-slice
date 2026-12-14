@@ -66,7 +66,7 @@ theme_override_constants/separation = 12
 
 [node name="SeedEdit" type="LineEdit" parent="VBox/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 placeholder_text = "seed or share code"
 alignment = 1

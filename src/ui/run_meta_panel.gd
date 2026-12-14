@@ -21,9 +21,14 @@ const SHOP_BLURB_GAP := "\n\n"
 const SHOP_BLURB_FALLBACK := "A new rule-bender for your ship."
 ## Wallet position during normal play: top-left, under the sector/score row.
 const WALLET_PLAY_POS := Vector2(24, 108)
-## While a prompt is open the wallet sits above the prompt's title block (which
-## starts at y 70) so it never covers the heading or the body line.
-const WALLET_PROMPT_POS := Vector2(24, 24)
+## While a prompt is open the wallet sits in the gap between the sector block
+## (ends x 290) and the score (starts x 840), above the prompt title (y 70),
+## so it covers neither the sector line nor the shop heading.
+const WALLET_PROMPT_POS := Vector2(328, 8)
+const WALLET_PROMPT_SIZE := Vector2(490, 22)
+const WALLET_PROMPT_FONT := 15
+## The card column ends above the power bar (top y 650 in the 720-tall view).
+const COLUMN_BOTTOM_MARGIN := 88.0
 
 var prompt_open := false
 
@@ -60,7 +65,7 @@ func _ready() -> void:
 	column.offset_left = 80
 	column.offset_right = -80
 	column.offset_top = 70
-	column.offset_bottom = -48
+	column.offset_bottom = -COLUMN_BOTTOM_MARGIN
 	column.add_theme_constant_override("separation", 12)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dim.add_child(column)
@@ -101,8 +106,7 @@ func hide_wallet() -> void:
 func show_prompt(meta: RunMeta, which: String) -> void:
 	_which = which
 	prompt_open = true
-	if _wallet != null:
-		_wallet.position = WALLET_PROMPT_POS
+	_place_wallet(true)
 	_dim.visible = true
 	show_wallet(meta)
 	refresh(meta)
@@ -112,11 +116,28 @@ func show_prompt(meta: RunMeta, which: String) -> void:
 func close_prompt() -> void:
 	prompt_open = false
 	_which = ""
-	if _wallet != null:
-		_wallet.position = WALLET_PLAY_POS
+	_place_wallet(false)
 	if _dim != null:
 		_dim.visible = false
 	EventBus.prompt_open_changed.emit(false)
+
+
+func _place_wallet(prompt: bool) -> void:
+	if _wallet == null:
+		return
+	if prompt:
+		_wallet.position = WALLET_PROMPT_POS
+		_wallet.size = WALLET_PROMPT_SIZE
+		_wallet.custom_minimum_size = WALLET_PROMPT_SIZE
+		_wallet.clip_text = true
+		_wallet.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_wallet.add_theme_font_size_override("font_size", WALLET_PROMPT_FONT)
+	else:
+		_wallet.position = WALLET_PLAY_POS
+		_wallet.clip_text = false
+		_wallet.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		_wallet.custom_minimum_size = Vector2.ZERO
+		_wallet.add_theme_font_size_override("font_size", 18)
 
 
 func refresh(meta: RunMeta) -> void:

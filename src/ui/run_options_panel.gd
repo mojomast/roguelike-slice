@@ -22,7 +22,7 @@ const ARROW_L := Rect2(196, 8, 22, 26)
 const ARROW_R := Rect2(260, 8, 22, 26)
 const DAILY_ROW := Rect2(8, 302, 276, 24)
 const TYPE_ROW := Rect2(8, 326, 276, 24)
-const CODEX_BUTTON := Rect2(10, 398, 272, 28)
+const CODEX_BUTTON := Rect2(10, 408, 272, 24)
 ## Sits on the pressure subtitle row, clear of the pressure arrows.
 const DIFF_CHIP := Rect2(156, 36, 126, 18)
 
@@ -242,6 +242,45 @@ func _accent() -> Color:
 	return Palette.SHIELD if typing else Palette.PLAYER
 
 
+## Width of the pressure subtitle before it meets the difficulty chip.
+static func pressure_subtitle_width() -> float:
+	return maxf(40.0, DIFF_CHIP.position.x - 18.0)
+
+
+## Label, difficulty and key-hint slots inside a toggle row. The three rects
+## do not overlap.
+static func type_row_slots(row: Rect2) -> Dictionary:
+	var key := Rect2(row.end.x - 36.0, row.position.y, 36.0, row.size.y)
+	var body_left := row.position.x + 46.0
+	var body_right := key.position.x - 6.0
+	var body_w := maxf(0.0, body_right - body_left)
+	var label_w := minf(96.0, body_w * 0.52)
+	var label := Rect2(body_left, row.position.y, label_w, row.size.y)
+	var diff := Rect2(label.end.x + 6.0, row.position.y, maxf(0.0, body_right - label.end.x - 6.0), row.size.y)
+	return {"label": label, "difficulty": diff, "key": key}
+
+
+static func fitted_font_size(font: Font, text: String, width: float, max_size: int, min_size: int) -> int:
+	var size := max_size
+	if font == null or width <= 0.0:
+		return min_size
+	while size > min_size and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 1
+	return size
+
+
+static func fitted_text(font: Font, text: String, width: float, size: int) -> String:
+	if font == null or text == "" or width <= 0.0:
+		return ""
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width:
+		return text
+	var ellipsis := "..."
+	var cut := text
+	while cut.length() > 0 and font.get_string_size(cut + ellipsis, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		cut = cut.substr(0, cut.length() - 1)
+	return (cut + ellipsis) if cut != "" else ""
+
+
 func _draw() -> void:
 	var accent := _accent()
 	var pulse := 0.7 + 0.3 * sin(_time * 3.0)
@@ -271,13 +310,19 @@ func _draw_pressure(accent: Color) -> void:
 		ARROW_R.position.x - ARROW_L.end.x, 22, Color(accent.lightened(0.2), 0.5 if dim else 1.0))
 	var bonus := RunOptions.score_bonus_percent(pressure)
 	var sub := "+%d%% SCORE" % bonus if pressure > 0 else "CLASSIC RULES"
-	draw_string(DISPLAY_FONT, Vector2(10, 50), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
+	var sub_limit := pressure_subtitle_width()
+	var sub_size := fitted_font_size(DISPLAY_FONT, sub, sub_limit, 11, 8)
+	var sub_text := fitted_text(DISPLAY_FONT, sub, sub_limit, sub_size)
+	draw_string(DISPLAY_FONT, Vector2(10, 50), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size,
 		Palette.GOLD if pressure > 0 else Palette.TEXT_DIM)
 	var diff_name := DifficultyLevel.label(Settings.instance().difficulty).to_upper()
+	var name_limit := DIFF_CHIP.size.x - 36.0
+	var name_size := fitted_font_size(DISPLAY_FONT, diff_name, name_limit, 12, 8)
+	var name_text := fitted_text(DISPLAY_FONT, diff_name, name_limit, name_size)
 	draw_string(ThemeDB.fallback_font, Vector2(DIFF_CHIP.position.x, 50), "DIFF",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.TEXT_DIM)
-	draw_string(DISPLAY_FONT, Vector2(DIFF_CHIP.position.x + 34, 50), diff_name,
-		HORIZONTAL_ALIGNMENT_LEFT, DIFF_CHIP.size.x - 34, 12, Palette.PLAYER)
+	draw_string(DISPLAY_FONT, Vector2(DIFF_CHIP.position.x + 34, 50), name_text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, Palette.PLAYER)
 	var defs := RunOptions.pressure_defs()
 	for k in defs.size():
 		var level := k + 1
@@ -319,10 +364,17 @@ func _draw_daily() -> void:
 	draw_rect(pill, Color(on_col, 0.9) if daily else Color(Palette.TEXT_DIM, 0.6), false, 1.5)
 	var knob_x := pill.end.x - 9.0 if daily else pill.position.x + 9.0
 	draw_circle(Vector2(knob_x, pill.get_center().y), 5.5, Palette.BG if daily else Palette.TEXT_DIM)
-	draw_string(DISPLAY_FONT, Vector2(DAILY_ROW.position.x + 46, DAILY_ROW.position.y + 19), "DAILY RUN",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, on_col if daily else Palette.TEXT)
-	draw_string(DISPLAY_FONT, Vector2(DAILY_ROW.position.x, DAILY_ROW.position.y + 19), "[D]", HORIZONTAL_ALIGNMENT_RIGHT,
-		DAILY_ROW.size.x, 11, Palette.TEXT_DIM)
+	var daily_slots := type_row_slots(DAILY_ROW)
+	var daily_label := daily_slots["label"] as Rect2
+	var daily_diff := daily_slots["difficulty"] as Rect2
+	var daily_key := daily_slots["key"] as Rect2
+	var daily_room := daily_label.size.x + daily_diff.size.x
+	var daily_size := fitted_font_size(DISPLAY_FONT, "DAILY RUN", daily_room, 14, 10)
+	draw_string(DISPLAY_FONT, Vector2(daily_label.position.x, DAILY_ROW.position.y + 19),
+		fitted_text(DISPLAY_FONT, "DAILY RUN", daily_room, daily_size),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, daily_size, on_col if daily else Palette.TEXT)
+	draw_string(DISPLAY_FONT, Vector2(daily_key.position.x, DAILY_ROW.position.y + 19), "[D]",
+		HORIZONTAL_ALIGNMENT_RIGHT, daily_key.size.x, 11, Palette.TEXT_DIM)
 	if typing:
 		return
 	var a := 1.0 if daily else 0.45
@@ -342,13 +394,21 @@ func _draw_type_pew() -> void:
 	draw_rect(pill, Color(on_col, 0.9) if typing else Color(Palette.TEXT_DIM, 0.6), false, 1.5)
 	var knob_x := pill.end.x - 9.0 if typing else pill.position.x + 9.0
 	draw_circle(Vector2(knob_x, pill.get_center().y), 5.5, Palette.BG if typing else Palette.TEXT_DIM)
-	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x + 46, TYPE_ROW.position.y + 19), "TYPE PEW",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, on_col if typing else Palette.TEXT)
-	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x, TYPE_ROW.position.y + 19), "[T]", HORIZONTAL_ALIGNMENT_RIGHT,
-		TYPE_ROW.size.x, 11, Palette.TEXT_DIM)
+	var slots := type_row_slots(TYPE_ROW)
+	var label_rect := slots["label"] as Rect2
+	var diff_rect := slots["difficulty"] as Rect2
+	var key_rect := slots["key"] as Rect2
+	var label_size := fitted_font_size(DISPLAY_FONT, "TYPE PEW", label_rect.size.x, 14, 10)
+	draw_string(DISPLAY_FONT, Vector2(label_rect.position.x, TYPE_ROW.position.y + 19),
+		fitted_text(DISPLAY_FONT, "TYPE PEW", label_rect.size.x, label_size),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, on_col if typing else Palette.TEXT)
+	draw_string(DISPLAY_FONT, Vector2(key_rect.position.x, TYPE_ROW.position.y + 19), "[T]",
+		HORIZONTAL_ALIGNMENT_RIGHT, key_rect.size.x, 11, Palette.TEXT_DIM)
 	var difficulty := TypingSettings.difficulty_name(Settings.instance().typing_difficulty).to_upper()
-	draw_string(DISPLAY_FONT, Vector2(TYPE_ROW.position.x + 124, TYPE_ROW.position.y + 18), difficulty,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(on_col, 1.0 if typing else 0.45))
+	var diff_size := fitted_font_size(DISPLAY_FONT, difficulty, diff_rect.size.x, 10, 8)
+	draw_string(DISPLAY_FONT, Vector2(diff_rect.position.x, TYPE_ROW.position.y + 18),
+		fitted_text(DISPLAY_FONT, difficulty, diff_rect.size.x, diff_size),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, diff_size, Color(on_col, 1.0 if typing else 0.45))
 	if typing:
 		draw_string(font, Vector2(10, 362), "%s typing   ·   words replace the waves" % difficulty,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(on_col, 0.95))
@@ -358,9 +418,14 @@ func _draw_best_and_codex() -> void:
 	var mode := Profile.typing_mode_key(Settings.instance().typing_difficulty) if typing else RunOptions.mode_for(0 if daily else pressure, daily)
 	var label := RunOptions.mode_label(0 if daily else pressure, daily, "", typing).to_upper()
 	var best := profile.best(mode) if profile != null else 0
-	draw_string(DISPLAY_FONT, Vector2(10, 392), "BEST · " + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.TEXT_DIM)
-	draw_string(DISPLAY_FONT, Vector2(10, 393), str(best) if best > 0 else "-", HORIZONTAL_ALIGNMENT_RIGHT,
-		size.x - 20, 16, Palette.GOLD)
+	var score := str(best) if best > 0 else "-"
+	var score_w := DISPLAY_FONT.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10.0
+	var label_w := maxf(40.0, size.x - 24.0 - score_w)
+	var best_label := "BEST · " + label
+	var best_size := fitted_font_size(DISPLAY_FONT, best_label, label_w, 11, 8)
+	draw_string(DISPLAY_FONT, Vector2(10, 396), fitted_text(DISPLAY_FONT, best_label, label_w, best_size),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, best_size, Palette.TEXT_DIM)
+	draw_string(DISPLAY_FONT, Vector2(10, 396), score, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 20, 13, Palette.GOLD)
 	var b := CODEX_BUTTON
 	draw_rect(b, Color(0.08, 0.06, 0.18, 0.95))
 	draw_rect(b, Color(0.6, 0.45, 1.0, 0.65 + 0.25 * sin(_time * 2.0)), false, 1.5)
