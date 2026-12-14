@@ -43,6 +43,9 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Buy the highlighted power-up | X, K or Shift |
   | Dash | C |
   | Bomb | V |
+  | Parry | Q |
+  | Charge shot (hold) | F |
+  | Lock-on (hold, release to fire) | E |
   | Pick a draft card | 1, 2 or 3 |
   | Pause | Esc or P |
   | Retry the seed | R |
@@ -54,10 +57,12 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Title: Pew Pressure down / up | Left / Right |
   | Title: toggle Daily Run | D |
   | Title: Fusion Codex | C (Esc closes) |
+  | Title: cycle starting loadout | L |
 | Title: cycle loadout | L |
 
   A gamepad works too: left stick or d-pad moves, A fires, B or RB buys the
-  power-up, LB dashes, X bombs, Start confirms, Y retries and Back pauses.
+  power-up, LB dashes, X bombs, right-stick click parries,
+  the left trigger charges, the right trigger locks on, Start confirms, Y retries and Back pauses.
   Bindings are registered in code in `src/core/input_setup.gd`.
 - **Import pass.** After pulling new assets, or if class names are "not found", run
   `godot --headless --path . --import`.
