@@ -640,6 +640,7 @@ func _kill(e: Entity, at: Vector2) -> void:
 			_finish(true, BOSS_CLEAR_DELAY)
 		else:
 			mid_boss = null
+			director.resume_after_mid_boss()
 	ctx.enemies.erase(e)
 	e.despawn()
 
