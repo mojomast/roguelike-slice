@@ -64,6 +64,22 @@ func is_ready() -> bool:
 	return _ready
 
 
+## Recolours the field and limits how many motes the shader draws. The buffers
+## stay allocated; the next advance() uploads these bytes with the frame params.
+func set_draw_style(cool_color: Color, warm_color: Color, visible_count: int) -> void:
+	if not _ready:
+		return
+	_params_bytes.encode_float(16, cool_color.r)
+	_params_bytes.encode_float(20, cool_color.g)
+	_params_bytes.encode_float(24, cool_color.b)
+	_params_bytes.encode_float(28, cool_color.a)
+	_params_bytes.encode_float(32, warm_color.r)
+	_params_bytes.encode_float(36, warm_color.g)
+	_params_bytes.encode_float(40, warm_color.b)
+	_params_bytes.encode_float(44, warm_color.a)
+	_params_bytes.encode_u32(PARAM_MOTE_COUNT, clampi(visible_count, 1, _capacity))
+
+
 func capacity() -> int:
 	return _capacity if _ready else 0
 

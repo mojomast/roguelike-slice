@@ -41,6 +41,10 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://src/vfx/gore/shaders/gore_vignette.gdshader")
+	var edge_res: Resource = load("res://assets/level3/gore/vignette_edge.png")
+	var edge_tex := edge_res as Texture2D
+	if edge_tex != null:
+		_mat.set_shader_parameter(&"edge_tex", edge_tex)
 	_rect.material = _mat
 	_rect.visible = false
 	add_child(_rect)

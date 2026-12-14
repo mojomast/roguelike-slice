@@ -1,10 +1,11 @@
 class_name GoreParticles
 extends Node2D
 ## Pooled CPU blood store for the gore system. Droplets and gibs live in packed
-## arrays and draw through one MultiMeshInstance2D (a single draw call per
-## frame). Budgets are hard caps: 1500 droplets and 48 gibs at full intensity,
-## scaled by GoreSystem.scale(). When a budget is full the oldest entry dies
-## first, so a burst can never grow the pool.
+## arrays. The blood batch still holds every live drop and gib (the fluid pass
+## reads that one mesh). A second batch draws the gib atlas on top. Budgets
+## are hard caps: 1500 droplets and 48 gibs at full intensity, scaled by
+## GoreSystem.scale(). When a budget is full the oldest entry dies first, so
+## a burst can never grow the pool.
 ##
 ## Purely cosmetic: its own RandomNumberGenerator, never the gameplay RNG.
 
@@ -21,8 +22,8 @@ const DEFAULT_SPEED := Vector2(60.0, 260.0)
 const DEFAULT_LIFE := Vector2(0.2, 0.55)
 const DEFAULT_SIZE := Vector2(1.5, 4.0)
 const GIB_SPEED := Vector2(90.0, 320.0)
-const GIB_LIFE := Vector2(0.9, 2.0)
-const GIB_SIZE := Vector2(7.0, 16.0)
+const GIB_LIFE := Vector2(2.4, 4.2)
+const GIB_SIZE := Vector2(22.0, 40.0)
 const GIB_SPIN := Vector2(-9.0, 9.0)
 
 var _rng := RandomNumberGenerator.new()
@@ -42,10 +43,14 @@ var _g_life := PackedFloat32Array()
 var _g_max_life := PackedFloat32Array()
 var _g_size := PackedFloat32Array()
 var _g_color := PackedColorArray()
+var _g_frame := PackedFloat32Array()
 
 var _mmi: MultiMeshInstance2D
 var _mm: MultiMesh
 var _buffer := PackedFloat32Array()
+var _gib_mmi: MultiMeshInstance2D
+var _gib_mm: MultiMesh
+var _gib_buffer := PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -93,8 +98,11 @@ func clear() -> void:
 	_g_max_life.clear()
 	_g_size.clear()
 	_g_color.clear()
+	_g_frame.clear()
 	if _mm != null:
 		_mm.visible_instance_count = 0
+	if _gib_mm != null:
+		_gib_mm.visible_instance_count = 0
 
 
 ## Spawns `count` blood droplets. `direction` is the spray axis; `spread` is
@@ -153,6 +161,7 @@ func spawn_gibs(at: Vector2, count: int, color: Color,
 		_g_max_life.append(span)
 		_g_size.append(_rng.randf_range(size.x, size.y))
 		_g_color.append(_shade(color))
+		_g_frame.append(float(_rng.randi_range(0, 3)))
 		spawned += 1
 	return spawned
 
@@ -223,6 +232,7 @@ func _step_gibs(dt: float) -> void:
 			_g_max_life[w] = _g_max_life[r]
 			_g_size[w] = _g_size[r]
 			_g_color[w] = _g_color[r]
+			_g_frame[w] = _g_frame[r]
 		else:
 			_g_pos[r] = p
 			_g_vel[r] = v
@@ -251,6 +261,7 @@ func _resize_gibs(count: int) -> void:
 	_g_max_life.resize(count)
 	_g_size.resize(count)
 	_g_color.resize(count)
+	_g_frame.resize(count)
 
 
 ## Swap the newest entry into slot 0 so the rest keep oldest-first order.
@@ -281,6 +292,7 @@ func _remove_oldest_gib() -> void:
 		_g_max_life[0] = _g_max_life[last]
 		_g_size[0] = _g_size[last]
 		_g_color[0] = _g_color[last]
+		_g_frame[0] = _g_frame[last]
 	_resize_gibs(last)
 
 
@@ -309,6 +321,31 @@ func _ensure_render() -> void:
 	_mmi.material = mat
 	add_child(_mmi)
 	_buffer.resize(CAPACITY * 12)
+	_gib_mmi = MultiMeshInstance2D.new()
+	_gib_mmi.name = "GibBatch"
+	_gib_mm = MultiMesh.new()
+	_gib_mm.transform_format = MultiMesh.TRANSFORM_2D
+	_gib_mm.use_colors = true
+	_gib_mm.use_custom_data = true
+	var gib_quad := QuadMesh.new()
+	gib_quad.size = Vector2.ONE
+	_gib_mm.mesh = gib_quad
+	_gib_mm.instance_count = MAX_GIB_CAP
+	_gib_mm.visible_instance_count = 0
+	_gib_mmi.multimesh = _gib_mm
+	var atlas := GoreDecals._build_atlas([
+		"res://assets/level3/gore/gib_1.png",
+		"res://assets/level3/gore/gib_2.png",
+		"res://assets/level3/gore/gib_3.png",
+		"res://assets/level3/gore/gib_4.png",
+	], 32)
+	if atlas != null:
+		_gib_mmi.texture = atlas
+	var gib_mat := ShaderMaterial.new()
+	gib_mat.shader = preload("res://src/vfx/gore/shaders/gore_gib.gdshader")
+	_gib_mmi.material = gib_mat
+	add_child(_gib_mmi)
+	_gib_buffer.resize(MAX_GIB_CAP * 16)
 
 
 func _write_buffer() -> void:
@@ -325,15 +362,49 @@ func _write_buffer() -> void:
 		tint.a *= pow(ratio, 0.7)
 		_write_instance(index, Transform2D(angle, Vector2(s * stretch, s), 0.0, _p_pos[i]), tint)
 		index += 1
+	# Gibs stay in this batch so the fluid pass still sees the whole live set.
+	# The atlas batch on top is what the player reads as meat.
 	for i in _g_pos.size():
 		var ratio := clampf(_g_life[i] / maxf(_g_max_life[i], 0.0001), 0.0, 1.0)
-		var s := _g_size[i]
 		var tint := _g_color[i]
-		tint.a *= pow(ratio, 0.8)
+		tint.a *= pow(ratio, 0.55)
+		var s := _g_size[i] * 0.55
 		_write_instance(index, Transform2D(_g_rot[i], Vector2(s, s), 0.0, _g_pos[i]), tint)
 		index += 1
 	_mm.visible_instance_count = index
 	_mm.buffer = _buffer
+	_write_gibs()
+
+
+func _write_gibs() -> void:
+	if _gib_mm == null:
+		return
+	for i in _g_pos.size():
+		var ratio := clampf(_g_life[i] / maxf(_g_max_life[i], 0.0001), 0.0, 1.0)
+		var s := _g_size[i]
+		# Keep the painted meat and bone. A dark multiply would hide the atlas.
+		var tint := Color(1.0, 0.9, 0.86, 1.0).lerp(_g_color[i], 0.12)
+		tint.a = pow(ratio, 0.45)
+		var xform := Transform2D(_g_rot[i], Vector2(s, s), 0.0, _g_pos[i])
+		var o := i * 16
+		_gib_buffer[o] = xform.x.x
+		_gib_buffer[o + 1] = xform.y.x
+		_gib_buffer[o + 2] = 0.0
+		_gib_buffer[o + 3] = xform.origin.x
+		_gib_buffer[o + 4] = xform.x.y
+		_gib_buffer[o + 5] = xform.y.y
+		_gib_buffer[o + 6] = 0.0
+		_gib_buffer[o + 7] = xform.origin.y
+		_gib_buffer[o + 8] = tint.r
+		_gib_buffer[o + 9] = tint.g
+		_gib_buffer[o + 10] = tint.b
+		_gib_buffer[o + 11] = tint.a
+		_gib_buffer[o + 12] = _g_frame[i]
+		_gib_buffer[o + 13] = 0.0
+		_gib_buffer[o + 14] = 0.0
+		_gib_buffer[o + 15] = 0.0
+	_gib_mm.visible_instance_count = _g_pos.size()
+	_gib_mm.buffer = _gib_buffer
 
 
 func _write_instance(index: int, transform: Transform2D, color: Color) -> void:

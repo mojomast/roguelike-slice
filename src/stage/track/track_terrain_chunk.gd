@@ -5,6 +5,10 @@ extends Node2D
 ## art is missing, a boundary marker and caption naming the segment. The
 ## front instance draws only set pieces flagged `front`.
 
+const FLESH_SHADER := preload("res://src/vfx/gore/shaders/flesh_pulse.gdshader")
+
+static var _flesh_mat: ShaderMaterial
+
 var track: LevelTrackDef
 var segment_index := 0
 var segment: SegmentDef
@@ -19,11 +23,19 @@ func setup(p_track: LevelTrackDef, index: int, p_front: bool) -> void:
 	segment = track.segments[index]
 	front = p_front
 	name = "%s_%s" % [segment.id, "front" if front else "terrain"]
+	material = _flesh_material() if track.id == &"level_3_track" else null
 	if not front and segment.terrain != null:
 		TrackArt.request(terrain_path())
 	for piece in segment.set_pieces:
 		if piece.front == front and piece.size != Vector2.ZERO:
 			TrackArt.request(track.piece_path(index, piece))
+
+
+static func _flesh_material() -> ShaderMaterial:
+	if _flesh_mat == null:
+		_flesh_mat = ShaderMaterial.new()
+		_flesh_mat.shader = FLESH_SHADER
+	return _flesh_mat
 
 
 func terrain_path() -> String:

@@ -15,6 +15,12 @@ enum Backend { CPU, GPU }
 
 const CPU_CAPACITY := 1200
 const GPU_TARGET_CAPACITY := 65536
+## Crimson Vein: the cyan storm reads as white speckle on the blood. Show a
+## thin slice of red motes instead, still one MultiMesh, still behind gameplay.
+const CRIMSON_STRIDE := 10
+const CRIMSON_VISIBLE := 160
+const BLOOD_COOL := Color(0.48, 0.03, 0.055, 1.0)
+const BLOOD_WARM := Color(0.72, 0.05, 0.08, 1.0)
 const FIELD := Rect2(-40, -40, 1360, 800)
 const GPU_FAILED_STATUS := "gpu_failed"
 const USEC_TO_MS := 0.001
@@ -37,6 +43,8 @@ var _depth := PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
 var _mmi: MultiMeshInstance2D
 var _buffer := PackedFloat32Array()
+var _style_applied := false
+var _style_crimson := false
 
 
 static func gpu_supported() -> bool:
@@ -168,13 +176,23 @@ func _process(delta: float) -> void:
 	advance(minf(delta, 0.05))
 
 
+func mote_stride() -> int:
+	return CRIMSON_STRIDE if _is_crimson() else 1
+
+
+func mote_color() -> Color:
+	return BLOOD_COOL if _is_crimson() else Palette.PLAYER
+
+
 func advance(dt: float) -> void:
+	_sync_style()
 	if backend == Backend.GPU and _compute != null:
 		_compute.advance(dt)
 		last_step_time_ms = _compute.last_dispatch_time_ms
 		return
 	var started_usec := Time.get_ticks_usec()
 	var base := -60.0
+	var crimson := _is_crimson()
 	for i in _pos.size():
 		var depth := _depth[i]
 		var drift := Vector2(base * (0.3 + depth * 2.2), 0)
@@ -194,7 +212,7 @@ func advance(dt: float) -> void:
 		_pos[i] = p
 		var speed := (drift + v).length()
 		var stretch := 1.0 + speed * 0.02
-		var s := 2.0 + depth * 3.5
+		var s := (1.5 + depth * 2.0) if crimson else (2.0 + depth * 3.5)
 		var t := Transform2D((drift + v).angle(), Vector2(s * stretch, s), 0.0, p)
 		var o := i * 12
 		_buffer[o] = t.x.x
@@ -204,11 +222,33 @@ func advance(dt: float) -> void:
 		_buffer[o + 5] = t.y.y
 		_buffer[o + 7] = t.origin.y
 		var heat := clampf(v.length() / 300.0, 0.0, 1.0)
-		var c := Palette.PLAYER.lerp(Palette.GOLD, heat)
+		var c := BLOOD_COOL.lerp(BLOOD_WARM, depth) if crimson else Palette.PLAYER.lerp(Palette.GOLD, heat)
 		var a := 0.12 + depth * 0.3 + heat * 0.4
+		if crimson:
+			a = (0.05 + depth * 0.12) if i % CRIMSON_STRIDE == 0 else 0.0
 		_buffer[o + 8] = c.r * (1.0 + heat)
 		_buffer[o + 9] = c.g * (1.0 + heat)
 		_buffer[o + 10] = c.b * (1.0 + heat)
 		_buffer[o + 11] = a
 	_mmi.multimesh.buffer = _buffer
 	last_step_time_ms = float(Time.get_ticks_usec() - started_usec) * USEC_TO_MS
+
+
+func _is_crimson() -> bool:
+	var level := LevelLibrary.current()
+	return level != null and level.id == &"level_3"
+
+
+func _sync_style() -> void:
+	var crimson := _is_crimson()
+	if _style_applied and crimson == _style_crimson:
+		return
+	var leaving := _style_applied and _style_crimson and not crimson
+	_style_applied = true
+	_style_crimson = crimson
+	if backend != Backend.GPU or _compute == null:
+		return
+	if crimson:
+		_compute.set_draw_style(BLOOD_COOL, BLOOD_WARM, mini(CRIMSON_VISIBLE, _compute.capacity()))
+	elif leaving:
+		_compute.set_draw_style(Palette.PLAYER, Palette.GOLD, _compute.capacity())
