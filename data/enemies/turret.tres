@@ -31,3 +31,4 @@ fire_delay = 0.9
 telegraph = 0.3
 drop = SubResource("Resource_cxx2v")
 death_vfx = &"explode_medium"
+size_cap = 0

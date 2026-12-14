@@ -45,6 +45,9 @@ var damage_handler: Callable
 var pickup_handler: Callable
 ## status_handler(entity: Entity, essence: StringName, damage: float) -> void
 var status_handler: Callable
+## devour_handler(eater: Entity, prey: Entity) -> void. GameWorld removes the
+## prey without a kill; fixtures without it use the plain fallback below.
+var devour_handler: Callable
 
 
 func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
@@ -52,6 +55,15 @@ func damage(hitbox: Hitbox, amount: float, at: Vector2) -> void:
 		damage_handler.call(hitbox, amount, at)
 	elif hitbox.health():
 		hitbox.health().damage(amount)
+
+
+func devour(eater: Entity, prey: Entity) -> void:
+	if devour_handler.is_valid():
+		devour_handler.call(eater, prey)
+		return
+	prey.dead = true
+	enemies.erase(prey)
+	prey.despawn()
 
 
 func report_status(entity: Entity, essence: StringName, damage: float) -> void:

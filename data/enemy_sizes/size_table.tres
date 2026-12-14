@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemySizeTable" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_size_table.gd" id="1_tbl"]
+[ext_resource type="Script" path="res://src/enemies/enemy_size_def.gd" id="5_def"]
+[ext_resource type="Resource" path="res://data/enemy_sizes/brute.tres" id="2_brute"]
+[ext_resource type="Resource" path="res://data/enemy_sizes/elite.tres" id="3_elite"]
+[ext_resource type="Resource" path="res://data/enemy_sizes/giant.tres" id="4_giant"]
+
+[resource]
+script = ExtResource("1_tbl")
+tiers = Array[ExtResource("5_def")]([ExtResource("2_brute"), ExtResource("3_elite"), ExtResource("4_giant")])

@@ -24,3 +24,4 @@ points = 110
 move = SubResource("Resource_rivet_move")
 death_pattern = ExtResource("3_rivet_shot")
 death_vfx = &"explode_small"
+size_cap = 0

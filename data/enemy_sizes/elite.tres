@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemySizeDef" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_size_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"elite"
+display_name = "Elite"
+tier_rank = 2
+scale_min = 1.5
+scale_max = 1.8
+hp_mult = 1.8
+tempo_mult = 0.95
+points_mult = 2.5
+scrap = 3
+max_alive = 3
+min_gap = 0.0
+spawn_scale = 0.55
+grow_time = 0.5
+pulse_amp = 0.035
+pulse_hz = 1.4
+death_vfx = &"explode_medium"
+gib_mult = 1.6
+death_shake = 0.2
+death_hitstop = 2
+eats = false
+anger_hp_fraction = 0.35
+cap_level = 0

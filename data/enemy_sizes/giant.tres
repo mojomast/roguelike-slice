@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemySizeDef" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_size_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"giant"
+display_name = "Giant"
+tier_rank = 3
+scale_min = 2.0
+scale_max = 2.5
+hp_mult = 5.0
+tempo_mult = 0.7
+points_mult = 5.0
+scrap = 8
+max_total_hp = 26.0
+tint = Color(0.95, 0.88, 0.95, 1)
+min_time = 12.0
+force_after = 30.0
+chance_base = 0.03
+chance_per_rank = 0.01
+chance_cap = 0.08
+max_alive = 1
+min_gap = 25.0
+spawn_scale = 0.5
+grow_time = 0.7
+pulse_amp = 0.025
+pulse_hz = 0.8
+max_hitbox_radius = 64.0
+flash_strength = 0.5
+flash_time = 0.1
+bar = 2
+death_vfx = &"explode_medium"
+death_vfx_extra = 2
+gib_mult = 2.0
+death_shake = 0.45
+death_hitstop = 4
+anger_hp_fraction = 0.3
+anger_tempo_mult = 1.35
+eats = true
+eat_max = 3
+eat_tier_gap = 2
+eat_max_prey_hp = 4.0
+eat_cooldown = 3.0
+cap_level = 2

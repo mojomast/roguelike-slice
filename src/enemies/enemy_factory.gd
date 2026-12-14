@@ -11,9 +11,15 @@ const ELITE_POINTS_MULT := 2.5
 const ELITE_TINT := Color(1.0, 0.84, 0.42)
 ## Entity meta flag set on elites, read through is_elite().
 const ELITE_META := &"elite"
+## Scrap banked on death and the extra cull margin for large sprites.
+const SCRAP_META := &"size_scrap"
+const CULL_PAD_META := &"size_cull_pad"
 
 
-static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool = false) -> Entity:
+## `size` (from EnemySizeRoller) makes the enemy a brute, elite or giant. With
+## no pick nothing is scaled, so direct builds stay exactly as authored.
+static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool = false,
+		size: EnemySizePick = null) -> Entity:
 	var e: Entity
 	if def.scene:
 		e = def.scene.instantiate()
@@ -84,6 +90,8 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool 
 		_apply_elite(e, def)
 	e.def = def
 	e.position = at
+	if size != null and size.tier != null:
+		_apply_size(e, def, size, elite)
 	if def.behavior_id != &"" or def.generated_pattern != null:
 		var driver := BehaviorDriver.new()
 		driver.name = "Behavior"
@@ -107,3 +115,36 @@ static func _apply_elite(e: Entity, def: EnemyDef) -> void:
 	var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
 	if sprite:
 		sprite.tint = sprite.tint * ELITE_TINT
+
+
+## Adds the tier's stats and the live EnemySize/EnemyHpBar components. An
+## elite keeps the elite HP and points above; its tier only adds size.
+static func _apply_size(e: Entity, def: EnemyDef, size: EnemySizePick, elite: bool) -> void:
+	var t := size.tier
+	if not elite:
+		var health := e.get_component(Health) as Health
+		if health:
+			health.max_hp = def.hp * t.hp_mult
+			health.hp = health.max_hp
+		e.points = int(round(float(def.points) * t.points_mult))
+		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
+		if sprite:
+			sprite.tint = sprite.tint * t.tint
+	e.set_meta(SCRAP_META, t.scrap)
+	e.set_meta(CULL_PAD_META, def.size.x * size.scale * 0.5)
+	var comp := EnemySize.new()
+	comp.name = "Size"
+	e.add_child(comp)
+	comp.setup(t, size.scale)
+	if t.bar != EnemySizeDef.Bar.NEVER and e.get_component(Health) != null:
+		var bar := EnemyHpBar.new()
+		bar.name = "HpBar"
+		e.add_child(bar)
+		var width := clampf(def.size.x * size.scale * 0.8, 36.0, 120.0)
+		bar.setup(t.bar, e.health(), width, -(def.size.y * size.scale * 0.5 + 12.0))
+		comp.anger_started.connect(bar.set_angry.bind(true))
+
+
+static func size_tier(e: Entity) -> EnemySizeDef:
+	var comp := e.get_component(EnemySize) as EnemySize if e != null else null
+	return comp.tier if comp != null else null

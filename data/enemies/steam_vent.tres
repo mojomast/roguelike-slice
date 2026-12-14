@@ -22,3 +22,4 @@ move = SubResource("Resource_vent_move")
 patterns = Array[ExtResource("2_vent_pattern")]([ExtResource("3_vent_shot")])
 fire_interval = 2.5
 fire_delay = 0.8
+size_cap = 0

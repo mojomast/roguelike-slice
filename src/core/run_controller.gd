@@ -184,12 +184,20 @@ func _modifier_ids() -> Array:
 
 ## Fresh balancer and ghost for this run. Safe when the shell is absent.
 func _arm_meta(seed: int) -> void:
+	if world != null:
+		world.scrap_handler = _bank_size_scrap
 	var group := _live_group()
 	if group == null or meta == null or world == null:
 		return
 	group.begin_run(seed)
 	meta.shaper = group
 	group.attach_ghost(world)
+
+
+## Scrap a brute, elite or giant kill pays (GameWorld.scrap_handler).
+func _bank_size_scrap(amount: int, reason: String) -> void:
+	if meta != null and meta.scrap != null:
+		meta.scrap.earn(amount, reason)
 
 
 func _ensure_sector_map() -> void:
