@@ -93,6 +93,12 @@ func _process(_delta: float) -> void:
 		update(minf(runtime.distance + ahead, track.max_distance()))
 
 
+## The chunks are this node's children, so it owns their background loads:
+## collect any still pending when the scene goes away.
+func _exit_tree() -> void:
+	TrackArt.drain()
+
+
 ## Streams and positions everything for a camera distance.
 func update(distance: float) -> void:
 	render_distance = distance
