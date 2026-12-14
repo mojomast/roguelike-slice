@@ -35,9 +35,10 @@ colours to `Palette`, VFX tint to `VfxBus`, clear colour to the renderer, then
   `docs/art/LEVEL_TRACK_SPEC.md`.
 - **Art sets.** `SkinDef` searches `root_dir` and `search_dirs` recursively,
   then `fallback`, then placeholder art. Level 1 and levels 3-5 use the
-  `level1_keys` aliases; level 2 uses the audition key map. Level 4 and 5
-  enemy defs name their own `enemy_<id>` keys; several level 3 blood enemies
-  still borrow earlier keys (see "Borrowed sprite keys").
+  `level1_keys` aliases; level 2 uses the audition key map and falls back to
+  the neon set. Levels 3-5 enemy defs name their own `enemy_<id>` keys; only
+  the ground pair `hatch`/`walker` still shares the `enemy_turret` sprite (see
+  "Shared sprite keys").
 - **Sector order.** `RunState.TOTAL_SECTORS` is 5, so a normal run plays levels
   1-5. `for_sector(n)` walks by `order` and repeats the last level; `--level=`
   shifts the start, so `--level=level_4` plays 4, then 5 for the rest of the run.
@@ -72,7 +73,7 @@ sizes:
 | `explosion_large` | 10 | 128x128 | 1280x128 | `explode_medium`, `explode_boss`, `player_death` |
 | `muzzle_flash` | 3 | 32x32 | 96x32 | `muzzle_shot` |
 | `shockwave_ring` | 6 | 128x128 | 768x128 | `boss_phase`, `explode_boss` |
-| `smoke_puff` | 6 | 64x64 | 384x64 | none (no flipbook references the key) |
+| `smoke_puff` | 6 | 64x64 | 384x64 | `explode_medium`, `explode_boss` |
 
 - **Level-specific look.** `assets/level2/build_vfx.py` renders hard-surface
   pixel debris, `assets/level3/build_vfx.py` blood/flesh,
@@ -80,9 +81,9 @@ sizes:
   `assets/level5/build_vfx.py` biomech chrome/bone/amber. The checksums differ
   per level.
 - **`hit_flash`.** Capsule collect and shield hits use the single-frame
-  `hit_flash` key, not one of the six strips. Levels 3-5 resolve it through
-  their fallback to `assets/level1/fx/hit_flash.png`; level 2 has neither the
-  file nor a fallback (see "Open items").
+  `hit_flash` key, not one of the six strips. Level 2 draws its own
+  `assets/level2/extras/hit_flash.png`; levels 3-5 resolve it through their
+  fallback to `assets/level1/fx/hit_flash.png`.
 - **Level 3 gore.** Only `data/vfx/tints/blood_flesh.tres` carries the `blood`
   and `blood_dark` roles, so gore runs on level 3 only. Its decals/drips/gibs/
   splats/vignette art lives in `assets/level3/gore/` (`docs/GORE.md`).
@@ -96,8 +97,8 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
 
 | Level | Boss | Hull strip (poses x frame) | Pose names | Core sprite |
 |---|---|---|---|---|
-| 2 | `gatekeeper` (mid) | 3 x 384x256 | Lock, Sweep, Overdrive | `boss_gatekeeper_core` (unresolved) |
-| 2 | `dreadnought` (end) | 3 x 512x256 | Broadside, Flak, Finale | `boss_dreadnought_core` (unresolved) |
+| 2 | `gatekeeper` (mid) | 3 x 384x256 | Lock, Sweep, Overdrive | `boss_gatekeeper_core` (6 x 53x53) |
+| 2 | `dreadnought` (end) | 3 x 512x256 | Broadside, Flak, Finale | `boss_dreadnought_core` (6 x 53x53) |
 | 3 | `clot_colossus` (mid) | 2 x 256x224 | Spray, Globs | `boss_clot_colossus_core` (6 x 53x53, via fallback) |
 | 3 | `heart_of_the_vein` (end) | 3 x 352x320 | Pulse, Arteries, Bleed-out | `boss_heart_of_the_vein_core` (6 x 53x53, via fallback) |
 | 4 | `windup_giant` (mid) | 2 x 280x250 | Windup, Overdrive | `boss_windup_giant_core` (6 x 53x53) |
@@ -110,12 +111,12 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   matching `level1_keys`, so each three-pose strip draws one frame per phase
   (covered by `tests/skins/test_level2_boss_poses.gd`).
 - **Cores.** The level 2 and 3 bosses name their own core keys. Level 2's
-  `boss_gatekeeper_core` and `boss_dreadnought_core` have no PNG under
-  `assets/level2` and the art set has no fallback, so both draw placeholders.
-  Level 3 resolves `boss_clot_colossus_core` and
-  `boss_heart_of_the_vein_core` through the `neon_synthwave` fallback to
-  six-frame 318x53 strips in `assets/level1/extras`. The four level 4/5 cores
-  are their own 318x53 six-frame pulse strips.
+  `boss_gatekeeper_core` and `boss_dreadnought_core` draw the bespoke
+  six-frame 318x53 strips in `assets/level2/extras` (ART-L2MISC). Level 3
+  resolves `boss_clot_colossus_core` and `boss_heart_of_the_vein_core` through
+  the `neon_synthwave` fallback to six-frame 318x53 strips in
+  `assets/level1/extras`. The four level 4/5 cores are their own 318x53
+  six-frame pulse strips.
 - **Unwired pose strips.** The level 2 builder also makes pose strips for
   `overseer`, `seraph_engine` and `hive_mother`; the level 3 builder does the
   same for `leech_queen`, `plaque_titan` and `aneurysm`. No stage uses them.
@@ -152,21 +153,21 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
 - `data/levels/level_2.tres`, `order = 2`.
 - Art `data/art/hardsurface_pixel.tres`: `assets/level2` then
   `assets/auditions/hardsurface_pixel`, audition key map, `fit_to_size = false`,
-  `pixel_scale = 0.5`, nearest `texture_filter`, 12 fps, no `root_dir` and no
-  `fallback`. Palette `hardsurface_pixel`; tint
+  `pixel_scale = 0.5`, nearest `texture_filter`, 12 fps, no `root_dir`, and
+  `fallback = neon_synthwave` (FIX-L2KEYS). Palette `hardsurface_pixel`; tint
   `data/vfx/tints/hardsurface_pixel.tres` (warm orange, `explosion` role only).
-- Backgrounds: `bg_layer_0` (8), `bg_layer_1` (24), `bg_layer_2` (62), which
-  resolve through `audition_keys` to the audition `bg_layer_{far,mid,near}.png`
-  art; the bespoke `bg_l2a_*` layers in `assets/level2/backgrounds/` are not
-  wired. `boss_backgrounds` names `bg_l2b_far`/`bg_l2b_mid`/`bg_l2b_near` at
-  6/22/54, but those keys are absent from `audition_keys`; the bespoke
-  `assets/level2/boss_bg/{far,mid,near}.png` files exist but no `bg_l2b_*.png`
-  does, so the boss set draws placeholders. No HUD. Music
+- Backgrounds: `bg_l2a_sky` (8), `bg_l2a_far` (18), `bg_l2a_mid` (34),
+  `bg_l2a_near` (62), which resolve directly to the bespoke
+  `assets/level2/backgrounds/bg_l2a_*.png` layers (WIRE-L2BG). Tints are
+  neutral white, with the near layer at alpha 0.95.
+  `boss_backgrounds` names `bg_l2b_far`/`bg_l2b_mid`/`bg_l2b_near` at 6/22/54;
+  `audition_keys` aliases them to `far`/`mid`/`near`, resolving to
+  `assets/level2/boss_bg/{far,mid,near}.png` (FIX-L2KEYS). No HUD. Music
   `stage_hardsurface_pixel` ("Iron Lattice", 150 bpm); boss music
   `boss_hardsurface_pixel` ("Lattice Siege", 164 bpm). No track: the tiled
   `ParallaxBackdrop` is used. `assets/level2/` holds the sprite PNGs, contact
-  sheets and `build*.py` generators plus `ambient/`, `backgrounds/` and
-  `boss_bg/` folders; several enemy/sprite keys (`dart`, `weaver`, `spinner`,
+  sheets and `build*.py` generators plus `ambient/`, `backgrounds/`, `boss_bg/`
+  and `extras/`; several enemy/sprite keys (`dart`, `weaver`, `spinner`,
   `enemy_turret`) resolve from the audition folder.
 - `data/stages/stage_2.tres`: 30 waves from 1.5 s to 47.7 s,
   `duration = 48.0`, scroll 95 px/s, layer speeds 8/24/62/160,
@@ -175,9 +176,8 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   `mine`, `sniper`, `bomber`, `shieldbearer`, `splitter`, `lancer`, `stalker`,
   `pulsar`, `swarmling`, `hornet`, `orbiter`, `sentinel`.
 - Bosses: both hull PNGs are three-pose strips that resolve one frame per
-  phase, the same as `level1_keys`; their own core keys have no level 2 file
-  and the art set has no fallback, so the cores are placeholders (see "Boss
-  phase poses and core sprites").
+  phase, the same as `level1_keys`; the two core keys draw their own six-frame
+  strips from `assets/level2/extras` (see "Boss phase poses and core sprites").
 
 ## Level 3: Crimson Vein
 
@@ -188,13 +188,14 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   bile-amber); tint `data/vfx/tints/blood_flesh.tres` (warm red, glow below
   neon) carrying the `blood`, `blood_dark` and `bile` roles. The `blood` role
   turns gore effects on.
-- Backgrounds: `bg_layer_0..2` at 8/24/62, which resolve through the neon
-  fallback chain (not the bespoke `bg_l3a_*` layers in
-  `assets/level3/backgrounds/`, which are not wired). `boss_backgrounds` names
-  `bg_l1b_far`, `bg_l1b_mid` and `bg_l1b_near`; the aliases resolve them to
-  `assets/level3/boss_bg/{far,mid,near}.png` at 6/22/54 px/s. Music
-  `stage_blood_flesh` ("Crimson Vein", 100 bpm); boss music `boss_blood_flesh`
-  ("Vein Choir", 126 bpm). No HUD.
+- Backgrounds: `bg_l3a_sky` (6), `bg_l3a_far` (14), `bg_l3a_mid` (30),
+  `bg_l3a_near` (68), which resolve directly to the bespoke
+  `assets/level3/backgrounds/bg_l3a_*.png` layers (WIRE-L3BG). Tints stay near
+  neutral, with far/mid/near at alpha 0.9/0.88/0.82.
+  `boss_backgrounds` names `bg_l1b_far`, `bg_l1b_mid` and `bg_l1b_near`; the
+  aliases resolve them to `assets/level3/boss_bg/{far,mid,near}.png` at
+  6/22/54 px/s. Music `stage_blood_flesh` ("Crimson Vein", 100 bpm); boss
+  music `boss_blood_flesh` ("Vein Choir", 126 bpm). No HUD.
 - `data/stages/stage_3.tres`: 48 waves. The first 30 reuse stage 2's time,
   count, interval, formation and path values, but every slot uses a different
   enemy; `weaver` is the only stage 2 id left, now in the 25.0 s slot, kept for
@@ -229,10 +230,13 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   `toon_cel`; tint `data/vfx/tints/toon_cel.tres` with the `ink`, `halftone`
   and `pop` roles, over-bright 1.12 and glow below neon (intensity 0.9,
   strength 0.95). It has no `blood` role, so gore stays off.
-- Backgrounds: `bg_layer_0..2` at 8/24/62 as the no-track fallback, resolving
-  through the neon fallback chain (there is no `assets/level4/backgrounds/`
-  folder). `boss_backgrounds` is set: `bg_l1b_far`, `bg_l1b_mid`, `bg_l1b_near`
-  alias to `assets/level4/boss_bg/{far,mid,near}.png` at 6/22/54 px/s. No HUD.
+- Backgrounds: `bg_l4a_sky` (6), `bg_l4a_far` (16), `bg_l4a_mid` (34),
+  `bg_l4a_near` (72), resolving directly to the bespoke
+  `assets/level4/backgrounds/bg_l4a_*.png` layers (WIRE-L4BG). Tints cool the
+  sky/far/mid layers (`Color(0.85, 0.85, 0.9)`, `Color(0.7, 0.7, 0.8, 0.85)`,
+  `Color(0.55, 0.55, 0.65, 0.7)`) and leave the near layer near white.
+  `boss_backgrounds` is set: `bg_l1b_far`, `bg_l1b_mid`, `bg_l1b_near` alias
+  to `assets/level4/boss_bg/{far,mid,near}.png` at 6/22/54 px/s. No HUD.
   Music `stage_toon_cel` ("Ink & Bounce", 156 bpm).
 - `data/stages/stage_4.tres`: 54 waves from 1.5 s to 145.0 s,
   `duration = 180.0`, scroll 95 px/s, layer speeds 8/24/62/160. The first 30
@@ -272,21 +276,26 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   search dir. Palette `biomech`; tint `data/vfx/tints/biomech.tres` (green-amber
   `Color(0.82, 1.08, 0.68, 1)`) with the `bile`, `explosion` and `steam` roles
   and no `blood` role.
-- Backgrounds: `bg_layer_0..2` at 8/24/62 as the no-track fallback, resolving
-  through the neon fallback chain (there is no `assets/level5/backgrounds/`
-  folder). `boss_backgrounds` is set: `bg_l1b_far`, `bg_l1b_mid`,
+- Backgrounds: `bg_l5a_sky` (6), `bg_l5a_far` (14), `bg_l5a_mid` (32),
+  `bg_l5a_near` (70), resolving directly to the bespoke
+  `assets/level5/backgrounds/bg_l5a_*.png` layers (WIRE-L5BG). Tints are
+  neutral white, with far/mid/near at alpha 0.9/0.8/0.95.
+  `boss_backgrounds` is set: `bg_l1b_far`, `bg_l1b_mid`,
   `bg_l1b_near` alias to `assets/level5/boss_bg/{far,mid,near}.png` at
   6/22/54 px/s. No HUD. Music `stage_biomech` ("Marrow Engine", 96 bpm).
 - `data/stages/stage_5.tres`: 64 waves from 0.8 s to 139.6 s,
-  `duration = 180.0`, scroll 95 px/s, layer speeds 8/24/62/160. It keeps every
-  stage 2 enemy/time pair (all 30 waves and all 19 stage 2 ids) and interleaves
-  34 biomech waves. Mid-boss `hive_guardian` at 82.0 s, end boss `forge_core`
-  ("Forge Core"), warning 2.5 s (default). On the track the composed warning
-  moves to the arena approach.
-- Enemies (34): the 19 stage 2 ids plus `piston_crawler`, `sinew_whip`,
-  `chrome_wasp`, `nerve_spitter`, `bone_turret`, `forge_drone`,
-  `coolant_leech`, `rivet_mine`, `gear_grinder`, `steam_vent`, `cable_snake`,
-  `hive_cell`, `marrow_pump`, `slag_spitter` and `synapse_node`.
+  `duration = 180.0`, scroll 95 px/s, layer speeds 8/24/62/160. It keeps stage
+  2's 30 wave times from 1.5 s to 47.7 s but `STG-L5OPEN` swaps the opening
+  enemies for Hive Forge ones, leaving `weaver` (36.0 s) and `dart` (41.0 s)
+  as the only stage 2 ids for the typing roster. The forge stretch then runs
+  from 54.8 s to 139.6 s. Mid-boss `hive_guardian` at 82.0 s, end boss
+  `forge_core` ("Forge Core"), warning 2.5 s (default). On the track the
+  composed warning moves to the arena approach.
+- Enemies (17): `forge_drone`, `chrome_wasp`, `sinew_whip`, `piston_crawler`,
+  `nerve_spitter`, `coolant_leech`, `gear_grinder`, `rivet_mine`,
+  `bone_turret`, `marrow_pump`, `hive_cell`, `steam_vent`, `cable_snake`,
+  `slag_spitter`, `synapse_node`, plus the typing-roster pair `weaver` and
+  `dart`.
 - Bosses: `hive_guardian` and `forge_core` use their own two/three-pose hulls
   and six-frame core strips (see "Boss phase poses and core sprites").
 - Track `data/levels/tracks/level_5_track.tres`, art root
@@ -317,37 +326,22 @@ No `StageDef` wave, `mid_boss` or `boss` field references these:
 - **Bosses:** `aneurysm`, `hive_mother`, `leech_queen`, `overseer`,
   `plaque_titan`, `seraph_engine`, `twin_lattice`.
 
-All 15 toon enemies, all 15 biomech enemies and every blood enemy (the five
-own-key and 16 borrowed-key ones) are wired into their stages.
+All 15 toon enemies, all 15 biomech enemies and all 21 blood enemy defs (each
+naming its own `enemy_<id>` key) are wired into their stages.
 
-## Borrowed sprite keys
+## Shared sprite keys
 
-Level 4 and level 5 enemy defs now name their own `enemy_<id>` keys, which are
-documented in `docs/ASSET_CONTRACT.md` and drawn from `assets/level4` /
-`assets/level5`. Level 3 still borrows earlier art for 16 blood extras, so
-their bespoke `enemy_<id>.png` files exist but are not drawn:
+Levels 3-5 enemy defs name their own `enemy_<id>` keys, which are documented in
+`docs/ASSET_CONTRACT.md` and drawn from `assets/level<N>`. The 16 blood extras
+that used to borrow earlier art now draw their own `assets/level3/enemy_<id>.png`
+files (WIRE-L3EX). Only a few defs still share a key:
 
-| Blood enemy | `sprite_key` used |
-|---|---|
-| `antibody` | `enemy_stalker` |
-| `basophil` | `enemy_clotter` |
-| `bile_spitter` | `enemy_brood_pod` |
-| `dendritic_cell` | `enemy_orbiter` |
-| `eosinophil` | `enemy_plasma_cell` |
-| `fibrin_weaver` | `enemy_weaver` |
-| `lymph_node` | `enemy_clotter` |
-| `macrophage` | `enemy_clotter` |
-| `mast_cell` | `enemy_pulsar` |
-| `neutrophil` | `enemy_plasma_cell` |
-| `parasite` | `enemy_swarmling` |
-| `platelet_mine` | `enemy_mine` |
-| `prion` | `enemy_swarmling` |
-| `sickle_cell` | `enemy_hornet` |
-| `tapeworm_head` | `enemy_weaver` |
-| `thrombus` | `enemy_clotter` |
-
-- Base enemies `hatch` and `walker` also use `sprite_key = "enemy_turret"`
+- Base enemies `hatch` and `walker` use `sprite_key = "enemy_turret"`
   (levels 2 and 5).
+- The variant defs (`bomber_heavy`, `dart_swarm`, `forge_drone_elite`,
+  `hornet_elite`, `ink_blot_elite`, `lancer_elite`, `plasma_cell_elite`,
+  `rubber_drone_swarm`, `slag_spitter_heavy`, `sniper_elite`, `swarmling_pack`
+  and `vein_crawler_heavy`) reuse their base enemy's `enemy_<id>` key.
 - **Unwired bosses.** Every unwired boss except `twin_lattice` uses its own
   hull and core keys (`boss_aneurysm`/`boss_aneurysm_core`,
   `boss_hive_mother`/`boss_hive_mother_core`,
@@ -360,31 +354,13 @@ their bespoke `enemy_<id>.png` files exist but are not drawn:
 
 ## Open items
 
-- **Stage 2 opening enemies.** Stage 5 is the only stage that still spawns all
-  of stage 2's opening enemies: all 30 stage 2 waves and all 19 ids are kept,
-  interleaved with the 34 biomech waves. Stages 3 and 4 keep the timing/
-  formation skeleton but swap the opening enemies, except for the typing
-  rosters: stage 3 leaves `weaver` at 25.0 s; stage 4 leaves `dart` (98.0 s),
-  `weaver` (114.0 s) and `spinner` (139.0 s).
-- **Level 2 placeholder art.** The hull pose strips resolve per phase, but
-  `hardsurface_pixel` has no fallback, so `boss_gatekeeper_core`,
-  `boss_dreadnought_core`, `hit_flash`, `capsule` and `bullet_enemy_needle`
-  resolve to placeholders.
-- **Level 2 boss backdrop keys.** `level_2.tres` names `bg_l2b_far`/
-  `bg_l2b_mid`/`bg_l2b_near`, but its art set uses `audition_keys`, which has
-  no `bg_l2b_*` aliases. The bespoke `assets/level2/boss_bg/{far,mid,near}.png`
-  files exist, but no `bg_l2b_*.png` does, so the runtime boss set draws
-  placeholders. `level1_keys` carries the aliases, and
-  `tests/levels/test_level2_boss_backdrop.gd` resolves them through that map.
-- **Smoke strip unused.** `smoke_puff_strip6.png` ships in all four level
-  folders but no `VfxDef` flipbook references the `smoke_puff` key; explosions
-  use the separate `smoke` particle texture.
-- **Level 3 bespoke enemy PNGs.** The 16 blood extras in the borrowed-key table
-  ship their own `enemy_<id>.png` files, but the defs name the borrowed key,
-  so those files are not drawn.
-- **Data hygiene.** Stage 3's wave array is not chronological (the director
-  sorts spawns), and stage 4 keeps 16 stage 2 enemy `ext_resource` entries that
-  no wave uses. Neither changes gameplay.
+- **Stage 3 wave order.** Stage 3's raw wave array is still in authored order
+  rather than chronological (the director sorts spawns by time). `DATA-HYG`
+  left it alone because read-only tests index the array by position.
+- **Track set pieces.** Level 1's track places set pieces; the level 3-5
+  tracks are still visual only (`set_pieces` empty) even though
+  `assets/level3/setpieces`, `assets/level4/setpieces` and
+  `assets/level5/setpieces` ship art.
 
 ## How to add a level
 
@@ -417,8 +393,8 @@ Drawn from how levels 1-5 were built. Data only; no code edits.
    `tests/skins/test_asset_contract.gd` checks keys from every def, wired or
    not. Level 4/5 added hull and six-frame core rows for
    `boss_windup_giant`, `boss_ink_tyrant`, `boss_hive_guardian` and
-   `boss_forge_core`; their enemy defs name their own documented keys. Level 3
-   still borrows earlier enemy keys for the blood extras. Track art is governed
+   `boss_forge_core`; their enemy defs name their own documented keys. Only the
+   ground pair `hatch`/`walker` still shares `enemy_turret`. Track art is governed
    by `docs/art/LEVEL_TRACK_SPEC.md` instead of the contract table.
 5. **Tests and run.** Add `tests/levels/test_level_<N>.gd` with the named
    contract tests (validates, keeps the neon protagonist, track segments and

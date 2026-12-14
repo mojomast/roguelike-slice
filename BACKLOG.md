@@ -47,8 +47,8 @@ needs a change writes a progress note asking that ticket's owner.
 | LVL-1 | Adopt the full level 1 neon set from assets/level1 | DeepSeek Flash | done |
 | LVL-2 | Full-length horizontally scrolling level tracks | Opus | done |
 | LVL-3 | Level 3: blood (Crimson Vein) | DeepSeek Flash | done (#123, plus the blood stage, enemies, bosses and gore tickets below) |
-| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L4 merged; boss core sprites wired (WIRE-11), boss phase poses (POSE45) and hit effects merged; the copied stage-2 opening enemies are still open) |
-| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, enemies, bosses and HOOK-L5 merged; boss core sprites wired (WIRE-11), boss phase poses (POSE45) and hit effects merged; the copied stage-2 opening enemies are still open) |
+| LVL-4 | Level 4: Cel Shock (toon), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, all 15 enemies with their own keys, bosses, HOOK-L4/HOOK-L4B, WIRE-11 cores, POSE45 poses, hit effects, bespoke parallax (WIRE-L4BG) and DATA-HYG merged; only the track set pieces remain) |
+| LVL-5 | Level 5: Hive Forge (biomech), 8 segments, enemies, bosses, hooks | DeepSeek Flash, Gemini Neon, SWE-2.1 | partial (level, track art, all 15 enemies with their own keys, bosses, HOOK-L5/HOOK-L5B2, STG-L5OPEN, WIRE-11 cores, POSE45 poses, hit effects and bespoke parallax (WIRE-L5BG) merged; only the track set pieces remain) |
 | LVL-6 | Level 2: hard-surface pixel | SWE-2.1 | done (LVL-6B: nearest filtering via SkinDef.texture_filter) |
 | STG-2 | Scrolling cave terrain that kills on contact | Gemini Neon | done (folded into LVL-2) |
 | STG-3 | New formations: snake line, V and rear pincer | SWE-2.1 | done |
@@ -353,21 +353,19 @@ procedural placeholders and the art set falls back to level 2, then level 1.
 
 **Status: partial.** Merged: the `LVL-4` data set (level, art set, palette,
 tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
-`sky`/`far`/`mid`/`near` art (`ART-L4A-D`), the nine stage enemies (`ENM-L4A-C`:
-rubber drone, ink blot, windup toy, paint can, comic bubble, balloon bomber, jelly
-blob, crayon sprinter, stamp press), the Windup Giant mid-boss and Ink Tyrant end
-boss with their sprites (`BOS-L4M/E`, `ART-BOS-L4M/E`), the toon enemy bullets and
-capsule/medal/bomb pickups (`ART-L4BUL`, `ART-L4PICK`), and `HOOK-L4` (a 24-wave
-toon stretch from 55 s to 145 s, mid-boss at 80 s, end boss in the arena; the
-level 4 sims win seeds 0-7). Still open: every stage enemy keeps a stand-in sprite
-key (for example `rubber_drone` -> `enemy_swarmling`, `ink_blot` ->
-`enemy_clotter`) because the intended keys are not in
-`docs/ASSET_CONTRACT.md`, so the rendered level 4 enemy PNGs are not drawn; six
-further authored toon enemies from `ENM-L4D/E` (`pencil_dart`, `sticker_swarm`,
-`eraser_block`, `glue_gunner`, `scribble_wisp`, `origami_crane`) are not placed in
-`stage_4`; the four level 4/5 bosses still share the `boss_core_warden_core` core
-sprite; the rendered `assets/level4/boss_bg/` backdrop is not wired into
-`LevelDef.boss_backgrounds`; and the track carries no set pieces.
+`sky`/`far`/`mid`/`near` art (`ART-L4A-D`), the 15 toon stage enemies with their
+own `enemy_<id>` keys (`ENM-L4A-C`, `ENM-L4D/E`), the Windup Giant mid-boss and
+Ink Tyrant end boss with their own hull and core sprites (`BOS-L4M/E`,
+`ART-BOS-L4M/E`, `WIRE-11`, `POSE45`), the toon enemy bullets and
+capsule/medal/bomb pickups (`ART-L4BUL`, `ART-L4PICK`), `HOOK-L4` and
+`HOOK-L4B` (a 54-wave toon timeline from 1.5 s to 145 s, mid-boss at 80 s, end
+boss in the arena; the level 4 sims win seeds 0-7), and the bespoke four-layer
+parallax (`WIRE-L4BG`). `HOOK-L4B` places the six sets D/E enemies; `DATA-HYG`
+removed the unused stage 2 `ext_resource`s. Still open: the track carries no
+set pieces.
+
+**Done tonight:** `WIRE-L4BG` (bespoke parallax), `HOOK-L4B` (sets D/E
+enemies placed), `DATA-HYG` (unused stage 2 enemy `ext_resource`s removed).
 
 The neon ship stays the protagonist. The original contract follows.
 
@@ -420,22 +418,20 @@ Look: a flat-shaded toon world with heavy ink outlines, cel shading, saturated f
 
 **Status: partial.** Merged: the `LVL-5` data set (level, art set, palette,
 tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
-`sky`/`far`/`mid`/`near` art (`ART-L5A-D`), the nine stage enemies (`ENM-L5A-C`:
-piston crawler, sinew whip, chrome wasp, nerve spitter, bone turret, forge drone,
-coolant leech, rivet mine, gear grinder), the Hive Guardian mid-boss and Forge Core
-end boss with their sprites (`BOS-L5M/E`, `ART-BOS-L5M/E`), the biomech enemy
-bullets and capsule/medal/bomb pickups (`ART-L5BUL`, `ART-L5PICK`), and `HOOK-L5`
-(a 64-wave timeline from 0.8 s to 139.6 s, Hive Guardian at 82 s, Forge Core at the
-end; the level 5 sims win seeds 0-7). Still open: the nine stage enemies keep
-stand-in sprite keys (for example `piston_crawler` -> `enemy_vein_crawler`,
-`forge_drone` -> `enemy_swarmling`); six further authored biomech enemies from
-`ENM-L5D/E` (`cable_snake`, `hive_cell`, `marrow_pump`, `slag_spitter`,
-`steam_vent`, `synapse_node`) are not placed in `stage_5`; the four level 4/5
-bosses still share the `boss_core_warden_core` core sprite; the rendered
-`assets/level5/boss_bg/` backdrop is not wired into `LevelDef.boss_backgrounds`;
-the stage keeps the copied `stage_2` opening waves because the read-only
-`test_stage_5_waves_name_known_enemies` pins them (recorded in HOOK-L5); and the
-track carries no set pieces.
+`sky`/`far`/`mid`/`near` art (`ART-L5A-D`), all 15 biomech stage enemies with
+their own `enemy_<id>` keys (`ENM-L5A-C`, `ENM-L5D/E`), the Hive Guardian
+mid-boss and Forge Core end boss with their own hull and core sprites
+(`BOS-L5M/E`, `ART-BOS-L5M/E`, `WIRE-11`, `POSE45`), the biomech enemy bullets
+and capsule/medal/bomb pickups (`ART-L5BUL`, `ART-L5PICK`), `HOOK-L5`,
+`HOOK-L5B2` and `STG-L5OPEN` (a 64-wave timeline from 0.8 s to 139.6 s, Hive
+Guardian at 82 s, Forge Core at the end; the level 5 sims win seeds 0-7), and
+the bespoke four-layer parallax (`WIRE-L5BG`). `STG-L5OPEN` replaces the copied
+stage 2 opening enemies with Hive Forge waves, leaving only `weaver` (36 s) and
+`dart` (41 s) for the typing roster. Still open: the track carries no set
+pieces.
+
+**Done tonight:** `WIRE-L5BG` (bespoke parallax), `STG-L5OPEN` (opening enemies
+swapped to the Hive Forge set), `HOOK-L5B2` (sets D/E enemies placed).
 
 The neon ship stays the protagonist. The original contract follows.
 
