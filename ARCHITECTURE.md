@@ -385,7 +385,11 @@ layer has art, generated placeholder layers stand in. If some do, the missing
 layers are hidden, so real art and placeholders never mix.
 
 **Level tracks.** A level with a `LevelTrackDef` scrolls through full-length art
-instead of repeating tiles. The track is an ordered list of `SegmentDef`s, each
+instead of repeating tiles. `keep_tiled_backdrop` leaves the level's painted
+tiles on screen and skips the track's own sky/far/mid/near parallax, which is
+how levels 3 and 5 keep their bespoke backdrops (those vector layers are
+opaque and would cover the painting). Set pieces and terrain still scroll.
+The track is an ordered list of `SegmentDef`s, each
 with its own layers, optional terrain, set pieces, waves, stage event and music
 cue. `TrackRuntime` keeps the distance clock, enters segments, fires set pieces
 and locks the scroll for the boss. `TrackStreamer` (inside `ParallaxBackdrop`)

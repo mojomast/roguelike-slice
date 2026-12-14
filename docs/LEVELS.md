@@ -190,7 +190,10 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   turns gore effects on.
 - Backgrounds: `bg_l3a_sky` (6), `bg_l3a_far` (14), `bg_l3a_mid` (30),
   `bg_l3a_near` (68), which resolve directly to the bespoke
-  `assets/level3/backgrounds/bg_l3a_*.png` layers (WIRE-L3BG). Tints stay near
+  `assets/level3/backgrounds/bg_l3a_*.png` layers (WIRE-L3BG). The track sets
+  `keep_tiled_backdrop`, so these tiles stay up in play and the track's vector
+  sky/far/mid/near layers are not drawn (FIX-L3BG); set pieces still scroll
+  over the painting. Tints stay near
   neutral, with far/mid/near at alpha 0.9/0.88/0.82.
   `boss_backgrounds` names `bg_l1b_far`, `bg_l1b_mid` and `bg_l1b_near`; the
   aliases resolve them to `assets/level3/boss_bg/{far,mid,near}.png` at
@@ -278,7 +281,10 @@ sprite. Both key maps hold one frame per pose (`loop_frames = 1`):
   and no `blood` role.
 - Backgrounds: `bg_l5a_sky` (6), `bg_l5a_far` (14), `bg_l5a_mid` (32),
   `bg_l5a_near` (70), resolving directly to the bespoke
-  `assets/level5/backgrounds/bg_l5a_*.png` layers (WIRE-L5BG). Tints are
+  `assets/level5/backgrounds/bg_l5a_*.png` layers (WIRE-L5BG). The track sets
+  `keep_tiled_backdrop`, so these tiles stay up in play and the track's vector
+  sky/far/mid/near layers are not drawn (FIX-L3BG); set pieces still scroll
+  over the painting. Tints are
   neutral white, with far/mid/near at alpha 0.9/0.8/0.95.
   `boss_backgrounds` is set: `bg_l1b_far`, `bg_l1b_mid`,
   `bg_l1b_near` alias to `assets/level5/boss_bg/{far,mid,near}.png` at

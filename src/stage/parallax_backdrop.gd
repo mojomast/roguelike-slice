@@ -8,9 +8,10 @@ extends Node2D
 ## From the boss warning until the next sector, the level's
 ## boss_backgrounds (if any) crossfade in over the normal layers.
 ## When the sector plays a LevelTrackDef, a TrackStreamer draws the
-## full-length segments instead and the tiled layers stay hidden. The boss
-## layers still crossfade in there, but as an overlay over the track's own
-## parallax layers (under the terrain and the ships).
+## full-length segments and the tiled layers stay hidden, unless the track
+## sets keep_tiled_backdrop. Then the painted tiles stay up and the track's
+## own parallax is not drawn (set pieces and terrain still are). The boss
+## layers still crossfade in over that backdrop, under the terrain and ships.
 
 const FRONT_Z := 35
 ## Extra pixels above and below so camera shake never reveals the clear colour.
@@ -169,11 +170,15 @@ func _ensure_boss_layers(count: int) -> void:
 		_boss_sprites.append(sprite)
 
 
+func _keeps_tiled_backdrop() -> bool:
+	return streamer != null and streamer.track != null and streamer.track.keep_tiled_backdrop
+
+
 func _apply() -> void:
 	if stage == null:
 		return
 	_apply_ambient()
-	if streamer != null:
+	if streamer != null and not _keeps_tiled_backdrop():
 		for px in layers:
 			px.visible = false
 		_apply_boss_overlay(false)
@@ -210,8 +215,13 @@ func _apply() -> void:
 		sprite.modulate = d.tint
 		px.repeat_size = Vector2(1280.0 * k, 0)
 		px.autoscroll = Vector2(-d.speed, 0)
+		# Under a track these must share the track's absolute Z scale, or the
+		# streamer's layers (absolute, around -110) paint over the tiles.
+		px.z_as_relative = not _keeps_tiled_backdrop()
 		px.z_index = FRONT_Z if d.front else -100 + back
 		back += 0 if d.front else 1
+	if streamer != null:
+		_apply_boss_overlay(false)
 
 
 func _apply_ambient() -> void:

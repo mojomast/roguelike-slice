@@ -21,6 +21,11 @@ const ART_HEIGHT := 1080
 @export var segments: Array[SegmentDef] = []
 ## Layers for segments that list none, back to front.
 @export var default_layers: Array[SegmentLayerDef] = []
+## Painted level tiles stay on screen, and this track does not draw its
+## sky/far/mid/near parallax. Those vector layers are opaque, so they cover
+## the painted art. Set pieces and terrain still scroll. Off when the track
+## art itself is the backdrop (levels 1 and 4).
+@export var keep_tiled_backdrop: bool = false
 ## Extra logical px painted past each STRIP chunk edge. Neighbouring chunks
 ## overlap by twice this, and the later one fades in across it.
 @export var overlap: float = 64.0
