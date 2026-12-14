@@ -12,7 +12,7 @@ const CREDITS_LABEL := "CREDITS"
 ## Drawable lines shown at once; the model scrolls the rest past the top.
 const CREDITS_WINDOW := 14
 ## Shown only if the data file is missing or empty.
-const CREDITS_FALLBACK := "# Capsule Drive\nA roguelike shooter\n# Engine\nGodot Engine\n# Art and code\nOrbit worker bees"
+const CREDITS_FALLBACK := "# Shotty Pew Pew 2\nA Gradius-style roguelite shooter (formerly Capsule Drive)\n# Engine\nGodot Engine\n# Art and code\nOrbit worker bees"
 
 var shell: MetaShell
 var title_label: Label
@@ -25,6 +25,7 @@ var speed_slider: HSlider
 var contrast_toggle: CheckButton
 var fire_toggle: CheckButton
 var flash_toggle: CheckButton
+var captions_toggle: CheckButton
 var hud_toggle: CheckButton
 var hints_toggle: CheckButton
 var telemetry_toggle: CheckButton
@@ -98,6 +99,7 @@ func _build() -> void:
 
 
 func _build_access() -> void:
+	CaptionLabel.install_strings()
 	var color_row := HBoxContainer.new()
 	var color_label := Label.new()
 	color_label.text = MetaShell.loc_key("meta.colorblind")
@@ -126,6 +128,7 @@ func _build_access() -> void:
 	contrast_toggle = _check("meta.contrast", _on_contrast)
 	fire_toggle = _check("meta.fire_toggle", _on_fire)
 	flash_toggle = _check("meta.flash", _on_flash)
+	captions_toggle = _check("meta.captions", _on_captions)
 	hud_toggle = _check("meta.large_hud", _on_hud)
 	hints_toggle = _check("meta.hints", _on_hints)
 	telemetry_toggle = _check("meta.telemetry", _on_telemetry)
@@ -337,6 +340,7 @@ func _sync_access() -> void:
 	contrast_toggle.button_pressed = shell.access.high_contrast_bullets
 	fire_toggle.button_pressed = shell.access.hold_to_fire_toggle
 	flash_toggle.button_pressed = shell.access.flash_reduction
+	captions_toggle.button_pressed = shell.access.captions
 	hud_toggle.button_pressed = shell.access.large_hud
 	hints_toggle.button_pressed = shell.hints.enabled
 	telemetry_toggle.button_pressed = shell.telemetry_opt_in
@@ -371,6 +375,12 @@ func _on_flash(on: bool) -> void:
 	if _syncing or shell == null:
 		return
 	shell.access.flash_reduction = on
+
+
+func _on_captions(on: bool) -> void:
+	if _syncing or shell == null:
+		return
+	shell.access.captions = on
 
 
 func _on_hud(on: bool) -> void:

@@ -194,6 +194,10 @@ func art_path(index: int, file_stem: StringName) -> String:
 	return art_root.path_join(String(segments[index].id)).path_join(String(file_stem) + ".png")
 
 
+func piece_path(index: int, piece: SetPieceDef) -> String:
+	return piece.art_path if piece.art_path != "" else art_path(index, piece.id)
+
+
 ## Every file the renderers owe, in track order:
 ## {segment, layer, path, size: Vector2i, mode, factor, front}.
 ## LOOP sizes are the minimum (any wider seamless tile works).
@@ -213,7 +217,7 @@ func art_spec() -> Array[Dictionary]:
 				"size": strip_size_px(i, 1.0), "mode": "terrain", "factor": 1.0, "front": false})
 		for piece in seg.set_pieces:
 			if piece.size != Vector2.ZERO:
-				out.append({"segment": seg.id, "layer": piece.id, "path": art_path(i, piece.id),
+				out.append({"segment": seg.id, "layer": piece.id, "path": piece_path(i, piece),
 					"size": Vector2i(ceili(piece.size.x * ART_SCALE), ceili(piece.size.y * ART_SCALE)),
 					"mode": "set_piece", "factor": 1.0, "front": piece.front})
 	return out

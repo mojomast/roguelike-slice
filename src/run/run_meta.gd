@@ -67,8 +67,12 @@ var lives_granted := 0
 var checkpoints := CheckpointPlanner.new()
 var rarities := RarityRoller.new()
 var last_drop := ""
+## Set by RunController when the meta shell is live. Null keeps the vanilla shop.
+var shaper: MetaGroup
 
 var _rarity_rng := RandomNumberGenerator.new()
+var _variety_rng := RandomNumberGenerator.new()
+var _enemy_cache: Dictionary = {}
 
 var _pressure_ready := false
 var _base_bullet := 1.0
@@ -237,11 +241,12 @@ func reroll_prompt() -> bool:
 			return false
 		var rng := RandomNumberGenerator.new()
 		rng.seed = SeededRng.derive(run.run_seed, "shop-reroll:%d:%d" % [run.sector, cost])
-		var result := shop_inv.reroll(rng, _shop_pool(), maxi(run.sector, 1), scrap.scrap)
+		var result := shop_inv.reroll(rng, _shaped_shop_pool(), maxi(run.sector, 1), scrap.scrap)
 		if not bool(result.get("ok", false)):
 			return false
 		scrap.earn(int(result.get("wallet", scrap.scrap)) - scrap.scrap, "reroll")
 		_sync_shop_stock()
+		_note_shop()
 		return true
 	if boons == null:
 		return false
@@ -260,6 +265,8 @@ func prepare_boon(kind: StringName) -> void:
 	boons = BoonOffer.new(_boon_pool(), rng)
 	var floor := "uncommon" if kind == SectorGraph.REST else ""
 	boons.make_offer(BoonOffer.DEFAULT_OFFER_COUNT, floor)
+	if shaper != null and registry != null and run != null:
+		shaper.shape_boon(boons, registry, _owned_ids(), run.sector)
 
 
 func pick_boon(index: int) -> Dictionary:
@@ -347,6 +354,9 @@ func start_endless(p_grunt: EnemyDef, p_boss: BossDef) -> void:
 	grunt = p_grunt
 	boss_def = p_boss
 	_pressure_ready = false
+	_enemy_cache.clear()
+	var seed_value := run.run_seed if run != null else 0
+	_variety_rng.seed = SeededRng.derive(seed_value, "endless-variety")
 
 
 func on_endless_tick(world: GameWorld, dt: float, alive: int) -> void:
@@ -355,10 +365,11 @@ func on_endless_tick(world: GameWorld, dt: float, alive: int) -> void:
 	var report := endless.tick(dt, alive)
 	_apply_pressure(world, report)
 	var request := String(report.get("request", ""))
-	if request == "spawn_wave" or (request == "spawn_boss" and boss_def == null):
+	if request == "spawn_wave":
 		_spawn_wave(world, report)
 	elif request == "spawn_boss":
-		world.spawn_extra_boss(boss_def)
+		if not _spawn_endless_boss(world, int(report.get("wave_index", 0)) + 1):
+			_spawn_wave(world, report)
 		endless_waves = endless.wave_index + 1
 	elif request == "offer_shop":
 		shop_waiting = true
@@ -388,8 +399,47 @@ func _fill_stock() -> void:
 	var rng := RandomNumberGenerator.new()
 	var visit := int(shop_inv.to_dict().get("rerolls_used", 0))
 	rng.seed = SeededRng.derive(run.run_seed, "shop:%d:%d" % [run.sector, visit])
-	shop_inv.generate(rng, _shop_pool(), maxi(run.sector, 1), RunState.DRAFT_SIZE)
+	shop_inv.generate(rng, _shaped_shop_pool(), maxi(run.sector, 1), RunState.DRAFT_SIZE)
 	_sync_shop_stock()
+	_note_shop()
+
+
+func _shaped_shop_pool() -> Array:
+	var pool := _shop_pool()
+	if shaper == null:
+		return pool
+	return shaper.prepare_shop_pool(pool, _owned_tags(), RunState.DRAFT_SIZE)
+
+
+func _note_shop() -> void:
+	if shaper == null:
+		return
+	var ids: Array = []
+	for def in stock:
+		ids.append(String(def.id))
+	shaper.note_ids(ids)
+
+
+func _owned_ids() -> Array:
+	var ids: Array = []
+	if run == null:
+		return ids
+	for raw in run.upgrade_ids:
+		ids.append(raw)
+	return ids
+
+
+func _owned_tags() -> Dictionary:
+	var tags := {}
+	if registry == null or run == null:
+		return tags
+	for raw in run.upgrade_ids:
+		var def := _upgrade_by_id(StringName(raw))
+		if def == null:
+			continue
+		for tag in def.tags:
+			tags[String(tag)] = true
+	return tags
 
 
 func _shop_pool() -> Array:
@@ -452,10 +502,45 @@ func _spawn_wave(world: GameWorld, report: Dictionary) -> void:
 	if grunt == null:
 		return
 	var count := clampi(int(round(float(report.get("budget", 8.0)) / EndlessDirector.BASE_BUDGET)), 1, 5)
+	var wave := int(report.get("wave_index", 0)) + 1
+	var ids := EndlessPool.pick_enemy_ids(wave, _variety_rng.randf())
 	for i in count:
-		world.spawn_extra(grunt, Vector2(1260.0, 120.0 + float(i) * 110.0))
+		world.spawn_extra(_enemy_for_slot(ids, i), Vector2(1260.0, 120.0 + float(i) * 110.0))
 	if endless != null:
 		endless_waves = endless.wave_index + 1
+
+
+func _enemy_for_slot(ids: Array[StringName], slot: int) -> EnemyDef:
+	if ids.is_empty():
+		return grunt
+	var def := _load_enemy(ids[slot % ids.size()])
+	return def if def != null else grunt
+
+
+func _load_enemy(id: StringName) -> EnemyDef:
+	if id == &"":
+		return null
+	if _enemy_cache.has(id):
+		return _enemy_cache[id] as EnemyDef
+	var def: EnemyDef = null
+	var path := "res://data/enemies/%s.tres" % String(id)
+	if ResourceLoader.exists(path):
+		def = load(path) as EnemyDef
+	_enemy_cache[id] = def
+	return def
+
+
+func _spawn_endless_boss(world: GameWorld, wave: int) -> bool:
+	var def := boss_def
+	var path := EndlessPool.pick_boss_path(wave)
+	if path != "" and ResourceLoader.exists(path):
+		var picked := load(path) as BossDef
+		if picked != null:
+			def = picked
+	if def == null:
+		return false
+	world.spawn_extra_boss(def)
+	return true
 
 
 func _apply_pressure(world: GameWorld, report: Dictionary) -> void:

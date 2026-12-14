@@ -24,6 +24,7 @@ const SHIELD_JUICE_DAMAGE := 8.0
 const BOMB_BULLET_RADIUS := 8.0
 
 var combo := ComboMeter.new()
+var kit := CombatKit.new()
 var abilities := AbilityCooldowns.new()
 var milestones := BloodMilestones.new()
 var graze := GrazeTracker.new()
@@ -31,6 +32,8 @@ var player_status := StatusEffects.new()
 ## How many times an arc hit asked StatusEffects for a shock chain.
 var chain_queries := 0
 var world: GameWorld
+## Output-only gamepad rumble; it never feeds back into gameplay.
+var rumble: RumbleDriver
 
 var _enemy_status: Dictionary = {}
 var _clock := 0.0
@@ -54,6 +57,10 @@ var _booted := false
 
 func _ready() -> void:
 	_boot()
+	if rumble == null:
+		rumble = RumbleDriver.new()
+		rumble.name = "RumbleDriver"
+		add_child(rumble)
 
 
 func _exit_tree() -> void:
@@ -62,6 +69,7 @@ func _exit_tree() -> void:
 
 func bind(host: GameWorld) -> void:
 	world = host
+	kit.world = host
 	_boot()
 
 
@@ -115,6 +123,7 @@ func _publish_graze(spent: bool) -> void:
 ## Fixed-step bookkeeping: status damage, ability recharge, combo expiry, gore milestones.
 func tick(dt: float) -> void:
 	abilities.tick(dt)
+	kit.heat.tick(_clock, dt)
 	combo.tick(_clock)
 	var graze_before := graze.meter()
 	graze.tick(dt)
@@ -130,16 +139,23 @@ func tick(dt: float) -> void:
 func apply_player_intent(controller: PlayerController, intent: PlayerIntent, ctx: WorldContext) -> void:
 	if controller == null or intent == null or not controller.alive:
 		return
+	kit.note_intent(controller, intent, ctx)
+	var health := controller.health
 	if intent.dash and abilities.try_use(DASH_ID):
 		controller.dash_time = DASH_TIME_S
-		var health := controller.health
 		if health:
 			health.invulnerable_time = maxf(health.invulnerable_time, DASH_INVULN_S)
 		_emit_shake(0.18)
-	if intent.bomb and abilities.try_use(BOMB_ID) and world != null:
-		world._detonate_bomb(controller.body.global_position)
-		_emit_hitstop(_ticks_for(HEAVY_HIT_DAMAGE, false))
-		_emit_shake(0.35)
+	if intent.bomb and world != null and kit.bomb_ready(ctx.time) and abilities.try_use(BOMB_ID):
+		var spent := kit.spend_bomb(ctx.time)
+		if bool(spent.get("ok", false)):
+			if health:
+				var until := float(spent.get("iframes_until", ctx.time))
+				health.invulnerable_time = maxf(health.invulnerable_time, until - ctx.time)
+			var damage := float(spent.get("damage", GameWorld.BOMB_DAMAGE))
+			world._detonate_bomb(controller.body.global_position, damage)
+			_emit_hitstop(_ticks_for(HEAVY_HIT_DAMAGE, false))
+			_emit_shake(0.35)
 
 
 func player_speed_mult() -> float:

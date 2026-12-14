@@ -6,7 +6,7 @@ The score is written as code with the same small helpers as
 Phrygian loop with a heartbeat kick, a low detuned growling bass, minor-second
 stabs, wet bitcrushed noise and an eerie choir-like pad.
 
-MorningDAW is not used here. The loop is rendered with the repo's own sound
+The external chip renderer is not used here. The loop is rendered with the repo's own sound
 toolkit (`tools/sfx/dsp.py`, numpy + scipy): two passes are synthesized, the
 exact loop length is cut from the second pass so tails ring into the loop
 start, the seam is crossfaded over 20 ms, the mix is levelled to about

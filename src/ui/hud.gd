@@ -19,6 +19,9 @@ const BOSS_TITLE_BAR_GAP := 4.0
 const BOSS_TITLE_SHADOW_OFFSET := Vector2(2.0, 2.0)
 const BOSS_TITLE_OUTLINE_PX := 2
 const BOSS_TITLE_DARK := Color(0.01, 0.01, 0.02, 0.95)
+## WIRE-BOSSTRAIL: pale lagging damage trail drawn behind the boss fill.
+const BOSS_TRAIL_LIGHTEN := 0.6
+const BOSS_TRAIL_ALPHA := 0.6
 ## BloodMeter placement: top-right, below the lives/sector rows (which end
 ## near y 76 in the default layout), clear of the power bar (bottom centre)
 ## and the fusion HUD (bottom right).
@@ -34,6 +37,8 @@ var danger: DangerOverlay
 var blood_meter: BloodMeter
 ## WIRE-KILLFEED: cosmetic right-aligned kill feed, fed only by EventBus.
 var kill_feed: KillFeed
+## WIRE-CAPTION: optional subtitles for key sound cues, bottom-centre.
+var captions: CaptionLabel
 var _gore: GoreStats
 
 var _score := 0
@@ -52,6 +57,10 @@ var _progress := 0.0
 var _boss_name := ""
 var _boss_frac := -1.0
 var _boss_breaks: Array[float] = [0.6, 0.25]
+## WIRE-BOSSTRAIL: pure damage-trail model plus the HUD's own accumulated
+## delta clock. hp is fed as a 0..1 fraction, so max HP is 1.
+var _boss_model := BossBarModel.new()
+var _boss_clock := 0.0
 var _slots: Array = []
 var _levels: Dictionary = {}
 var _cursor := -1
@@ -108,6 +117,9 @@ func _ready() -> void:
 	kill_feed = KillFeed.new()
 	kill_feed.name = "KillFeed"
 	add_child(kill_feed)
+	captions = CaptionLabel.new()
+	captions.name = "CaptionLabel"
+	add_child(captions)
 	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
 	EventBus.combo_changed.connect(func(combo: int, mult: float, _best: int) -> void:
@@ -133,19 +145,25 @@ func _ready() -> void:
 		_sector = i
 		_sectors = n
 		_boss_frac = -1.0
+		_reset_boss_trail()
 		_show_banner("SECTOR %d" % (i + 1), stage_name, Palette.PLAYER))
 	EventBus.stage_progress.connect(func(f: float) -> void: _progress = f)
 	EventBus.boss_warning.connect(func(n: String) -> void:
 		_show_banner("WARNING", n + " approaching", Palette.DANGER, 2.4))
 	EventBus.boss_spawned.connect(func(n: String) -> void:
 		_boss_name = n
-		_boss_frac = 1.0)
-	EventBus.boss_health_changed.connect(func(f: float) -> void: _boss_frac = f)
+		_boss_frac = 1.0
+		_reset_boss_trail())
+	EventBus.boss_health_changed.connect(func(f: float) -> void:
+		_boss_frac = f
+		_boss_model.set_hp(f, _boss_clock))
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void:
 		_boss_frac = -1.0
+		_reset_boss_trail()
 		_show_banner("SECTOR CLEAR", "", Palette.GOLD))
 	EventBus.boss_escaped.connect(func(n: String) -> void:
 		_boss_frac = -1.0
+		_reset_boss_trail()
 		_show_banner("ESCAPED", n + " warped out. No bonus.", Palette.TEXT_DIM))
 	EventBus.power_bar_changed.connect(func(slots: Array, levels: Dictionary, cursor: int, labels: PackedStringArray) -> void:
 		if cursor != _cursor:
@@ -226,6 +244,13 @@ static func feel_readouts_visible(prompt_open: bool, results_open: bool) -> bool
 	return not prompt_open and not results_open
 
 
+## WIRE-BOSSTRAIL: fresh full trail whenever the boss bar hides or a new boss
+## appears. configure() resets both the live fraction and the lagging trail.
+func _reset_boss_trail() -> void:
+	var no_marks: Array[float] = []
+	_boss_model.configure(1.0, no_marks, 1)
+
+
 func _on_film_mode_changed(on: bool) -> void:
 	_film = on
 	if popups != null:
@@ -255,6 +280,7 @@ func refresh_blood_meter() -> void:
 func _process(delta: float) -> void:
 	refresh_blood_meter()
 	_time += delta
+	_boss_clock += delta
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_toast_t = maxf(0.0, _toast_t - delta)
 	hint_t = maxf(0.0, hint_t - delta)
@@ -383,6 +409,12 @@ static func boss_title_plate_rect(bar: Rect2, text_width: float) -> Rect2:
 		Vector2(plate_width, plate_height))
 
 
+## WIRE-BOSSTRAIL: the lagging trail as a rect sharing the bar's left edge and
+## height, its width scaled by `trail` (clamped to 0..1).
+static func trail_rect(bar: Rect2, trail: float) -> Rect2:
+	return Rect2(bar.position, Vector2(bar.size.x * clampf(trail, 0.0, 1.0), bar.size.y))
+
+
 func _draw_boss_bar(font: Font) -> void:
 	var r := layout.boss_bar_rect
 	var frame := art(layout.boss_bar_frame_key)
@@ -418,6 +450,9 @@ func _draw_boss_bar(font: Font) -> void:
 		var f := layout.boss_fill_area
 		bar = Rect2(r.position + r.size * f.position, r.size * f.size)
 	var filled := Rect2(bar.position, Vector2(bar.size.x * _boss_frac, bar.size.y))
+	var trail := _boss_model.trail_fraction(_boss_clock)
+	if trail > _boss_frac:
+		draw_rect(trail_rect(bar, trail), Color(Palette.BOSS.lightened(BOSS_TRAIL_LIGHTEN), BOSS_TRAIL_ALPHA))
 	if fill.is_empty():
 		draw_rect(filled, Palette.BOSS)
 	else:

@@ -130,6 +130,7 @@ func reroll() -> void:
 	for def in _offer:
 		exclude.append(def.id)
 	var fresh := _registry.reroll_offer(_rng, _owned, _offer.size(), "", exclude)
+	fresh = _shape_offer(fresh)
 	if not fresh.is_empty():
 		_offer = fresh
 		_rebuild_cards()
@@ -178,6 +179,26 @@ func banish(index: int) -> void:
 
 func _on_reroll_pressed() -> void:
 	reroll()
+
+
+## Asks the session balancer to drop cards the run just saw, or cards that
+## share nothing with a build that already has a direction.
+func _shape_offer(offer: Array) -> Array[UpgradeDef]:
+	var unchanged: Array[UpgradeDef] = []
+	for item in offer:
+		if item is UpgradeDef:
+			unchanged.append(item as UpgradeDef)
+	if _registry == null or unchanged.is_empty():
+		return unchanged
+	var shell := MetaShell.find_from(self)
+	if shell == null or shell.group == null:
+		return unchanged
+	var shaped: Array = shell.group.balance_offer(_registry, _owned, shell.group.next_salt(), unchanged)
+	var out: Array[UpgradeDef] = []
+	for item in shaped:
+		if item is UpgradeDef:
+			out.append(item as UpgradeDef)
+	return out if not out.is_empty() else unchanged
 
 
 func _on_skip_pressed() -> void:

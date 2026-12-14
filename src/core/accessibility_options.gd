@@ -20,6 +20,7 @@ const DEFAULT_HIGH_CONTRAST_BULLETS := false
 const DEFAULT_GAME_SPEED := 1.0
 const DEFAULT_HOLD_TO_FIRE_TOGGLE := false
 const DEFAULT_FLASH_REDUCTION := false
+const DEFAULT_CAPTIONS := false
 const DEFAULT_LARGE_HUD := false
 ## Dynamic difficulty reads kills, grazes and hits. Off by default so the
 ## authored stage timeline stays put; steady locks it off even when dynamic is on.
@@ -113,6 +114,15 @@ var flash_reduction: bool = DEFAULT_FLASH_REDUCTION:
 		flash_reduction = value
 		_mark_changed()
 
+## Subtitle captions for important sound and boss cues. Off by default so the
+## game looks exactly as before for players who do not need them.
+var captions: bool = DEFAULT_CAPTIONS:
+	set(value):
+		if captions == value:
+			return
+		captions = value
+		_mark_changed()
+
 ## Bigger HUD text and meters.
 var large_hud: bool = DEFAULT_LARGE_HUD:
 	set(value):
@@ -204,6 +214,10 @@ func save(p_path: String = DEFAULT_PATH) -> Error:
 	cfg.set_value(SECTION, "game_speed", game_speed)
 	cfg.set_value(SECTION, "hold_to_fire_toggle", hold_to_fire_toggle)
 	cfg.set_value(SECTION, "flash_reduction", flash_reduction)
+	# Only write the captions key when it is on, so an old file's key set (and
+	# anyone pinning it) stays exactly as before while captions default off.
+	if captions:
+		cfg.set_value(SECTION, "captions", captions)
 	cfg.set_value(SECTION, "large_hud", large_hud)
 	cfg.set_value(SECTION, "dynamic_difficulty", dynamic_difficulty)
 	cfg.set_value(SECTION, "steady_difficulty", steady_difficulty)
@@ -223,6 +237,7 @@ func load(p_path: String = DEFAULT_PATH) -> Error:
 	game_speed = float(cfg.get_value(SECTION, "game_speed", DEFAULT_GAME_SPEED))
 	hold_to_fire_toggle = bool(cfg.get_value(SECTION, "hold_to_fire_toggle", DEFAULT_HOLD_TO_FIRE_TOGGLE))
 	flash_reduction = bool(cfg.get_value(SECTION, "flash_reduction", DEFAULT_FLASH_REDUCTION))
+	captions = bool(cfg.get_value(SECTION, "captions", DEFAULT_CAPTIONS))
 	large_hud = bool(cfg.get_value(SECTION, "large_hud", DEFAULT_LARGE_HUD))
 	dynamic_difficulty = bool(cfg.get_value(SECTION, "dynamic_difficulty", DEFAULT_DYNAMIC_DIFFICULTY))
 	steady_difficulty = bool(cfg.get_value(SECTION, "steady_difficulty", DEFAULT_STEADY_DIFFICULTY))
@@ -237,6 +252,10 @@ static func flashes_reduced() -> bool:
 
 static func fire_is_toggle() -> bool:
 	return live != null and live.hold_to_fire_toggle
+
+
+static func captions_on() -> bool:
+	return live != null and live.captions
 
 
 func _mark_changed() -> void:

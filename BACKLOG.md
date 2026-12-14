@@ -1,4 +1,4 @@
-# BACKLOG: Shotty Pew Pew 2 (formerly Capsule Drive)
+# BACKLOG: Shotty Pew Pew 2
 
 Small, independent tickets. **No two open tickets own the same file**, so any
 subset can run in parallel.
@@ -12,17 +12,18 @@ subset can run in parallel.
   `data/vfx/defs/ripple_*.tres`). The existing files in a data folder stay with the
   ticket listed as their owner.
 
-**Routing tags** (current as of Dec 12, 2026; see AGENTS.md, Model routing):
+**Routing tags** (current as of Dec 14, 2026; see AGENTS.md, Model routing):
 
 | Tag | Use for |
 |---|---|
-| **Gemini Neon** | Art only: sprites, backgrounds, icons, set pieces (agy bees, at most 3 at once) |
-| **DeepSeek Flash** | Enemy, boss, gore, shader, UI, pickup and VFX tickets, tests-only tickets, and weapon and upgrade cards with short read lists (Flash 4.1 via OpenCode Go) |
-| **SWE-2.1** | Wiring and hook tickets, run systems, multi-file integration and no-behaviour-change refactors, and retries of drop-prone DeepSeek tickets (at most 2 at once) |
-| **Kimi 3.1 Pro** | Balance, autopilot and sim tuning, hard refactors, cards that failed twice (Kimi's own API, at most 2 at once) |
+| **SWE-2.1** | Art (Blender build scripts and renders) while Gemini Neon is out of quota, and wiring retries (at most 2 at once) |
+| **Gemini Neon** | Art only, when its quota allows (at most 3 at once) |
+| **DeepSeek Flash** | Code: enemy, boss, UI, VFX and wiring tickets, tests-only and docs tickets (Flash 4.1 via OpenCode Go) |
+| **Kimi 3.1 Pro** | Balance, autopilot and sim tuning, hard refactors, cards that failed twice (Kimi's own API, at most 4 at once) |
+| **Claude Sonnet 5.5** | Sparing use for tickets that need a stronger model (at most 2 at once) |
 
-Opus is no longer used for tickets (rows below that name Opus were done before it was retired). Escalate one tier after two failed tries
-(rule 9): DeepSeek Flash to Kimi 3.1 Pro for hard work, or to SWE-2.1 for wiring.
+Opus is no longer used for tickets (rows below that name Opus were done before it was retired). A first failure retries once on
+the same model; a second DeepSeek failure goes to Kimi 3.1 Pro (rule 9).
 Kimi and SWE-2.1 bees never review each other's work.
 
 **Status keys:** `todo`, `in-progress (<agent>)`, `review`, `done`, `held`, `partial`
@@ -65,7 +66,7 @@ needs a change writes a progress note asking that ticket's owner.
 | RUN-1 | Branching sector map between stages | Opus | done |
 | UI-1 | Pause and settings menu with reduced motion | SWE-2.1 | done |
 | UI-2 | Score popups and chain callouts | DeepSeek Flash | done |
-| AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | partial (engine side done; real stems need the MorningDAW render) |
+| AUD-1 | Music intensity layers (on top of AUD-2's MusicDirector) | SWE-2.1 | partial (engine side done; real stems need the offline chip-synth render) |
 | AUD-2 | Chiptune soundtrack and data-driven MusicDirector | Opus | done |
 | SKN-1 | Skin validator for art auditions | DeepSeek Flash | done |
 | BOT-1 | Autopilot v2: every seed clears | SWE-2.1 | done |
@@ -842,7 +843,7 @@ New keys cross the power bar, the receiver and the rules, so write the spec firs
   - `data/music/` (new), `assets/music/` (new), `tools/music/` (new), `docs/MUSIC.md` (new)
   - `tests/audio/test_music_director.gd` (new)
 - **Done when:**
-  - 14 cues rendered with MorningDAW chip engines: title, one stage loop per art style
+  - 14 cues rendered with an offline chip-synth renderer chip engines: title, one stage loop per art style
     (neon synthwave, hard-surface pixel, low-poly flat, toon cel, biomech), boss,
     card draft, game-over sting and loop, stage clear, victory, boss warning, power-up.
   - Loops are cut to whole bars and loop seamlessly; levels pick their loop through
