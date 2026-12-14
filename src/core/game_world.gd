@@ -88,6 +88,16 @@ var _essence_rng := SeededRng.new()
 ## Type Pew death-drop rolls use their own child stream, so non-typing seeds
 ## are byte-identical whether or not the mode exists.
 var _typing_drop_rng := SeededRng.new()
+## SpawnSafety draws. Reseeded per sector so a run stays deterministic.
+var _safety_rng := RandomNumberGenerator.new()
+var _player_vel := Vector2.ZERO
+var _prev_player := Vector2.ZERO
+var _player_vel_ready := false
+## Last light enemy, repeated as a filler wing when a hot gap would be empty.
+var _light_enemy: EnemyDef
+var _filler_groups := 0
+const FILLER_MAX_GROUPS := 2
+const FILLER_HP_MAX := 2.0
 
 
 func _init() -> void:
@@ -220,6 +230,13 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	ctx.rng = rng
 	_essence_rng = rng.child("essence")
 	_typing_drop_rng = rng.child("typing_drops")
+	_safety_rng.seed = rng.child("spawn-safety").seed_value
+	_filler_groups = 0
+	_light_enemy = null
+	_player_vel = Vector2.ZERO
+	_player_vel_ready = false
+	if player != null:
+		_prev_player = player.position
 	ctx.scroll_speed = stage.scroll_speed
 	ctx.time = 0.0
 	ctx.hazards.clear()
@@ -232,6 +249,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	controller.apply_rules(rules)
 	_update_rank()
 	director.spawn_interceptor = Callable(typing, "accept_wave_spawn") if typing_run and typing != null else Callable()
+	director.compress_gaps = not typing_run
 	director.start(stage, rng.child("director"), ctx.rank)
 	_formations.clear()
 	for s in StageDirector.build_schedule(stage, rng.child("director"), ctx.rank):
@@ -292,6 +310,8 @@ func step(dt: float) -> void:
 		if typing != null:
 			enemies_alive += typing.type_run_enemies_alive()
 		director.tick(dt, enemies_alive)
+		if director.compress_gaps:
+			_maybe_fill_gap()
 	player.tick(dt, ctx)
 	for e in ctx.enemies.duplicate():
 		if not e.dead:
@@ -311,6 +331,11 @@ func step(dt: float) -> void:
 	_cull()
 	score.tick(dt)
 	feel.tick(dt)
+	if player != null:
+		if _player_vel_ready:
+			_player_vel = (player.position - _prev_player) / maxf(dt, 0.0001)
+		_prev_player = player.position
+		_player_vel_ready = true
 	if tick_count % 15 == 0:
 		EventBus.stage_progress.emit(director.progress())
 	if _finish_timer >= 0.0:
@@ -348,6 +373,9 @@ func spawn_extra_boss(def: BossDef) -> void:
 
 func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _drop: bool,
 		elite: bool = false) -> void:
+	at = _fair_spawn(at)
+	if _is_light_filler(def):
+		_light_enemy = def
 	var e := EnemyFactory.build(def, at, mirror, elite)
 	e.formation_id = formation_id
 	_add_entity(e)
@@ -355,6 +383,44 @@ func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _
 		VFX.attach(&"elite_aura", e)
 		VFX.play(&"elite_telegraph", Vector2(clampf(at.x, ELITE_TELEGRAPH_MIN_X, ELITE_TELEGRAPH_MAX_X), at.y))
 		EventBus.elite_spawned.emit(at)
+
+
+func _fair_spawn(at: Vector2) -> Vector2:
+	if player == null:
+		return at
+	return SpawnGuard.place(at, ctx.bounds, player.position, _player_vel, _safety_rng)
+
+
+func _is_light_filler(def: EnemyDef) -> bool:
+	if def == null or def.hp > FILLER_HP_MAX:
+		return false
+	if def.death_spawn != null or def.death_spawn_count > 0 or def.death_pattern != null:
+		return false
+	return true
+
+
+## One V of a light enemy when a build or peak would otherwise sit empty.
+## The wing is capped per sector so a long breather-less stretch cannot flood.
+func _maybe_fill_gap() -> void:
+	if finished or _filler_groups >= FILLER_MAX_GROUPS or _light_enemy == null or player == null:
+		return
+	if director.phase != StageDirector.Phase.WAVES:
+		return
+	var alive := ctx.enemies.size()
+	if typing != null:
+		alive += typing.type_run_enemies_alive()
+	if not director.pacing.wants_filler(director.time, director.spawn_clock(), director.next_spawn_time(), alive):
+		return
+	var spots := SpawnSafety.pick(_safety_rng, ctx.bounds, player.position, _player_vel, 2)
+	if spots.is_empty():
+		return
+	var placed := FormationLayout.wing(spots[0], mini(spots.size(), 2), 56.0, ctx.time)
+	for i in placed.size():
+		var at: Vector2 = placed[i]
+		if not SpawnSafety.is_safe(at, ctx.bounds, player.position, _player_vel, SpawnSafety.MIN_DIST):
+			at = spots[mini(i, spots.size() - 1)]
+		_spawn_enemy(_light_enemy, at, false, -1, false, false)
+	_filler_groups += 1
 
 
 func _spawn_boss(def: BossDef) -> void:
