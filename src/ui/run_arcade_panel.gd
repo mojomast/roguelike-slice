@@ -12,6 +12,11 @@ const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 var prompt_open := false
 
 var _mode := ""
+var _objective_text := ""
+## A shop or boon prompt (not this panel's own continue/bonus) is covering the
+## playfield. The objective block sits on the card titles, so it hides.
+var _external_prompt := false
+var _emitting_prompt := false
 var _objectives: Label
 var _dim: ColorRect
 var _title: Label
@@ -50,6 +55,19 @@ func _ready() -> void:
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_title)
 	column.add_child(_body)
+	if not EventBus.prompt_open_changed.is_connected(_on_prompt_open_changed):
+		EventBus.prompt_open_changed.connect(_on_prompt_open_changed)
+
+
+func _exit_tree() -> void:
+	if EventBus.prompt_open_changed.is_connected(_on_prompt_open_changed):
+		EventBus.prompt_open_changed.disconnect(_on_prompt_open_changed)
+
+
+## Side objectives stay up during a sector and hide while any prompt (this
+## panel's continue/bonus, or the shop/boon prompt) is open.
+static func objectives_visible(has_text: bool, own_prompt: bool, external_prompt: bool) -> bool:
+	return has_text and not own_prompt and not external_prompt
 
 
 func show_objectives(arcade: RunArcade) -> void:
@@ -62,10 +80,10 @@ func show_continue(arcade: RunArcade) -> void:
 	_mode = "continue"
 	prompt_open = true
 	_dim.visible = true
-	_objectives.visible = false
 	_title.text = "CONTINUE?"
 	_body.text = _continue_text(arcade)
-	EventBus.prompt_open_changed.emit(true)
+	_sync_objectives()
+	_emit_prompt(true)
 
 
 func show_bonus(arcade: RunArcade) -> void:
@@ -73,10 +91,10 @@ func show_bonus(arcade: RunArcade) -> void:
 	prompt_open = true
 	_dim.visible = true
 	_dim.color = Color(0.02, 0.03, 0.07, 0.35)
-	_objectives.visible = false
 	_title.text = "BONUS STAGE"
 	_body.text = _bonus_text(arcade)
-	EventBus.prompt_open_changed.emit(true)
+	_sync_objectives()
+	_emit_prompt(true)
 
 
 func refresh(arcade: RunArcade) -> void:
@@ -97,14 +115,36 @@ func hide_prompt() -> void:
 	if _dim != null:
 		_dim.visible = false
 		_dim.color = Color(0.02, 0.03, 0.07, 0.82)
+	_sync_objectives()
 	if was_open:
-		EventBus.prompt_open_changed.emit(false)
+		_emit_prompt(false)
 
 
 func hide_all() -> void:
 	hide_prompt()
+	_objective_text = ""
 	if _objectives != null:
-		_objectives.visible = false
+		_objectives.text = ""
+	_sync_objectives()
+
+
+func _on_prompt_open_changed(open: bool) -> void:
+	if _emitting_prompt:
+		return
+	_external_prompt = open
+	_sync_objectives()
+
+
+func _emit_prompt(open: bool) -> void:
+	_emitting_prompt = true
+	EventBus.prompt_open_changed.emit(open)
+	_emitting_prompt = false
+
+
+func _sync_objectives() -> void:
+	if _objectives == null:
+		return
+	_objectives.visible = objectives_visible(_objective_text != "", prompt_open or _mode != "", _external_prompt)
 
 
 func _apply_objectives(arcade: RunArcade) -> void:
@@ -112,8 +152,9 @@ func _apply_objectives(arcade: RunArcade) -> void:
 		return
 	var lines := arcade.objective_lines()
 	lines.append(arcade.extend_hint())
-	_objectives.text = "\n".join(lines)
-	_objectives.visible = not lines.is_empty()
+	_objective_text = "\n".join(lines)
+	_objectives.text = _objective_text
+	_sync_objectives()
 
 
 func _continue_text(arcade: RunArcade) -> String:
