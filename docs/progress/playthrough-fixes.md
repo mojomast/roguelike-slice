@@ -21,6 +21,20 @@
   drawn by typing carriers. Audio hooks and stage-select previews are loaded
   by path convention and counted as referenced.
 
+- Bone Saw does not replace the laser. The recipe is beam + pierce at 1.05
+  fire rate, and the sector 3/5 chips (BM PR SP BL BM) still resolve to it.
+  Beams only tick while the heat gauge is cool. The gauge stores absolute
+  timestamps, and a new sector starts that clock at 0, so a lock from the end
+  of Iron Lattice (charge or lock-on) refuses primary fire for that whole
+  timestamp into Crimson Vein. Sector start rebases the stamps, and a clock
+  that is already behind the stamp starts the lockout over instead of keeping
+  it. A typing segment that is still neutralising the pilot is aborted when
+  the stage changes, so the dock intent cannot follow the ship into the next
+  region. A gun that cannot deal damage falls back to the base shot.
+- `tests/weapons/test_fusion_keeps_firing.gd` forms every recipe, including
+  Bone Saw and that chip row, and checks damage before and after a sector
+  change and a heat snapshot.
+
 ## Left
 
 - Orphans with no call site: biomech and lowpoly_flat auditions, the unused

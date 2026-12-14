@@ -79,6 +79,23 @@ func main_weapon(bar: PowerBar) -> WeaponDef:
 	return WeaponLibrary.get_weapon(bar.weapon_for_group(&"main", "shot_weapon"))
 
 
+## Fusion payloads ride on the gun in hand. They must not leave the player
+## holding a missing def, a projectile with no damaging bullet, or a beam,
+## rail, chain, missile or ripple whose own damage cannot hurt anything.
+func _gun_that_fires(w: WeaponDef) -> WeaponDef:
+	if _deals_damage(w):
+		return w
+	return WeaponLibrary.get_weapon(&"shot")
+
+
+static func _deals_damage(w: WeaponDef) -> bool:
+	if w == null:
+		return false
+	if w.kind == WeaponDef.Kind.PROJECTILE:
+		return w.pattern != null and w.pattern.bullet != null and w.pattern.bullet.damage > 0.0
+	return w.damage > 0.0
+
+
 func missile_weapon(bar: PowerBar) -> WeaponDef:
 	if bar.level(&"missile") <= 0:
 		return null
@@ -93,30 +110,31 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
 	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
+	var gun := _gun_that_fires(main)
 	payloads.tick(dt, world)
-	if _charging and (main == null or not _supports_charge(main) or main.id != _charge_weapon):
+	if _charging and (gun == null or not _supports_charge(gun) or gun.id != _charge_weapon):
 		_cancel_charge()
 	var beam_active := false
 	var heat_ok := _heat_allows(world)
-	if firing and main != null:
-		if main.kind == WeaponDef.Kind.BEAM:
+	if firing and gun != null:
+		if gun.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
 				beam_active = true
-				_tick_beam(dt, world, main, _origins_for(main, origins))
-		elif _supports_charge(main):
-			_tick_charge(dt, main, _origins_for(main, origins))
-		elif heat_ok and _ready_to_fire(main, world):
-			_fire(main, world, _origins_for(main, origins), 1.0, 1, 0.0, option_fire_angles)
+				_tick_beam(dt, world, gun, _origins_for(gun, origins))
+		elif _supports_charge(gun):
+			_tick_charge(dt, gun, _origins_for(gun, origins))
+		elif heat_ok and _ready_to_fire(gun, world):
+			_fire(gun, world, _origins_for(gun, origins), 1.0, 1, 0.0, option_fire_angles)
 		var missile := missile_weapon(bar)
 		if missile and heat_ok and _ready_to_fire(missile, world):
 			_fire(missile, world, [origins[0]])
 	elif _charging:
-		_release_charge(main, world, _origins_for(main, origins), option_fire_angles)
+		_release_charge(gun, world, _origins_for(gun, origins), option_fire_angles)
 	if not beam_active:
 		stop_beams()
 	if missiles:
 		missiles.tick(dt, world)
-	_tick_accent(dt, firing, main, origins)
+	_tick_accent(dt, firing, gun, origins)
 	payloads.flush(world)
 
 

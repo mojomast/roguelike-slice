@@ -458,6 +458,9 @@ func _update_ticker_queue() -> void:
 func _configure_stage_if_needed() -> void:
 	if _world.stage == _stage and _world.sector_index == _sector_index:
 		return
+	# A sector boundary must not keep the dock's neutral pilot. That intent
+	# has no fire and no move, and the same ship is used for the next region.
+	_abort_for_new_sector()
 	_stage = _world.stage
 	_sector_index = _world.sector_index
 	_stage_clock = 0.0
@@ -1486,6 +1489,23 @@ func _fire_lance() -> void:
 func _word_chips(length: int) -> int:
 	var bonus := maxi(0, length - TypingEngine.WORD_CHIP_BONUS_AFTER)
 	return TypingEngine.WORD_CHIP_BASE * length + TypingEngine.WORD_CHIP_BONUS_PER_LETTER * bonus
+
+
+## Drops an in-progress segment when the stage changes. Type Pew's boss
+## finish would otherwise start another segment and keep the neutral intent.
+func _abort_for_new_sector() -> void:
+	if not is_active():
+		return
+	var saved: Variant = _saved_intent
+	var was_run := _typing_run
+	_typing_run = false
+	_finish_segment()
+	_typing_run = was_run
+	if is_active():
+		_state = State.IDLE
+		_segment = null
+	if _world.controller != null and saved != null and _world.controller.intent_source == _neutral_intent:
+		_world.controller.intent_source = saved
 
 
 func _finish_segment() -> void:
