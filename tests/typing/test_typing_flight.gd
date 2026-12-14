@@ -51,6 +51,29 @@ func test_wave_formation_fans_out_at_equal_flight_distance() -> void:
 		director.carriers.append(target)
 
 
+func test_rear_elite_loot_starts_at_the_visible_kill_instead_of_beyond_the_cull_plane() -> void:
+	var world: GameWorld = add_child_autofree(GameWorld.new())
+	world.set_physics_process(false)
+	var rules := RuleSet.new()
+	world.setup_run(LAYOUT, rules, 3, TypingDirector.NeutralIntent.new())
+	world.begin_sector(StageDef.new(), rules, SeededRng.new(7), 0)
+	world.step(GameWorld.DT)
+	var director := world.typing
+	director._begin_segment(load("res://data/typing/segments/l1_time.tres"))
+	assert_true(director._spawn_wave_carrier({
+		"enemy": preload("res://data/enemies/dart.tres"), "at": Vector2(-60, 360), "elite": true
+	}))
+	var target := director.carriers[0]
+	assert_lt(target.position.x, -40.0)
+	var at := TypingFlight.project(target.position)
+	for key in target.word:
+		director._feed_token(key)
+	assert_gt(world.pickups.live.size(), 0)
+	for drop in world.pickups.live:
+		assert_true(drop.position.is_equal_approx(at))
+	director._finish_segment()
+
+
 func test_live_target_input_feedback_and_exit() -> void:
 	var hud: Hud = add_child_autofree(Hud.new())
 	var world: GameWorld = add_child_autofree(GameWorld.new())

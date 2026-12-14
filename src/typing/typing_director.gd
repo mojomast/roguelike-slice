@@ -1394,7 +1394,9 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		VFX.play(&"explode_small", at)
 	if enemy != null:
 		if wave_kill:
-			_world.score_typing_kill(enemy, carrier.global_position, formation_id, elite)
+			# The logical start of a pincer may be beyond the pickup cull
+			# plane. Release loot at the visible kill, not behind that plane.
+			_world.score_typing_kill(enemy, at, formation_id, elite)
 		else:
 			var pts := _world.score.add_kill(enemy.points, _world.ctx.rules)
 			EventBus.enemy_destroyed.emit(enemy.id, at, pts)
@@ -1406,6 +1408,13 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 	EventBus.typing_word_completed.emit(target_id, word, chips, at)
 	if boss_kind == &"damage":
 		_complete_boss_damage_word()
+		# The closing letter can release the dock this same tick. Let a
+		# pooled discharge outlive the HUD and carry the hit to the core.
+		if _boss_runtime_active() and _boss_phase.done() and is_instance_valid(_boss_entity) \
+				and not view.reduced_motion:
+			var def := _boss_entity.def as BossDef
+			var core := _boss_entity.global_position + def.scaled_core_offset()
+			VFX.play(&"chain_arc", at, {"points": PackedVector2Array([CENTRE, at, core])})
 	elif boss_kind == &"bonus":
 		_complete_boss_bonus_word()
 	if ability != &"":
