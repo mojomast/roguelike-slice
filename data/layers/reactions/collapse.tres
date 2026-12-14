@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"collapse"
+display_name = "Collapse"
+blurb = "Burn and void collapse, throwing shards."
+a = &"burn"
+b = &"void"
+color = Color(0.7, 0.3, 0.6, 1)
+damage_scale = 2.0
+radius = 48
+spawn = 2

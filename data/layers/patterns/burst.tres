@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"burst"
+display_name = "Burst"
+kind = 0
+glyph = "BU"
+color = Color(1, 0.55, 0.35, 1)
+blurb = "A tight cluster fired as one pull."
+mode = 0
+motion = 0
+stack_cap = 2
+count = 3
+speed = 700
+duration = 0.7
+radius = 11
+spread_deg = 10
+damage_scale = 1.0

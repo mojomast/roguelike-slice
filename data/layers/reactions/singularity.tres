@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"singularity"
+display_name = "Singularity"
+blurb = "Shock and void pinch into a singularity."
+a = &"shock"
+b = &"void"
+color = Color(0.45, 0.4, 0.9, 1)
+damage_scale = 2.1
+radius = 50
+spawn = 2

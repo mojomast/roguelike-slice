@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"arctoxin"
+display_name = "Arc Toxin"
+blurb = "Shock carries poison into a toxic arc."
+a = &"shock"
+b = &"poison"
+color = Color(0.5, 0.9, 0.5, 1)
+damage_scale = 1.5
+radius = 40
+spawn = 0

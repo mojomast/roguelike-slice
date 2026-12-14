@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaveComboDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/weave_combo_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"event_horizon"
+display_name = "Event Horizon"
+tagline = "Orbiting shots that come home through the void."
+requires = PackedStringArray("orbit", "return", "void")
+color = Color(1, 0.82, 0.35, 1)
+priority = 3

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wave"
+display_name = "Wave"
+kind = 0
+glyph = "WV"
+color = Color(0.4, 0.8, 1, 1)
+blurb = "A ring of shots expands from the muzzle."
+mode = 0
+motion = 2
+stack_cap = 2
+count = 8
+speed = 240
+duration = 0.85
+radius = 12
+spread_deg = 0
+damage_scale = 1.0

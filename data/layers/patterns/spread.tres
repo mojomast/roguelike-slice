@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spread"
+display_name = "Spread"
+kind = 0
+glyph = "SP"
+color = Color(1, 0.78, 0.25, 1)
+blurb = "A fan of shots ahead of the ship."
+mode = 0
+motion = 0
+stack_cap = 2
+count = 5
+speed = 620
+duration = 0.9
+radius = 12
+spread_deg = 36
+damage_scale = 1.0

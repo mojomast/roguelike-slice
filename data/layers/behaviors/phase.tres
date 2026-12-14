@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"phase"
+display_name = "Phase"
+kind = 1
+glyph = "PH"
+color = Color(0.75, 0.6, 1, 1)
+blurb = "The shot passes through the first target, then hits."
+mode = 6
+stack_cap = 2
+count = 1
+damage_scale = 1.0

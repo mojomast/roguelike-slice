@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cauter"
+display_name = "Cauter"
+blurb = "Burn seals a bleed into a hot burst."
+a = &"burn"
+b = &"bleed"
+color = Color(1, 0.3, 0.25, 1)
+damage_scale = 1.4
+radius = 36
+spawn = 0

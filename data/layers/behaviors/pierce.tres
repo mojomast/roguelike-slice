@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pierce"
+display_name = "Pierce"
+kind = 1
+glyph = "PR"
+color = Color(0.9, 0.95, 1, 1)
+blurb = "The shot keeps going through a target."
+mode = 0
+stack_cap = 3
+count = 1
+damage_scale = 1.0

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brittle"
+display_name = "Brittle"
+blurb = "Freeze makes a poisoned target brittle."
+a = &"freeze"
+b = &"poison"
+color = Color(0.6, 0.85, 0.7, 1)
+damage_scale = 1.5
+radius = 32
+spawn = 0

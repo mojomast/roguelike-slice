@@ -5,11 +5,14 @@ extends RefCounted
 ##   --pressure=N (Pew Pressure 0-8, ignores the profile unlock)  --daily (Daily Run)
 ##   --typepew (Type Pew typing-only run)
 ##   --endless (after the last sector, keep going; human runs do this anyway)
+##   --weave-live (woven volley at full scale; normal runs use LayerBalance.LIVE_SCALE)
+##   --weave=<combo id|demo|layer,layer> (lock the bar to that combination)
 
 
 static func parse(args: PackedStringArray) -> Dictionary:
 	var out := {"seed": -1, "autoplay": false, "film": false, "skin": "", "level": "", "skip_intro": false,
-		"pressure": -1, "daily": false, "typepew": false, "endless": false}
+		"pressure": -1, "daily": false, "typepew": false, "endless": false,
+		"weave_live": false, "weave": ""}
 	for arg in args:
 		if arg.begins_with("--seed="):
 			out.seed = int(arg.get_slice("=", 1))
@@ -31,6 +34,10 @@ static func parse(args: PackedStringArray) -> Dictionary:
 			out.skin = arg.get_slice("=", 1)
 		elif arg.begins_with("--level="):
 			out.level = arg.get_slice("=", 1)
+		elif arg == "--weave-live":
+			out.weave_live = true
+		elif arg.begins_with("--weave="):
+			out.weave = arg.get_slice("=", 1)
 	return out
 
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nullrot"
+display_name = "Nullrot"
+blurb = "Poison and void rot a hole in the target."
+a = &"poison"
+b = &"void"
+color = Color(0.45, 0.55, 0.4, 1)
+damage_scale = 1.85
+radius = 48
+spawn = 1
