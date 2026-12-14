@@ -293,6 +293,7 @@ key exists.
 | `explosion_large` | strip (10) | `explode_medium`, `explode_boss`, `player_death` |
 | `impact_spark` | strip (4) | `hit_spark`, `armor_spark` |
 | `shockwave_ring` | strip (6) | `explode_boss`, `player_death`, `boss_phase` |
+| `smoke_puff` | strip (6) | `explode_medium`, `explode_boss` (lingering smoke under the flash) |
 | `hit_flash` | 1 | `shield_hit`, `capsule_collect` |
 | `muzzle_flash` | strip (3) | `muzzle_shot` |
 | `laser_beam_segment` | 1, tiles horizontally | `laser_beam` |

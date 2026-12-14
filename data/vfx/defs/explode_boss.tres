@@ -4,6 +4,19 @@
 [ext_resource type="Material" path="res://assets/vfx/materials/orb_flare.tres" id="2_2atxh"]
 [ext_resource type="Script" path="res://src/vfx/defs/vfx_def.gd" id="3_5v0kw"]
 
+[sub_resource type="Resource" id="Resource_smk00"]
+script = ExtResource("1_u7j73")
+block = &"flipbook"
+params = {
+"blend": "mix",
+"color": Color(0.82, 0.82, 0.85, 0.75),
+"duration": 1.1,
+"key": "smoke_puff",
+"scale_from": 0.6,
+"scale_to": 1.4,
+"size": 260.0
+}
+
 [sub_resource type="Resource" id="Resource_lyluk"]
 script = ExtResource("1_u7j73")
 block = &"glow_sprite"
@@ -189,7 +202,7 @@ params = {
 [resource]
 script = ExtResource("3_5v0kw")
 id = &"explode_boss"
-blocks = Array[ExtResource("1_u7j73")]([SubResource("Resource_lyluk"), SubResource("Resource_p3w0t"), SubResource("Resource_v42xg"), SubResource("Resource_o12yy"), SubResource("Resource_wjdpj"), SubResource("Resource_y4hxm"), SubResource("Resource_sd1ts"), SubResource("Resource_0kc81"), SubResource("Resource_57vet"), SubResource("Resource_wq16l"), SubResource("Resource_eyium"), SubResource("Resource_0txu4"), SubResource("Resource_2s0qj"), SubResource("Resource_dkpwb"), SubResource("Resource_labdu"), SubResource("Resource_l1art0"), SubResource("Resource_l1art1")])
+blocks = Array[ExtResource("1_u7j73")]([SubResource("Resource_smk00"), SubResource("Resource_lyluk"), SubResource("Resource_p3w0t"), SubResource("Resource_v42xg"), SubResource("Resource_o12yy"), SubResource("Resource_wjdpj"), SubResource("Resource_y4hxm"), SubResource("Resource_sd1ts"), SubResource("Resource_0kc81"), SubResource("Resource_57vet"), SubResource("Resource_wq16l"), SubResource("Resource_eyium"), SubResource("Resource_0txu4"), SubResource("Resource_2s0qj"), SubResource("Resource_dkpwb"), SubResource("Resource_labdu"), SubResource("Resource_l1art0"), SubResource("Resource_l1art1")])
 lifetime = 2.4
 pool_size = 1
 max_alive = 2
