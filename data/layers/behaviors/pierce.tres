@@ -11,6 +11,6 @@ glyph = "PR"
 color = Color(0.9, 0.95, 1, 1)
 blurb = "The shot keeps going through a target."
 mode = 0
-stack_cap = 3
+stack_cap = 4
 count = 1
 damage_scale = 1.0

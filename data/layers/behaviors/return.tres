@@ -11,6 +11,6 @@ glyph = "RT"
 color = Color(0.5, 1, 0.75, 1)
 blurb = "The shot turns around and flies back."
 mode = 5
-stack_cap = 2
+stack_cap = 3
 count = 1
 damage_scale = 1.0

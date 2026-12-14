@@ -30,6 +30,10 @@ var damage_taken_scale := 1.0
 var invuln_scale := 1.0
 var telegraph_bias := 0.0
 var telegraph_scale := 1.0
+## OverkillHeat. 1 while the gun is at baseline, so a fresh ship fights the
+## authored sector. GameWorld raises these only as firepower pulls ahead.
+var enemy_hp_scale := 1.0
+var spawn_heat := 1.0
 var enemies: Array[Entity] = []
 ## Live pickups (Node2D) the player can collect; read by the autopilot.
 var pickups: Array[Node2D] = []

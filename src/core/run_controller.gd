@@ -516,9 +516,16 @@ func _disarm_tutorial() -> void:
 func _arm_variety() -> void:
 	if run == null:
 		return
-	WeaveMods.ladder = RunVariety.capsule_ladder(run.run_seed)
+	BuildRecipe.stamp(run.rack, run.run_seed)
+	var live := run.rack.current()
+	if live.recipe.is_empty():
+		WeaveMods.ladder = RunVariety.capsule_ladder(run.run_seed)
+	else:
+		var next: Array[StringName] = []
+		next.assign(live.recipe)
+		WeaveMods.ladder = next
 	WeaveMods.mod_queue = RunVariety.mod_queue(run.run_seed)
-	WeaveMods.mirror = run.rack.current()
+	WeaveMods.load_bank(live)
 	if world == null:
 		run.rack.announce(0.0)
 		return

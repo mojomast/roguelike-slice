@@ -496,6 +496,10 @@ with `data/layers/binds/<weapon>.tres`. Tests: `tests/weapons/test_weave.gd`.
    a real run. `DifficultyDirector` scales spawn rate, bullet speed and drops
    when accessibility dynamic difficulty is on. That option ships off so the
    authored timeline stays put; steady difficulty locks the scales at 1.
+   `OverkillHeat` is separate and always on: it raises enemy HP and spawn
+   rate only after the gun's damage, fire rate and weave copies pull ahead
+   of baseline, and it caps both so a strong build stays ahead. A fresh ship
+   still fights the authored numbers.
    `DifficultyLevel` (Story / Easy / Normal / Hard, stored on `Settings`) is a
    separate player setting. Normal is the identity. The other levels multiply
    through `DifficultyBridge` and do not replace Pew Pressure or the director.

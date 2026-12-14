@@ -1,7 +1,8 @@
 class_name RunVariety
 extends RefCounted
 ## Seeded per-run variety. A normal run (variety_seed >= 0) draws region-weighted,
-## synergy-weighted drafts, a shuffled capsule ladder aimed at a featured combo,
+## synergy-weighted drafts, and a short capsule ladder that is that seed's gun
+## recipe (BuildRecipe), not the shared catalog,
 ## a rotating mod queue, one enemy variant and one featured pickup per sector,
 ## a run mutator and a starting focus. variety_seed < 0 keeps the classic roller
 ## so existing autopilot sims stay on the path they were tuned for.
@@ -87,23 +88,7 @@ static func simulate(seed: int, registry: UpgradeRegistry) -> Dictionary:
 
 
 static func capsule_ladder(seed: int) -> Array[StringName]:
-	var rng := SeededRng.new(SeededRng.derive(seed, "capsule-ladder"))
-	var base: Array = []
-	for id in WeaveMods.CAPSULE_LAYERS:
-		base.append(id)
-	var shuffled: Array = rng.shuffled(base)
-	var out: Array[StringName] = []
-	var combo := featured_combo(seed)
-	if combo != null:
-		for req in combo.requires:
-			var id := StringName(String(req))
-			if not out.has(id):
-				out.append(id)
-	for item in shuffled:
-		var id := StringName(String(item))
-		if not out.has(id):
-			out.append(id)
-	return out
+	return BuildRecipe.gun_recipe(seed, 0)
 
 
 static func featured_combo(seed: int) -> WeaveComboDef:

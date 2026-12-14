@@ -37,6 +37,16 @@ both elements are on the same target. It does not replace the elements.
 match wins. A stack that matches nothing still fires; the bar shows glyphs
 instead of a name.
 
+## Per-run guns
+
+A normal run does not walk the whole capsule catalog. `BuildRecipe` commits
+slot A to that seed's featured combo plus one wild layer, and slot B to a
+different combo plus a different wild layer. Capsules cycle that short list
+and stack copies, so the gun goes deeper on its own recipe. Drafts with no
+mod of their own slot a layer from the live recipe. Two seeds therefore
+finish on different pairs of guns. The fixed catalog is still what an empty
+ladder walks, which is how the combo assembly test moves.
+
 ## Where layers come from
 
 - `data/layers/binds/<weapon>.tres` maps a gun. Absorbing it (the Fusion Core)
@@ -65,6 +75,12 @@ cards. Pickups and mods land on the gun that is up. A draft names the slot
 after a swap deals element damage at `WeaponRack.ELEMENT_BOOST`.
 
 ## Balance
+
+`OverkillHeat` watches damage, fire rate and extra weave copies. A baseline
+gun leaves enemy HP and the spawn rate at 1, so a new player fights the
+authored sector. Surplus firepower raises HP (capped at 1.85) and spawn rate
+(capped at 1.30). The cap is below the surplus, so a stacked build is still
+ahead of the field.
 
 `LayerBalance.LIVE_SCALE` is **0.12**. A normal run fires the woven volley:
 each woven projectile deals that fraction of the weapon's damage, and volleys
