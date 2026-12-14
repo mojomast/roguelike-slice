@@ -331,6 +331,10 @@ crossfades in on the boss warning and stays until the next sector. Level 1 uses:
 | `bg_l2b_far` | 6 | Level 2 Iron Lattice boss approach: far armoured dock wall (1920x1080). |
 | `bg_l2b_mid` | 22 | Level 2 Iron Lattice boss approach: industrial bulkheads and gantries (1920x1080). |
 | `bg_l2b_near` | 54 | Level 2 Iron Lattice boss approach: foreground pipes and cables (1920x1080). |
+| `bg_l4a_sky` | 6 | Level 4 Cel Shock: opaque cel-shaded dusk sky in four hard bands with outlined sparkles (1920x1080). |
+| `bg_l4a_far` | 16 | Level 4 Cel Shock: low-contrast rounded skyline silhouettes, transparent above the roofline (1920x1080). |
+| `bg_l4a_mid` | 34 | Level 4 Cel Shock: chunky two-tone cel buildings behind the lane, dimmed hard so bullets stay readable (1920x1080). |
+| `bg_l4a_near` | 72 | Level 4 Cel Shock: sparse dark rooftop edges confined to the top and bottom bands, middle 60% transparent (1920x1080). |
 | `bg_layer_front` | 150, front | Optional foreground girders at the top and bottom edges only. Keep the middle 70% empty. |
 
 - Any resolution with a 16:9 aspect works. 1920x1080 and 2560x1440 are both fine.
