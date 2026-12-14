@@ -18,3 +18,8 @@ Avoid idle full-canvas copies, multi-pass glow, refraction and desaturation
 on WebGL. Retain combat cues, active flash limits, all desktop profiles and
 the fixed 60 Hz simulation. Verify the browser profile, active and idle post
 passes, `test_post_stack.gd`, `test_typing_view.gd` and the release web smoke.
+
+Integration boundary: `src/core/{game_world,run_controller}.gd`,
+`tests/tutorial/test_practice_isolation.gd` and UID. Scripted practice must
+not get the new timed supplies or random body-size rolls, even after a long
+wait. The next ordinary run restores both automatically.

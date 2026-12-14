@@ -54,6 +54,9 @@ var track: TrackRuntime
 var hitstop := HitStop.new()
 ## Rolls brutes, elites and giants for every spawn (docs/progress/LIVE-ENEMIES.md).
 var size_roller := EnemySizeRoller.new()
+## Practice spawns its own targets and capsules. Neither the lesson nor
+## player waiting time should change the next drone's toughness or bar slot.
+var _practice := false
 ## scrap_handler(amount: int, reason: String) -> void. RunController banks
 ## the scrap a sized kill pays into the run's wallet.
 var scrap_handler: Callable = Callable()
@@ -176,7 +179,8 @@ func camera_rig() -> CameraRig:
 
 ## Creates the player once per run; power and lives persist across sectors.
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
-		p_typing_run: bool = false) -> void:
+		p_typing_run: bool = false, practice: bool = false) -> void:
+	_practice = practice
 	# Capsule and draft layers are run-scoped. Sim tests build a world without
 	# going through RunController, so clear here as well as on run_started.
 	WeaveMods.clear_all()
@@ -378,7 +382,7 @@ func step(dt: float) -> void:
 ## Drops a capsule from the right edge on a fixed beat so every region
 ## stays stocked even when the wave roster drops nothing.
 func _tick_supply(dt: float) -> void:
-	if finished or _supply_rng == null or player == null:
+	if _practice or finished or _supply_rng == null or player == null:
 		return
 	_supply_timer -= dt
 	if _supply_timer > 0.0:
@@ -423,7 +427,7 @@ func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _
 	at = _fair_spawn(at)
 	if _is_light_filler(def):
 		_light_enemy = def
-	var size := size_roller.pick(def, at, elite, ctx)
+	var size: EnemySizePick = null if _practice else size_roller.pick(def, at, elite, ctx)
 	if size != null:
 		at.y = size.y
 	var e := EnemyFactory.build(def, at, mirror, elite, size)
