@@ -101,6 +101,11 @@ signal graze_meter_changed(meter: float)
 ## A capsule past the power bar's last slot banked points (power -> core/vfx).
 signal overflow_scored(points: int, position: Vector2)
 
+# --- Between-sector prompts (ui -> ui) ---------------------------------------
+## A shop or boon prompt opened (true) or closed (false). The HUD hides the
+## combo and dash/bomb readouts that share its top-centre band while true.
+signal prompt_open_changed(open: bool)
+
 # --- Draft (core <-> ui) -----------------------------------------------------
 signal upgrades_offered(options: Array)
 signal upgrades_changed(active: Array)

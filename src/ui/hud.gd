@@ -64,6 +64,10 @@ var _toast_t := 0.0
 var hint_text := ""
 var hint_t := 0.0
 var _film := false
+## A between-sector shop/boon prompt or the results screen covers the playfield;
+## the combo and dash/bomb readouts would draw over its text, so hide them.
+var _prompt_open := false
+var _results_open := false
 var debug_hud := false
 var _seed := 0
 var _time := 0.0
@@ -160,7 +164,10 @@ func _ready() -> void:
 		_score = 0
 		_shown_score = 0.0
 		refresh_blood_meter())
-	EventBus.state_changed.connect(func(s: String) -> void: visible = s != "title")
+	EventBus.state_changed.connect(func(s: String) -> void:
+		visible = s != "title"
+		_results_open = s == "ended")
+	EventBus.prompt_open_changed.connect(func(open: bool) -> void: _prompt_open = open)
 	refresh_art()
 
 
@@ -205,6 +212,13 @@ func show_hint(text: String) -> void:
 
 static func debug_footer_visible(film: bool, debug_hud: bool) -> bool:
 	return not film and debug_hud
+
+
+## The combo and dash/bomb readouts share the top-centre band with the shop and
+## boon prompt titles, so they stay hidden while a prompt or the results screen
+## is open. Pure so it can be checked without a frame.
+static func feel_readouts_visible(prompt_open: bool, results_open: bool) -> bool:
+	return not prompt_open and not results_open
 
 
 func _on_film_mode_changed(on: bool) -> void:
@@ -307,6 +321,8 @@ func _draw_text(sheet: GlyphSheet, font: Font, rect: Rect2, text: String, color:
 
 
 func _draw_feel(font: Font) -> void:
+	if not feel_readouts_visible(_prompt_open, _results_open):
+		return
 	if _combo > 1:
 		draw_string(font, Vector2(360, 76), "COMBO %d  x%.1f" % [_combo, _combo_mult],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.GOLD)

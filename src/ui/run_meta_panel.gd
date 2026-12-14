@@ -19,6 +19,11 @@ const CARD_COPY_MIN_W := 200.0
 ## Blank line between the description and the price line.
 const SHOP_BLURB_GAP := "\n\n"
 const SHOP_BLURB_FALLBACK := "A new rule-bender for your ship."
+## Wallet position during normal play: top-left, under the sector/score row.
+const WALLET_PLAY_POS := Vector2(24, 108)
+## While a prompt is open the wallet sits above the prompt's title block (which
+## starts at y 70) so it never covers the heading or the body line.
+const WALLET_PROMPT_POS := Vector2(24, 24)
 
 var prompt_open := false
 
@@ -37,7 +42,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wallet = Label.new()
-	_wallet.position = Vector2(24, 108)
+	_wallet.position = WALLET_PLAY_POS
 	_wallet.add_theme_font_override("font", DISPLAY_FONT)
 	_wallet.add_theme_font_size_override("font_size", 18)
 	_wallet.add_theme_color_override("font_color", Palette.GOLD)
@@ -96,16 +101,22 @@ func hide_wallet() -> void:
 func show_prompt(meta: RunMeta, which: String) -> void:
 	_which = which
 	prompt_open = true
+	if _wallet != null:
+		_wallet.position = WALLET_PROMPT_POS
 	_dim.visible = true
 	show_wallet(meta)
 	refresh(meta)
+	EventBus.prompt_open_changed.emit(true)
 
 
 func close_prompt() -> void:
 	prompt_open = false
 	_which = ""
+	if _wallet != null:
+		_wallet.position = WALLET_PLAY_POS
 	if _dim != null:
 		_dim.visible = false
+	EventBus.prompt_open_changed.emit(false)
 
 
 func refresh(meta: RunMeta) -> void:
