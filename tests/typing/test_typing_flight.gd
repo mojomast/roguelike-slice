@@ -117,3 +117,64 @@ func test_live_target_input_feedback_and_exit() -> void:
 	assert_eq(world.controller.sprite.position, Vector2.ZERO)
 	assert_eq(world.controller.sprite.rotation, 0.0)
 	assert_eq(director.view.lead, Vector2.ZERO)
+
+
+func test_closing_boss_word_keeps_its_shot_until_the_burst_ends() -> void:
+	var settings := Settings.instance()
+	var old_segments := settings.typing_segments_enabled
+	settings.typing_segments_enabled = true
+	var source: TypingSegmentDef = load("res://data/typing/segments/l1_mid_boss.tres")
+	var segment := source.duplicate(true) as TypingSegmentDef
+	segment.phase = source.phase.duplicate(true) as TypingPhaseDef
+	segment.phase.words_per_phase = 1
+	var stage := StageDef.new()
+	stage.typing_segments = [segment] as Array[TypingSegmentDef]
+	var world: GameWorld = add_child_autofree(GameWorld.new())
+	world.set_physics_process(false)
+	world.setup_run(LAYOUT, RuleSet.new(), 3, TypingDirector.NeutralIntent.new())
+	world.begin_sector(stage, RuleSet.new(), SeededRng.new(11), 0)
+	world._spawn_mid_boss(load("res://data/bosses/gatekeeper.tres"))
+	for _i in 90:
+		world.step(GameWorld.DT)
+	var boss := world.mid_boss
+	var health := boss.health()
+	var chip := boss.get_node_or_null(^"CoreHitbox") as Hitbox
+	world._on_damage(chip, health.hp - health.max_hp * 0.60, boss.global_position)
+	var started := false
+	for _i in 180:
+		world.step(GameWorld.DT)
+		if world.typing.segment_id() == segment.id and not world.typing.carriers.is_empty():
+			started = true
+			break
+	assert_true(started, "the one-word boss phase puts a carrier on screen")
+	if not started:
+		settings.typing_segments_enabled = old_segments
+		return
+	var engine := world.typing.engine()
+	var target_id := int(engine.targets()[0])
+	var word := engine.remaining(target_id)
+	for i in word.length() - 1:
+		engine.feed(word.substr(i, 1))
+	for _i in 12:
+		world.step(GameWorld.DT)
+	assert_eq(world.typing.flight.burst_left, 0.0)
+	engine.feed(word.substr(word.length() - 1, 1))
+	assert_true(world.typing._boss_phase.done(), "that letter is the one that clears the phase")
+	var closed := false
+	for _i in 30:
+		world.step(GameWorld.DT)
+		if not world.typing.is_active():
+			closed = true
+			break
+	assert_true(closed, "the phase tears down once the closing word lands")
+	assert_gt(world.typing.flight.burst_left, 0.0, "the impact ring outlives the teardown")
+	assert_true(world.typing.flight.visible)
+	assert_eq(world.controller.sprite.position, Vector2.ZERO)
+	var faded := false
+	for _i in int(ceil(TypingFlight.BURST_TIME / GameWorld.DT)) + 8:
+		world.step(GameWorld.DT)
+		if world.typing.flight.burst_left <= 0.0 and not world.typing.flight.visible:
+			faded = true
+			break
+	assert_true(faded, "the burst hides itself when the timer ends")
+	settings.typing_segments_enabled = old_segments

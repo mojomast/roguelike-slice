@@ -372,6 +372,8 @@ func tick(dt: float) -> bool:
 		view.lead = flight.pan
 		ticker.focus_id = focus
 		tags.focus_id = focus
+	elif flight != null:
+		flight.linger(dt)
 	if view != null:
 		view.tick(dt)
 	_sync_ui_state()
@@ -452,7 +454,11 @@ func _sync_ui_state() -> void:
 	if _shot_view != null:
 		_shot_view.visible = ui_visible and glyph_shots != null and glyph_shots.count() > 0
 	if flight != null:
-		flight.visible = ui_visible and _state == State.RUNNING
+		# The typing chrome hides when the segment ends. The closing shot is
+		# world-space feedback, so it keeps drawing until the burst expires.
+		var blocked := modal_open or _tree_paused()
+		flight.visible = (ui_visible and _state == State.RUNNING) \
+			or (flight.showing_discharge() and not blocked)
 	if not ui_visible:
 		return
 	_apply_accessibility()
@@ -1581,7 +1587,7 @@ func _abort_for_new_sector() -> void:
 func _finish_segment() -> void:
 	if _segment == null:
 		return
-	flight.reset()
+	flight.release()
 	_world.controller.options.visible = true
 	view.lead = Vector2.ZERO
 	_release_boss()

@@ -38,6 +38,32 @@ static func project(at: Vector2) -> Vector2:
 
 
 func reset() -> void:
+	_park_ship()
+	shot_left = 0.0
+	burst_left = 0.0
+	visible = false
+
+
+## Parks the ship at the dock. The shot that closed a phase keeps drawing
+## until its timers run out; reset() is the full clear used by a new segment.
+func release() -> void:
+	_park_ship()
+
+
+func showing_discharge() -> bool:
+	return shot_left > 0.0 or burst_left > 0.0
+
+
+func linger(dt: float) -> void:
+	if not showing_discharge():
+		return
+	shot_left = maxf(0.0, shot_left - dt)
+	burst_left = maxf(0.0, burst_left - dt)
+	if showing_discharge():
+		queue_redraw()
+
+
+func _park_ship() -> void:
 	if is_instance_valid(_sprite):
 		_sprite.rotation = 0.0
 		_sprite.position = Vector2.ZERO
@@ -45,11 +71,10 @@ func reset() -> void:
 	_heading = 0.0
 	aim = Vector2.ZERO
 	pan = Vector2.ZERO
-	shot_left = 0.0
-	burst_left = 0.0
 	error_left = 0.0
 	deflect_left = 0.0
-	visible = false
+	_locked = false
+	_show_ring = false
 
 
 func fire(at: Vector2, final: bool) -> void:
