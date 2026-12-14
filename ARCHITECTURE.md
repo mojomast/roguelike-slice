@@ -71,8 +71,8 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/typing/` | Typing mode: `TypingEngine` (pure target/lock/combo/scoring), `TypingDirector` and `TypingCarrier`, difficulty/word-bank/segment/reward defs, glyph-shot field, boss phase rules, `approach/` paths and the lock-on `view/` | WorldContext + EventBus |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), theme | EventBus only |
-| `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `ShopInventory`, `EndlessDirector`, `ModifierDef` (sector modifiers), `AchievementTracker`, and `RunMeta` (the glue RunController calls) | called by RunController |
+| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), `RunArcadePanel` (continue and bonus prompts), theme | EventBus only |
+| `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `ShopInventory`, `EndlessDirector`, `ModifierDef` (sector modifiers), `AchievementTracker`, `RunMeta` (the glue RunController calls), and `RunArcade` (continues, score extends, the bonus medal rush, side objectives) | called by RunController |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `data/typing/` | Typing mode content: `difficulty/` profiles, `words/` banks, `rewards/` tiers, `segments/` segments and `cards/` typing draft cards | loaded by id |
@@ -81,7 +81,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
 
-Some standalone modules (for example `ContinueRules`, `ExtendRules` and
+Some standalone modules (for example `IntensityCurve` and
 `EventLibrary`) are built and tested but not called from the game yet.
 [docs/MODULES.md](docs/MODULES.md) lists them under "Built but not wired yet".
 
@@ -89,7 +89,7 @@ There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node o
 pure `RefCounted`.
 
 **SPP-2 EventBus additions** (documented in `src/core/event_bus.gd`):
-`fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
+`extend_granted` (ExtendRules extra lives), `fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
 (an Essence Orb entered the core), `run_options_changed` (title -> RunController:
 Pew Pressure level and Daily Run for the next start and retries), `new_best`
 (per-mode personal best), `elite_spawned`, `combo_changed` (CombatFeel kill streak;
@@ -128,7 +128,9 @@ GameWorld._physics_process (60 Hz fixed) -> step(1/60):
                             hitstop -> HitStop, post_pulse -> PostStack, sound -> AudioDirector
 RunController: LevelLibrary.for_sector(n) -> activate(level) (art, palette, VFX tint, backdrop)
                -> GameWorld.begin_sector(level.stage)
-RunController listens to GameWorld.sector_finished -> draft (DraftPicker) -> next sector or end screen
+RunController listens to GameWorld.sector_finished -> optional bonus rush -> draft (DraftPicker) -> next sector or end screen
+A life-loss opens ContinueRules (score reset, capped, unranked). A boss escape never does: the final boss must be killed to win.
+Score thresholds grant ExtendRules lives. SideObjectives are drawn per sector and their rewards are listed on the results screen.
 HUD, audio and VFX react to EventBus only. They never call gameplay.
 ```
 
