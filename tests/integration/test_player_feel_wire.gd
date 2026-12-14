@@ -155,7 +155,7 @@ func test_status_burn_slow_and_shock_come_from_live_weapons() -> void:
 	intent.fire = false
 	world.step(DT)
 	assert_true(burn.is_active(StatusEffects.Kind.BURN), "burn keeps ticking after the beam stops")
-	assert_eq(burner.health().hp, hp_while_firing, "burn does not change hit points")
+	assert_almost_eq(burner.health().hp, hp_while_firing - CombatFeel.BURN_DPS * DT, 0.0001, "one fixed step of burn damages the enemy")
 
 	intent = ScriptedIntent.new()
 	world = _world(intent)
