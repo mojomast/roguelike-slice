@@ -81,12 +81,36 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 
 
+func _exit_tree() -> void:
+	# Nothing may outlive the director: an active Ogg playback chain (player ->
+	# stream -> OggPacketSequence) leaked on a cold boot+quit because the scene
+	# left the tree while the loop was still playing. Kill fades, stop every
+	# player we own and drop its stream reference so the audio server releases it.
+	for p in _owned_players():
+		_kill_tween(p)
+		p.stop()
+		p.stream = null
+	_tweens.clear()
+
+
 func _process(delta: float) -> void:
 	if duck_left > 0.0:
 		duck_left -= delta
 		if duck_left <= 0.0:
 			duck_left = 0.0
 			AudioServer.set_bus_volume_db(ensure_bus(), _pre_duck_db)
+
+
+## Every AudioStreamPlayer this director has created (loops, both layer decks,
+## and the sting player). Used by teardown so no playback survives the scene.
+func _owned_players() -> Array[AudioStreamPlayer]:
+	var out: Array[AudioStreamPlayer] = []
+	out.append_array(_loops)
+	out.append_array(_layer_deck_a)
+	out.append_array(_layer_deck_b)
+	if _sting_player != null:
+		out.append(_sting_player)
+	return out
 
 
 static func ensure_bus() -> int:
