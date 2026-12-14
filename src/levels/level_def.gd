@@ -18,6 +18,7 @@ extends Resource
 @export var protagonist: SkinDef
 @export var palette: LevelPalette
 @export var vfx_tint: VfxTintProfile
+@export var ambient_count: int = 18
 ## Parallax layers back to front. Empty = the stage's default four layers.
 @export var backgrounds: Array[BackgroundLayerDef] = []
 ## Layers crossfaded in from the boss warning until the sector ends (the
