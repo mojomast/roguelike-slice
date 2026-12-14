@@ -5,8 +5,8 @@ extends GutTest
 ## tools/release/web_shrink applies only when the export feature tag is "web".
 
 const Policy := preload("res://tools/release/web_shrink/policy.gd")
-const DESKTOP_EXCLUDE := "tests/*,docs/*,addons/gut/*,tools/release/web_shrink/*"
-const WEB_EXCLUDE := "tests/*,docs/*,addons/gut/*,tools/release/web_shrink/*,*_contact.png,*contact_sheet*"
+const DESKTOP_EXCLUDE := "tests/*,docs/*,addons/gut/*,tools/release/web_shrink/*,site/*"
+const WEB_EXCLUDE := "tests/*,docs/*,addons/gut/*,tools/release/web_shrink/*,*_contact.png,*contact_sheet*,site/*"
 
 
 func test_backdrops_are_lossy_candidates_and_ui_sprites_are_not() -> void:
@@ -64,6 +64,8 @@ func test_desktop_presets_stay_lossless_and_web_stays_single_threaded() -> void:
 	var web_section := str(names["Web"])
 	var web_opts := web_section + ".options"
 	assert_eq(str(cfg.get_value(web_section, "exclude_filter")), WEB_EXCLUDE)
+	for pages in ["Linux Pages", "Windows Pages"]:
+		assert_eq(str(cfg.get_value(str(names[pages]), "exclude_filter")), WEB_EXCLUDE)
 	assert_false(bool(cfg.get_value(web_opts, "variant/thread_support")))
 	assert_false(bool(cfg.get_value(web_opts, "variant/extensions_support")))
 	assert_true(bool(cfg.get_value(web_opts, "vram_texture_compression/for_desktop")))

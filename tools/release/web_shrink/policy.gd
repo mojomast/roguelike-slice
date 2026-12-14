@@ -1,5 +1,6 @@
 extends RefCounted
-## Decisions for the web-only export shrink. Desktop exports never apply these.
+## Decisions for the web export and for desktop exports tagged pages_pack.
+## Release desktop presets do not set that feature, so they never apply these.
 ##
 ## The web pck is dominated by lossless backdrops (track, sky, boss layers).
 ## Those are re-saved as lossy WebP. Sprites, HUD, strips and anything under

@@ -1,7 +1,8 @@
 @tool
 extends EditorExportPlugin
-## Runs only for the Web feature tag. Desktop exports return null from every
-## hook and ship the lossless imports already on disk.
+## Shrinks the web export, and a desktop export whose features include
+## pages_pack. The release Windows and Linux presets omit that feature, so
+## their hooks return null and the lossless imports stay on disk.
 
 const Policy := preload("res://tools/release/web_shrink/policy.gd")
 
@@ -13,6 +14,10 @@ var _ffmpeg_ok: bool = false
 var _ffmpeg_checked: bool = false
 
 
+func _shrinks(features: PackedStringArray) -> bool:
+	return features.has("web") or features.has("pages_pack")
+
+
 func _get_name() -> String:
 	return "WebShrink"
 
@@ -22,7 +27,7 @@ func _get_customization_configuration_hash() -> int:
 
 
 func _export_begin(features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
-	_is_web = features.has("web")
+	_is_web = _shrinks(features)
 	_textures = 0
 	_music = 0
 	_saved_bytes = 0
@@ -44,11 +49,11 @@ func _export_end() -> void:
 
 
 func _begin_customize_resources(_platform: EditorExportPlatform, features: PackedStringArray) -> bool:
-	return features.has("web")
+	return _shrinks(features)
 
 
 func _export_file(path: String, _type: String, features: PackedStringArray) -> void:
-	if features.has("web") and Policy.is_review_art(path):
+	if _shrinks(features) and Policy.is_review_art(path):
 		skip()
 
 
