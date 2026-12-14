@@ -32,6 +32,8 @@ var danger: DangerOverlay
 ## WIRE-8: gore readout, fed from the run's GoreStats tally (owned here the
 ## same way the end screen owns one: a private listener on EventBus facts).
 var blood_meter: BloodMeter
+## WIRE-KILLFEED: cosmetic right-aligned kill feed, fed only by EventBus.
+var kill_feed: KillFeed
 var _gore: GoreStats
 
 var _score := 0
@@ -103,6 +105,9 @@ func _ready() -> void:
 	add_child(blood_meter)
 	blood_meter.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	blood_meter.position = Vector2(-BloodMeter.WIDTH - BLOOD_METER_RIGHT_MARGIN, BLOOD_METER_TOP)
+	kill_feed = KillFeed.new()
+	kill_feed.name = "KillFeed"
+	add_child(kill_feed)
 	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
 	EventBus.combo_changed.connect(func(combo: int, mult: float, _best: int) -> void:
