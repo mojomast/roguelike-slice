@@ -19,6 +19,7 @@ copy from disk. Tests set `Profile.default_path` to a temp file.
 | `highest_pressure_cleared` | starts at -1; a win at pressure P sets it to max(old, P). Daily wins don't count. |
 | `runs_played`, `runs_won`, `fusions_ignited` | lifetime counters |
 | `unlocks` | `UnlockTracker` ids already earned (Launch Day, Core Breaker, …) |
+| `tutorial_seen` | true after training is finished, skipped, or dismissed. The title does not offer it again; TRAINING still replays it. |
 
 - **On `fusion_ignited`** (only while PLAYING): `fusions_ignited += 1`. The first
   ignition of a recipe saves the profile and emits `EventBus.fusion_discovered`.

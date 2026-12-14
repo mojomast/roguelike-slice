@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Shotty Pew Pew 2</title>
+	<meta name="description" content="{{pitch}}">
+	<link rel="canonical" href="https://mojomast.github.io/roguelike-slice/">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="Shotty Pew Pew 2">
+	<meta property="og:title" content="Shotty Pew Pew 2">
+	<meta property="og:description" content="{{pitch}}">
+	<meta property="og:url" content="https://mojomast.github.io/roguelike-slice/">
+	<meta property="og:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Shotty Pew Pew 2">
+	<meta name="twitter:description" content="{{pitch}}">
+	<meta name="twitter:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
+	<meta name="theme-color" content="#06030f">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="preload" as="image" href="media/hero-poster.webp" fetchpriority="high" type="image/webp">
+	<style>{{css}}</style>
+</head>
+<body>
+	<a class="skip" href="#play">Skip to play</a>
+	<header class="bar">
+		<a class="brand" href="./">Shotty Pew Pew 2</a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Site">
+			<a href="#play">Play</a>
+			<a href="#downloads">Downloads</a>
+			<a href="#gallery">Gallery</a>
+			<a href="#regions">Regions</a>
+			<a href="manual.html">Manual</a>
+			<a href="https://github.com/mojomast/roguelike-slice">GitHub</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="hero" id="play" aria-labelledby="hero-title">
+			<div class="hero-media">
+				<img class="hero-poster" src="media/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
+			</div>
+			<div class="hero-copy">
+				<p class="version-line">v{{version}} · Built with {{engine}} · MIT</p>
+				<h1 id="hero-title" class="wordmark"><span class="visually-hidden">Shotty Pew Pew 2</span><span class="wordmark-title" aria-hidden="true">Shotty Pew Pew</span><span class="wordmark-mark" aria-hidden="true">2</span></h1>
+				<p class="pitch">{{pitch}}</p>
+				<a class="play" href="./play/">Play in browser</a>
+				<p class="fine">The browser build is this commit, single-threaded, and needs a click before audio starts.</p>
+				<div class="downloads" id="downloads">
+					<a class="dl" data-os="windows" href="downloads/ShottyPewPew2-windows-x86_64.zip">
+						<span class="dl-os">Windows</span>
+						<span class="dl-arch">x86_64 .zip</span>
+						<span class="dl-size" data-bytes>—</span>
+					</a>
+					<a class="dl" data-os="linux" href="downloads/ShottyPewPew2-linux-x86_64.zip">
+						<span class="dl-os">Linux</span>
+						<span class="dl-arch">x86_64 .zip</span>
+						<span class="dl-size" data-bytes>—</span>
+					</a>
+				</div>
+				<p class="fine" id="build-meta">Backdrop textures and music use the browser export's compression. <a href="https://github.com/mojomast/roguelike-slice/releases">GitHub Releases</a> carries the full archives when a tag exists. macOS is not built.</p>
+			</div>
+		</section>
+
+		<section class="band reveal" id="gallery" aria-labelledby="gal-title">
+			<div class="section-head">
+				<h2 id="gal-title">Gallery</h2>
+				<p>Seeded autopilot captures with film mode on, so the debug readout stays off.</p>
+			</div>
+			<div class="gallery">
+				<figure><img data-src="media/shot-title-640.webp" alt="Title screen of Shotty Pew Pew 2" width="1280" height="720"><figcaption>Title</figcaption></figure>
+				<figure><img data-src="media/shot-l1-640.webp" alt="Gameplay in Neon Reef" width="1280" height="720"><figcaption>Neon Reef</figcaption></figure>
+				<figure><img data-src="media/shot-l2-640.webp" alt="Gameplay in Iron Lattice" width="1280" height="720"><figcaption>Iron Lattice</figcaption></figure>
+				<figure><img data-src="media/shot-l3-640.webp" alt="Gameplay in Crimson Vein" width="1280" height="720"><figcaption>Crimson Vein</figcaption></figure>
+				<figure><img data-src="media/shot-l4-640.webp" alt="Gameplay in Cel Shock" width="1280" height="720"><figcaption>Cel Shock</figcaption></figure>
+				<figure><img data-src="media/shot-l5-640.webp" alt="Gameplay in the classified finale" width="1280" height="720"><figcaption>Finale</figcaption></figure>
+			</div>
+		</section>
+
+		<section class="band reveal" id="footage" aria-labelledby="foot-title">
+			<div class="section-head">
+				<h2 id="foot-title">Footage</h2>
+				<p>A short muted loop from the same autopilot runs.</p>
+			</div>
+			<video class="reel" controls muted playsinline preload="none" width="1280" height="720">
+				<source src="media/reel.webm" type="video/webm">
+				<source src="media/reel.mp4" type="video/mp4">
+			</video>
+		</section>
+
+		<section class="band reveal" id="regions" aria-labelledby="reg-title">
+			<div class="section-head">
+				<h2 id="reg-title">Regions</h2>
+				<p>Stage select launches the first four. The fifth card stays classified until those four are cleared, and every run order leaves that finale last.</p>
+			</div>
+			<div class="regions">{{regions}}</div>
+			<p class="fine"><a href="manual.html#stages">Run order, bosses, and hazards in the manual</a></p>
+		</section>
+	</main>
+
+	<footer class="colophon">
+		<p><a href="https://github.com/mojomast/roguelike-slice">mojomast/roguelike-slice</a></p>
+		<p><a href="https://github.com/mojomast/roguelike-slice/blob/main/LICENSE">MIT License</a> · {{copyright}}</p>
+		<p>Design and direction: Kyle Durepos. Code, art, and music: AI coding agents. Engine: Godot. Fonts: Bungee and Chakra Petch, SIL Open Font License 1.1.</p>
+		<p class="fine">In-game credits screen:<br>{{in_game}}</p>
+		<p>Version {{version}}. <a href="manual.html">Manual</a></p>
+	</footer>
+	<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,15 +1,16 @@
 class_name WeaveBarLayout
 extends RefCounted
-## Places the woven-weapon bar just above the typing ticker, centered on the
-## view. That band is clear of the power bar (default and the art HUDs, which
-## start at y=650), the caption plate, the fusion chips and the ticker itself.
+## Places the woven-weapon bar just above the training card, centered on the
+## view. That keeps it clear of the tutorial banner, the typing ticker, the
+## power bar (default and the art HUDs at y=650), the caption plate and the
+## fusion chips.
 
 const BAR_H := 20.0
 const MAX_W := 520.0
 const CHIP := 22.0
 const GAP := 4.0
 const PAD := 8.0
-const ABOVE_TICKER := 6.0
+const ABOVE_CARD := 6.0
 ## Art-set HUDs share this bar. It starts higher than the procedural default.
 const ART_POWER_BAR := Rect2(340, 650, 600, 50)
 
@@ -17,8 +18,9 @@ const ART_POWER_BAR := Rect2(340, 650, 600, 50)
 static func bar_rect(view: Vector2, chips: int) -> Rect2:
 	var n := maxi(chips, 1)
 	var w := minf(MAX_W, PAD * 2.0 + float(n) * CHIP + float(maxi(0, n - 1)) * GAP)
-	var ticker := TypingTicker.bar_rect(view)
-	var y := ticker.position.y - ABOVE_TICKER - BAR_H
+	var card := TutorialBanner.card_rect(view)
+	var y := card.position.y - ABOVE_CARD - BAR_H
+	y = maxf(8.0, y)
 	var x := (view.x - w) * 0.5
 	return Rect2(x, y, w, BAR_H)
 
@@ -38,6 +40,7 @@ static func obstacles(view: Vector2) -> Array[Rect2]:
 		Rect2(layout.upgrades_origin, Vector2(520, 40)),
 		FusionHud.PANEL,
 		TypingTicker.bar_rect(view),
+		TutorialBanner.card_rect(view),
 		Rect2(view.x - KillFeed.WIDTH - KillFeed.RIGHT_MARGIN, KillFeed.TOP,
 			KillFeed.WIDTH, KillFeed.LINE_HEIGHT * float(KillFeed.MAX_ENTRIES)),
 		Hud.blood_meter_rect(view.x),

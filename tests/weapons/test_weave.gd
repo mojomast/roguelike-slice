@@ -232,6 +232,18 @@ func test_capsules_and_drafts_assemble_several_combos() -> void:
 	assert_false(with_draft.is_empty())
 
 
+func test_weapon_mod_step_names_the_weave() -> void:
+	var layout := load("res://data/power_bar/classic.tres") as PowerBarDef
+	var slot := TutorialCatalog.first_mod_slot(layout)
+	var body := TutorialCatalog.mod_step_body(slot)
+	assert_string_contains(body, "Missile")
+	assert_string_contains(body, "{power}")
+	assert_string_contains(body, LayerLibrary.describe(&"spread"))
+	assert_string_contains(body, "Homing")
+	assert_string_contains(body, "Explode")
+	assert_string_contains(TutorialCatalog.mod_hint(slot), LayerLibrary.describe(&"spread"))
+
+
 func test_weave_bar_is_centered_and_clear_of_the_hud() -> void:
 	var view := Vector2(1280, 720)
 	var layout := HudLayoutDef.new()

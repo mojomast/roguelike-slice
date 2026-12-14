@@ -34,8 +34,13 @@ var intro: IntroCinematic
 var options_panel: RunOptionsPanel
 var codex: CodexPanel
 var stages_button: Button
+var training_button: Button
+var how_to_button: Button
 var stage_select: StageSelectScreen
+var how_to: HowToPlay
+var tutorial_offer: Panel
 var _shell: MetaShell
+var _training := false
 ## Seconds since the logo sequence (re)started.
 var logo_t := 0.0
 
@@ -62,9 +67,11 @@ func _ready() -> void:
 			logo_t = 0.0
 			if stage_select != null:
 				stage_select.close()
+			_refresh_offer()
 		if visible:
 			start_button.grab_focus.call_deferred())
 	_build_stage_select()
+	_build_help()
 	_build_meta_ui()
 	_fit_tagline.call_deferred()
 	if should_play_intro(CliArgs.from_os()):
@@ -134,6 +141,7 @@ static func should_play_intro(cli: Dictionary) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
 		_fit_tagline()
+		_place_offer()
 
 
 ## Shrinks the tagline until its ink, including the outline, ends before the
@@ -184,6 +192,135 @@ func _build_stage_select() -> void:
 	add_child(stage_select)
 
 
+func _build_help() -> void:
+	var row := HBoxContainer.new()
+	row.name = "HelpRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var vbox := $VBox as VBoxContainer
+	vbox.add_child(row)
+	vbox.move_child(row, ($VBox/Row as Node).get_index() + 1)
+	how_to_button = Button.new()
+	how_to_button.name = "HowToPlayButton"
+	how_to_button.text = "HOW TO PLAY"
+	how_to_button.pressed.connect(open_how_to_play)
+	row.add_child(how_to_button)
+	training_button = Button.new()
+	training_button.name = "TrainingButton"
+	training_button.text = "TRAINING"
+	training_button.tooltip_text = "A short run that teaches the inputs, then starts region 1"
+	training_button.pressed.connect(start_training)
+	row.add_child(training_button)
+	how_to = HowToPlay.new()
+	how_to.name = "HowToPlay"
+	how_to.mount_on(self)
+	how_to.closed.connect(_refresh_offer)
+	_build_offer()
+	_refresh_offer()
+
+
+func _build_offer() -> void:
+	tutorial_offer = Panel.new()
+	tutorial_offer.name = "TutorialOffer"
+	tutorial_offer.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	tutorial_offer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.04, 0.1, 0.94)
+	style.border_color = Color(0.45, 1.0, 1.05, 0.8)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	tutorial_offer.add_theme_stylebox_override("panel", style)
+	var copy := Label.new()
+	copy.name = "OfferCopy"
+	copy.position = Vector2(12, 8)
+	copy.size = Vector2(168, 84)
+	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	copy.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	copy.text = "Optional. TRAINING teaches the inputs, then starts region 1."
+	copy.add_theme_font_override("font", preload("res://assets/fonts/ChakraPetch-SemiBold.ttf"))
+	copy.add_theme_font_size_override("font_size", 14)
+	copy.add_theme_color_override("font_color", Color(0.9, 0.94, 0.98))
+	tutorial_offer.add_child(copy)
+	var dismiss := Button.new()
+	dismiss.name = "NotNowButton"
+	dismiss.position = Vector2(186, 24)
+	dismiss.size = Vector2(100, 48)
+	dismiss.text = "NOT NOW"
+	dismiss.add_theme_font_size_override("font_size", 14)
+	dismiss.pressed.connect(dismiss_tutorial_offer)
+	tutorial_offer.add_child(dismiss)
+	add_child(tutorial_offer)
+	_place_offer()
+
+
+func _place_offer() -> void:
+	if tutorial_offer == null:
+		return
+	var view_h := size.y
+	if view_h < 200.0:
+		view_h = 720.0
+	# Sits under the options panel (ends at y=552) and above the power bar (y=662).
+	tutorial_offer.position = Vector2(24, view_h - 162)
+	tutorial_offer.size = Vector2(300, 96)
+	tutorial_offer.custom_minimum_size = Vector2(300, 96)
+
+
+func _refresh_offer() -> void:
+	if tutorial_offer == null:
+		return
+	tutorial_offer.visible = _offer_wanted()
+
+
+func _offer_wanted() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	var cli := CliArgs.from_os()
+	if bool(cli.get("autoplay", false)):
+		return false
+	return not Profile.load_default().tutorial_seen
+
+
+func dismiss_tutorial_offer() -> void:
+	var saved := Profile.load_default()
+	if not saved.read_only:
+		saved.tutorial_seen = true
+		saved.save()
+	var rc := _run_controller()
+	if rc != null and rc.profile != null:
+		rc.profile.tutorial_seen = true
+	if tutorial_offer != null:
+		tutorial_offer.visible = false
+
+
+func open_how_to_play() -> void:
+	if how_to == null:
+		return
+	if tutorial_offer != null:
+		tutorial_offer.visible = false
+	if stage_select != null and stage_select.is_open():
+		stage_select.close()
+	var layout: PowerBarDef = preload("res://data/power_bar/classic.tres")
+	var rc := _run_controller()
+	if rc != null and rc.power_layout != null:
+		layout = rc.power_layout
+	how_to.open(layout)
+
+
+func start_training() -> void:
+	_training = true
+	_start()
+
+
+func _run_controller() -> RunController:
+	var node: Node = self
+	while node != null:
+		var found := node.get_node_or_null("RunController") as RunController
+		if found != null:
+			return found
+		node = node.get_parent()
+	return null
+
+
 func open_stage_select() -> void:
 	if stage_select == null or stage_select.is_open():
 		return
@@ -191,6 +328,8 @@ func open_stage_select() -> void:
 		return
 	if codex != null and codex.visible:
 		codex.close()
+	if how_to != null and how_to.visible:
+		how_to.close()
 	stage_select.open()
 	EventBus.sound_requested.emit("ui_confirm", 1.0)
 
@@ -218,6 +357,12 @@ func _request_start(stage_number: int) -> void:
 	elif text.is_valid_int():
 		seed = int(text)
 	StageCampaign.arm(stage_number)
+	var rc := _run_controller()
+	if rc != null:
+		rc.tutorial_pending = _training
+	_training = false
+	if how_to != null and how_to.visible:
+		how_to.close()
 	EventBus.start_requested.emit(seed)
 
 
@@ -230,6 +375,8 @@ func open_credits() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if how_to != null and how_to.visible:
 		return
 	if stage_select != null and stage_select.is_open():
 		return

@@ -2,7 +2,8 @@ class_name WeaveHud
 extends Control
 ## Compact readout of the woven weapon: combo name plus one glyph per layer.
 ## Fed only by EventBus.weave_changed. The bar is centered just above the
-## typing ticker, clear of the power bar (see WeaveBarLayout).
+## training card, clear of the tutorial banner and the power bar
+## (see WeaveBarLayout).
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 
