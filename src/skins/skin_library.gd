@@ -324,7 +324,7 @@ static func _check_image(key: String, entry: Dictionary, path: String, out: Dict
 	if img == null or img.is_empty():
 		_add_problem(out, "missing", key, path, "image failed to load")
 		return
-	var frames: int = maxi(1, int(entry.get("frames", 1)))
+	var frames: int = maxi(1, int(entry.get("declared_frames", entry.get("frames", 1))))
 	var width := img.get_width()
 	var height := img.get_height()
 	if frames > 1 and width % frames != 0:

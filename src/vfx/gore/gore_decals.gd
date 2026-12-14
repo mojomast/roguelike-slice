@@ -14,15 +14,15 @@ const BLOOD_ROLE := &"blood"
 const BLOOD_BASE := Color(0.58, 0.045, 0.055, 1.0)
 
 const MAX_DECALS := 64
-const MIN_LIFE := 6.0
-const MAX_LIFE := 10.0
+const MIN_LIFE := 8.0
+const MAX_LIFE := 14.0
 ## Seconds before expiry over which a decal fades to nothing.
 const FADE_TIME := 2.5
 ## Seconds a fresh splat keeps its wet sheen.
 const DRY_TIME := 2.0
 
-const SIZE_MIN := 22.0
-const SIZE_MAX := 52.0
+const SIZE_MIN := 48.0
+const SIZE_MAX := 92.0
 ## Ground splats are flattened along y.
 const FLATNESS := 0.62
 const ROTATION := Vector2(-0.18, 0.18)
@@ -49,15 +49,18 @@ var _size := PackedFloat32Array()
 var _seed := PackedFloat32Array()
 var _rot := PackedFloat32Array()
 var _edge := PackedByteArray()
+var _pool := PackedByteArray()
 
 var _mmi: MultiMeshInstance2D
 var _mm: MultiMesh
 var _buffer := PackedFloat32Array()
+var _mat: ShaderMaterial
 
 
 func _ready() -> void:
 	z_index = 23
 	_rng.seed = RNG_SEED
+	_ensure_render()
 	EventBus.enemy_damaged.connect(_on_enemy_damaged)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.shield_hit.connect(_on_shield_hit)
@@ -91,8 +94,14 @@ func decal_alpha(index: int) -> float:
 
 
 ## Drops a ground splat at `at` (world/screen position). Returns the pool size.
-func spawn_decal(at: Vector2) -> int:
-	return _append(at, false)
+## `size` <= 0 picks from the usual range.
+func spawn_decal(at: Vector2, size: float = -1.0) -> int:
+	return _append(at, false, size, false)
+
+
+## A wide blood pool. Counts against the same decal cap.
+func spawn_pool(at: Vector2) -> int:
+	return _append(at, false, _rng.randf_range(110.0, 168.0), true)
 
 
 ## Drops a splat pinned to the screen edge (it does not scroll).
@@ -123,6 +132,7 @@ func clear() -> void:
 	_seed.clear()
 	_rot.clear()
 	_edge.clear()
+	_pool.clear()
 	if _mm != null:
 		_mm.visible_instance_count = 0
 
@@ -158,6 +168,7 @@ func advance(dt: float) -> void:
 			_seed[w] = _seed[r]
 			_rot[w] = _rot[r]
 			_edge[w] = _edge[r]
+			_pool[w] = _pool[r]
 		else:
 			_x[r] = x
 			_y[r] = y
@@ -168,7 +179,7 @@ func advance(dt: float) -> void:
 	_write_buffer()
 
 
-func _append(at: Vector2, edge: bool) -> int:
+func _append(at: Vector2, edge: bool, size: float = -1.0, pool: bool = false) -> int:
 	if not GoreSystem.active():
 		return 0
 	var cap := decal_cap()
@@ -177,7 +188,7 @@ func _append(at: Vector2, edge: bool) -> int:
 	_ensure_render()
 	while _x.size() >= cap:
 		_remove_oldest()
-	var splat := _rng.randf_range(SIZE_MIN, SIZE_MAX)
+	var splat := size if size > 0.0 else _rng.randf_range(SIZE_MIN, SIZE_MAX)
 	_x.append(at.x)
 	_y.append(at.y)
 	_age.append(0.0)
@@ -186,6 +197,7 @@ func _append(at: Vector2, edge: bool) -> int:
 	_seed.append(_rng.randf())
 	_rot.append(_rng.randf_range(ROTATION.x, ROTATION.y))
 	_edge.append(1 if edge else 0)
+	_pool.append(1 if pool else 0)
 	_write_buffer()
 	return _x.size()
 
@@ -201,6 +213,7 @@ func _remove_oldest() -> void:
 	_seed.remove_at(0)
 	_rot.remove_at(0)
 	_edge.remove_at(0)
+	_pool.remove_at(0)
 
 
 func _resize(count: int) -> void:
@@ -212,6 +225,7 @@ func _resize(count: int) -> void:
 	_seed.resize(count)
 	_rot.resize(count)
 	_edge.resize(count)
+	_pool.resize(count)
 
 
 func _view_size() -> Vector2:
@@ -237,6 +251,12 @@ func _on_enemy_damaged(_enemy_id: StringName, position: Vector2) -> void:
 func _on_enemy_destroyed(_enemy_id: StringName, position: Vector2, _points: int) -> void:
 	if not GoreSystem.active():
 		return
+	# The burst stays where the body was, then a flatter stain scrolls with the floor.
+	spawn_decal(position, _rng.randf_range(72.0, 120.0))
+	var jitter := Vector2(_rng.randf_range(-36.0, 36.0), _rng.randf_range(-22.0, 22.0))
+	spawn_decal(position + jitter, _rng.randf_range(48.0, 84.0))
+	if _rng.randf() < 0.7:
+		spawn_pool(position + Vector2(0.0, 10.0))
 	spawn_decal(Vector2(position.x, _ground_y()))
 	if _rng.randf() < EDGE_CHANCE:
 		spawn_edge_decals(1)
@@ -274,9 +294,22 @@ func _ensure_render() -> void:
 	_mm.instance_count = MAX_DECALS
 	_mm.visible_instance_count = 0
 	_mmi.multimesh = _mm
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://src/vfx/gore/shaders/gore_decal.gdshader")
-	_mmi.material = mat
+	_mat = ShaderMaterial.new()
+	_mat.shader = preload("res://src/vfx/gore/shaders/gore_decal.gdshader")
+	var atlas := _build_atlas([
+		"res://assets/level3/gore/splat_1.png",
+		"res://assets/level3/gore/splat_2.png",
+		"res://assets/level3/gore/splat_3.png",
+		"res://assets/level3/gore/splat_4.png",
+	], 128)
+	if atlas != null:
+		_mmi.texture = atlas
+		_mat.set_shader_parameter(&"use_atlas", 1.0)
+	var pool_res: Resource = load("res://assets/level3/gore/blood_pool.png")
+	var pool_tex := pool_res as Texture2D
+	if pool_tex != null:
+		_mat.set_shader_parameter(&"pool_tex", pool_tex)
+	_mmi.material = _mat
 	add_child(_mmi)
 	_buffer.resize(MAX_DECALS * STRIDE)
 
@@ -291,14 +324,20 @@ func _write_buffer() -> void:
 		var wet := clampf(1.0 - _age[i] / DRY_TIME, 0.0, 1.0)
 		var s := _size[i]
 		var tint := Color(blood.r, blood.g, blood.b, blood.a * alpha)
-		var xform := Transform2D(_rot[i], Vector2(s, s * FLATNESS), 0.0, Vector2(_x[i], _y[i]))
-		_write_instance(index, xform, tint, _seed[i], wet)
+		var wide := 1.7 if _pool[i] == 1 else 1.0
+		var flat := 0.46 if _pool[i] == 1 else FLATNESS
+		if _pool[i] == 1:
+			tint = Color(1.0, 0.82, 0.8, alpha)
+		elif _mmi.texture != null:
+			tint = Color(1.0, 0.9, 0.88, alpha)
+		var xform := Transform2D(_rot[i], Vector2(s * wide, s * flat), 0.0, Vector2(_x[i], _y[i]))
+		_write_instance(index, xform, tint, _seed[i], wet, 1.0 if _pool[i] == 1 else 0.0)
 		index += 1
 	_mm.visible_instance_count = index
 	_mm.buffer = _buffer
 
 
-func _write_instance(index: int, xform: Transform2D, color: Color, noise_seed: float, wet: float) -> void:
+func _write_instance(index: int, xform: Transform2D, color: Color, noise_seed: float, wet: float, pool: float = 0.0) -> void:
 	var o := index * STRIDE
 	_buffer[o] = xform.x.x
 	_buffer[o + 1] = xform.y.x
@@ -314,5 +353,27 @@ func _write_instance(index: int, xform: Transform2D, color: Color, noise_seed: f
 	_buffer[o + 11] = color.a
 	_buffer[o + 12] = noise_seed
 	_buffer[o + 13] = wet
-	_buffer[o + 14] = 0.0
+	_buffer[o + 14] = pool
 	_buffer[o + 15] = 0.0
+
+
+static func _build_atlas(paths: Array[String], cell: int) -> Texture2D:
+	var image := Image.create(cell * paths.size(), cell, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var painted := 0
+	for i in paths.size():
+		var res: Resource = load(paths[i])
+		var tex := res as Texture2D
+		if tex == null:
+			continue
+		var src := tex.get_image()
+		if src == null or src.is_empty():
+			continue
+		if src.get_format() != Image.FORMAT_RGBA8:
+			src.convert(Image.FORMAT_RGBA8)
+		src.resize(cell, cell, Image.INTERPOLATE_NEAREST)
+		image.blit_rect(src, Rect2i(0, 0, cell, cell), Vector2i(i * cell, 0))
+		painted += 1
+	if painted == 0:
+		return null
+	return ImageTexture.create_from_image(image)

@@ -15,8 +15,9 @@ layer builders.
 ## Layer intent
 
 - `bg_l3a_sky.png` — opaque deep arterial red-black gradient. Broad vertical
-  plasma curtains drift behind faint bone/pink plasma motes. This layer supplies
-  the ambient red glow but stays dark enough for enemy bullets.
+  plasma curtains drift behind a sparse handful of dark crimson motes (no bone
+  or white speckle). This layer supplies the ambient red glow but stays dark
+  enough for enemy bullets.
 - `bg_l3a_far.png` — low-contrast distant vessel-wall silhouettes and crossing
   capillary webs. Most structure is in and below the horizon band; upper shapes
   remain very translucent so the sky reads through them.

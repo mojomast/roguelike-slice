@@ -21,6 +21,9 @@ const CROSSFADE := 2.0
 ## (TrackStreamer.LAYER_Z and up) but under the terrain plane
 ## (TrackStreamer.TERRAIN_Z) and the ships.
 const BOSS_OVERLAY_Z := -50
+const FLESH_SHADER := preload("res://src/vfx/gore/shaders/flesh_pulse.gdshader")
+
+var _flesh_mat: ShaderMaterial
 
 @export var ambient_seed: int = 0
 
@@ -213,6 +216,7 @@ func _apply() -> void:
 		sprite.scale = Vector2(1280.0 / tex.get_width(), 720.0 / tex.get_height()) * k
 		sprite.position = Vector2(0, -OVERSCAN)
 		sprite.modulate = d.tint
+		sprite.material = _flesh_material()
 		px.repeat_size = Vector2(1280.0 * k, 0)
 		px.autoscroll = Vector2(-d.speed, 0)
 		# Under a track these must share the track's absolute Z scale, or the
@@ -275,6 +279,7 @@ func _apply_boss_overlay(fade_in: bool) -> void:
 		sprite.scale = Vector2(1280.0 / tex.get_width(), 720.0 / tex.get_height()) * k
 		sprite.position = Vector2(0, -OVERSCAN)
 		sprite.modulate = d.tint
+		sprite.material = _flesh_material()
 		px.repeat_size = Vector2(1280.0 * k, 0)
 		px.autoscroll = Vector2(-d.speed, 0)
 		px.z_index = FRONT_Z if d.front else BOSS_OVERLAY_Z + back
@@ -284,6 +289,16 @@ func _apply_boss_overlay(fade_in: bool) -> void:
 			create_tween().tween_property(px, "modulate:a", 1.0, CROSSFADE)
 		else:
 			px.modulate.a = 1.0
+
+
+func _flesh_material() -> Material:
+	var level := LevelLibrary.current()
+	if level == null or level.id != &"level_3":
+		return null
+	if _flesh_mat == null:
+		_flesh_mat = ShaderMaterial.new()
+		_flesh_mat.shader = FLESH_SHADER
+	return _flesh_mat
 
 
 func visible_layer_count() -> int:

@@ -43,6 +43,8 @@ STYLE = {
         "motes": 31031,
         "glints": 31032,
         "strands": 31033,
+        "drips": 31034,
+        "pools": 31035,
     },
     "palette": {
         "void": (5, 1, 6),
@@ -52,18 +54,20 @@ STYLE = {
         "artery": (124, 15, 32),
         "crimson": (178, 30, 49),
         "hot_crimson": (224, 55, 67),
-        "bruise_dark": (31, 10, 39),
-        "bruise": (65, 22, 71),
-        "violet_shadow": (42, 12, 50),
-        "membrane": (113, 35, 62),
-        "wet_pink": (230, 104, 105),
-        "bone": (226, 199, 154),
-        "dim_bone": (156, 119, 91),
+        "bruise_dark": (42, 6, 16),
+        "bruise": (92, 14, 32),
+        "violet_shadow": (48, 8, 18),
+        "membrane": (128, 22, 40),
+        "wet_pink": (214, 64, 72),
+        "bone": (232, 214, 186),
+        # Ivory, not the old muddy tan. Highlights stay bone; nothing reads grey.
+        "dim_bone": (214, 196, 170),
     },
     "sky": {
-        "mote_count": 118,
-        "mote_alpha": 0.34,
-        "grain_strength": 5.0,
+        # Sparse crimson motes. The old bone/pink field read as white speckle.
+        "mote_count": 18,
+        "mote_alpha": 0.14,
+        "grain_strength": 0.45,
     },
     "far": {
         "vessel_curves": (
@@ -288,7 +292,7 @@ def build_sky():
     image = clamp8(pixels).astype(np.float32)
 
     rng = random.Random(STYLE["seeds"]["motes"])
-    mote_colors = ("wet_pink", "dim_bone", "crimson", "bone")
+    mote_colors = ("crimson", "maroon", "artery", "deep_red")
     for index in range(STYLE["sky"]["mote_count"]):
         cx = rng.randrange(0, WIDTH)
         cy = int(HEIGHT * (0.08 + 0.82 * rng.random()))
@@ -424,7 +428,12 @@ def build_mid():
     wet = smoothstep(0.78, 0.98, ribs) * smoothstep(0.20, 0.65, wall_alpha)
     overlay_full(image, rgb("wet_pink"), wet * 0.18)
     bone_wet = smoothstep(0.90, 1.0, ribs) * smoothstep(0.35, 0.85, wall_alpha)
-    overlay_full(image, rgb("dim_bone"), bone_wet * 0.10)
+    overlay_full(image, rgb("bone"), bone_wet * 0.08)
+    # Sinew striations and a slow vein web, baked into the rib walls.
+    sinew = 0.5 + 0.5 * np.sin(41.0 * pp + yy * 0.09 + 1.7 * np.sin(6.0 * pp))
+    vein = np.exp(-((np.sin(7.5 * pp + yy * 0.012) * 1.4) ** 2) * 18.0)
+    overlay_full(image, rgb("black_red"), sinew * wall_alpha * 0.28)
+    overlay_full(image, rgb("hot_crimson"), vein * wall_alpha * 0.22)
 
     # Translucent diagonal membrane sheets. Their x coordinate is evaluated on
     # the unit circle, so the sheets remain part of one horizontal period.
@@ -449,10 +458,13 @@ def build_mid():
             cy = 178.0 + 40.0 * wave_at_cx
         else:
             cy = 902.0 - 44.0 * wave_at_cx
-        stamp_ellipse(image, cx, cy, rx * 1.08, ry * 1.06, "deep_red", 0.92, soft_edge=0.20)
-        stamp_ellipse(image, cx, cy + side * 4, rx * 0.72, ry * 0.62, "void", 0.96, soft_edge=0.17)
-        stamp_ellipse(image, cx - rx * 0.20, cy - side * ry * 0.34, rx * 0.44, ry * 0.16, "hot_crimson", 0.36, soft_edge=0.48)
-        stamp_ellipse(image, cx + rx * 0.18, cy - side * ry * 0.18, rx * 0.18, ry * 0.08, "bone", 0.24, soft_edge=0.50)
+        # Wet arterial throats: deep red and maroon, with a bone-ivory lip.
+        # The old void fill read as a muddy black tube.
+        stamp_ellipse(image, cx, cy, rx * 1.12, ry * 1.10, "maroon", 0.96, soft_edge=0.16)
+        stamp_ellipse(image, cx, cy + side * 3, rx * 0.78, ry * 0.66, "deep_red", 0.98, soft_edge=0.18)
+        stamp_ellipse(image, cx, cy + side * 2, rx * 0.46, ry * 0.36, "crimson", 0.55, soft_edge=0.28)
+        stamp_ellipse(image, cx - rx * 0.22, cy - side * ry * 0.36, rx * 0.42, ry * 0.14, "hot_crimson", 0.42, soft_edge=0.48)
+        stamp_ellipse(image, cx + rx * 0.16, cy - side * ry * 0.16, rx * 0.22, ry * 0.08, "bone", 0.34, soft_edge=0.46)
 
     # Small deterministic specular glints sit on the top and bottom tissue only.
     rng = random.Random(STYLE["seeds"]["glints"])
@@ -466,7 +478,7 @@ def build_mid():
             direction = -1
         length = 7.0 + 20.0 * rng.random()
         width = 1.1 + 2.3 * rng.random()
-        color_name = "bone" if rng.random() < 0.28 else "wet_pink"
+        color_name = "bone" if rng.random() < 0.18 else "hot_crimson"
         stamp_vertical_streak(
             image, cx, cy, width, length, color_name,
             0.14 + 0.20 * rng.random(),
@@ -474,8 +486,25 @@ def build_mid():
         if rng.random() < 0.34:
             stamp_vertical_streak(
                 image, cx + direction * width * 2.2, cy + direction * length * 0.25,
-                width * 0.55, length * 0.35, "dim_bone", 0.10,
+                width * 0.55, length * 0.35, "bone", 0.08,
             )
+
+    # Ceiling drips and floor pools. They stay on the rib walls, out of the
+    # bright centre of the lane, and use the same horizontal period.
+    drip_rng = random.Random(STYLE["seeds"]["drips"])
+    for _unused in range(36):
+        cx = drip_rng.randrange(0, WIDTH)
+        length = 28.0 + 70.0 * drip_rng.random()
+        cy = 168.0 + length * 0.45
+        width = 1.6 + 1.8 * drip_rng.random()
+        stamp_vertical_streak(image, cx, cy, width, length * 0.5, "crimson", 0.62)
+        stamp_ellipse(image, cx, cy + length * 0.48, 4.5 + width, 6.5, "hot_crimson", 0.72, soft_edge=0.35)
+    pool_rng = random.Random(STYLE["seeds"]["pools"])
+    for index in range(7):
+        cx = (index + 0.35 + pool_rng.random() * 0.3) * WIDTH / 7.0
+        stamp_ellipse(image, cx, 1012, 108, 26, "maroon", 0.82, soft_edge=0.22)
+        stamp_ellipse(image, cx, 1004, 64, 12, "crimson", 0.48, soft_edge=0.34)
+        stamp_ellipse(image, cx - 18, 998, 22, 5, "bone", 0.16, soft_edge=0.5)
 
     return normalize_edges(clamp8(image))
 
@@ -526,17 +555,17 @@ def build_near():
 
     for params in STYLE["near"]["top_strands"]:
         alpha = strand_alpha(*params, from_top=True)
-        overlay_full(image, rgb("void"), alpha * 0.88)
-        overlay_full(image, rgb("maroon"), alpha * 0.26)
+        overlay_full(image, rgb("maroon"), alpha * 0.92)
+        overlay_full(image, rgb("crimson"), alpha * 0.34)
         highlight = np.roll(alpha, 3, axis=1)
-        overlay_full(image, rgb("wet_pink"), highlight * 0.10)
+        overlay_full(image, rgb("hot_crimson"), highlight * 0.16)
 
     for params in STYLE["near"]["bottom_strands"]:
         alpha = strand_alpha(*params, from_top=False)
-        overlay_full(image, rgb("void"), alpha * 0.88)
-        overlay_full(image, rgb("maroon"), alpha * 0.24)
+        overlay_full(image, rgb("maroon"), alpha * 0.92)
+        overlay_full(image, rgb("deep_red"), alpha * 0.40)
         highlight = np.roll(alpha, -3, axis=1)
-        overlay_full(image, rgb("dim_bone"), highlight * 0.07)
+        overlay_full(image, rgb("bone"), highlight * 0.08)
 
     # The gameplay lane must remain unobstructed: exactly the middle 60% of the
     # frame (20%-80%) is transparent regardless of the lip/strand noise above.

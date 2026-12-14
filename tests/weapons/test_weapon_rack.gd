@@ -104,6 +104,10 @@ func test_rack_panel_clears_the_720_hud() -> void:
 	assert_false(WeaveBarLayout.overlaps(panel, HudLayoutDef.new().power_bar_rect))
 	var objectives := Rect2(24, 136, 300, 96)
 	assert_false(WeaveBarLayout.overlaps(panel, objectives))
+	var fx_button := Rect2(16, 662, 208, 38)
+	assert_false(WeaveBarLayout.overlaps(panel, fx_button))
+	var swap_keys: Array = InputSetup.KEY_BINDINGS["weapon_swap"]
+	assert_false(swap_keys.has(KEY_F8))
 
 
 func test_tutorial_teaches_the_swap() -> void:
