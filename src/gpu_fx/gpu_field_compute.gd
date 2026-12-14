@@ -11,8 +11,10 @@ const PARAM_MOTE_COUNT := 52
 const PARAM_IMPULSE_COUNT := 56
 const PARAM_FRAME_INDEX := 60
 const PARAM_IMPULSES := 64
+const USEC_TO_MS := 0.001
 
 var initialization_error := ""
+var last_dispatch_time_ms := 0.0
 var _rd: RenderingDevice
 var _capacity := 0
 var _field := Rect2()
@@ -83,8 +85,10 @@ func impulse(at: Vector2, strength: float, radius: float) -> void:
 
 
 func advance(dt: float) -> void:
+	last_dispatch_time_ms = 0.0
 	if not _ready or _rd == null:
 		return
+	var started_usec := Time.get_ticks_usec()
 	var batch_count := mini(_impulse_count, MAX_IMPULSES_PER_FRAME)
 	_params_bytes.encode_float(PARAM_DT, dt)
 	_params_bytes.encode_u32(PARAM_IMPULSE_COUNT, batch_count)
@@ -107,6 +111,7 @@ func advance(dt: float) -> void:
 	_rd.compute_list_end()
 	_impulse_head = (_impulse_head + batch_count) % MAX_PENDING_IMPULSES
 	_impulse_count -= batch_count
+	last_dispatch_time_ms = float(Time.get_ticks_usec() - started_usec) * USEC_TO_MS
 
 
 func shutdown() -> void:

@@ -16,11 +16,18 @@ enum Backend { CPU, GPU }
 const CPU_CAPACITY := 1200
 const GPU_TARGET_CAPACITY := 65536
 const FIELD := Rect2(-40, -40, 1360, 800)
+const GPU_FAILED_STATUS := "gpu_failed"
+const USEC_TO_MS := 0.001
 
 var backend: Backend = Backend.CPU
 var gpu_capacity := GPU_TARGET_CAPACITY
 var impulses_received := 0
+var last_step_time_ms := 0.0
 var _compute: GpuFieldCompute
+var _gpu_support_probe: Callable
+var _compute_factory: Callable
+var _gpu_init_failed := false
+var _gpu_initialization_error := ""
 var _gpu_sprite: Sprite2D
 var _pos := PackedVector2Array()
 var _vel := PackedVector2Array()
@@ -40,12 +47,24 @@ func gpu_implemented() -> bool:
 	return backend == Backend.GPU and _compute != null and _compute.is_ready()
 
 
+func _gpu_supported_for_init() -> bool:
+	if _gpu_support_probe.is_valid():
+		return bool(_gpu_support_probe.call())
+	return gpu_supported()
+
+
 func _ready() -> void:
 	z_index = -50
 	backend = Backend.CPU
 	_rng.seed = 99
-	if gpu_supported() and _init_gpu():
-		backend = Backend.GPU
+	_gpu_init_failed = false
+	_gpu_initialization_error = ""
+	if _gpu_supported_for_init():
+		if _init_gpu():
+			backend = Backend.GPU
+		else:
+			_gpu_init_failed = true
+			_init_cpu()
 	else:
 		_init_cpu()
 	EventBus.field_impulse.connect(impulse)
@@ -67,9 +86,12 @@ func live_count() -> int:
 
 func get_status() -> Dictionary:
 	return {
-		"backend": Backend.keys()[backend],
-		"gpu_supported": gpu_supported(),
+		"backend": GPU_FAILED_STATUS if _gpu_init_failed else Backend.keys()[backend],
+		"gpu_supported": _gpu_supported_for_init(),
 		"gpu_implemented": gpu_implemented(),
+		"gpu_init_failed": _gpu_init_failed,
+		"gpu_initialization_error": _gpu_initialization_error,
+		"cpu_fallback": backend == Backend.CPU,
 		"capacity": capacity(),
 		"live": live_count(),
 		"rendering_method": str(RenderingServer.get_current_rendering_method()),
@@ -92,9 +114,16 @@ func impulse(at: Vector2, strength: float, radius: float) -> void:
 
 
 func _init_gpu() -> bool:
-	_compute = GpuFieldCompute.new()
+	if _compute_factory.is_valid():
+		_compute = _compute_factory.call() as GpuFieldCompute
+	else:
+		_compute = GpuFieldCompute.new()
+	if _compute == null:
+		_gpu_initialization_error = "compute factory returned no backend"
+		return false
 	if not _compute.initialize(maxi(50000, gpu_capacity), FIELD, Palette.PLAYER, Palette.GOLD):
-		push_warning("Neon Storm compute backend failed: %s; using CPU" % _compute.initialization_error)
+		_gpu_initialization_error = _compute.initialization_error
+		push_warning("Neon Storm compute backend failed: %s; using CPU" % _gpu_initialization_error)
 		_compute = null
 		return false
 	_gpu_sprite = Sprite2D.new()
@@ -140,7 +169,9 @@ func _process(delta: float) -> void:
 func advance(dt: float) -> void:
 	if backend == Backend.GPU and _compute != null:
 		_compute.advance(dt)
+		last_step_time_ms = _compute.last_dispatch_time_ms
 		return
+	var started_usec := Time.get_ticks_usec()
 	var base := -60.0
 	for i in _pos.size():
 		var depth := _depth[i]
@@ -178,3 +209,4 @@ func advance(dt: float) -> void:
 		_buffer[o + 10] = c.b * (1.0 + heat)
 		_buffer[o + 11] = a
 	_mmi.multimesh.buffer = _buffer
+	last_step_time_ms = float(Time.get_ticks_usec() - started_usec) * USEC_TO_MS
