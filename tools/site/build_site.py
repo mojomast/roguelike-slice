@@ -176,6 +176,7 @@ def substitute(manual: dict) -> None:
 	tokens = {
 		"{{pitch}}": esc(game["pitch"]),
 		"{{version}}": esc(game["version"]),
+		"{{engine}}": esc(game["engine"]),
 		"{{copyright}}": esc(manual["credits"]["copyright"]),
 		"{{in_game}}": "<br>".join(esc(line) for line in manual["credits"]["in_game"].splitlines()),
 		"{{regions}}": region_html(manual),
@@ -211,6 +212,13 @@ def write_data(manual: dict) -> None:
 def validate() -> None:
 	index = (OUT / "index.html").read_text(encoding="utf-8")
 	manual = (OUT / "manual.html").read_text(encoding="utf-8")
+	pin = (ROOT / "tools" / "godot_version.txt").read_text(encoding="utf-8").strip().split("-", 1)[0]
+	version = re.search(r'config/version="([^"]+)"', (ROOT / "project.godot").read_text(encoding="utf-8"))
+	eyebrow = "v%s · Built with Godot %s · MIT" % (version.group(1), pin)
+	if eyebrow not in index:
+		raise SystemExit("homepage version line is not %s" % eyebrow)
+	if "Godot 2.0.0" in index:
+		raise SystemExit("homepage still labels the game version as a Godot version")
 	if "power bar is a deck" not in index:
 		raise SystemExit("homepage is missing the README pitch")
 	if 'href="./play/"' not in index:

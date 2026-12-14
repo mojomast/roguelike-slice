@@ -44,35 +44,28 @@
 				<img class="hero-poster" src="media/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
 			</div>
 			<div class="hero-copy">
-				<p class="eyebrow">Godot {{version}} · MIT</p>
-				<h1 id="hero-title">Shotty Pew Pew 2</h1>
+				<p class="version-line">v{{version}} · Built with {{engine}} · MIT</p>
+				<h1 id="hero-title" class="wordmark"><span class="visually-hidden">Shotty Pew Pew 2</span><span class="wordmark-title" aria-hidden="true">Shotty Pew Pew</span><span class="wordmark-mark" aria-hidden="true">2</span></h1>
 				<p class="pitch">{{pitch}}</p>
 				<a class="play" href="./play/">Play in browser</a>
 				<p class="fine">The browser build is this commit, single-threaded, and needs a click before audio starts.</p>
+				<div class="downloads" id="downloads">
+					<a class="dl" data-os="windows" href="downloads/ShottyPewPew2-windows-x86_64.zip">
+						<span class="dl-os">Windows</span>
+						<span class="dl-arch">x86_64 .zip</span>
+						<span class="dl-size" data-bytes>—</span>
+					</a>
+					<a class="dl" data-os="linux" href="downloads/ShottyPewPew2-linux-x86_64.zip">
+						<span class="dl-os">Linux</span>
+						<span class="dl-arch">x86_64 .zip</span>
+						<span class="dl-size" data-bytes>—</span>
+					</a>
+				</div>
+				<p class="fine" id="build-meta">Backdrop textures and music use the browser export's compression. <a href="https://github.com/mojomast/roguelike-slice/releases">GitHub Releases</a> carries the full archives when a tag exists. macOS is not built.</p>
 			</div>
 		</section>
 
-		<section class="band" id="downloads" aria-labelledby="dl-title">
-			<div class="section-head">
-				<h2 id="dl-title">Downloads</h2>
-				<p id="build-meta">Windows x86_64 and Linux x86_64 zips from this Pages build. Backdrop textures and music use the browser export's compression so each file stays within the Pages limit. A tagged release, when one is published, carries the full desktop archives.</p>
-			</div>
-			<div class="downloads">
-				<a class="dl" data-os="windows" href="downloads/ShottyPewPew2-windows-x86_64.zip">
-					<span class="dl-os">Windows</span>
-					<span class="dl-arch">x86_64 .zip</span>
-					<span class="dl-size" data-bytes>—</span>
-				</a>
-				<a class="dl" data-os="linux" href="downloads/ShottyPewPew2-linux-x86_64.zip">
-					<span class="dl-os">Linux</span>
-					<span class="dl-arch">x86_64 .zip</span>
-					<span class="dl-size" data-bytes>—</span>
-				</a>
-			</div>
-			<p class="fine"><a href="https://github.com/mojomast/roguelike-slice/releases">GitHub Releases</a> for future tagged builds. macOS is not built.</p>
-		</section>
-
-		<section class="band" id="gallery" aria-labelledby="gal-title">
+		<section class="band reveal" id="gallery" aria-labelledby="gal-title">
 			<div class="section-head">
 				<h2 id="gal-title">Gallery</h2>
 				<p>Seeded autopilot captures with film mode on, so the debug readout stays off.</p>
@@ -87,7 +80,7 @@
 			</div>
 		</section>
 
-		<section class="band" id="footage" aria-labelledby="foot-title">
+		<section class="band reveal" id="footage" aria-labelledby="foot-title">
 			<div class="section-head">
 				<h2 id="foot-title">Footage</h2>
 				<p>A short muted loop from the same autopilot runs.</p>
@@ -98,7 +91,7 @@
 			</video>
 		</section>
 
-		<section class="band" id="regions" aria-labelledby="reg-title">
+		<section class="band reveal" id="regions" aria-labelledby="reg-title">
 			<div class="section-head">
 				<h2 id="reg-title">Regions</h2>
 				<p>Stage select launches the first four. The fifth card stays classified until those four are cleared, and every run order leaves that finale last.</p>

@@ -1,4 +1,5 @@
 (function () {
+	document.documentElement.classList.add("js");
 	var toggle = document.querySelector(".nav-toggle");
 	var nav = document.getElementById("site-nav");
 	if (toggle && nav) {
@@ -56,7 +57,26 @@
 	var ua = navigator.userAgent || "";
 	var os = /Windows/i.test(ua) ? "windows" : (/Linux/i.test(ua) && !/Android/i.test(ua) ? "linux" : "");
 	document.querySelectorAll(".dl").forEach(function (link) {
-		if (os && link.getAttribute("data-os") === os) link.classList.add("is-yours");
+		if (!os || link.getAttribute("data-os") !== os) return;
+		link.classList.add("is-yours");
+		var tag = document.createElement("span");
+		tag.className = "dl-you";
+		tag.textContent = "This device";
+		link.appendChild(tag);
+	});
+	document.querySelectorAll(".reveal").forEach(function (section) {
+		if (!("IntersectionObserver" in window) || motion.matches) {
+			section.classList.add("is-in");
+			return;
+		}
+		var watcher = new IntersectionObserver(function (entries) {
+			entries.forEach(function (entry) {
+				if (!entry.isIntersecting) return;
+				section.classList.add("is-in");
+				watcher.disconnect();
+			});
+		}, { threshold: 0.12 });
+		watcher.observe(section);
 	});
 
 	function formatBytes(bytes) {
