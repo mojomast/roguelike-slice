@@ -76,6 +76,8 @@ func test_hot_gaps_catch_up_and_breathers_do_not() -> void:
 	assert_gte(hot, 0.0, "a sector opens into a build or a peak")
 	assert_gte(cold, 0.0, "a breather or the boss lead stays cold")
 	assert_gt(pacing.catch_up(hot, hot, hot + 8.0, 0), 0.0)
+	assert_almost_eq(pacing.catch_up(hot, hot, hot + 2.0, 0), 0.0, 0.0001,
+		"a two second beat is not dead air")
 	assert_almost_eq(pacing.catch_up(cold, cold, cold + 8.0, 0), 0.0, 0.0001)
 	assert_almost_eq(pacing.catch_up(hot, hot, hot + 8.0, 2), 0.0, 0.0001,
 		"a live field keeps the authored gap")
@@ -105,6 +107,39 @@ func test_empty_hot_clock_leads_the_wall_without_skipping_the_wave() -> void:
 	assert_eq(spawned[0], 0, "a wave at 10s is not dumped on the first second")
 	assert_gt(director.spawn_clock(), 1.0 + SectorPacing.HOLD_S,
 		"an empty build runs the spawn clock ahead of the wall")
+
+
+func test_a_pulled_squad_does_not_shift_the_next_wave() -> void:
+	var early := WaveDef.new()
+	early.time = 10.0
+	early.enemy = DART
+	early.count = 1
+	early.interval = 0.4
+	early.mirrorable = false
+	var late := WaveDef.new()
+	late.time = 11.5
+	late.enemy = DART
+	late.count = 1
+	late.interval = 0.4
+	late.mirrorable = false
+	var stage := StageDef.new()
+	stage.id = &"pace_repay"
+	stage.duration = 30.0
+	stage.waves = [early, late] as Array[WaveDef]
+	var director := StageDirector.new()
+	var spawned_at: Array[float] = []
+	director.spawn_requested.connect(func(_e: EnemyDef, _at: Vector2, _m: bool, _f: int, _d: bool) -> void:
+		spawned_at.append(director.time))
+	director.start(stage, SeededRng.new(1), 0.0)
+	var first_due := float(director._schedule[0].time)
+	var second_due := float(director._schedule[1].time)
+	for _i in 900:
+		director.tick(DT, 0)
+		if spawned_at.size() >= 2:
+			break
+	assert_eq(spawned_at.size(), 2, "both squads spawn")
+	assert_lt(spawned_at[0], first_due, "the long empty stretch pulls the first squad")
+	assert_gte(spawned_at[1], second_due - DT, "the following squad stays on its authored time")
 
 
 func test_world_moves_a_spawn_off_the_player() -> void:

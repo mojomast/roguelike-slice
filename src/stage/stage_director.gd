@@ -54,12 +54,16 @@ var _extra_mid_boss_cursor := 0
 ## IntensityCurve lead. GameWorld turns this off for a typing run.
 var compress_gaps := true
 var pacing := SectorPacing.new()
+## Seconds catch_up has pushed _spawn_time ahead of the wall. Repaid once
+## the pulled squad has spawned, so the lead does not shift every later wave.
+var _borrowed := 0.0
 
 
 func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	stage = p_stage
 	time = 0.0
 	_spawn_time = 0.0
+	_borrowed = 0.0
 	spawn_rate = 1.0
 	phase = Phase.WAVES
 	_cursor = 0
@@ -166,7 +170,7 @@ static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Ar
 			var pos := Vector2(x, clampf(y, MIN_Y, MAX_Y))
 			var entry := {"time": spawn_time, "enemy": enemy, "pos": pos,
 				"mirror": mirror, "formation": formation if w.formation_drop else -1,
-				"formation_drop": w.formation_drop}
+				"formation_drop": w.formation_drop, "squad": formation}
 			if w.formation == WaveDef.Formation.PINCER:
 				entry["rear"] = rear_spawn
 				entry["telegraph"] = telegraph
@@ -235,7 +239,9 @@ func tick(dt: float, enemies_alive: int) -> void:
 	match phase:
 		Phase.WAVES:
 			if compress_gaps:
-				_spawn_time += pacing.catch_up(time, _spawn_time, next_spawn_time(), enemies_alive)
+				var extra := pacing.catch_up(time, _spawn_time, next_spawn_time(), enemies_alive)
+				_spawn_time += extra
+				_borrowed += extra
 			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
 				_mid_boss_fired = true
 				mid_boss_requested.emit(stage.mid_boss)
@@ -249,6 +255,7 @@ func tick(dt: float, enemies_alive: int) -> void:
 				var telegraph: Dictionary = _telegraphs[_telegraph_cursor]
 				EventBus.vfx_requested.emit(PINCER_TELEGRAPH_VFX, telegraph.pos, telegraph.rotation)
 				_telegraph_cursor += 1
+			var spawned_squad := -2
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= _spawn_time:
 				var s: Dictionary = _schedule[_cursor]
 				var elite := bool(s.get("elite", false))
@@ -260,7 +267,15 @@ func tick(dt: float, enemies_alive: int) -> void:
 						elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
 					else:
 						spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+				spawned_squad = int(s.get("squad", -1))
 				_cursor += 1
+			if compress_gaps and _borrowed > 0.0 and spawned_squad != -2:
+				var next_squad := -3
+				if _cursor < _schedule.size():
+					next_squad = int(_schedule[_cursor].get("squad", -1))
+				if next_squad != spawned_squad:
+					_spawn_time = maxf(0.0, _spawn_time - _borrowed)
+					_borrowed = 0.0
 			var done := _cursor >= _schedule.size()
 			if (time >= stage.duration and done and enemies_alive == 0) or time >= stage.duration + 6.0:
 				phase = Phase.WARNING

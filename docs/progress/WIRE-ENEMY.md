@@ -24,8 +24,10 @@ Bosses and waves now call the six standalone modules during a sector.
   player (or in their lookahead) is replaced. Off-screen entrances, including
   the right-edge stream and a rear pincer, stay on the schedule.
 - `SectorPacing` plans an `IntensityCurve` for the stage. While the field
-  is empty during a build or a peak, the spawn clock may run up to 1.25s
-  ahead of the wall clock. Breathers and the boss lead do not move.
+  is empty during a build or a peak, a gap of at least 4s may pull the
+  next squad up to 1.25s ahead of the wall. The borrowed lead is repaid
+  when that squad finishes, so later waves stay on their authored times.
+  Shorter beats, breathers and the boss lead do not move.
   A hot gap that is still longer than 4s spawns one V wing (two light
   enemies, at most two wings per sector) through `FormationSlots` and
   `SpawnSafety`. Typing runs leave the clock alone.
