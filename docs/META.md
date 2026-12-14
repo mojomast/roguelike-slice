@@ -32,6 +32,19 @@ copy from disk. Tests set `Profile.default_path` to a temp file.
   counters (plus the best score) and appends any newly earned ids to `unlocks`.
   The end screen names the ones that fired this run. Bot runs skip this.
 
+## Difficulty (`Settings.difficulty`)
+
+A separate, persistent setting from Pew Pressure and from typing difficulty.
+`DifficultyLevel` holds the four levels. **Normal** is the default and the
+identity: multipliers are 1 and bonuses are 0, so a Normal run matches the
+game with the setting absent. **Story** and **Easy** are easier. They are
+named on the results screen and are not submitted to the ranked or daily
+boards. **Hard** is a small step up. Its scales multiply with Pew Pressure's
+rule patches and with dynamic difficulty; they do not replace either.
+
+The title's DIFF chip (`[` / `]`) and the pause menu's Difficulty option both
+write `user://settings.cfg`. The choice is captured when a run starts.
+
 ## Pew Pressure (`data/pressure/p<N>_<id>.tres`)
 
 There are eight levels. Each is an `UpgradeDef` tagged `pressure`, and its

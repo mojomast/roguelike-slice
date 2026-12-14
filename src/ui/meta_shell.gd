@@ -713,7 +713,10 @@ func _remember_run(won: bool, stats: Dictionary) -> void:
 	# RunController._append_history is the only writer. This reloads that file.
 	_reload_history()
 	# A continue resets the score and takes the run off the board.
-	if bool(stats.get("unranked", false)):
+	# Story and Easy are casual: they are stored on the run, and they do
+	# not enter the ranked or daily tables.
+	var difficulty := String(stats.get("difficulty", DifficultyLevel.id_name(DifficultyLevel.Id.NORMAL)))
+	if bool(stats.get("unranked", false)) or not DifficultyLevel.ranked(DifficultyLevel.from_name(difficulty)):
 		last_rank = -1
 		return
 	last_rank = leaderboard.submit(mode, {
@@ -722,6 +725,7 @@ func _remember_run(won: bool, stats: Dictionary) -> void:
 		"depth": int(stats.get("sector", 0)),
 		"timestamp": int(Time.get_unix_time_from_system()),
 		"name": pilot_name,
+		"difficulty": difficulty,
 	})
 	leaderboard.save_json(_board_file)
 

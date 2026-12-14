@@ -55,6 +55,9 @@ var score := ScoreKeeper.new()
 var stage: StageDef
 var power_layout: PowerBarDef
 var lives := 3
+## Partial life for difficulties where one hit removes less than a full life.
+## Stays at 0 on NORMAL, so a hit still goes straight to the death path.
+var _life_chip := 0.0
 var sector_index := 0
 var sector_number := 0
 ## True for a Type Pew run: wave spawns become typing word carriers.
@@ -164,6 +167,7 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 		p_typing_run: bool = false) -> void:
 	power_layout = layout
 	lives = start_lives
+	_life_chip = 0.0
 	typing_run = p_typing_run
 	if player:
 		player.queue_free()
@@ -290,6 +294,12 @@ func step(dt: float) -> void:
 	ctx.bullet_speed_scale = difficulty.bullet_speed()
 	ctx.drop_bonus_scale = difficulty.drop_bonus()
 	director.spawn_rate = difficulty.spawn_rate()
+	ctx.difficulty_id = difficulty.level
+	ctx.enemy_fire_scale = difficulty.fire_rate()
+	ctx.damage_taken_scale = difficulty.damage_taken()
+	ctx.invuln_scale = difficulty.invuln_scale()
+	ctx.telegraph_bias = difficulty.telegraph_bias()
+	ctx.telegraph_scale = difficulty.telegraph_scale()
 	_update_rank()
 	var typing_active := typing != null and typing.tick(dt)
 	if track != null:
@@ -765,6 +775,18 @@ func _player_hit(at: Vector2) -> void:
 		controller.health.invulnerable_time = maxf(controller.health.invulnerable_time, remain)
 		_detonate_bomb(player.global_position)
 		return
+	# A life is one point. Below 1.0 a hit only chips it, and the ship stays
+	# up until the chips reach a full life. NORMAL and HARD skip this, so the
+	# death path below is the one a hit has always taken.
+	var taken := ctx.damage_taken_scale
+	if taken < 1.0:
+		_life_chip += taken
+		if _life_chip < 1.0:
+			var grace := PlayerController.RESPAWN_INVULN * ctx.invuln_scale * 0.35
+			controller.health.invulnerable_time = maxf(controller.health.invulnerable_time, grace)
+			difficulty.note_damage()
+			return
+		_life_chip = 0.0
 	var p := player.global_position
 	stats.deaths += 1
 	difficulty.note_death()

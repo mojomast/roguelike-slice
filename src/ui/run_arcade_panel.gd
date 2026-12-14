@@ -118,7 +118,7 @@ func _apply_objectives(arcade: RunArcade) -> void:
 
 func _continue_text(arcade: RunArcade) -> String:
 	var left := arcade.continues.continues_used()
-	var remain := ContinueRules.MAX_CONTINUES - left
+	var remain := arcade.continues.continue_limit - left
 	return "Lives return to %d. Score resets. This run leaves the leaderboard.\n%d seconds. Enter continues. Esc ends the run.\nContinues left after this one: %d." % [
 		ContinueRules.CONTINUE_LIVES, arcade.seconds_left(), maxi(0, remain - 1)]
 

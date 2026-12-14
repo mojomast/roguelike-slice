@@ -29,6 +29,8 @@ const DEFAULT_RARITY := "common"
 const INTEREST_MAX_RATE := 1.0
 
 var scrap := 0
+## Player difficulty. 1 leaves earn() on the exact integer path.
+var scrap_mult := 1.0
 var rerolls_used := 0
 var owned_ids: Array[StringName] = []
 
@@ -42,9 +44,12 @@ var _earned_by_reason: Dictionary = {}
 ## Adds scrap for a reason. Negative amounts never take the wallet below zero.
 func earn(amount: int, reason: String = "") -> void:
 	if amount > 0:
-		scrap += amount
+		var granted := amount
+		if scrap_mult != 1.0:
+			granted = maxi(0, roundi(float(amount) * scrap_mult))
+		scrap += granted
 		if reason != "":
-			_earned_by_reason[reason] = int(_earned_by_reason.get(reason, 0)) + amount
+			_earned_by_reason[reason] = int(_earned_by_reason.get(reason, 0)) + granted
 	else:
 		scrap = maxi(0, scrap + amount)
 

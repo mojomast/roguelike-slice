@@ -20,6 +20,10 @@ const MAX_CONTINUES := 3
 ## Largest last digit the reset score records (the continue counter is 1-based).
 const MAX_SCORE_DIGIT := 9
 
+## How many continues this run may spend. The default is MAX_CONTINUES;
+## Story adds one on top. Callers that never touch this keep the stock limit.
+var continue_limit := MAX_CONTINUES
+
 var _continue_open := false
 var _game_over_at := 0.0
 var _score := 0
@@ -62,7 +66,7 @@ func accept(now_s: float) -> Dictionary:
 	if expired(now_s):
 		_continue_open = false
 		return _refused()
-	if _continues_used >= MAX_CONTINUES:
+	if _continues_used >= continue_limit:
 		_continue_open = false
 		return _refused()
 	_continues_used += 1
@@ -91,6 +95,7 @@ func reset_run() -> void:
 	_game_over_at = 0.0
 	_score = 0
 	_continues_used = 0
+	continue_limit = MAX_CONTINUES
 
 
 func _refused() -> Dictionary:

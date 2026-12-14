@@ -55,6 +55,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Film mode | F2 |
   | Fullscreen | F11 |
   | Title: Pew Pressure down / up | Left / Right |
+  | Title: cycle difficulty | [ / ] |
   | Title: toggle Daily Run | D |
   | Title: Fusion Codex | C (Esc closes) |
   | Title: cycle starting loadout | L |

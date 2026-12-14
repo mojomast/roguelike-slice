@@ -5,9 +5,9 @@ extends Control
 ## and the ship lane): the Pew Pressure ladder on top; the Daily Run toggle
 ## with today's gift and best, the best score for the selected mode and the
 ## Fusion Codex button below. Never takes focus, so Enter still starts the
-## run. Left/Right change pressure, D toggles daily, T toggles Type Pew and C
-## opens the codex; mouse clicks work on every control. Emits run_options_changed
-## on every change.
+## run. Left/Right change pressure, [ and ] cycle difficulty, D toggles daily,
+## T toggles Type Pew and C opens the codex; mouse clicks work on every
+## control. Emits run_options_changed on every change.
 
 signal codex_requested
 
@@ -23,6 +23,8 @@ const ARROW_R := Rect2(260, 8, 22, 26)
 const DAILY_ROW := Rect2(8, 302, 276, 24)
 const TYPE_ROW := Rect2(8, 326, 276, 24)
 const CODEX_BUTTON := Rect2(10, 398, 272, 28)
+## Sits on the pressure subtitle row, clear of the pressure arrows.
+const DIFF_CHIP := Rect2(156, 36, 126, 18)
 
 var profile: Profile
 var registry: UpgradeRegistry
@@ -117,6 +119,23 @@ func toggle_type_pew() -> void:
 	_changed()
 
 
+## Selects a difficulty and saves it. The next run reads Settings.
+func set_difficulty(id: int) -> void:
+	var settings := Settings.instance()
+	var next := DifficultyLevel.clamp_id(id)
+	if settings.difficulty == next:
+		queue_redraw()
+		return
+	settings.difficulty = next
+	settings.save()
+	EventBus.sound_requested.emit("ui_move", 1.0)
+	queue_redraw()
+
+
+func cycle_difficulty(direction: int) -> void:
+	set_difficulty(posmod(Settings.instance().difficulty + direction, DifficultyLevel.COUNT))
+
+
 func open_codex() -> void:
 	EventBus.sound_requested.emit("ui_confirm", 1.1)
 	codex_requested.emit()
@@ -155,6 +174,10 @@ func _input(event: InputEvent) -> void:
 		step_pressure(-1)
 	elif event.is_action_pressed("ui_right"):
 		step_pressure(1)
+	elif _is_key(event, KEY_BRACKETLEFT):
+		cycle_difficulty(-1)
+	elif _is_key(event, KEY_BRACKETRIGHT):
+		cycle_difficulty(1)
 	elif _is_key(event, KEY_D) or _is_button(event, JOY_BUTTON_X):
 		toggle_daily()
 	elif _is_key(event, KEY_T):
@@ -178,6 +201,8 @@ func _gui_input(event: InputEvent) -> void:
 		step_pressure(-1)
 	elif mb.button_index != MOUSE_BUTTON_LEFT:
 		return
+	elif DIFF_CHIP.has_point(p):
+		cycle_difficulty(1)
 	elif DAILY_ROW.has_point(p):
 		toggle_daily()
 	elif TYPE_ROW.has_point(p):
@@ -245,6 +270,11 @@ func _draw_pressure(accent: Color) -> void:
 	var sub := "+%d%% SCORE" % bonus if pressure > 0 else "CLASSIC RULES"
 	draw_string(DISPLAY_FONT, Vector2(10, 50), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
 		Palette.GOLD if pressure > 0 else Palette.TEXT_DIM)
+	var diff_name := DifficultyLevel.label(Settings.instance().difficulty).to_upper()
+	draw_string(ThemeDB.fallback_font, Vector2(DIFF_CHIP.position.x, 50), "DIFF",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.TEXT_DIM)
+	draw_string(DISPLAY_FONT, Vector2(DIFF_CHIP.position.x + 34, 50), diff_name,
+		HORIZONTAL_ALIGNMENT_LEFT, DIFF_CHIP.size.x - 34, 12, Palette.PLAYER)
 	var defs := RunOptions.pressure_defs()
 	for k in defs.size():
 		var level := k + 1

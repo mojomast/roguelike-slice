@@ -57,6 +57,9 @@ var history_path: String = _initial_history_path()
 ## Captured at run start; the title controls may change while a run is live.
 var run_typing := false
 var run_typing_difficulty := 0
+## DifficultyLevel captured at run start. NORMAL until a run begins, so a
+## world that never starts keeps the identity multipliers.
+var run_difficulty: int = DifficultyLevel.Id.NORMAL
 ## --endless forces endless after the last sector. Human runs enter it anyway.
 var want_endless := false
 ## Shop, boons, relics, scrap, loot and endless for the live run.
@@ -238,7 +241,9 @@ func start_run(run_seed: int = -1) -> void:
 	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
-	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
+	_capture_difficulty()
+	world.setup_run(power_layout, run.rules(), _starting_lives(), _make_intent(), run_typing)
+	_apply_difficulty_extras()
 	_set_typing_modal(false)
 	if group != null and bool(loadout.get("found", false)):
 		group.grant_options(world, loadout)
@@ -279,7 +284,9 @@ func _start_resumed(resumed: RunState) -> void:
 	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
-	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
+	_capture_difficulty()
+	world.setup_run(power_layout, run.rules(), _starting_lives(), _make_intent(), run_typing)
+	_apply_difficulty_extras()
 	_set_typing_modal(false)
 	_arm_meta(run.run_seed)
 	world.score.score = run.score
@@ -913,7 +920,14 @@ func _end_run(won: bool) -> void:
 		meta.stamp_stats(stats)
 	if arcade != null:
 		arcade.stamp(stats)
-	stats["mode_label"] = RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
+	stats["difficulty"] = DifficultyLevel.id_name(run_difficulty)
+	stats["difficulty_label"] = DifficultyLevel.label(run_difficulty)
+	if not DifficultyLevel.ranked(run_difficulty):
+		stats["unranked"] = true
+	var mode_text := RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
+	if run_difficulty != DifficultyLevel.Id.NORMAL:
+		mode_text = "%s · %s" % [mode_text, DifficultyLevel.label(run_difficulty)]
+	stats["mode_label"] = mode_text
 	_append_history(won, stats, _now_unix())
 	world.running = false
 	_set_state(State.ENDED, AUTOPLAY_RESTART_DELAY)
@@ -923,6 +937,29 @@ func _end_run(won: bool) -> void:
 		if group != null:
 			group.keep_best()
 		EventBus.new_best.emit(run.score, mode)
+
+
+func _capture_difficulty() -> void:
+	run_difficulty = DifficultyLevel.clamp_id(Settings.instance().difficulty)
+	if world != null:
+		world.difficulty.set_level(run_difficulty)
+
+
+func _starting_lives() -> int:
+	var stock := run.start_lives()
+	var bonus := DifficultyLevel.extra_lives(run_difficulty)
+	if bonus == 0:
+		return stock
+	return stock + bonus
+
+
+func _apply_difficulty_extras() -> void:
+	var mult := DifficultyLevel.scrap_mult(run_difficulty)
+	if meta != null and meta.scrap != null and mult != 1.0:
+		meta.scrap.scrap_mult = mult
+	var extra := DifficultyLevel.bonus_continues(run_difficulty)
+	if arcade != null and extra != 0:
+		arcade.continues.continue_limit = ContinueRules.MAX_CONTINUES + extra
 
 
 func _run_mode() -> String:
@@ -945,7 +982,7 @@ func _record_run(won: bool) -> bool:
 		return false
 	# A continue keeps the clear and the play, but the score stays off the
 	# board and off the profile best. Posting 0 cannot raise a best.
-	var ranked: bool = arcade == null or not arcade.continues.disqualifies_leaderboard()
+	var ranked: bool = (arcade == null or not arcade.continues.disqualifies_leaderboard()) and DifficultyLevel.ranked(run_difficulty)
 	var posted := run.score if ranked else 0
 	var is_best := profile.record_run(_run_mode(), posted, won, run.pressure, run.daily_date)
 	profile.save()
@@ -969,6 +1006,7 @@ func _append_history(won: bool, stats: Dictionary, at_unix: int) -> void:
 		"won": won,
 		"lives_lost": int(stats.get("lives_lost", stats.get("deaths", 0))),
 		"at_unix": at_unix,
+		"difficulty": String(stats.get("difficulty", DifficultyLevel.id_name(DifficultyLevel.Id.NORMAL))),
 	})
 	history.save(history_path)
 

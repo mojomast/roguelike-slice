@@ -105,7 +105,7 @@ func on_score(total: int, lives: int) -> int:
 func death_can_continue(lives: int, boss_fled: bool) -> bool:
 	if boss_fled or lives > 0:
 		return false
-	return continues.continues_used() < ContinueRules.MAX_CONTINUES
+	return continues.continues_used() < continues.continue_limit
 
 
 func open_continue(score: int, endless: bool) -> void:

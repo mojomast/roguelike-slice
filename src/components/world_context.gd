@@ -21,6 +21,15 @@ var drive_behaviors := false
 ## DifficultyDirector outputs. 1 and 0 while the director is locked off.
 var bullet_speed_scale := 1.0
 var drop_bonus_scale := 0.0
+## Player difficulty (DifficultyLevel.Id). 2 is NORMAL, the identity.
+## The scales under it stay at 1 / 0 unless a run selects another level,
+## so fixtures that never set them keep the authored timing.
+var difficulty_id := 2
+var enemy_fire_scale := 1.0
+var damage_taken_scale := 1.0
+var invuln_scale := 1.0
+var telegraph_bias := 0.0
+var telegraph_scale := 1.0
 var enemies: Array[Entity] = []
 ## Live pickups (Node2D) the player can collect; read by the autopilot.
 var pickups: Array[Node2D] = []

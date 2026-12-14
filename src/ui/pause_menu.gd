@@ -12,7 +12,8 @@ extends Control
 ##
 ## The settings panel writes straight to the `Settings` singleton, which owns
 ## persistence and the audio buses. VFX systems read `Settings.reduced_motion()`
-## and `Settings.shake_scale()`.
+## and `Settings.shake_scale()`. Difficulty is the run setting (Story, Easy,
+## Normal, Hard). It is saved immediately and used the next time a run starts.
 
 signal restart_requested
 signal quit_requested
@@ -51,6 +52,8 @@ const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 @onready var typing_text_value: Label = %TypingTextValue
 @onready var back_button: Button = %BackButton
 
+var difficulty_option: OptionButton
+
 var _settings: Settings
 var _buttons: Array[Button] = []
 var _syncing := false
@@ -69,6 +72,7 @@ func _ready() -> void:
 		gore_option.add_item(label)
 	for label in TYPING_LABELS:
 		typing_difficulty_option.add_item(label)
+	_build_difficulty_row()
 
 	resume_button.pressed.connect(resume)
 	restart_button.pressed.connect(restart_seed)
@@ -87,6 +91,7 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_changed)
 	shake_slider.value_changed.connect(_on_shake_changed)
 	gore_option.item_selected.connect(_on_gore_selected)
+	difficulty_option.item_selected.connect(_on_difficulty_selected)
 	typing_difficulty_option.item_selected.connect(_on_typing_difficulty_selected)
 	typing_segments_toggle.toggled.connect(_on_typing_segments_toggled)
 	typing_speed_slider.value_changed.connect(_on_typing_speed_changed)
@@ -218,6 +223,31 @@ func _on_shake_changed(value: float) -> void:
 	_settings.screen_shake = value / PERCENT
 
 
+func _build_difficulty_row() -> void:
+	var row := HBoxContainer.new()
+	row.name = "DifficultyRow"
+	row.add_theme_constant_override("separation", 12)
+	var caption := Label.new()
+	caption.text = "Difficulty"
+	caption.custom_minimum_size = Vector2(190, 0)
+	row.add_child(caption)
+	difficulty_option = OptionButton.new()
+	difficulty_option.name = "DifficultyOption"
+	difficulty_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for level_name in DifficultyLevel.LABELS:
+		difficulty_option.add_item(level_name)
+	row.add_child(difficulty_option)
+	settings_panel.add_child(row)
+	settings_panel.move_child(row, 0)
+
+
+func _on_difficulty_selected(index: int) -> void:
+	if _syncing:
+		return
+	_settings.difficulty = index
+	_settings.save()
+
+
 func _on_gore_selected(index: int) -> void:
 	if _syncing:
 		return
@@ -284,6 +314,8 @@ func _sync_controls() -> void:
 	music_slider.value = _settings.music_volume
 	shake_slider.value = _settings.screen_shake * PERCENT
 	gore_option.select(_settings.gore_intensity)
+	if difficulty_option != null:
+		difficulty_option.select(DifficultyLevel.clamp_id(_settings.difficulty))
 	typing_difficulty_option.select(_settings.typing_difficulty)
 	typing_segments_toggle.button_pressed = _settings.typing_segments_enabled
 	typing_speed_slider.value = _settings.typing_speed_scale

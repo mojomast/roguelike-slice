@@ -60,6 +60,11 @@ pressure 0.
 `RunState.deck_id` (default `classic`). The layout itself is a `PowerBarDef`
 (`src/weapons/power_bar_def.gd`) such as `data/power_bar/classic.tres`.
 
+**Difficulty** — The persistent Story / Easy / Normal / Hard setting in
+`Settings`. Normal is the identity. Story and Easy are casual and unranked.
+`src/core/difficulty_level.gd` holds the multipliers, and `DifficultyBridge`
+applies them on top of Pew Pressure and dynamic difficulty.
+
 **Essence** — The payload flavour a weapon contributes when it melts into the
 Fusion Core. `src/weapons/fusion/essence_def.gd` defines each essence's payload
 kind, numbers, colour, glyph and VFX, shipped under `data/fusion/essences/`.
