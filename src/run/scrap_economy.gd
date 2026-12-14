@@ -7,8 +7,8 @@ extends RefCounted
 ## Base scrap price per rarity tier. Keys are lower-case rarity names, matching
 ## UpgradeDef.Rarity.keys() lower-cased.
 const PRICE_TABLE: Dictionary = {
-	"common": 12,
-	"uncommon": 20,
+	"common": 26,
+	"uncommon": 69,
 	"rare": 32,
 }
 
