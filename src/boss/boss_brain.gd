@@ -53,7 +53,7 @@ var _death_explosions := 0
 var attack_clock: BossAttackClock
 var pressure := BossPressure.new()
 var _pressure_ready := false
-var _guarded: Dictionary = {}
+var _emitters: Array[Emitter] = []
 
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
@@ -70,11 +70,14 @@ func _ready() -> void:
 				part.destroyed.connect(_on_part_destroyed)
 
 
+## The boss's guns, cached: this is read every fight tick. BossFactory mounts
+## every gun before the brain, so the list is built once on first use. Callers
+## only iterate it.
 func emitters() -> Array[Emitter]:
-	var out: Array[Emitter] = []
-	for e in body.get_components(Emitter):
-		out.append(e)
-	return out
+	if _emitters.is_empty():
+		for e in body.get_components(Emitter):
+			_emitters.append(e)
+	return _emitters
 
 
 ## Fires an arbitrary pattern through the first gun, reusing the emitter's
@@ -199,7 +202,6 @@ func tick(dt: float, world: WorldContext) -> void:
 	if world.drive_behaviors:
 		_tick_attack_clock(dt, world)
 	_tick_beams(dt, world)
-	_tick_muzzle_guard(world)
 
 
 ## Once true the boss cannot be hurt; the weak-point hitbox is armored.
@@ -537,34 +539,3 @@ func _exit_tree() -> void:
 		VFX.stop(b.handle)
 	_beams.clear()
 
-
-## Holds each gun's fire while the player is point-blank at its muzzle. Only
-## acts in a plain fight: transitions, typing holds and death own `enabled`
-## otherwise, and the guard restores exactly the guns it held.
-func _tick_muzzle_guard(world: WorldContext) -> void:
-	if def == null or def.muzzle_safe_radius <= 0.0:
-		return
-	var active := mode == Mode.FIGHT and _transition <= 0.0 and not typing_hold
-	var r2 := def.muzzle_safe_radius * def.muzzle_safe_radius
-	for e in emitters():
-		var close := active and world.player_alive \
-			and e.global_position.distance_squared_to(world.player_pos) < r2
-		if close and e.enabled:
-			e.enabled = false
-			_guarded[e] = true
-		elif _guarded.has(e) and (not close or not active):
-			_guarded.erase(e)
-			if active:
-				e.enabled = true
-	for part in _parts:
-		if not is_instance_valid(part) or part.dead:
-			continue
-		var close := active and world.player_alive \
-			and part.global_position.distance_squared_to(world.player_pos) < r2
-		if close and not _guarded.has(part):
-			part.guns_enabled(false)
-			_guarded[part] = true
-		elif _guarded.has(part) and not close:
-			_guarded.erase(part)
-			if active:
-				part.guns_enabled(true)

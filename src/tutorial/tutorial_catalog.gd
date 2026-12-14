@@ -9,70 +9,33 @@ extends RefCounted
 const DEFLECT_TIP_RADIUS := 200.0
 const DEFLECT_TIP_RADIUS_SQ := DEFLECT_TIP_RADIUS * DEFLECT_TIP_RADIUS
 
+## Words the typing lesson asks for before it passes.
+const TYPE_WORDS := 3
+
 const _STEPS: Array[Dictionary] = [
-	{
-		"id": "move",
-		"check": "moved",
-		"practice": "drone",
-		"title": "FLY",
-		"body": "Fly with {move}. Head toward the drone.",
-	},
-	{
-		"id": "shoot",
-		"check": "target_down",
-		"practice": "shoot",
-		"title": "SHOOT",
-		"body": "Auto-fire is on. Destroy the drone. {fire} shoots as well.",
-	},
-	{
-		"id": "dash",
-		"check": "dashed",
-		"practice": "drone",
-		"title": "DASH",
-		"body": "Press {dash}. A short burst of speed that shrugs off hits.",
-	},
-	{
-		"id": "parry",
-		"check": "parried",
-		"practice": "parry",
-		"title": "PARRY",
-		"body": "",
-	},
-	{
-		"id": "charge",
-		"check": "charged",
-		"practice": "charge",
-		"title": "CHARGE",
-		"body": "",
-	},
-	{
-		"id": "mod",
-		"check": "mod_bought",
-		"practice": "mod",
-		"title": "WEAPON MOD",
-		"body": "",
-	},
-	{
-		"id": "shield",
-		"check": "shield_bought",
-		"practice": "shield",
-		"title": "SHIELD",
-		"body": "",
-	},
-	{
-		"id": "type",
-		"check": "typed",
-		"practice": "type",
-		"title": "TYPING",
-		"body": "Typing stretches replace flying. Type the word. A matching letter also deflects a glyph shot in the deflect ring.",
-	},
-	{
-		"id": "stage",
-		"check": "stage_tabs",
-		"practice": "stage",
-		"title": "STAGE SELECT",
-		"body": "On the title, S opens stage select. Q and E switch briefing, recon and boss (pad LB / RB). Press Q, then E.",
-	},
+	{"id": "move", "check": "moved", "practice": "drone", "title": "FLY",
+		"body": "Fly with {move}. Head toward the drone."},
+	{"id": "shoot", "check": "target_down", "practice": "shoot", "title": "SHOOT",
+		"body": "Auto-fire is on. Destroy the drone. {fire} shoots as well."},
+	{"id": "dash", "check": "dashed", "practice": "drone", "title": "DASH",
+		"body": "Press {dash}. A short burst of speed that shrugs off hits."},
+	{"id": "parry", "check": "parried", "practice": "parry", "title": "PARRY", "body": ""},
+	{"id": "charge", "check": "charged", "practice": "charge", "title": "CHARGE", "body": ""},
+	{"id": "lock_on", "check": "locked", "practice": "lock", "title": "LOCK-ON",
+		"body": "Hold {lock_on} to paint the drones ahead of the ship, then let go to fire at every lock."},
+	{"id": "bomb", "check": "bombed", "practice": "bomb", "title": "BOMB",
+		"body": "A wall of shots is closing in. Press {bomb} to wipe the screen."},
+	{"id": "swap", "check": "swapped", "practice": "swap", "title": "SWAP",
+		"body": "Press {weapon_swap} to bring up your other gun, then finish the drone with it."},
+	{"id": "mod", "check": "mod_bought", "practice": "mod", "title": "WEAPON MOD", "body": ""},
+	{"id": "fusion", "check": "fused", "practice": "fusion", "title": "FUSION", "body": ""},
+	{"id": "essence", "check": "infused", "practice": "essence", "title": "ESSENCE", "body": ""},
+	{"id": "weave", "check": "woven", "practice": "weave", "title": "WEAVE", "body": ""},
+	{"id": "shield", "check": "shield_held", "practice": "shield", "title": "SHIELD", "body": ""},
+	{"id": "type", "check": "typed", "practice": "type", "title": "TYPING", "body": ""},
+	# Title-screen navigation, not combat: a drill from How to Play only.
+	{"id": "stage", "check": "stage_tabs", "practice": "stage", "title": "STAGE SELECT", "optional": true,
+		"body": "On the title, S opens stage select. Q and E switch briefing, recon and boss (pad LB / RB). Press Q, then E."},
 ]
 
 
@@ -85,6 +48,8 @@ static func steps() -> Array[Dictionary]:
 			copy["body"] = parry_prompt()
 		elif id == "charge":
 			copy["body"] = charge_prompt()
+		elif id == "type":
+			copy["body"] = type_prompt()
 		out.append(copy)
 	return out
 
@@ -102,6 +67,36 @@ static func parry_prompt() -> String:
 
 static func charge_prompt() -> String:
 	return "Hold {charge} for %.1fs. A %d-shot volley fires at the drone." % [HoldAction.HOLD_S, CombatKit.CHARGE_SHOTS]
+
+
+static func type_prompt() -> String:
+	return "The ship docks and words fly in. Type %d of them. The lit letter is the next one to press, and a matching letter also returns a glyph shot." % TYPE_WORDS
+
+
+## The full course: every row not marked optional.
+static func course_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for row: Dictionary in _STEPS:
+		if not bool(row.get("optional", false)):
+			out.append(String(row.get("id", "")))
+	return out
+
+
+## Only the rows whose id is in `ids`, in course order. Empty means the course.
+static func steps_for(ids: PackedStringArray) -> Array[Dictionary]:
+	var want := ids if not ids.is_empty() else course_ids()
+	var out: Array[Dictionary] = []
+	for row: Dictionary in steps():
+		if want.has(String(row.get("id", ""))):
+			out.append(row)
+	return out
+
+
+static func title_for(id: String) -> String:
+	for row: Dictionary in _STEPS:
+		if String(row.get("id", "")) == id:
+			return String(row.get("title", ""))
+	return id.to_upper()
 
 
 static func reflect_list() -> String:
@@ -151,11 +146,11 @@ static func mod_name(slot: PowerSlotDef) -> String:
 
 
 static func mod_hint(slot: PowerSlotDef) -> String:
-	return _with_weave("Buy %s with {power}. It changes how the ship fights." % mod_name(slot), slot)
+	return with_weave("Buy %s with {power}. It changes how the ship fights." % mod_name(slot), slot)
 
 
 static func mod_step_body(slot: PowerSlotDef) -> String:
-	return _with_weave("The bar is on %s. Press {power} to install it." % mod_name(slot), slot)
+	return with_weave("The bar is on %s. Press {power} to install it." % mod_name(slot), slot)
 
 
 ## What this mod weaves in, from LayerLibrary.describe. Empty when the gun
@@ -177,6 +172,17 @@ static func weave_note(slot: PowerSlotDef) -> String:
 	return "%s Also %s." % [lead, ", ".join(rest)]
 
 
+## First gun slot that replaces the main gun (so the held one is absorbed),
+## other than `skip`.
+static func fusion_slot(layout: PowerBarDef, skip: PowerSlotDef = null) -> PowerSlotDef:
+	if layout == null:
+		return null
+	for slot: PowerSlotDef in layout.slots:
+		if slot != skip and slot.weapon_rule != "" and slot.exclusive_group != &"":
+			return slot
+	return null
+
+
 static func shield_step_body(slot: PowerSlotDef) -> String:
 	var title := slot_title(slot) if slot != null else "SHIELD"
 	return "The bar is on %s. Press {power}. The shield spends hits before a life does." % title
@@ -193,52 +199,10 @@ static func slot_event(slot: PowerSlotDef) -> String:
 
 
 static func how_to_sections(layout: PowerBarDef) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	out.append(_section("Move", "Keyboard {move_keys}. Pad {move_pad}.".format({
-		"move_keys": " / ".join(InputGlyphs.key_labels("move")),
-		"move_pad": " / ".join(InputGlyphs.pad_labels("move")),
-	})))
-	out.append(_section("Fire", "Auto-fire is on by default (pause menu can turn it off). %s also fires." % _both("fire")))
-	out.append(_section("Dash", "Press %s. A %.1fx speed burst with a brief invulnerability window." % [_both("dash"), CombatFeel.DASH_SPEED_MULT]))
-	out.append(_section("Bomb", "Press %s. Clears enemy shots and chips everything on screen." % _both("bomb")))
-	out.append(_section("Parry", "Press %s as a shot reaches the ship (%.0f ms window, %d px). The shot is cancelled. %s shots are reflected." % [
-		_both("parry"), ParryWindow.WINDOW_S * 1000.0, int(CombatKit.PARRY_REACH), reflect_list(),
-	]))
-	out.append(_section("Charge shot", "Hold %s for %.1fs. Releases a %d-shot volley. A whiffed hold does not fire." % [
-		_both("charge"), HoldAction.HOLD_S, CombatKit.CHARGE_SHOTS,
-	]))
-	out.append(_section("Lock-on", "Hold %s to lock targets in front of the ship, then release to fire." % _both("lock_on")))
-	out.append(_section("Power bar", _power_body(layout)))
-	out.append(_section("Typing", "Some stretches and Type Pew replace flying with words. Type the letters. A letter that matches a glyph shot inside the deflect ring sends that shot back."))
-	out.append(_section("Stage select", "On the title, S opens stage select (or the STAGES button). 1-4 or the stick picks a region. Q and E, or LB and RB, switch briefing, recon and boss. Enter or A launches. Esc or B closes."))
-	out.append(_section("Pause", "%s pauses. Restart seed, settings, this page and quit live there." % _both("pause")))
-	return out
+	return HowToCopy.sections(layout)
 
 
-static func _power_body(layout: PowerBarDef) -> String:
-	var lines: PackedStringArray = []
-	lines.append("Capsules move the cursor. %s buys the highlighted box." % _both("power"))
-	if layout == null:
-		return "\n".join(lines)
-	for slot: PowerSlotDef in layout.slots:
-		if slot.id == &"shield":
-			lines.append("%s: buys the shield. Hits spend it before a life." % slot_title(slot))
-		elif is_weapon_mod(slot):
-			lines.append(_with_weave("%s: weapon mod." % mod_name(slot), slot))
-		else:
-			lines.append("%s: power-bar upgrade." % slot_title(slot))
-	return "\n".join(lines)
-
-
-static func _both(action: String) -> String:
-	return "keyboard %s, pad %s" % [" / ".join(InputGlyphs.key_labels(action)), " / ".join(InputGlyphs.pad_labels(action))]
-
-
-static func _section(title: String, body: String) -> Dictionary:
-	return {"title": title, "body": body}
-
-
-static func _with_weave(base: String, slot: PowerSlotDef) -> String:
+static func with_weave(base: String, slot: PowerSlotDef) -> String:
 	var note := weave_note(slot)
 	if note == "":
 		return base

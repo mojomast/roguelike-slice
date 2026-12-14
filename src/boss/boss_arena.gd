@@ -26,21 +26,21 @@ static func min_center_x(def: BossDef) -> float:
 
 
 ## Centre y range that keeps every weak point (core + parts) and gun on screen.
+## Called every fight tick by the brain, so it loops over the def's own arrays
+## and allocates nothing.
 static func center_y_range(def: BossDef, bounds: Rect2) -> Vector2:
-	var lo := -INF
-	var hi := INF
 	var k := def.body_scale
-	var pts: Array[Vector2] = [def.core_offset * k]
-	var radii: Array[float] = [def.core_radius * k]
+	var top := bounds.position.y + EDGE_MARGIN
+	var bottom := bounds.end.y - EDGE_MARGIN
+	var lo := top + def.core_radius * k - def.core_offset.y * k
+	var hi := bottom - def.core_radius * k - def.core_offset.y * k
 	for part in def.parts:
-		pts.append(part.offset * k)
-		radii.append(part.hitbox_radius * k)
+		var r := part.hitbox_radius * k
+		lo = maxf(lo, top + r - part.offset.y * k)
+		hi = minf(hi, bottom - r - part.offset.y * k)
 	for g in def.gun_offsets:
-		pts.append(g * k)
-		radii.append(0.0)
-	for i in pts.size():
-		lo = maxf(lo, bounds.position.y + EDGE_MARGIN + radii[i] - pts[i].y)
-		hi = minf(hi, bounds.end.y - EDGE_MARGIN - radii[i] - pts[i].y)
+		lo = maxf(lo, top - g.y * k)
+		hi = minf(hi, bottom - g.y * k)
 	return Vector2(lo, hi)
 
 

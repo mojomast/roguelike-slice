@@ -9,8 +9,8 @@ const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 
 const BAR_WIDTH := 860.0
 const BAR_HEIGHT := 72.0
-## The lower iris masks the inactive power bar. Keep the flight path free.
-const BAR_BOTTOM_MARGIN := 10.0
+## Sits above the caption plate (bottom margin 80 + height 34) and the power bar.
+const BAR_BOTTOM_MARGIN := 116.0
 const FONT_SIZE := 36
 const BASELINE_RATIO := 0.34
 const QUEUE_PREVIEW_MAX := 2

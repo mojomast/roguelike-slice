@@ -130,6 +130,9 @@ static func _apply_size(e: Entity, def: EnemyDef, size: EnemySizePick, elite: bo
 		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
 		if sprite:
 			sprite.tint = sprite.tint * t.tint
+	if t.nearest_filter:
+		for node in e.find_children("*", "SkinnedSprite", true, false):
+			(node as SkinnedSprite).filter_override = CanvasItem.TEXTURE_FILTER_NEAREST
 	e.set_meta(SCRAP_META, t.scrap)
 	e.set_meta(CULL_PAD_META, def.size.x * size.scale * 0.5)
 	var comp := EnemySize.new()

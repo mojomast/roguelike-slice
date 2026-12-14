@@ -13,6 +13,9 @@ const LEVELS: Array[LevelDef] = [
 const GATEKEEPER: BossDef = preload("res://data/bosses/gatekeeper.tres")
 const WARDEN: BossDef = preload("res://data/bosses/core_warden.tres")
 const DART: EnemyDef = preload("res://data/enemies/dart.tres")
+const CARRIER: EnemyDef = preload("res://data/enemies/carrier.tres")
+const SPLITTER: EnemyDef = preload("res://data/enemies/splitter.tres")
+const MINE: EnemyDef = preload("res://data/enemies/mine.tres")
 const LAYOUT: PowerBarDef = preload("res://data/power_bar/classic.tres")
 const MAX_LIVE_GAP := 4.0
 const MAX_RESUME_GAP := 3.0
@@ -27,10 +30,10 @@ func _composed_stage(level: LevelDef) -> StageDef:
 	return level.stage
 
 
-func _wave(at: float) -> WaveDef:
+func _wave(at: float, enemy: EnemyDef = DART) -> WaveDef:
 	var wave := WaveDef.new()
 	wave.time = at
-	wave.enemy = DART
+	wave.enemy = enemy
 	wave.count = 1
 	wave.mirrorable = false
 	return wave
@@ -182,6 +185,59 @@ func test_dense_windows_do_not_add_fallbacks_or_formation_credit() -> void:
 	assert_true(boss_requested[0], "the dense stage reaches its boss")
 	assert_eq(spawns[0], waves.size(), "fallbacks do not double-populate dense authored windows")
 	assert_eq(director._live_cursor, 0, "no fallback pool entry was consumed")
+
+
+func test_fallback_pool_uses_safe_diverse_candidates() -> void:
+	for level in LEVELS:
+		var stage := _composed_stage(level)
+		var pool := StageDirector.build_live_pool(stage, SeededRng.new(12), 1.0)
+		assert_false(pool.is_empty(), "%s has at least one eligible fallback" % level.id)
+		var ids: Dictionary = {}
+		for entry in pool:
+			var enemy := entry.enemy as EnemyDef
+			assert_true(StageDirector.is_live_enemy_candidate(enemy),
+				"%s fallback %s is bounded and non-compound" % [level.id, enemy.id])
+			assert_eq(int(entry.formation), -1, "%s fallback has no formation id" % level.id)
+			assert_false(bool(entry.formation_drop), "%s fallback grants no formation credit" % level.id)
+			ids[String(enemy.id)] = true
+		assert_gte(ids.size(), 2, "%s rotates more than one safe enemy type" % level.id)
+
+	var pre_mid_fallback := StageDef.new()
+	pre_mid_fallback.duration = 20.0
+	pre_mid_fallback.mid_boss = GATEKEEPER
+	pre_mid_fallback.mid_boss_time = 10.0
+	pre_mid_fallback.max_live_wave_gap = 3.0
+	pre_mid_fallback.waves = [_wave(3.0), _wave(12.0, CARRIER)] as Array[WaveDef]
+	var rescued_pool := StageDirector.build_live_pool(pre_mid_fallback, SeededRng.new(2), 0.0)
+	assert_false(rescued_pool.is_empty(), "an eligible pre-mid squad protects a compound post-mid stage")
+	for entry in rescued_pool:
+		assert_eq((entry.enemy as EnemyDef).id, DART.id,
+			"the safe pre-mid enemy is used instead of the carrier")
+
+	var compound_only := StageDef.new()
+	compound_only.duration = 12.0
+	compound_only.boss = WARDEN
+	compound_only.boss_warning_time = 0.5
+	compound_only.mid_boss = GATEKEEPER
+	compound_only.mid_boss_time = 2.0
+	compound_only.max_live_wave_gap = 3.0
+	var carrier_wave := _wave(3.0, CARRIER)
+	var splitter_wave := _wave(5.0, SPLITTER)
+	splitter_wave.formation = WaveDef.Formation.SNAKE
+	var mine_wave := _wave(7.0, MINE)
+	mine_wave.formation = WaveDef.Formation.PINCER
+	compound_only.waves = [carrier_wave, splitter_wave, mine_wave] as Array[WaveDef]
+	assert_true(StageDirector.build_live_pool(compound_only, SeededRng.new(3), 0.0).is_empty(),
+		"an unshipped compound-only stage stays authored instead of crashing")
+	var director := StageDirector.new()
+	var boss_requested := [false]
+	director.boss_requested.connect(func(_boss: BossDef) -> void: boss_requested[0] = true)
+	director.start(compound_only, SeededRng.new(3), 0.0)
+	for _i in int(ceil((compound_only.duration + compound_only.boss_warning_time + 0.5) / DT)):
+		director.tick(DT, 0)
+		if boss_requested[0]:
+			break
+	assert_true(boss_requested[0], "an empty fallback pool cannot softlock a synthetic stage")
 
 
 func test_real_world_resumes_within_three_seconds_after_mid_boss() -> void:

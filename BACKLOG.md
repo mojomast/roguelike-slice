@@ -30,7 +30,7 @@ Kimi and SWE-2.1 bees never review each other's work.
 (landed in the slice with the remaining scope listed). Progress notes go in
 `docs/progress/<ID>.md`.
 
-### LIVE-ENCOUNTERS · review · Claude Sonnet 5.5
+### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5
 
 One integration ticket for live enemy sizes, boss geometry, continuous
 post-mid-boss waves, interactive training, and Type Pew readability. The

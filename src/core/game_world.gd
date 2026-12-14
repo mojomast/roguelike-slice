@@ -576,7 +576,7 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 		var flash_time := 0.08
 		var size_tier := EnemyFactory.size_tier(e)
 		if size_tier != null:
-			flash_strength *= size_tier.flash_strength
+			flash_strength = maxf(flash_strength * size_tier.flash_strength, size_tier.flash_floor)
 			flash_time = size_tier.flash_time
 		if sprite:
 			feel.flash_sprite(sprite, flash_time, flash_strength)

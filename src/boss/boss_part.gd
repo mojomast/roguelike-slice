@@ -34,7 +34,7 @@ func health_fraction() -> float:
 	return _health.fraction() if _health != null else 0.0
 
 
-func setup(part_def: BossPartDef, part_hitbox: Hitbox, body_scale: float = 1.0) -> void:
+func setup(part_def: BossPartDef, part_hitbox: Hitbox, body_scale: float = 1.0, muzzle_guard: float = 0.0) -> void:
 	self.part_def = part_def
 	entity_id = part_def.id
 	team = Entity.Team.ENEMY
@@ -63,6 +63,7 @@ func setup(part_def: BossPartDef, part_hitbox: Hitbox, body_scale: float = 1.0) 
 		gun.initial_delay = part_def.fire_interval * 0.5
 		gun.telegraph = part_def.telegraph
 		gun.telegraph_vfx = &"telegraph"
+		gun.muzzle_guard_radius = muzzle_guard
 		add_child(gun)
 		gun.telegraphed.connect(_flash)
 		_guns.append(gun)

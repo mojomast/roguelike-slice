@@ -75,6 +75,7 @@ var history := RunHistory.new()
 var leaderboard := LocalLeaderboard.new()
 var bestiary := Bestiary.new()
 var hints := HintScheduler.new()
+var jit := JitHints.new()
 var telemetry := RunTelemetry.new()
 var access := AccessibilityOptions.new()
 var minimap := MinimapModel.new()
@@ -504,7 +505,7 @@ func code_for_stats(stats: Dictionary) -> String:
 
 func save_snapshot() -> bool:
 	var rc := _controller()
-	if rc == null or rc.run == null:
+	if rc == null or rc.run == null or rc.training_session:
 		return false
 	if rc.world != null:
 		rc.run.score = rc.world.score.score
@@ -654,6 +655,7 @@ func _physics_process(_dt: float) -> void:
 		_hint_hold = ""
 		_notify(pending)
 	_scan_deflectable()
+	_scan_field_hints()
 	if _recording != null:
 		note_input_frame()
 	_sync_minimap()
@@ -666,6 +668,9 @@ func _on_run_started(seed: int) -> void:
 	_finish_recording()
 	_run_seed = seed
 	_run_ticks = 0
+	if _in_training():
+		_recording = null
+		return
 	_deaths = 0
 	_shield_hits = 0
 	_map_ready = false
@@ -688,6 +693,10 @@ func _on_run_started(seed: int) -> void:
 
 
 func _on_run_ended(won: bool, stats: Dictionary) -> void:
+	if _in_training():
+		_playing = false
+		_recording = null
+		return
 	_playing = false
 	if minimap_view != null:
 		minimap_view.active = false
@@ -777,12 +786,16 @@ func _on_sector_cleared(index: int) -> void:
 
 
 func _on_enemy_damaged(id: StringName, _at: Vector2) -> void:
+	if _in_training():
+		return
 	if bestiary.seen(id, _sector):
 		_bestiary_dirty = true
 		flush_bestiary()
 
 
 func _on_enemy_destroyed(id: StringName, _at: Vector2, _points: int) -> void:
+	if _in_training():
+		return
 	bestiary.killed(id)
 	_bestiary_dirty = true
 	_telemetry(RunTelemetry.KIND_KILL, {"count": 1})
@@ -811,6 +824,10 @@ func _notify(event: String) -> void:
 	var hud := _hud()
 	if hud != null:
 		hud.show_hint(text)
+	var rc := _controller()
+	if rc != null and jit.beat_allowed(rc.autoplay, rc.film_mode, _replaying):
+		jit.start_beat()
+		_apply_speed()
 	save_hints()
 
 
@@ -854,6 +871,11 @@ func _hint_seen(event: String) -> bool:
 func _in_tutorial() -> bool:
 	var rc := _controller()
 	return rc != null and rc.tutorial != null and rc.tutorial.running
+
+
+func _in_training() -> bool:
+	var rc := _controller()
+	return rc != null and rc.training_session
 
 
 func _input(event: InputEvent) -> void:
@@ -975,8 +997,24 @@ func _finish_recording() -> void:
 
 
 func _delete_snapshot() -> void:
+	if _in_training():
+		return
 	if FileAccess.file_exists(_snapshot_file):
 		DirAccess.remove_absolute(_snapshot_file)
+
+
+func _scan_field_hints() -> void:
+	if _in_tutorial():
+		return
+	var rc := _controller()
+	if rc == null or rc.world == null:
+		return
+	for event in JitHints.scan(rc.world):
+		_notify(event)
+	if jit.beat_left > 0.0:
+		var scale := Engine.time_scale if Engine.time_scale > 0.0 else 1.0
+		if jit.tick((1.0 / 60.0) / scale):
+			_apply_speed()
 
 
 func _allow_record() -> bool:
@@ -1116,7 +1154,7 @@ func _apply_hud() -> void:
 func _apply_speed() -> void:
 	var want := 1.0
 	if _playing and (get_tree() == null or not get_tree().paused):
-		want = access.game_speed
+		want = access.game_speed * jit.scale()
 	if is_equal_approx(want, 1.0) and not _speed_applied:
 		return
 	Engine.time_scale = want

@@ -66,14 +66,25 @@ static func note_event(event: InputEvent) -> void:
 ## parentheses. Unknown tokens are left alone.
 static func format(text: String) -> String:
 	var out := text
-	for action in ["move", "fire", "power", "dash", "bomb", "parry", "charge", "lock_on", "pause", "confirm"]:
+	for action in ["move", "fire", "power", "dash", "bomb", "parry", "charge", "lock_on", "pause", "confirm", "weapon_swap"]:
 		var token := "{%s}" % action
 		if out.contains(token):
 			out = out.replace(token, line(action))
 	return out
 
 
+## The active device's labels only, for keycaps and short footers.
+static func short(action: String) -> String:
+	return _join(pad_labels(action) if device == DEVICE_PAD else key_labels(action))
+
+
 ## Active glyph first, the other device after it.
+## One key cap for the active device: the first binding, for a control chip.
+static func chip(action: String) -> String:
+	var labels := pad_labels(action) if device == DEVICE_PAD else key_labels(action)
+	return labels[0] if not labels.is_empty() else action.to_upper()
+
+
 static func line(action: String) -> String:
 	var key := _join(key_labels(action))
 	var pad := _join(pad_labels(action))

@@ -23,3 +23,11 @@ Integration boundary: `src/core/{game_world,run_controller}.gd`,
 `tests/tutorial/test_practice_isolation.gd` and UID. Scripted practice must
 not get the new timed supplies or random body-size rolls, even after a long
 wait. The next ordinary run restores both automatically.
+
+## Verification so far
+
+Balance reports for levels 1–5, seeds 0–7, all won. A headless autopilot
+campaign of seeds 0–7 also won; the widest measured spawn gap was 4.02s
+(seed 7) and every mid-boss resumed waves within 3s. Contract tests for
+sizes, the muzzle guard, live waves, training, Type Pew flight and the web
+budget passed locally. The full GUT suite and a fresh web export run in CI.

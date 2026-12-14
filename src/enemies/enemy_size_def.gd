@@ -51,8 +51,13 @@ enum Bar { NEVER, DAMAGED, ALWAYS }
 ## Hitbox grows by (scale - 1) * hitbox_fit, so big art stays slightly forgiving.
 @export var hitbox_fit: float = 0.85
 @export var max_hitbox_radius: float = 64.0
-@export var flash_strength: float = 0.7
-@export var flash_time: float = 0.09
+## Hit flash is heavier than a normal enemy's: the def's hit_flash times
+## flash_strength, never below flash_floor, held for flash_time seconds.
+@export var flash_strength: float = 1.4
+@export var flash_floor: float = 0.85
+@export var flash_time: float = 0.12
+## Pin nearest-neighbour filtering on every sprite so scaling stays crisp.
+@export var nearest_filter: bool = true
 @export var bar: Bar = Bar.DAMAGED
 @export var death_vfx: StringName = &""
 ## Extra death effect plays this many times beyond the def's own.
@@ -67,6 +72,8 @@ enum Bar { NEVER, DAMAGED, ALWAYS }
 @export var anger_tempo_mult: float = 1.3
 @export var anger_scale_bump: float = 0.05
 @export var anger_tint: Color = Color(1.0, 0.55, 0.5)
+## Seconds for scale, tint and tempo to ease to the angry state.
+@export var anger_tween: float = 0.45
 
 @export_group("Devour")
 @export var eats: bool = false
@@ -83,6 +90,10 @@ enum Bar { NEVER, DAMAGED, ALWAYS }
 ## Each meal grows the eater by this (capped at scale_max * eat_growth_cap).
 @export var eat_growth: float = 0.06
 @export var eat_growth_cap: float = 1.15
+## Seconds a meal's growth takes to play out, plus a brief gulp swell.
+@export var eat_tween: float = 0.4
+@export var eat_punch: float = 0.1
+@export var eat_punch_time: float = 0.3
 @export var buff_time: float = 4.0
 @export var buff_tempo_mult: float = 1.15
 

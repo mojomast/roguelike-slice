@@ -41,6 +41,21 @@ const HINTS: Array[Dictionary] = [
 	{"id": "weapon_mod", "trigger": "first_mod",
 		"text": "Buy the highlighted weapon mod with {power}.",
 		"priority": 27},
+	{"id": "dash", "trigger": "first_crowd",
+		"text": "Boxed in? Dash with {dash}. The burst shrugs off hits.",
+		"priority": 28},
+	{"id": "bomb", "trigger": "first_swarm",
+		"text": "Screen full of shots? {bomb} bombs it clean.",
+		"priority": 29},
+	{"id": "lock_on", "trigger": "first_wing",
+		"text": "A whole wing: hold {lock_on} to mark them, release to fire at every mark.",
+		"priority": 24},
+	{"id": "charge", "trigger": "first_elite",
+		"text": "Tough target. Hold {charge} for a 3-shot volley.",
+		"priority": 23},
+	{"id": "swap", "trigger": "first_swap",
+		"text": "Two guns now. {weapon_swap} swaps; the first volley after a swap hits harder.",
+		"priority": 22},
 ]
 
 ## When false, notify() always returns {}. Persisted with the rest of the state.

@@ -28,6 +28,9 @@ const PINCER_MIN_RIGHT_SPEED := 160.0
 const MIN_SNAKE_PERIOD := 0.05
 const V_DEPTH_RATIO := 0.8
 const MAX_BOSS_ARRIVAL_GAP := 4.0
+const LIVE_FILLER_MAX_HP := 2.0
+const LIVE_TEMPLATE_WINDOW := 16.0
+const LIVE_TEMPLATE_VARIANTS := 3
 ## Elite chance is ELITE_BASE_CHANCE * rank, capped so high-rank sectors
 ## never turn into an all-elite slog. Rank 0 spawns none.
 const ELITE_BASE_CHANCE := 0.04
@@ -114,6 +117,35 @@ static func elite_chance_for_rank(rank: float) -> float:
 	return clampf(ELITE_BASE_CHANCE * rank, 0.0, ELITE_CHANCE_CAP)
 
 
+static func is_live_enemy_candidate(enemy: EnemyDef) -> bool:
+	return enemy != null \
+		and enemy.hp <= LIVE_FILLER_MAX_HP \
+		and enemy.death_pattern == null \
+		and enemy.death_spawn == null \
+		and enemy.death_spawn_count == 0 \
+		and enemy.spawn_id == &"" \
+		and enemy.scene == null
+
+
+static func is_live_wave_candidate(wave: WaveDef) -> bool:
+	return wave != null \
+		and is_live_enemy_candidate(wave.enemy) \
+		and wave.formation != WaveDef.Formation.SNAKE \
+		and wave.formation != WaveDef.Formation.PINCER
+
+
+static func _append_unique_live_templates(
+		out: Array[WaveDef], seen: Dictionary, candidates: Array[WaveDef]) -> void:
+	for wave in candidates:
+		if out.size() >= LIVE_TEMPLATE_VARIANTS:
+			return
+		var id := String(wave.enemy.id)
+		if seen.has(id):
+			continue
+		seen[id] = true
+		out.append(wave)
+
+
 ## Track composition can make a stage much longer without adding waves. Build
 ## a deterministic pool from early post-mid-boss squads; tick() dispatches one
 ## only when the combined authored/fallback stream develops a real wall-clock
@@ -136,28 +168,30 @@ static func build_live_pool(p_stage: StageDef, rng: SeededRng, rank: float) -> A
 	var start := markers[0]
 	if p_stage.duration <= start:
 		return out
-	var templates: Array[WaveDef] = []
+	var post_mid: Array[WaveDef] = []
+	var pre_mid: Array[WaveDef] = []
 	for wave in p_stage.waves:
-		if wave != null and wave.enemy != null and wave.time > start and wave.time <= p_stage.duration:
-			templates.append(wave)
+		if not is_live_wave_candidate(wave):
+			continue
+		if wave.time > start and wave.time <= minf(p_stage.duration, start + LIVE_TEMPLATE_WINDOW):
+			post_mid.append(wave)
+		elif wave.time <= start:
+			pre_mid.append(wave)
+	post_mid.sort_custom(func(a: WaveDef, b: WaveDef) -> bool: return a.time < b.time)
+	pre_mid.sort_custom(func(a: WaveDef, b: WaveDef) -> bool: return a.time > b.time)
+	var templates: Array[WaveDef] = []
+	var seen: Dictionary = {}
+	_append_unique_live_templates(templates, seen, post_mid)
+	_append_unique_live_templates(templates, seen, pre_mid)
 	if templates.is_empty():
-		for wave in p_stage.waves:
-			if wave != null and wave.enemy != null:
-				templates.append(wave)
-	if templates.is_empty():
+		## Synthetic/unshipped stages may intentionally contain only compound
+		## enemies. Leave their authored schedule untouched rather than crashing
+		## or turning a dangerous enemy into a fallback.
 		return out
-	## Never pull a late-region-only enemy into an earlier region. Pick the
-	## lightest of the first three post-mid-boss squads instead.
-	templates.sort_custom(func(a: WaveDef, b: WaveDef) -> bool: return a.time < b.time)
-	var early_templates: Array[WaveDef] = []
-	for i in mini(templates.size(), 3):
-		early_templates.append(templates[i])
-	early_templates.sort_custom(func(a: WaveDef, b: WaveDef) -> bool:
-		return a.enemy.hp * float(a.count) < b.enemy.hp * float(b.count))
 	var filler_waves: Array[WaveDef] = []
 	var count := ceili((p_stage.duration - start) / gap) + 2
 	for index in count:
-		filler_waves.append(_live_fill_wave(early_templates, index, float(index) * 0.001))
+		filler_waves.append(_live_fill_wave(templates, index, float(index) * 0.001))
 	var filler_stage := StageDef.new()
 	filler_stage.waves = filler_waves
 	out = build_schedule(filler_stage, rng, rank)
@@ -170,10 +204,11 @@ static func build_live_pool(p_stage: StageDef, rng: SeededRng, rank: float) -> A
 
 
 static func _live_fill_wave(templates: Array[WaveDef], index: int, at: float) -> WaveDef:
-	var pool_size := mini(templates.size(), 3)
+	var pool_size := mini(templates.size(), LIVE_TEMPLATE_VARIANTS)
 	var wave := templates[index % pool_size].duplicate() as WaveDef
 	wave.time = at
 	wave.count = 1
+	wave.formation = WaveDef.Formation.LINE
 	wave.formation_drop = false
 	return wave
 

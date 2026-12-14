@@ -16,9 +16,15 @@ signal fired(pattern: PatternDef)
 @export var muzzle_vfx: StringName = &""
 @export var enabled: bool = true
 @export var team: int = BulletField.Team.ENEMY
+## A volley that comes due while the player is inside this radius of the muzzle
+## is skipped (its schedule still advances). 0 = off. Checked at fire time, so
+## it holds on the first close tick whatever order the owner ticks in.
+@export var muzzle_guard_radius: float = 0.0
 
 var spin := 0.0
 var shots_fired := 0
+## Volleys skipped by muzzle_guard_radius.
+var volleys_held := 0
 ## When true, the interval is owned by a behaviour or the boss attack clock.
 ## In-flight bursts still finish.
 var scripted := false
@@ -74,18 +80,26 @@ func tick(dt: float, world: WorldContext) -> void:
 
 func _fire_volley(world: WorldContext) -> void:
 	var pattern := patterns[_pattern_index]
-	var target := world.player_pos
-	PatternRunner.fire(pattern, world.bullets, team, global_position, target, spin, world.rank,
-		world.rules.f("bullet_speed_mult") * world.bullet_speed_scale, world.rng)
-	spin += pattern.spin_deg
-	shots_fired += 1
-	if muzzle_vfx != &"":
-		EventBus.vfx_requested.emit(muzzle_vfx, global_position, PI)
-	fired.emit(pattern)
+	if _player_on_muzzle(world):
+		volleys_held += 1
+	else:
+		var target := world.player_pos
+		PatternRunner.fire(pattern, world.bullets, team, global_position, target, spin, world.rank,
+			world.rules.f("bullet_speed_mult") * world.bullet_speed_scale, world.rng)
+		spin += pattern.spin_deg
+		shots_fired += 1
+		if muzzle_vfx != &"":
+			EventBus.vfx_requested.emit(muzzle_vfx, global_position, PI)
+		fired.emit(pattern)
 	_bursts_left -= 1
 	_burst_timer = pattern.burst_gap
 	if _bursts_left <= 0:
 		_pattern_index = (_pattern_index + 1) % patterns.size()
+
+
+func _player_on_muzzle(world: WorldContext) -> bool:
+	return muzzle_guard_radius > 0.0 and world.player_alive \
+		and global_position.distance_squared_to(world.player_pos) < muzzle_guard_radius * muzzle_guard_radius
 
 
 ## Points the next scripted volley at one of `patterns`.

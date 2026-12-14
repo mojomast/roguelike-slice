@@ -62,6 +62,7 @@ static func build(def: BossDef) -> Entity:
 		em.name = "Gun%d" % i
 		em.position = def.scaled_gun_offset(i)
 		em.telegraph_vfx = &"telegraph"
+		em.muzzle_guard_radius = def.muzzle_safe_radius
 		e.add_child(em)
 		em.telegraphed.connect(core.flash.bind(0.15))
 	var made: Array[BossPart] = []
@@ -74,7 +75,7 @@ static func build(def: BossDef) -> Entity:
 		e.add_child(part_box)
 		var part := BossPart.new()
 		part.name = "Part_%s" % part_def.id
-		part.setup(part_def, part_box, k)
+		part.setup(part_def, part_box, k, def.muzzle_safe_radius)
 		e.add_child(part)
 		made.append(part)
 	if not made.is_empty():

@@ -1615,3 +1615,19 @@ func _finish_segment() -> void:
 		var wave_segment := _make_type_run_segment()
 		if wave_segment != null:
 			_begin_segment(wave_segment)
+
+
+## Training hook: starts `segment` now, outside the stage clock. False when a
+## segment is already running or the world is not set up.
+func begin_practice(segment: TypingSegmentDef) -> bool:
+	if _world == null or _world.controller == null or segment == null or is_active():
+		return false
+	_configure_stage_if_needed()
+	_begin_segment(segment)
+	return true
+
+
+## Training hook: ends the running segment early, as if its clock ran out.
+func end_practice() -> void:
+	if is_active():
+		_finish_segment()

@@ -24,6 +24,9 @@ var variant: String = "":
 			variant = value
 			refresh()
 
+## >= 0 pins texture_filter across every refresh, so scaled enemies stay crisp.
+var filter_override := -1
+
 var _entry: Dictionary = {}
 var _time := 0.0
 var _flash := 0.0
@@ -43,7 +46,10 @@ func refresh() -> void:
 		_entry = SkinLibrary.lookup(variant)
 	if _entry.is_empty() and asset_key != "":
 		_entry = SkinLibrary.lookup(asset_key)
-	texture_filter = int(_entry.get("texture_filter", CanvasItem.TEXTURE_FILTER_LINEAR)) as CanvasItem.TextureFilter
+	var filter := int(_entry.get("texture_filter", CanvasItem.TEXTURE_FILTER_LINEAR))
+	if filter_override >= 0:
+		filter = filter_override
+	texture_filter = filter as CanvasItem.TextureFilter
 	queue_redraw()
 
 
