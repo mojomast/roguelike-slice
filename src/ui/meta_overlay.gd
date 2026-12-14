@@ -1,7 +1,18 @@
 class_name MetaOverlay
 extends Control
-## Full-screen neon page for scores, the bestiary, seed sharing and access.
-## Keyboard and controller: focus starts on the page, ui_cancel / Esc closes.
+## Full-screen neon page for scores, the bestiary, seed sharing, access and
+## credits. Keyboard and controller: focus starts on the page, ui_cancel / Esc
+## closes.
+
+## Credits roll authored as text in a generic Resource: metadata holds the lines.
+const CREDITS_PATH := "res://data/ui/credits.tres"
+const CREDITS_TEXT_META := "credits_text"
+const CREDITS_LOC_KEY := "meta.credits"
+const CREDITS_LABEL := "CREDITS"
+## Drawable lines shown at once; the model scrolls the rest past the top.
+const CREDITS_WINDOW := 14
+## Shown only if the data file is missing or empty.
+const CREDITS_FALLBACK := "# Capsule Drive\nA roguelike shooter\n# Engine\nGodot Engine\n# Art and code\nOrbit worker bees"
 
 var shell: MetaShell
 var title_label: Label
@@ -18,10 +29,20 @@ var hud_toggle: CheckButton
 var hints_toggle: CheckButton
 var telemetry_toggle: CheckButton
 
+var credits: CreditsModel
+
 var _syncing := false
+var _credits_active := false
+
+
+## Adds the one key this page owns to the shared shell table, the same table
+## every other meta.* string lives in.
+static func ensure_credits_strings() -> void:
+	MetaShell.strings().add_locale(StringTable.DEFAULT_LOCALE, {CREDITS_LOC_KEY: CREDITS_LABEL})
 
 
 func _ready() -> void:
+	ensure_credits_strings()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -138,6 +159,44 @@ func open_access() -> void:
 	color_option.grab_focus.call_deferred()
 
 
+## Credits are a scrolling page driven by CreditsModel. The authored text lives
+## in CREDITS_PATH so no credit names are baked into code.
+func open_credits() -> void:
+	ensure_credits_strings()
+	credits = CreditsModel.new()
+	credits.parse(credits_text())
+	_show(MetaShell.loc_key(CREDITS_LOC_KEY), "", "", false)
+	_credits_active = true
+	_refresh_credits()
+
+
+func credits_text() -> String:
+	if ResourceLoader.exists(CREDITS_PATH):
+		var resource := load(CREDITS_PATH) as Resource
+		if resource != null:
+			var text := String(resource.get_meta(CREDITS_TEXT_META, ""))
+			if not text.strip_edges().is_empty():
+				return text
+	return CREDITS_FALLBACK
+
+
+func _refresh_credits() -> void:
+	if credits == null:
+		body.text = ""
+		return
+	var lines := PackedStringArray()
+	for row in credits.visible_lines(CREDITS_WINDOW):
+		lines.append(String(row.get("text", "")))
+	body.text = "\n".join(lines)
+
+
+func _process(delta: float) -> void:
+	if not visible or not _credits_active or credits == null or credits.is_finished():
+		return
+	credits.tick(delta)
+	_refresh_credits()
+
+
 func hide_page() -> void:
 	visible = false
 	if shell != null and shell.title_screen != null and shell.title_screen.visible:
@@ -145,6 +204,7 @@ func hide_page() -> void:
 
 
 func _show(title: String, text: String, code: String, access: bool) -> void:
+	_credits_active = false
 	title_label.text = title
 	body.text = text
 	body.visible = not access

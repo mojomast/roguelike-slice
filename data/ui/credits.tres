@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/credits_text = "# Capsule Drive
+A roguelike shooter
+# Engine
+Godot Engine
+# Art and code
+Orbit worker bees
+# Fonts
+Bungee (SIL Open Font License 1.1)
+Chakra Petch (SIL Open Font License 1.1)
+# Thanks
+Thanks for playing.
+"
