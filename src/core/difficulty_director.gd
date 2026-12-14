@@ -1,6 +1,6 @@
 class_name DifficultyDirector
 extends RefCounted
-## Dynamic-difficulty helper for Capsule Drive. Off by default: an opted-in
+## Dynamic-difficulty helper for Shotty Pew Pew 2. Off by default: an opted-in
 ## run records kills, grazes, damage and deaths, and the director eases a
 ## normalised intensity inside [MIN_INTENSITY, MAX_INTENSITY]. Multipliers are
 ## simple lerps from that intensity. Pure data; the caller owns the RNG and

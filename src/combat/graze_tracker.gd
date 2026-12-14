@@ -1,6 +1,6 @@
 class_name GrazeTracker
 extends RefCounted
-## Standalone bullet-graze scoring model for Capsule Drive.
+## Standalone bullet-graze scoring model for Shotty Pew Pew 2.
 ##
 ## Pure geometry: no physics nodes, no scene tree. The caller passes the
 ## player's position plus a flat list of bullets ({id: int, pos: Vector2}) and

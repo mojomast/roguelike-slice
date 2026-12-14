@@ -12,7 +12,7 @@ const CREDITS_LABEL := "CREDITS"
 ## Drawable lines shown at once; the model scrolls the rest past the top.
 const CREDITS_WINDOW := 14
 ## Shown only if the data file is missing or empty.
-const CREDITS_FALLBACK := "# Capsule Drive\nA roguelike shooter\n# Engine\nGodot Engine\n# Art and code\nOrbit worker bees"
+const CREDITS_FALLBACK := "# Shotty Pew Pew 2\nA Gradius-style roguelite shooter (formerly Capsule Drive)\n# Engine\nGodot Engine\n# Art and code\nOrbit worker bees"
 
 var shell: MetaShell
 var title_label: Label

@@ -41,6 +41,8 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Move | arrows or WASD |
   | Fire (auto-fire is on) | Z, J or Space |
   | Buy the highlighted power-up | X, K or Shift |
+  | Dash | C |
+  | Bomb | V |
   | Pick a draft card | 1, 2 or 3 |
   | Pause | Esc or P |
   | Retry the seed | R |
@@ -53,7 +55,9 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Title: toggle Daily Run | D |
   | Title: Fusion Codex | C (Esc closes) |
 
-  A gamepad works too: A fires, B or RB buys the power-up.
+  A gamepad works too: left stick or d-pad moves, A fires, B or RB buys the
+  power-up, LB dashes, X bombs, Start confirms, Y retries and Back pauses.
+  Bindings are registered in code in `src/core/input_setup.gd`.
 - **Import pass.** After pulling new assets, or if class names are "not found", run
   `godot --headless --path . --import`.
 
@@ -99,19 +103,21 @@ Also:
 
 ## Model routing
 
-Every ticket in BACKLOG.md carries one routing tag:
+Every ticket in BACKLOG.md carries one routing tag. Current as of Dec 14, 2026:
 
-| Tag | Use for | Kind |
+| Tag | Use for | Limit |
 |---|---|---|
-| **Opus** | Specs, contracts, and cross-system review. | Strong planning model |
-| **Gemini Neon** | Whole-codebase or multi-file architecture work, and the cloud-GPU feature. | Strong planning model |
-| **SWE-2.1** | Small tickets owned by one system. | Fast implementation model |
-| **DeepSeek Flash** | Routine edits, tests, and retries. | Fast implementation model |
+| **SWE-2.1** | Art tickets (Blender build scripts, renders, contact sheets) while Gemini Neon is out of quota; also wiring retries. | 2 at once |
+| **Gemini Neon** | Art only, when its quota allows. | 3 at once |
+| **DeepSeek Flash** | Code: features, wiring, fixes, tests and docs. | shared cap |
+| **Kimi 3.1 Pro** | Balance, autopilot and sim tuning, hard refactors, and tickets that failed twice on DeepSeek. | 4 at once |
+| **Claude Sonnet 5.5** | Sparing use, only for tickets that need a stronger model. | 2 at once |
 
-Tier ladder for rule 9, from lowest to highest: **DeepSeek Flash -> SWE-2.1 ->
-Gemini Neon -> Opus**. Escalate one step after two failed tries. Reviews (rule 7)
-go to a different model than the author, by default Opus for anything that
-touches two or more systems.
+Rule 9: a first failure retries once on the same model; a second DeepSeek
+failure moves the ticket to Kimi. Reviews (rule 7) always go to a different
+model than the author, and Kimi and SWE-2.1 never review each other. Workers run
+their targeted tests plus the tests in the folders they touch; GitHub CI on
+Ubuntu and Windows runs the full suite.
 
 ## Folder ownership
 

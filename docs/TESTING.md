@@ -19,8 +19,10 @@ then run every file matching `test_*.gd` under `tests/`:
 `-gselect` matches a test filename; any other GUT argument can be passed the
 same way. Exit code `0` means every non-pending test passed. GUT also writes
 `test_results/junit.xml` and prints a run summary with script, test, assert and
-pending counts. The full suite currently takes around five minutes and runs
-about 1,100 tests.
+pending counts. As of Dec 14, 2026 the suite has about 1,950 test functions in
+about 480 files, and a full local run takes tens of minutes. Workers run only
+the tests for what they touch (`-gselect=`); GitHub CI runs the full suite on
+Ubuntu and Windows and is the gate for merging.
 
 The scripts look for Godot in this order: `$GODOT`, a gitignored local cache,
 then `godot` or `godot4` on `PATH`; failing that they download the build pinned
@@ -92,8 +94,12 @@ count.
   `preload` it like `tests/integration/test_feature_hookup.gd` does.
 
 The asset and release checkers under `tests/assets/` and `tests/tools/` are
-Python `unittest` files, run separately from GUT; they call the same render and
-workflow tooling that CI does.
+Python `unittest` files, run separately from GUT and not run by CI. Run them
+with `python3 -m unittest discover -s tests/assets -t . -p 'test_*.py'`. Most
+use only the standard library and a few need Pillow or NumPy; the determinism checks re-render art and
+need Blender 4.5, so set `LEVEL1_SKIP_RENDER=1` to check only the committed
+files. On a machine without Blender the re-render checks fail or skip, which is
+expected.
 
 ## Conventions
 
