@@ -41,6 +41,9 @@ tests also passed. The full suite (`tools/run_tests.sh`) finished with exit 0:
 474 scripts, 1954 passing, 4 pending (the existing Neon Storm GPU skips and the
 stage-3 chronological skip), 95855 asserts.
 
+Rebased onto main after the loadout, grade, achievement, and boss-trail landings.
+`tests/run` (119) and `tests/ui` (180) passed again on that base.
+
 ## Left
 
 Nothing for this wiring. The bot does not spend continues.
