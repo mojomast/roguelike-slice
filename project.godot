@@ -34,7 +34,7 @@ theme/custom="res://src/ui/theme/ui_theme.tres"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://tools/release/web_shrink/plugin.cfg")
 
 [physics]
 
