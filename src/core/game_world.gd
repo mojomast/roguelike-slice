@@ -166,6 +166,7 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 	if not controller.receiver.overflow_scored.is_connected(_on_overflow_scored):
 		controller.receiver.overflow_scored.connect(_on_overflow_scored)
 	controller.weapons.setup(spawn_root)
+	controller.weapons.heat_check = Callable(feel.kit, "primary_allowed")
 	controller.feel = feel
 	(player.get_component(Hitbox) as Hitbox).attach(combat)
 	set_intent_source(intent_source)
@@ -667,6 +668,8 @@ func _resolve_player_hits() -> void:
 			controller.receiver.collect(1)
 	if not controller.is_vulnerable():
 		return
+	# A successful parry removes that bullet; anything else still resolves.
+	feel.kit.resolve_parry(p)
 	if track != null and track.touches_terrain(p, hb.radius):
 		_player_hit(p)
 		return
@@ -690,6 +693,11 @@ func _player_hit(at: Vector2) -> void:
 		difficulty.note_damage()
 		EventBus.shield_hit.emit(at)
 		feel.note_shield_hit()
+		return
+	if feel.kit.try_auto_bomb(ctx.time):
+		var remain := feel.kit.bombs.iframes_until() - ctx.time
+		controller.health.invulnerable_time = maxf(controller.health.invulnerable_time, remain)
+		_detonate_bomb(player.global_position)
 		return
 	var p := player.global_position
 	stats.deaths += 1
@@ -725,7 +733,8 @@ func _on_pickup(id: StringName, at: Vector2) -> void:
 ## A collected bomb wipes the enemy bullet field (scoring the cancels like any
 ## other cancel) and deals BOMB_DAMAGE to every enemy on screen. Damage goes
 ## through the normal hit path so bosses chip down and salvage as usual.
-func _detonate_bomb(at: Vector2) -> void:
+func _detonate_bomb(at: Vector2, damage: float = BOMB_DAMAGE) -> void:
+	feel.kit.present_cancel(feel.kit.enemy_bullets(), "bomb", score.chain)
 	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
 	if not cancelled.is_empty():
 		stats.cancels += cancelled.size()
@@ -736,7 +745,7 @@ func _detonate_bomb(at: Vector2) -> void:
 			continue
 		var hb := _first_hitbox(e)
 		if hb != null:
-			_on_damage(hb, BOMB_DAMAGE, e.global_position)
+			_on_damage(hb, damage, e.global_position)
 
 
 func _first_hitbox(e: Entity) -> Hitbox:

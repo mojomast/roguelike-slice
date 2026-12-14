@@ -12,6 +12,9 @@ const KEY_BINDINGS := {
 	"power": [KEY_X, KEY_K, KEY_SHIFT],
 	"dash": [KEY_C],
 	"bomb": [KEY_V],
+	"parry": [KEY_Q],
+	"lock_on": [KEY_E],
+	"charge": [KEY_F],
 	"confirm": [KEY_ENTER, KEY_KP_ENTER],
 	"restart": [KEY_R],
 	"pause": [KEY_ESCAPE, KEY_P],
@@ -34,6 +37,7 @@ const PAD_BUTTONS := {
 	"power": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER],
 	"dash": [JOY_BUTTON_LEFT_SHOULDER],
 	"bomb": [JOY_BUTTON_X],
+	"parry": [JOY_BUTTON_RIGHT_STICK],
 	"confirm": [JOY_BUTTON_START],
 	"restart": [JOY_BUTTON_Y],
 	"pause": [JOY_BUTTON_BACK],
@@ -44,6 +48,8 @@ const PAD_AXES := {
 	"move_down": [JOY_AXIS_LEFT_Y, 1.0],
 	"move_left": [JOY_AXIS_LEFT_X, -1.0],
 	"move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"charge": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"lock_on": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
 }
 
 
