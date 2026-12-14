@@ -289,8 +289,73 @@ Those still block, in order of value: extra stage 1 waves
 1. Sector 2 is 76.78 s long in campaigns (target 150-200 s) and levels 4 and 5 run
    long in isolation (210-219 s) because of typing segments; neither was fixable by
    data alone inside the pins.
-2. Campaign clear rate fell on NORMAL (see above); decide whether to relax the two
-   boss changes.
+2. Campaign clear rate fell on NORMAL after the pin update. Relaxed in the
+   BAL-NORMAL entry below: Forge Core hp 420 -> 380, remeasured at 6/8 with
+   seeds 0 and 7 winning. Gatekeeper hp stays 114.
 3. Shop rares: the 1.5-rare-shops-of-wallet target is not met (rare stays at 32),
    so the late wallet stays large; fixing it needs the `test_autopilot_v2.gd`
    seed 1 pin loosened.
+
+## NORMAL campaign floor, December 14, 2026 (BAL-NORMAL)
+
+The random-policy campaign on current main was 5/8 (62.50%). The floor is at
+least 6 of 8 seeds clearing sectors 1-5, and seeds 0 and 7 have to be among the
+wins. Difficulty multipliers are unchanged; NORMAL is still the identity, and
+this pass did not set a difficulty on the tool (it stays on `DifficultyLevel`'s
+default).
+
+### Method
+
+Same command as the December 14 campaign table, run twice on this machine:
+
+```sh
+godot --headless --path . -s tools/campaign_report.gd -- \
+  --seeds=0-7 --policy=random --sectors=1-5
+```
+
+Before is Forge Core `hp` 420 with `core_radius` 4 and Gatekeeper `hp` 114.
+After is Forge Core `hp` 380 only. `core_radius` stays 4 px (the #513 Heart of
+the Vein radius and the #514 Forge Core radius are both untouched). Gatekeeper
+stays at 114 because the floor was already met.
+
+### Per seed
+
+| Seed | Before (Forge Core 420) | After (Forge Core 380) |
+|---:|---|---|
+| 0 | loss, died in sector 5 | win |
+| 1 | loss, died in sector 2 | loss, died in sector 2 |
+| 2 | win | win |
+| 3 | win | win |
+| 4 | loss, died in sector 5 | loss, died in sector 5 |
+| 5 | win | win |
+| 6 | win | win |
+| 7 | win | win |
+| Campaign | 5/8 won (62.50%) | 6/8 won (75.00%) |
+
+Seeds 0 and 7 win after the change. Seed 0 was the required seed that the 420
+pool was losing, in sector 5. Seed 4 still dies in sector 5, and seed 1 still
+dies in sector 2.
+
+### Sectors, before and after
+
+| Sector | Cleared before -> after | Mean length s | Mean lives lost |
+|---|---|---:|---:|
+| 1 | 8/8 -> 8/8 | 175.28 -> 175.28 | 0.12 -> 0.12 |
+| 2 | 7/8 -> 7/8 | 76.78 -> 76.78 | 0.50 -> 0.50 |
+| 3 | 7/7 -> 7/7 | 121.60 -> 121.60 | 0.43 -> 0.43 |
+| 4 | 7/7 -> 7/7 | 172.08 -> 172.08 | 0.43 -> 0.43 |
+| 5 | 5/7 -> 6/7 | 182.74 -> 178.00 | 1.14 -> 0.86 |
+| Whole campaign | 5/8 -> 6/8 | | |
+
+Sectors 1-4 match to the hundredth of a second, including scrap earned and
+spent. Sector 5 mean scrap earned moves 639.29 -> 646.86 because seed 0 now
+finishes the sector. The shorter final fight is 4.74 s on the sector mean.
+That is the whole measured effect of the 40 hp cut while the 4 px core stays.
+
+### Pin
+
+`tests/boss/test_forge_core.gd::test_forge_core_builds_from_def` encoded 420 as
+Heart + 40 and Dreadnought + 36. It now encodes 380: equal to the Heart of the
+Vein (380) and 4 below the Dreadnought (384), both within 0.001. No Gatekeeper
+pin changed, because that hp did not change. The relative "close to the
+Gatekeeper" assertions still describe 114.
