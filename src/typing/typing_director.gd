@@ -138,6 +138,9 @@ var ticker: TypingTicker
 var tags: TypingWordTags
 var view: TypingView
 var glyph_shots: GlyphShotField
+## True while a modal panel (shop, boon, results) owns the keyboard. Typing UI
+## and typing input both stand down so the panel receives 1-3, R and Enter.
+var modal_open := false
 ## Fraction added by MULT_BOOST rewards (25 percent is 0.25).
 var mult_bonus := 0.0
 ## Number of upcoming completed words whose chips are doubled by surge.
@@ -198,6 +201,10 @@ func setup(p_world: GameWorld) -> void:
 		input.name = "TypingInput"
 		add_child(input)
 	input.active = false
+	input.modal_open = false
+	modal_open = false
+	if not EventBus.pause_toggled.is_connected(_on_pause_toggled):
+		EventBus.pause_toggled.connect(_on_pause_toggled)
 	_build_ui()
 	_make_glyph_field()
 	_clear_carriers()
@@ -260,6 +267,32 @@ func type_run_enemies_alive() -> int:
 
 func is_active() -> bool:
 	return _state != State.IDLE
+
+
+## Single source of truth for the typing overlay: it only shows while a segment
+## runs and no modal panel (or the pause menu) is in front of it.
+static func typing_ui_visible(active: bool, p_modal_open: bool) -> bool:
+	return active and not p_modal_open
+
+
+## Opens or closes the modal gate. Re-syncs immediately because tick() stops
+## once RunController clears world.running.
+func set_modal_open(value: bool) -> void:
+	modal_open = value
+	if input != null:
+		input.modal_open = value
+		if value:
+			input.drain()
+	_sync_ui_state()
+
+
+func _tree_paused() -> bool:
+	var tree := get_tree()
+	return tree != null and tree.paused
+
+
+func _on_pause_toggled(_paused: bool) -> void:
+	_sync_ui_state()
 
 
 func segment_id() -> StringName:
@@ -384,15 +417,16 @@ func _make_glyph_field() -> void:
 
 func _sync_ui_state() -> void:
 	var active := is_active()
+	var ui_visible := typing_ui_visible(active, modal_open) and not _tree_paused()
 	if ui_layer != null:
-		ui_layer.visible = active
+		ui_layer.visible = ui_visible
 	if ticker != null:
-		ticker.visible = active
+		ticker.visible = ui_visible
 	if tags != null:
-		tags.visible = active
+		tags.visible = ui_visible
 	if _shot_view != null:
-		_shot_view.visible = active and glyph_shots != null and glyph_shots.count() > 0
-	if not active:
+		_shot_view.visible = ui_visible and glyph_shots != null and glyph_shots.count() > 0
+	if not ui_visible:
 		return
 	_apply_accessibility()
 	_update_word_tags()
@@ -950,6 +984,9 @@ func _clear_boss_runtime() -> void:
 
 
 func _drain_input() -> void:
+	if modal_open:
+		input.drain()
+		return
 	for token in input.drain():
 		_feed_token(token)
 

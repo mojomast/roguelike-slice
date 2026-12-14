@@ -174,6 +174,7 @@ func start_run(run_seed: int = -1) -> void:
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
+	_set_typing_modal(false)
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
@@ -209,6 +210,7 @@ func _start_resumed(resumed: RunState) -> void:
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
 	world.setup_run(power_layout, run.rules(), run.start_lives(), _make_intent(), run_typing)
+	_set_typing_modal(false)
 	world.score.score = run.score
 	world.score.max_chain = int(run.stats.get("max_chain", 0))
 	for key in ["kills", "grazes", "deaths", "capsules"]:
@@ -387,6 +389,14 @@ func _arrive(route_index: int) -> void:
 	_begin_sector()
 
 
+## Gates the typing overlay and keyboard while a shop, boon or results panel
+## owns input. Non-typing worlds have no director, so this is a no-op there.
+func _set_typing_modal(open: bool) -> void:
+	if world == null or world.typing == null:
+		return
+	world.typing.set_modal_open(open)
+
+
 func _open_prompt(kind: StringName) -> void:
 	if meta == null or _meta_panel == null:
 		if meta != null and meta.endless_active:
@@ -397,11 +407,13 @@ func _open_prompt(kind: StringName) -> void:
 	var which := meta.present(kind, world)
 	_meta_open = true
 	world.running = false
+	_set_typing_modal(true)
 	_meta_panel.show_prompt(meta, which)
 
 
 func _close_prompt() -> void:
 	_meta_open = false
+	_set_typing_modal(false)
 	if _meta_panel != null:
 		_meta_panel.close_prompt()
 	if meta != null and meta.endless_active:
@@ -526,6 +538,7 @@ func _end_run(won: bool) -> void:
 	world.step_hook = Callable()
 	world.hold_victory = false
 	world.running = false
+	_set_typing_modal(true)
 	_meta_open = false
 	if _meta_panel != null:
 		_meta_panel.close_prompt()
