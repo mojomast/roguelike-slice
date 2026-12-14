@@ -16,6 +16,30 @@ const OVERRIDE_DIR := "res://assets/audio"
 ## overrides it per hook.
 const MIN_GAP := SfxMix.DEFAULT_GAP
 
+## DuckPlanner channel per hook. Hooks missing from the table are ordinary SFX.
+const HOOK_CHANNEL := {
+	"player_die": "voice",
+	"win": "voice",
+	"lose": "voice",
+	"new_best": "voice",
+	"discovery": "voice",
+	"boss_warning": "boss_stinger",
+	"boss_phase": "boss_stinger",
+}
+## Request priority per hook; only cues at or above DuckPlanner's duck threshold
+## (50) lower the music. Hooks missing from the table are priority 0.
+const HOOK_PRIORITY := {
+	"player_die": 90,
+	"win": 80,
+	"lose": 80,
+	"new_best": 70,
+	"discovery": 60,
+	"boss_warning": 70,
+	"boss_phase": 70,
+}
+const DEFAULT_CHANNEL := "sfx"
+const DEFAULT_PRIORITY := 0
+
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 ## Per pool slot: hook name, start order and end time (seconds) of its voice.
@@ -27,6 +51,11 @@ var _voice_end: PackedFloat64Array = PackedFloat64Array()
 var _last_played: Dictionary = {}
 ## Cosmetic only: audio never feeds gameplay, so it may use its own RNG.
 var _rng := RandomNumberGenerator.new()
+## Music ducking and per-channel voice caps; its clock only advances in _process.
+var _duck: DuckPlanner = DuckPlanner.new()
+var _duck_now := 0.0
+## Music bus gain offset currently applied by _duck, in dB.
+var _music_offset_db := 0.0
 var plays := 0
 ## Pitch scale of the most recent play (after jitter), for tests and tools.
 var last_pitch := 1.0
@@ -50,6 +79,24 @@ func _ready() -> void:
 	_connect_events()
 
 
+func _process(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	_duck_now += delta
+	_duck.step(delta)
+	_apply_duck_db(_duck.target_music_db(_duck_now))
+
+
+## Moves the music bus by the planner's current gain offset, leaving whatever
+## base level MusicDirector set intact (the default mix writes nothing).
+func _apply_duck_db(want: float) -> void:
+	if want == _music_offset_db:
+		return
+	var idx := MusicDirector.ensure_bus()
+	AudioServer.set_bus_volume_db(idx, AudioServer.get_bus_volume_db(idx) + want - _music_offset_db)
+	_music_offset_db = want
+
+
 static func hook_names() -> Array[String]:
 	return ["shot", "laser", "rail", "zap", "missile", "hit", "armor", "explode_small", "explode_big",
 		"capsule", "power_up", "shield_hit", "player_die", "graze", "cancel", "offer", "pick", "win",
@@ -68,6 +115,14 @@ func stream_for(hook: String) -> AudioStream:
 	return _streams.get(hook)
 
 
+static func hook_channel(hook: String) -> String:
+	return String(HOOK_CHANNEL.get(hook, DEFAULT_CHANNEL))
+
+
+static func hook_priority(hook: String) -> int:
+	return int(HOOK_PRIORITY.get(hook, DEFAULT_PRIORITY))
+
+
 ## Plays a hook. Unknown hooks are ignored with a warning, never an error.
 func play(hook: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	play_at_time(hook, Time.get_ticks_msec() / 1000.0, pitch, volume_db)
@@ -83,6 +138,12 @@ func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float
 		push_warning("Unknown sound hook: %s" % hook)
 		return false
 	if now - float(_last_played.get(hook, -1000.0)) < SfxMix.min_gap(hook):
+		return false
+	if now > _duck_now:
+		_duck_now = now
+		_duck.target_music_db(_duck_now)
+	var length_s := stream.get_length() / maxf(pitch, 0.25)
+	if not _duck.request(hook_channel(hook), hook_priority(hook), _duck_now, length_s):
 		return false
 	_last_played[hook] = now
 	var slot := _pick_slot(hook, now)
