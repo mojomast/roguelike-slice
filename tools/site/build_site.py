@@ -134,6 +134,9 @@ def manual_html(manual: dict) -> str:
 			parts.append("<p>%s</p>" % esc(paragraph))
 		for item in sec.get("tables", []):
 			parts.append(table_html(item))
+		if sec.get("cards"):
+			from builds import cards_html
+			parts.append(cards_html(sec))
 		parts.append("</section>")
 		blocks.append("".join(parts))
 	return '<nav class="manual-nav" aria-label="Manual sections">%s</nav><div class="manual-body">%s</div>' % (
@@ -225,6 +228,16 @@ def validate() -> None:
 		raise SystemExit("homepage play link is not ./play/")
 	if "Core Warden" not in manual or "CLASSIFIED" not in index:
 		raise SystemExit("built pages are missing stage-select facts")
+	if 'id="builds"' not in manual or "How to assemble" not in manual:
+		raise SystemExit("manual is missing the builds gallery")
+	needed = set(re.findall(r"media/builds/[a-z0-9_]+\.webp", manual))
+	have = {path.name for path in (OUT / "media" / "builds").glob("*.webp")}
+	missing = sorted(name for name in {Path(src).name for src in needed} if name not in have)
+	if missing:
+		raise SystemExit("builds gallery missing %s" % ", ".join(missing))
+	gallery_bytes = sum(path.stat().st_size for path in (OUT / "media" / "builds").glob("*.webp"))
+	if gallery_bytes <= 0 or gallery_bytes > 6 * 1024 * 1024:
+		raise SystemExit("builds gallery is %d bytes" % gallery_bytes)
 	for path in list(OUT.rglob("*.html")) + list(OUT.rglob("*.css")) + list(OUT.rglob("*.js")):
 		text = path.read_text(encoding="utf-8")
 		if re.search(r"""(?:href|src|poster)\s*=\s*["']/(?!/)""", text):
