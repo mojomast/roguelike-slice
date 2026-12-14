@@ -316,6 +316,18 @@ crossfades in on the boss warning and stays until the next sector. Level 1 uses:
 | `bg_l1b_far` | 16 | Broken arches. |
 | `bg_l1b_mid` | 34 | Industrial towers. |
 | `bg_l1b_near` | 72 | Heavy cables and conduits. |
+| `bg_l2a_sky` | 8 | Level 2 Iron Lattice: opaque back layer (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_far` | 18 | Level 2 Iron Lattice: far silhouettes, mostly transparent (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_mid` | 34 | Level 2 Iron Lattice: mid structures, transparent centre (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_near` | 62 | Level 2 Iron Lattice: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l3a_sky` | 6 | Level 3 Crimson Vein: opaque back layer (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_far` | 14 | Level 3 Crimson Vein: far silhouettes, mostly transparent (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_mid` | 30 | Level 3 Crimson Vein: mid structures, transparent centre (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_near` | 68 | Level 3 Crimson Vein: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l5a_sky` | 6 | Level 5 Hive Forge: opaque back layer (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_far` | 14 | Level 5 Hive Forge: far silhouettes, mostly transparent (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_mid` | 32 | Level 5 Hive Forge: mid structures, transparent centre (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_near` | 70 | Level 5 Hive Forge: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level5/backgrounds/`). |
 | `bg_l2b_far` | 6 | Level 2 Iron Lattice boss approach: far armoured dock wall (1920x1080). |
 | `bg_l2b_mid` | 22 | Level 2 Iron Lattice boss approach: industrial bulkheads and gantries (1920x1080). |
 | `bg_l2b_near` | 54 | Level 2 Iron Lattice boss approach: foreground pipes and cables (1920x1080). |
