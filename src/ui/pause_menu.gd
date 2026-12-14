@@ -53,6 +53,8 @@ const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 @onready var back_button: Button = %BackButton
 
 var difficulty_option: OptionButton
+var help_button: Button
+var help: HowToPlay
 var _settings_scroll: ScrollContainer
 
 var _settings: Settings
@@ -68,6 +70,7 @@ func _ready() -> void:
 	visible = false
 	_settings = Settings.instance()
 	_buttons = [resume_button, restart_button, settings_button, codex_button, quit_button]
+	_build_help()
 
 	for label in GORE_LABELS:
 		gore_option.add_item(label)
@@ -148,6 +151,7 @@ func _on_pause_toggled(paused: bool) -> void:
 
 func _open() -> void:
 	_hide_codex()
+	_hide_help()
 	menu.visible = true
 	_set_settings_open(false)
 	_sync_controls()
@@ -159,6 +163,7 @@ func _open() -> void:
 func _close() -> void:
 	visible = false
 	_hide_codex()
+	_hide_help()
 	_set_settings_open(false)
 	menu.visible = true
 	_settings.save()
@@ -191,6 +196,61 @@ func _hide_codex() -> void:
 	if codex != null and codex.visible:
 		codex.visible = false
 	center.visible = true
+
+
+func show_help() -> void:
+	_hide_codex()
+	center.visible = false
+	var layout: PowerBarDef = preload("res://data/power_bar/classic.tres")
+	var rc := _run_controller()
+	if rc != null and rc.power_layout != null:
+		layout = rc.power_layout
+	help.open(layout)
+
+
+func help_open() -> bool:
+	return help != null and help.visible
+
+
+func _hide_help() -> void:
+	if help != null and help.visible:
+		help.visible = false
+	if not codex_open():
+		center.visible = true
+
+
+func _on_help_closed() -> void:
+	if not codex_open():
+		center.visible = true
+	if visible and help_button != null:
+		help_button.grab_focus.call_deferred()
+
+
+func _build_help() -> void:
+	help_button = Button.new()
+	help_button.name = "HowToPlayButton"
+	help_button.text = "HOW TO PLAY"
+	help_button.pressed.connect(show_help)
+	menu.add_child(help_button)
+	menu.move_child(help_button, quit_button.get_index())
+	_buttons.clear()
+	for child in menu.get_children():
+		if child is Button:
+			_buttons.append(child as Button)
+	help = HowToPlay.new()
+	help.name = "HowToPlay"
+	help.mount_on(self)
+	help.closed.connect(_on_help_closed)
+
+
+func _run_controller() -> RunController:
+	var node: Node = self
+	while node != null:
+		var found := node.get_node_or_null("RunController") as RunController
+		if found != null:
+			return found
+		node = node.get_parent()
+	return null
 
 
 func _show_main() -> void:
@@ -405,7 +465,7 @@ func _sync_controls() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or codex_open():
+	if not visible or codex_open() or help_open():
 		return
 	var shell := MetaShell.find_from(self)
 	if shell != null and shell.is_open():
