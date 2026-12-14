@@ -312,6 +312,9 @@ static func summary_lines(stats: Dictionary, detail_keys: PackedStringArray) -> 
 	var continues_used := int(stats.get("continues_used", 0))
 	if continues_used > 0 and not detail_keys.has("continues_used"):
 		lines.append("Continues  %d" % continues_used)
+	var difficulty_label := String(stats.get("difficulty_label", ""))
+	if difficulty_label != "" and not detail_keys.has("difficulty"):
+		lines.append("Difficulty  %s" % difficulty_label)
 	if bool(stats.get("unranked", false)) and not detail_keys.has("unranked"):
 		lines.append("Board  unranked")
 	return lines

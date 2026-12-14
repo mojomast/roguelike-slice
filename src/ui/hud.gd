@@ -51,6 +51,8 @@ var _dash_charges := 1
 var _bomb_charges := 2
 var _graze_meter := 0.0
 var _lives := 3
+## Empty on NORMAL so the sector line stays the text it has always been.
+var _difficulty_label := ""
 var _sector := 0
 var _sectors := RunState.TOTAL_SECTORS
 var _progress := 0.0
@@ -188,6 +190,8 @@ func _ready() -> void:
 		_seed = s
 		_score = 0
 		_shown_score = 0.0
+		var level_id := Settings.instance().difficulty
+		_difficulty_label = "" if level_id == DifficultyLevel.Id.NORMAL else DifficultyLevel.label(level_id).to_upper()
 		refresh_blood_meter())
 	EventBus.state_changed.connect(func(s: String) -> void:
 		visible = s != "title"
@@ -304,7 +308,10 @@ func _draw() -> void:
 		_draw_chain(font)
 	_draw_feel(fallback)
 	_draw_lives()
-	_draw_aligned(font, layout.sector_rect, "SECTOR %d/%d" % [_sector + 1, _sectors], Palette.TEXT_DIM,
+	var sector_text := "SECTOR %d/%d" % [_sector + 1, _sectors]
+	if _difficulty_label != "":
+		sector_text += "  " + _difficulty_label
+	_draw_aligned(font, layout.sector_rect, sector_text, Palette.TEXT_DIM,
 		layout.sector_align_right)
 	var pr := layout.progress_rect
 	draw_rect(pr, Color(1, 1, 1, 0.12))

@@ -30,6 +30,12 @@ const DEFAULT_AUTO_FIRE := true
 const DEFAULT_GORE_INTENSITY := 3
 const GORE_MAX := 3
 
+## Run difficulty, separate from typing difficulty and from Pew Pressure.
+## 0 story, 1 easy, 2 normal (the shipped default), 3 hard.
+## See DifficultyLevel. NORMAL leaves gameplay untouched.
+const DEFAULT_DIFFICULTY := 2
+const DIFFICULTY_MAX := 3
+
 ## Typing mode is a separate difficulty ladder from Pew Pressure:
 ## 0 super easy, 1 easy, 2 medium, 3 hard (the shipped default).
 const DEFAULT_TYPING_DIFFICULTY := 2
@@ -110,6 +116,15 @@ var gore_intensity: int = DEFAULT_GORE_INTENSITY:
 		gore_intensity = next
 		_mark_changed()
 
+## Run difficulty: 0 story, 1 easy, 2 normal, 3 hard.
+var difficulty: int = DEFAULT_DIFFICULTY:
+	set(value):
+		var next := clampi(value, 0, DIFFICULTY_MAX)
+		if difficulty == next:
+			return
+		difficulty = next
+		_mark_changed()
+
 ## Typing-mode difficulty: 0 super easy through 3 hard.
 var typing_difficulty: int = DEFAULT_TYPING_DIFFICULTY:
 	set(value):
@@ -174,6 +189,7 @@ func save() -> Error:
 	cfg.set_value(SECTION, "crt", crt)
 	cfg.set_value(SECTION, "auto_fire", auto_fire)
 	cfg.set_value(SECTION, "gore_intensity", gore_intensity)
+	cfg.set_value(SECTION, "difficulty", difficulty)
 	cfg.set_value(SECTION, "typing_difficulty", typing_difficulty)
 	cfg.set_value(SECTION, "typing_segments", typing_segments_enabled)
 	cfg.set_value(SECTION, "typing_speed", typing_speed_scale)
@@ -197,6 +213,7 @@ func load() -> Error:
 	crt = bool(cfg.get_value(SECTION, "crt", DEFAULT_CRT))
 	auto_fire = bool(cfg.get_value(SECTION, "auto_fire", DEFAULT_AUTO_FIRE))
 	gore_intensity = int(cfg.get_value(SECTION, "gore_intensity", DEFAULT_GORE_INTENSITY))
+	difficulty = int(cfg.get_value(SECTION, "difficulty", DEFAULT_DIFFICULTY))
 	typing_difficulty = int(cfg.get_value(SECTION, "typing_difficulty", DEFAULT_TYPING_DIFFICULTY))
 	typing_segments_enabled = bool(cfg.get_value(SECTION, "typing_segments", DEFAULT_TYPING_SEGMENTS))
 	typing_speed_scale = float(cfg.get_value(SECTION, "typing_speed", DEFAULT_TYPING_SPEED))

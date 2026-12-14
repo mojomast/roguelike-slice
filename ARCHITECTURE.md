@@ -436,6 +436,9 @@ Each recipe is data first. Run the named tests afterwards.
    a real run. `DifficultyDirector` scales spawn rate, bullet speed and drops
    when accessibility dynamic difficulty is on. That option ships off so the
    authored timeline stays put; steady difficulty locks the scales at 1.
+   `DifficultyLevel` (Story / Easy / Normal / Hard, stored on `Settings`) is a
+   separate player setting. Normal is the identity. The other levels multiply
+   through `DifficultyBridge` and do not replace Pew Pressure or the director.
 5. Tests: `tests/enemies/test_enemy_factory.gd`.
 
 **A stage.**

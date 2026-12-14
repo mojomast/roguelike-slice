@@ -411,20 +411,24 @@ func _enter_phase(i: int, world: WorldContext) -> void:
 	if ph.move:
 		mover.set_move(ph.move)
 	for e in emitters():
-		e.configure(ph.patterns, ph.fire_interval, 1.2 if first else 0.9)
+		e.configure(ph.patterns, _scaled_fire_interval(ph.fire_interval, world), 1.2 if first else 0.9)
 		e.telegraph = ph.telegraph
+		if world != null and world.telegraph_scale != 1.0:
+			e.telegraph = ph.telegraph * world.telegraph_scale
 		if world.drive_behaviors:
 			e.scripted = true
 	if attack_clock != null and not first:
 		attack_clock.notify_phase(i)
-	_beam_timer = ph.beam_interval * 0.6
+	_beam_timer = _scaled_fire_interval(ph.beam_interval, world) * 0.6
 	_clear_beams(world)
 	if not first:
 		_transition = 0.9
 		var cancelled := world.bullets.cancel_all(BulletField.Team.ENEMY) if world.bullets else PackedVector2Array()
 		EventBus.bullets_cancelled.emit(body.global_position, cancelled.size())
 		EventBus.vfx_requested.emit(def.phase_vfx, body.global_position, 0.0)
-	pressure.plan_phase(ph, world.rank if world != null else 0.0)
+	var telegraph_rank := 0.0 if world == null else world.rank
+	var telegraph_id := DifficultyLevel.Id.NORMAL if world == null else world.difficulty_id
+	pressure.plan_phase(ph, DifficultyLevel.telegraph_difficulty(telegraph_rank, telegraph_id))
 	phase_changed.emit(i)
 	EventBus.boss_phase_changed.emit(i)
 
@@ -434,7 +438,7 @@ func _tick_beams(dt: float, world: WorldContext) -> void:
 	if ph.beam_interval > 0.0 and _transition <= 0.0:
 		_beam_timer -= dt
 		if _beam_timer <= 0.0:
-			_beam_timer = ph.beam_interval
+			_beam_timer = _scaled_fire_interval(ph.beam_interval, world)
 			_start_volley(ph, world)
 	var i := 0
 	world.hazards.clear()
@@ -444,7 +448,10 @@ func _tick_beams(dt: float, world: WorldContext) -> void:
 		var origin: Vector2 = body.global_position + Vector2(-def.size.x * 0.4, 0)
 		var y: float = b.y
 		var rect := Rect2(0, y - ph.beam_width * 0.5, origin.x, ph.beam_width)
-		if b.t < ph.beam_warning:
+		var warn := ph.beam_warning
+		if world.telegraph_scale != 1.0:
+			warn *= world.telegraph_scale
+		if b.t < warn:
 			VFX.set_param(b.handle, &"position", Vector2(origin.x, y))
 			world.hazards.append(rect)
 		elif not b.firing:
@@ -481,6 +488,14 @@ func _clear_beams(world: WorldContext) -> void:
 	world.hazards.clear()
 
 
+## Fire-rate scale. 1 returns `base` unchanged so a NORMAL boss keeps the
+## authored interval bit for bit.
+func _scaled_fire_interval(base: float, world: WorldContext) -> float:
+	if world != null and world.enemy_fire_scale > 0.0 and world.enemy_fire_scale != 1.0:
+		return base / world.enemy_fire_scale
+	return base
+
+
 func _tick_attack_clock(dt: float, world: WorldContext) -> void:
 	if def == null:
 		return
@@ -493,7 +508,10 @@ func _tick_attack_clock(dt: float, world: WorldContext) -> void:
 	if mode == Mode.RETREAT or mode == Mode.DYING or mode == Mode.GONE:
 		return
 	var frac := health.fraction() if health != null else 1.0
-	var step := attack_clock.tick(dt, frac)
+	var clock_dt := dt
+	if world.enemy_fire_scale != 1.0:
+		clock_dt = dt * world.enemy_fire_scale
+	var step := attack_clock.tick(clock_dt, frac)
 	if attack_clock.windup_edge:
 		for e in emitters():
 			e.telegraphed.emit()

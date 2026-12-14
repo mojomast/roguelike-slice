@@ -181,7 +181,10 @@ func _respawn(world: WorldContext) -> void:
 	body.position = SPAWN_POINT
 	world.player_pos = SPAWN_POINT
 	options.reset(SPAWN_POINT)
-	health.invulnerable_time = RESPAWN_INVULN
+	var invuln := RESPAWN_INVULN
+	if world.invuln_scale != 1.0:
+		invuln *= world.invuln_scale
+	health.invulnerable_time = invuln
 	body.visible = true
 	if world.combat:
 		hitbox.attach(world.combat)

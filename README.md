@@ -181,14 +181,19 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 | Accept a continue / cash out the bonus rush | Enter | Start |
 | Decline a continue | Esc or P | Back |
 | Pause and settings | Esc or P | Back |
+| Title: cycle difficulty | [ or ] | |
 | Fullscreen | F11 | |
 | Film mode (hide debug text) | F2 | |
 | Next / previous art style | F3 / F4 | |
 | CRT scanlines | F6 | |
 
-On the title screen, Left and Right change the Pew Pressure level, D toggles the
-Daily Run, T toggles Type Pew mode, L cycles the starting loadout and C opens
-the Fusion Codex.
+On the title screen, Left and Right change the Pew Pressure level, [ and ]
+cycle the difficulty (Story, Easy, Normal, Hard), D toggles the Daily Run,
+T toggles Type Pew mode, L cycles the starting loadout and C opens the Fusion
+Codex. Normal is the standard game. Story and Easy are casual runs: they are
+marked on the results screen and left off the ranked and daily boards. The
+same difficulty control is in the pause menu's Settings, and it applies the
+next time a run starts.
 
 ## Accessibility
 
@@ -202,10 +207,14 @@ the Fusion Codex.
 - **Large HUD** and tutorial hints
 - **Captions** for boss, hit, pickup, bomb and sector-clear cues (off by default)
 
-The pause menu's **Settings** has master, SFX and music volume, a screen shake
-slider, **Reduced motion** (no flashes, zoom or chroma), gore intensity (off to
-high), CRT scanlines, auto-fire, and typing difficulty, speed, text size and an
-on/off switch for typing segments.
+The pause menu's **Settings** has the run **Difficulty** (Story, Easy, Normal,
+Hard), master, SFX and music volume, a screen shake slider, **Reduced motion**
+(no flashes, zoom or chroma), gore intensity (off to high), CRT scanlines,
+auto-fire, and typing difficulty, speed, text size and an on/off switch for
+typing segments. Difficulty is saved in the settings file. Normal leaves the
+game as it ships. Story and Easy slow enemy shots and fire, soften hits and
+add a little scrap; Story also starts with extra lives and one extra continue.
+Hard is a modest step up and stacks with Pew Pressure.
 
 A photosensitivity flash limiter is always on. It caps how many full-screen
 flashes can land in any rolling window and how sharply brightness can jump

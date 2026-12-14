@@ -54,7 +54,10 @@ func tick(dt: float, world: WorldContext) -> void:
 		return
 	if scripted:
 		return
-	var effective := interval / (1.0 + world.rank * 0.15)
+	var pace := 1.0 + world.rank * 0.15
+	if world.enemy_fire_scale != 1.0:
+		pace *= world.enemy_fire_scale
+	var effective := interval / pace
 	_timer -= dt
 	if telegraph > 0.0 and not _telegraph_sent and _timer <= telegraph:
 		_telegraph_sent = true

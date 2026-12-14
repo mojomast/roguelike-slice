@@ -132,7 +132,14 @@ static func _clean_entry(entry: Dictionary) -> Dictionary:
 		"depth": _as_int(entry.get("depth", 0)),
 		"timestamp": _as_int(entry.get("timestamp", 0)),
 		"name": sanitise_name(str(entry.get("name", DEFAULT_NAME))),
+		"difficulty": _difficulty_name(entry.get("difficulty", "normal")),
 	}
+
+
+static func _difficulty_name(value: Variant) -> String:
+	if value is String or value is StringName:
+		return DifficultyLevel.id_name(DifficultyLevel.from_name(String(value)))
+	return DifficultyLevel.id_name(DifficultyLevel.Id.NORMAL)
 
 
 static func _as_int(value: Variant) -> int:

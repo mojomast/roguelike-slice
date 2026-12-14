@@ -158,6 +158,7 @@ static func _normalize(record: Dictionary) -> Dictionary:
 		"won": _as_bool(record.get("won"), false),
 		"lives_lost": _as_int(record.get("lives_lost"), 0),
 		"at_unix": _as_int(record.get("at_unix"), 0),
+		"difficulty": _as_string(record.get("difficulty"), "normal"),
 	}
 
 
