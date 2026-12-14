@@ -43,3 +43,16 @@ jobs:
           name: junit-${{ matrix.os }}
           path: test_results/
           if-no-files-found: ignore
+
+  site:
+    name: Static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Extractor tests and site build
+        run: |
+          python3 tools/site/test_extract_data.py
+          python3 tools/site/build_site.py
+          python3 tools/site/check_pages_size.py build/site

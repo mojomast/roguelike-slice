@@ -11,11 +11,12 @@ version.
 | Linux x86_64 | `Linux` (PCK embedded) | `build/linux/ShottyPewPew2.x86_64` | 257 MB, 214 MB as `.tar.gz` |
 | Web (HTML5) | `Web` (single-threaded) | `build/web/index.html` + `.pck` `.wasm` `.js` | 65 MB (34 MB pck + 31 MB wasm), 41 MB zipped |
 
-Desktop builds still ship lossless textures and the original 160 kbps music. The browser build is smaller
-because the Web export, and only that export, recompresses backdrops and music and leaves out editor review
-sheets. Measured on Godot 4.8-stable: the web directory went from 225,211,228 bytes (`du` 215M; pck
+The release desktop presets still ship lossless textures and the original 160 kbps music. The browser
+build is smaller because the Web export recompresses backdrops and music and leaves out editor review
+sheets. The `Linux Pages` and `Windows Pages` presets set `pages_pack`, which runs that same pass for the
+zips served from GitHub Pages. The release presets do not set it. Measured on Godot 4.8-stable: the web directory went from 225,211,228 bytes (`du` 215M; pck
 192,862,844) to 67,523,159 bytes (`du` 65M; pck 35,174,776). The wasm file is unchanged at 32,012,415 bytes.
-No file in `build/web` is over 100 MiB. A Linux re-export was 268,690,872 bytes against 268,690,824 before
+No file in `build/web` is over 100 MiB. Measured `pages_pack` zips from the same shrink: `ShottyPewPew2-linux-x86_64.zip` is 65,468,370 bytes and `ShottyPewPew2-windows-x86_64.zip` is 72,531,759 bytes, each with a 37,599,503 byte pack. Godot reuses that customization cache for the second preset in one project, so that preset's texture and music counters can stay at 0. `export_pages.sh` still requires the shrink summary, rejects a pack over 80 MiB, and rejects a zip of 100 MiB or more. Every preset excludes `site/*`, so the website is not packed into the game. A Linux re-export was 268,690,872 bytes against 268,690,824 before
 this change (48 bytes: the editor-plugin path stored in the embedded `project.godot`). Windows and Linux
 import settings are untouched.
 
@@ -25,6 +26,7 @@ import settings are untouched.
 tools/release/install_templates.sh          # one-time: Linux, Windows and single-threaded Web templates (~200 MB)
 tools/release/export.sh                     # linux + web + windows  (or: export.sh web)
 tools/release/package.sh                    # .tar.gz / .zip archives + SHA256SUMS in build/
+tools/site/export_pages.sh                  # lossy Linux + Windows zips for GitHub Pages (needs ffmpeg)
 ```
 
 `export.sh` finds Godot the same way `tools/run_tests.sh` does (`$GODOT`, `.godot-bin/`, `godot` on
@@ -38,10 +40,12 @@ Smoke tests:
 ```bash
 # Linux/Windows: boots, runs 120 frames of autoplay, exits 0
 build/linux/ShottyPewPew2.x86_64 --headless --quit-after 120 -- --autoplay --seed=7
-# Web: serves build/web, drives headless Chrome through intro -> title -> gameplay, saves screenshots to
-# build/web-smoke/, fails on any script error. Needs Node 22+ and Chrome/Chromium.
-node tools/release/web_smoke.mjs
-# By hand (no special headers needed):
+# Web: serves the export at /play/ (the Pages path), drives headless Chrome through intro -> title ->
+# gameplay, saves screenshots to build/web-smoke/, fails on any script error. Chrome is launched with
+# --no-sandbox --disable-gpu --disable-dev-shm-usage, waits up to 40s for the debug port, and retries once.
+# Needs Node 22+ and the runner's Chrome (or CHROME=/path).
+node tools/release/web_smoke.mjs --dir build/web --base /play/
+# By hand (no special headers needed). On Pages the same files live under play/.
 python3 -m http.server 8080 --directory build/web      # then open http://localhost:8080
 ```
 
@@ -71,15 +75,20 @@ needs **no** SharedArrayBuffer and **no** COOP/COEP headers.
 
 - **itch.io**: new project, kind "HTML", upload the web zip, tick "This file will be played in the browser", set the
   viewport to 1280x720, leave "SharedArrayBuffer support" off. The pck is about 34 MB, under itch's usual per-file limit.
-- **GitHub Pages** (optional, off by default): the `deploy-pages` job in `build-linux-web.yml` publishes the Web build on
-  a `v*` tag or a manual run from `main`, but only after the repository owner changes two settings (agents must not change these):
-  1. Settings, Pages, Build and deployment, Source: **GitHub Actions**.
-  2. Settings, Secrets and variables, Actions, Variables: add `DEPLOY_PAGES` = `true`.
-
-  Read-only check afterwards: `gh api repos/<owner>/<repo>/pages --jq .build_type` prints `workflow`, and the next
-  tag or manual run shows a green `deploy-pages` job with the site URL.
-
-  Pages can be deployed from `main` via Actions > build-linux-web > Run workflow (or `gh workflow run build-linux-web.yml --ref main`). That run uploads `build/web` (`index.html` at the root of the Pages artifact) and runs `deploy-pages` when `DEPLOY_PAGES` is `true`. Attaching archives to a GitHub Release stays on `v*` tags. The Web preset is already single-threaded (`variant/thread_support=false`, PWA off), so Pages can serve it without COOP/COEP headers.
+- **GitHub Pages**: `build-linux-web.yml` publishes when `DEPLOY_PAGES` is `true` and the run is either a
+  `v*` tag or `workflow_dispatch` on `main`. The `github-pages` environment allows `main` only, so the run
+  that actually deploys is a manual dispatch on `main` (Actions, build-linux-web, Run workflow). The artifact
+  is the static site at the root, the web export at `play/`, and two desktop zips at `downloads/`. Those zips
+  come from the `pages_pack` presets (`tools/site/export_pages.sh`), not from the lossless release archives, so
+  each file stays under 100 MiB. `downloads/manifest.json` records the commit, the build date, and each zip's
+  size and SHA-256. Those downloads do not wait on a GitHub Release. A `v*` tag still attaches the full
+  lossless archives (`ShottyPewPew2-linux-x86_64.tar.gz`, `ShottyPewPew2-windows-x86_64.zip`, and
+  `ShottyPewPew2-web.zip`), and the site links to the Releases page for them. Creating that tag is a separate
+  step. The Web preset stays single-threaded, so Pages serves the game without COOP/COEP headers. The web
+  smoke test loads the export at `/play/`, the same path Pages uses.
+  The site itself builds without Godot (`python3 tools/site/build_site.py`); `tests.yml` runs that on every
+  pull request. Pages source stays GitHub Actions. Do not change the environment, the rulesets, or the
+  Pages settings from a pull request.
 
 ## Web: what is different
 
@@ -129,7 +138,7 @@ What the web export does:
   Desktop presets still ship the sheets.
 
 `export.sh` requires ffmpeg for a web export and exits if the web directory or any file in it is 100 MiB or larger.
-Headless Chrome smoke of this build (`node tools/release/web_smoke.mjs`) reached intro, title and gameplay with no
+Headless Chrome smoke of this build (`node tools/release/web_smoke.mjs --base /play/`) loads the export at `/play/` and reached intro, title and gameplay with no
 script errors. The console reports `single-threaded, no GDExtension support` and `crossOriginIsolated` is false, so
 the build still needs no SharedArrayBuffer and no COOP/COEP headers.
 
