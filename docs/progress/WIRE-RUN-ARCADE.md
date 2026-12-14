@@ -44,7 +44,11 @@ stage-3 chronological skip), 95855 asserts.
 Rebased onto main after the loadout, grade, achievement, and boss-trail landings.
 `tests/run` (119) and `tests/ui` (180) passed again on that base. Rebased once more
 after the combat kit, per-level HUD layouts, and README landed. `tests/run` (119)
-and the modules-doc guard passed on that base.
+and the modules-doc guard passed on that base. A later merge of main brought in
+the balance-report detail. Loadout drafts, the best-run ghost, and the combat
+kit stay in place beside the arcade loop. After that merge, the arcade wiring
+tests (11), `test_meta_group_wire` (3), `test_combat_kit_wire` (10), and
+`tests/run` (119) passed.
 
 ## Left
 
