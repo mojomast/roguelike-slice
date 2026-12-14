@@ -7,6 +7,7 @@ script = ExtResource("1_lt0lk")
 bindings = {
 "boss_spawned": "boss_engine_haze",
 "bullets_cancelled": "bullet_cancel",
+"enemy_destroyed": "enemy_dissolve",
 "formation_cleared": "formation_bonus",
 "grazed": "graze_spark",
 "pickup_collected": "capsule_collect",
