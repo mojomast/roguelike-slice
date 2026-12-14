@@ -164,6 +164,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# The stage select owns arrows and brackets while it is open.
+	if StageSelectScreen.is_blocking():
+		return
 	# Stick motion repeats while held; the d-pad and arrow keys step cleanly.
 	if not is_visible_in_tree() or event is InputEventJoypadMotion or event.is_echo() or not event.is_pressed():
 		return

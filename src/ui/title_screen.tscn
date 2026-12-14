@@ -88,5 +88,5 @@ text = "CREDITS"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.6, 0.8, 1)
 theme_override_font_sizes/font_size = 18
-text = "Arrows / WASD move   Z fire   X power-up   F3 style   F6 CRT   Esc pause   F11 fullscreen   F2 film"
+text = "Arrows / WASD move   Z fire   X power-up   S stages   F3 style   F6 CRT   Esc pause   F11 fullscreen   F2 film"
 horizontal_alignment = 1

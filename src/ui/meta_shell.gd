@@ -412,6 +412,7 @@ func start_weekly() -> void:
 		EventBus.run_options_changed.emit(0, false)
 	if is_open():
 		overlay.hide_page()
+	StageCampaign.arm(1)
 	EventBus.start_requested.emit(int(info.get("weekly_seed", -1)))
 
 
@@ -532,6 +533,7 @@ func replay_last() -> bool:
 	rc.replay_recording = rec
 	if is_open():
 		overlay.hide_page()
+	StageCampaign.arm(1)
 	EventBus.start_requested.emit(rec.seed_value)
 	return true
 
@@ -845,6 +847,12 @@ func _chain_focus(start: Button, buttons: Array[Button], name_field: LineEdit) -
 		return
 	start.focus_neighbor_right = buttons[0].get_path()
 	buttons[0].focus_neighbor_left = start.get_path()
+	# S and LB open stage select, same as [ ] and L. Right from START RUN stays
+	# on the meta menu so that existing focus chain is unchanged.
+	var stages: Button = title_screen.stages_button if title_screen != null else null
+	if stages != null and is_instance_valid(stages):
+		stages.focus_neighbor_left = start.get_path()
+		stages.focus_neighbor_right = buttons[0].get_path()
 	for i in buttons.size():
 		if i > 0:
 			buttons[i].focus_neighbor_top = buttons[i - 1].get_path()
@@ -902,6 +910,8 @@ func _allow_record() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if StageSelectScreen.is_blocking():
+		return
 	if title_screen == null or not is_instance_valid(title_screen) or not title_screen.visible or is_open():
 		return
 	var key := event as InputEventKey

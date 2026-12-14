@@ -96,16 +96,20 @@ var pressure := 0
 var pressure_conditions: Array[UpgradeDef] = []
 ## "YYYYMMDD" for a Daily Run, "" otherwise.
 var daily_date := ""
+## 1 keeps the shipped level order. 2-4 rotate regions 1-4 and leave the finale last.
+var campaign_start := 1
 
 var _draft_rng: SeededRng
 var _route_by_id: Dictionary = {}
 var _effect_engine: EffectEngine = null
 
 
-func _init(p_seed: int, p_start_level: StringName = &"", p_deck_id: StringName = DEFAULT_DECK_ID) -> void:
+func _init(p_seed: int, p_start_level: StringName = &"", p_deck_id: StringName = DEFAULT_DECK_ID,
+		p_campaign_start: int = 1) -> void:
 	run_seed = p_seed
 	start_level_id = p_start_level
 	deck_id = p_deck_id if p_deck_id != &"" else DEFAULT_DECK_ID
+	campaign_start = StageCampaign.clamp_start(p_campaign_start)
 	_draft_rng = SeededRng.new(SeededRng.derive(p_seed, "draft"))
 	_build_sector_map()
 
@@ -330,6 +334,12 @@ func _make_route_node(col: int, row: int, kind: StringName, rng: SeededRng) -> R
 	node.column = col
 	node.row = row
 	node.level_id = _pick_level_id(col, rng, start_level_id)
+	# The pick above still burns the map RNG so a region-1 run stays identical.
+	# A later start only replaces the level id; the route graph is unchanged.
+	if campaign_start > 1:
+		var rotated := StageCampaign.level_id_for_column(campaign_start, col)
+		if rotated != &"":
+			node.level_id = rotated
 	node.rank_delta = int(arch.get("rank_delta", 0))
 	node.rarity_bonus = float(arch.get("rarity_bonus", 0.0))
 	var effects_src: Dictionary = arch.get("rule_effects", {})

@@ -30,6 +30,8 @@ const PROMPT_AT := 1.9
 var intro: IntroCinematic
 var options_panel: RunOptionsPanel
 var codex: CodexPanel
+var stages_button: Button
+var stage_select: StageSelectScreen
 var _shell: MetaShell
 ## Seconds since the logo sequence (re)started.
 var logo_t := 0.0
@@ -55,8 +57,11 @@ func _ready() -> void:
 		visible = s == "title"
 		if visible and not was:
 			logo_t = 0.0
+			if stage_select != null:
+				stage_select.close()
 		if visible:
 			start_button.grab_focus.call_deferred())
+	_build_stage_select()
 	_build_meta_ui()
 	if should_play_intro(CliArgs.from_os()):
 		intro = IntroCinematic.new()
@@ -138,9 +143,45 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _start() -> void:
+func _build_stage_select() -> void:
+	var row := $VBox/Row as HBoxContainer
+	stages_button = Button.new()
+	stages_button.name = "StagesButton"
+	stages_button.text = "STAGES"
+	stages_button.tooltip_text = "Stage select (S)"
+	stages_button.pressed.connect(open_stage_select)
+	row.add_child(stages_button)
+	stage_select = StageSelectScreen.new()
+	stage_select.name = "StageSelect"
+	stage_select.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage_select.launch_requested.connect(_on_stage_launch)
+	add_child(stage_select)
+
+
+func open_stage_select() -> void:
+	if stage_select == null or stage_select.is_open():
+		return
 	if _shell != null and _shell.is_open():
 		return
+	if codex != null and codex.visible:
+		codex.close()
+	stage_select.open()
+	EventBus.sound_requested.emit("ui_confirm", 1.0)
+
+
+func _on_stage_launch(stage_number: int) -> void:
+	_request_start(stage_number)
+
+
+func _start() -> void:
+	_request_start(1)
+
+
+func _request_start(stage_number: int) -> void:
+	if _shell != null and _shell.is_open():
+		return
+	if stage_select != null and stage_select.is_open():
+		stage_select.close()
 	var text := seed_edit.text.strip_edges()
 	var seed := -1
 	if _shell != null:
@@ -150,6 +191,7 @@ func _start() -> void:
 			return
 	elif text.is_valid_int():
 		seed = int(text)
+	StageCampaign.arm(stage_number)
 	EventBus.start_requested.emit(seed)
 
 
@@ -161,9 +203,17 @@ func open_credits() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if stage_select != null and stage_select.is_open():
+		return
 	if _shell != null and _shell.is_open():
 		return
-	if not visible or not event.is_action_pressed("confirm") or seed_edit.has_focus():
+	if StageSelectScreen.is_open_shortcut(event) and not (get_viewport().gui_get_focus_owner() is LineEdit):
+		open_stage_select()
+		get_viewport().set_input_as_handled()
+		return
+	if not event.is_action_pressed("confirm") or seed_edit.has_focus():
 		return
 	var owner := get_viewport().gui_get_focus_owner()
 	if owner is Button and owner != start_button:
