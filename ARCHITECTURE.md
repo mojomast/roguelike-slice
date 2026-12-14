@@ -81,7 +81,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
 
-Some standalone modules (for example `ParryWindow`, `ContinueRules` and
+Some standalone modules (for example `ContinueRules`, `ExtendRules` and
 `EventLibrary`) are built and tested but not called from the game yet.
 [docs/MODULES.md](docs/MODULES.md) lists them under "Built but not wired yet".
 
