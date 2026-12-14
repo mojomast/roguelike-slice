@@ -58,16 +58,17 @@ static func format_percent(ratio: float) -> String:
 	return "%d%%" % int(round(ratio * PERCENT_SCALE))
 
 
-## Rows for the stats panel in ROW_ORDER, skipping keys the run didn't report.
-static func build_rows(run_stats: Dictionary) -> Array[Dictionary]:
+## Rows for the stats panel in ROW_ORDER, skipping keys the run didn't report
+## and any key named in `exclude` (the rows another block already lists).
+static func build_rows(run_stats: Dictionary, exclude: Array = []) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for spec in ROW_ORDER:
 		var key := String(spec.get("key", ""))
-		if key.is_empty() or not run_stats.has(key):
+		if key.is_empty() or not run_stats.has(key) or exclude.has(key):
 			continue
 		var label := String(spec.get("label", ""))
 		var fmt := String(spec.get("format", "text"))
-		rows.append({"label": label, "value": _format_value(fmt, run_stats, key)})
+		rows.append({"key": key, "label": label, "value": _format_value(fmt, run_stats, key)})
 	return rows
 
 

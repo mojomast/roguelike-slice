@@ -7,6 +7,11 @@ extends Control
 ## How many past runs the results screen lists.
 const HISTORY_LIMIT := 3
 const HISTORY_FONT_SIZE := 16
+## The headline rows the Stats block owns. The Detail block ("RUN STATS") lists
+## only the rows outside this set, so each stat appears exactly once.
+const STATS_KEYS := ["score", "kills", "max_chain", "grazes", "capsules", "seed"]
+## Detail-line label for the career best read from the shell's history log.
+const BEST_LABEL := "Best"
 ## The panel never claims more than this fraction of the viewport height; every
 ## pixel left over after the fixed header/buttons feeds the scrolling content.
 const PANEL_MAX_FRAC := 0.92
@@ -73,14 +78,16 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	title.add_theme_color_override("font_color", Palette.GOLD if won else Palette.DANGER)
 	subtitle.text = "All %d sectors cleared." % stats.total_sectors if won else \
 		"Shot down in sector %d of %d." % [stats.sector, stats.total_sectors]
-	# Legacy path: existing tests read the old core lines straight off %Stats,
-	# so the fixed summary keeps them while `summary_lines` stays de-duplicable.
-	# See docs/progress/FIX-RESULTSFIT.md.
+	# Stats keeps the legacy core lines the read-only tests read off %Stats;
+	# Detail lists the remaining rows so no stat is shown twice.
 	var summary_view := stats.duplicate()
 	var gore := _gore.summary()
 	for key in gore:
 		summary_view[key] = gore[key]
-	stats_label.text = "\n".join(summary_lines(summary_view, PackedStringArray()))
+	var detail_keys := PackedStringArray()
+	for row in RunStatsModel.build_rows(summary_view, STATS_KEYS):
+		detail_keys.append(String(row.get("key", "")))
+	stats_label.text = "\n".join(summary_lines(summary_view, detail_keys))
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()
@@ -135,12 +142,15 @@ func _fill_detail(stats: Dictionary) -> void:
 		view["duration_s"] = shell.last_duration_s
 	var lines: PackedStringArray = []
 	lines.append(MetaShell.loc_key("meta.run_stats"))
-	for row in RunStatsModel.build_rows(view):
+	for row in RunStatsModel.build_rows(view, STATS_KEYS):
 		lines.append("%s  %s" % [String(row.get("label", "")), String(row.get("value", ""))])
 	var code := ""
 	if shell != null:
 		if shell.last_rank > 0:
 			lines.append(MetaShell.loc_key("meta.rank", {"rank": shell.last_rank}))
+		var best := int(shell.history.summary(0).get("best_score", 0))
+		if best > 0:
+			lines.append("%s  %s" % [BEST_LABEL, RunStatsModel.format_score(best)])
 		code = shell.code_for_stats(stats)
 	detail.text = "\n".join(lines)
 	share.text = code
