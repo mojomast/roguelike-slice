@@ -111,7 +111,8 @@ jobs:
             Write-Error "Expected build\ShottyPewPew2.exe to exist after export."
             exit 1
           }
-          & build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7
+          # Out-Host makes PowerShell wait for the exe (it is a GUI-subsystem program), so $LASTEXITCODE is real.
+          & build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7 | Out-Host
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Smoke run failed with exit code $LASTEXITCODE."
             exit $LASTEXITCODE

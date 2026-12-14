@@ -68,7 +68,9 @@ if (Test-Path $ExePath) { Remove-Item $ExePath -Force }
 $code = 1
 Push-Location $ProjectRoot
 try {
-    & $godot --headless --path $ProjectRoot --export-release $PresetName $ExeRel
+    # Piping to Out-Host makes PowerShell wait for the Godot GUI-subsystem exe; without it the
+    # script moves on while the export is still running and checks for a file that is not there yet.
+    & $godot --headless --path $ProjectRoot --export-release $PresetName $ExeRel 2>&1 | Out-Host
     $code = $LASTEXITCODE
 } finally {
     Pop-Location
