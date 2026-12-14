@@ -13,7 +13,7 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-140, 0)
-amplitude = 150.0
+amplitude = 70.0
 frequency = 0.2
 stop_x = 1000.0
 
@@ -23,7 +23,7 @@ display_name = "Lattice Online"
 move = SubResource("Move_first")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_core")])
 fire_interval = 1.4
-telegraph = 0.35
+telegraph = 0.47
 entrance_time = 1.4
 retreat_time = 1.2
 death_time = 1.6
@@ -34,7 +34,7 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-140, 0)
-amplitude = 190.0
+amplitude = 70.0
 frequency = 0.26
 stop_x = 980.0
 
@@ -45,13 +45,13 @@ starts_below = 0.5
 move = SubResource("Move_second")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_core"), ExtResource("6_scatter")])
 fire_interval = 1.0
-telegraph = 0.25
-beam_interval = 4.2
-beam_warning = 0.85
+telegraph = 0.35
+beam_interval = 4.62
+beam_warning = 0.97
 beam_duration = 1.0
-beam_width = 30.0
+beam_width = 28.0
 beam_count = 2
-beam_spacing = 160.0
+beam_spacing = 179.2
 
 [sub_resource type="Resource" id="Part_arm_top"]
 script = ExtResource("8_part")
@@ -65,7 +65,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(56, 56)
 fire_interval = 1.1
-telegraph = 0.3
+telegraph = 0.41
 
 [sub_resource type="Resource" id="Part_arm_bottom"]
 script = ExtResource("8_part")
@@ -79,7 +79,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(56, 56)
 fire_interval = 1.1
-telegraph = 0.3
+telegraph = 0.41
 
 [resource]
 script = ExtResource("7_boss")
@@ -93,7 +93,10 @@ points = 40000
 core_offset = Vector2(44, 0)
 core_radius = 24.0
 hull_circles = Array[Vector3]([Vector3(112, -62, 30), Vector3(112, 62, 30)])
-enter_from = Vector2(1520, 360)
+enter_from = Vector2(1520.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_first"), SubResource("Phase_second")])
 gun_offsets = Array[Vector2]([Vector2(-56, 0)])
 parts = Array[ExtResource("8_part")]([SubResource("Part_arm_top"), SubResource("Part_arm_bottom")])
+body_scale = 2.0
+arena_front_x = 520.0
+muzzle_safe_radius = 110.0

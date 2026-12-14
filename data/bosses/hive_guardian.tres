@@ -12,7 +12,7 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-115, 0)
-amplitude = 140.0
+amplitude = 45.0
 frequency = 0.2
 stop_x = 1020.0
 
@@ -22,7 +22,7 @@ display_name = "Hive Volley"
 move = SubResource("Move_volley")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_a")])
 fire_interval = 1.4
-telegraph = 0.35
+telegraph = 0.53
 entrance_time = 1.2
 retreat_time = 1.2
 death_time = 1.5
@@ -33,7 +33,7 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-125, 0)
-amplitude = 170.0
+amplitude = 45.0
 frequency = 0.24
 stop_x = 1000.0
 
@@ -44,7 +44,7 @@ starts_below = 0.5
 move = SubResource("Move_overdrive")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_a"), ExtResource("5_b")])
 fire_interval = 0.9
-telegraph = 0.2
+telegraph = 0.34
 
 [sub_resource type="Resource" id="Part_piston_limb"]
 script = ExtResource("7_part")
@@ -59,7 +59,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(56, 56)
 fire_interval = 1.8
-telegraph = 0.2
+telegraph = 0.34
 
 [resource]
 script = ExtResource("6_boss")
@@ -73,7 +73,10 @@ points = 16000
 core_offset = Vector2(36, 0)
 core_radius = 20.0
 hull_circles = Array[Vector3]([Vector3(85, -62, 30), Vector3(85, 62, 30)])
-enter_from = Vector2(1520, 360)
+enter_from = Vector2(1520.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_volley"), SubResource("Phase_overdrive")])
 gun_offsets = Array[Vector2]([Vector2(-44, -58), Vector2(-44, 58)])
 parts = Array[ExtResource("7_part")]([SubResource("Part_piston_limb")])
+body_scale = 2.5
+arena_front_x = 520.0
+muzzle_safe_radius = 125.0

@@ -13,7 +13,7 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-120, 0)
-amplitude = 110.0
+amplitude = 26.0
 frequency = 0.2
 stop_x = 1010.0
 
@@ -23,7 +23,7 @@ display_name = "Ink Wash"
 move = SubResource("Move_wash")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a")])
 fire_interval = 1.2
-telegraph = 0.35
+telegraph = 0.47
 entrance_time = 1.4
 retreat_time = 1.2
 death_time = 1.8
@@ -34,7 +34,7 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-130, 0)
-amplitude = 140.0
+amplitude = 26.0
 frequency = 0.24
 stop_x = 1060.0
 
@@ -45,13 +45,13 @@ starts_below = 0.66
 move = SubResource("Move_brush")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a"), ExtResource("5_ink_b")])
 fire_interval = 1.35
-telegraph = 0.3
+telegraph = 0.41
 
 [sub_resource type="Resource" id="Move_overpaint"]
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-145, 0)
-amplitude = 175.0
+amplitude = 26.0
 frequency = 0.3
 stop_x = 985.0
 
@@ -62,7 +62,7 @@ starts_below = 0.33
 move = SubResource("Move_overpaint")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_ink_a"), ExtResource("5_ink_b"), ExtResource("6_ink_c")])
 fire_interval = 0.85
-telegraph = 0.2
+telegraph = 0.29
 
 [sub_resource type="Resource" id="Part_cannon_top"]
 script = ExtResource("8_part")
@@ -75,7 +75,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_turret"
 art_size = Vector2(64, 64)
 fire_interval = 1.6
-telegraph = 0.25
+telegraph = 0.35
 
 [sub_resource type="Resource" id="Part_cannon_bottom"]
 script = ExtResource("8_part")
@@ -88,7 +88,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_turret"
 art_size = Vector2(64, 64)
 fire_interval = 1.8
-telegraph = 0.25
+telegraph = 0.35
 
 [resource]
 script = ExtResource("7_boss")
@@ -102,7 +102,10 @@ points = 60000
 core_offset = Vector2(-40, 0)
 core_radius = 30.0
 hull_circles = Array[Vector3]([Vector3(-70, -95, 50), Vector3(-70, 95, 50), Vector3(85, -70, 44), Vector3(85, 70, 44)])
-enter_from = Vector2(1600, 360)
+enter_from = Vector2(1600.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_wash"), SubResource("Phase_brush"), SubResource("Phase_overpaint")])
 gun_offsets = Array[Vector2]([Vector2(0, -90), Vector2(0, 100)])
 parts = Array[ExtResource("8_part")]([SubResource("Part_cannon_top"), SubResource("Part_cannon_bottom")])
+body_scale = 2.0
+arena_front_x = 520.0
+muzzle_safe_radius = 110.0

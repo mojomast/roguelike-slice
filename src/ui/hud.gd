@@ -169,6 +169,7 @@ func _ready() -> void:
 	EventBus.boss_spawned.connect(func(n: String) -> void:
 		_boss_name = n
 		_boss_frac = 1.0
+		_boss_breaks = BossBarMarkers.for_boss(n)
 		_reset_boss_trail())
 	EventBus.boss_health_changed.connect(func(f: float) -> void:
 		_boss_frac = f
