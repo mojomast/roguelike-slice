@@ -52,6 +52,9 @@ const STRINGS := {
 	"hint.low_shield": "Shield is low. Break line of fire and let it recharge.",
 	"hint.boss_warning": "Boss incoming. Save a burst for its warning window.",
 	"hint.fusion": "Fusion ready. Matching tags in your bar ignite it.",
+	"hint.parry": "Parry with {parry}. Shots in reach are cancelled. Laser, energy and plasma reflect.",
+	"hint.shield_buy": "Shield slot. Buy it with {power}. It spends hits before you lose a life.",
+	"hint.weapon_mod": "Buy the highlighted weapon mod with {power}.",
 }
 
 static var shared_strings: StringTable
@@ -125,6 +128,11 @@ var _palette_base: Dictionary = {}
 var _speed_applied := false
 var _panel: RunOptionsPanel
 var _cli: Dictionary = {}
+## Hint waiting out the cooldown. Only the mechanic tips retry; the older
+## hints stay one-shot so their tests keep a single notify.
+var _hint_hold := ""
+var _mod_slot: PowerSlotDef
+const _HINT_RETRY: Array[String] = ["first_deflectable", "first_shield", "first_mod"]
 
 
 static func strings() -> StringTable:
@@ -248,6 +256,7 @@ func _connect_bus() -> void:
 			bestiary.seen(StringName(boss_name), _sector))
 	EventBus.fusion_ignited.connect(func(_id: StringName, _at: Vector2) -> void:
 		_notify("first_fusion"))
+	EventBus.power_bar_changed.connect(_on_power_bar)
 	EventBus.player_died.connect(func(_at: Vector2, _lives: int) -> void:
 		_deaths += 1
 		_telemetry(RunTelemetry.KIND_DEATH, {"count": 1}))
@@ -640,6 +649,11 @@ func _physics_process(_dt: float) -> void:
 			minimap_view.active = false
 		return
 	_run_ticks += 1
+	if _hint_hold != "":
+		var pending := _hint_hold
+		_hint_hold = ""
+		_notify(pending)
+	_scan_deflectable()
 	if _recording != null:
 		note_input_frame()
 	_sync_minimap()
@@ -775,20 +789,75 @@ func _on_enemy_destroyed(id: StringName, _at: Vector2, _points: int) -> void:
 
 
 func _notify(event: String) -> void:
-	if _suppress_chrome() or not hints.enabled:
+	if _suppress_chrome() or not hints.enabled or _in_tutorial():
 		return
 	var hint := hints.notify(event, float(_run_ticks) / 60.0)
 	if hint.is_empty():
+		if _HINT_RETRY.has(event) and not _hint_seen(event):
+			_hint_hold = event
 		return
+	_hint_hold = ""
 	var id := String(hint.get("id", ""))
 	var text := loc_key("hint." + id)
 	if text == "hint." + id:
 		text = String(hint.get("text", ""))
+	if id == "parry":
+		text = "Parry with {parry}. Shots in reach are cancelled. %s reflect." % TutorialCatalog.reflect_list()
+	elif id == "weapon_mod" and _mod_slot != null:
+		text = TutorialCatalog.mod_hint(_mod_slot)
+	if text.contains("{"):
+		text = InputGlyphs.format(text)
 	last_hint = text
 	var hud := _hud()
 	if hud != null:
 		hud.show_hint(text)
 	save_hints()
+
+
+func _on_power_bar(slots: Array, _levels: Dictionary, cursor: int, _labels: PackedStringArray) -> void:
+	if cursor < 0 or cursor >= slots.size():
+		return
+	var slot: PowerSlotDef = slots[cursor] as PowerSlotDef
+	if slot == null:
+		return
+	var event := TutorialCatalog.slot_event(slot)
+	if event == "first_mod":
+		_mod_slot = slot
+	if event != "":
+		_notify(event)
+
+
+func _scan_deflectable() -> void:
+	if _in_tutorial() or hints.seen_ids().has("parry"):
+		return
+	var rc := _controller()
+	if rc == null or rc.world == null or rc.world.player == null or not rc.world.running:
+		return
+	if rc.world.bullets == null:
+		return
+	var pool: BulletPool = rc.world.bullets.pools[BulletField.Team.ENEMY]
+	var origin := rc.world.player.position
+	for i in pool.count:
+		if pool.pos[i].distance_squared_to(origin) <= TutorialCatalog.DEFLECT_TIP_RADIUS_SQ:
+			_notify("first_deflectable")
+			return
+
+
+func _hint_seen(event: String) -> bool:
+	for hint: Dictionary in HintScheduler.HINTS:
+		if String(hint.get("trigger", "")) != event:
+			continue
+		return hints.seen_ids().has(String(hint.get("id", "")))
+	return true
+
+
+func _in_tutorial() -> bool:
+	var rc := _controller()
+	return rc != null and rc.tutorial != null and rc.tutorial.running
+
+
+func _input(event: InputEvent) -> void:
+	InputGlyphs.note_event(event)
 
 
 func _telemetry(kind: String, data: Dictionary) -> void:

@@ -36,6 +36,8 @@ sector or to the autopilot.
 `WARNING` phase of `src/stage/stage_director.gd`, lasts `StageDef.boss_warning_time`,
 and raises the `boss_warning` signal in `src/core/event_bus.gd`.
 
+**Charge shot** — Hold the charge binding (F, or the left trigger) for `HoldAction.HOLD_S`. Releasing after that fires `CombatKit.CHARGE_SHOTS` player shots in a small spread. `src/core/hold_action.gd`, wired by `src/combat/combat_kit.gd`.
+
 **Codex (Fusion Codex)** — The full-screen title overlay that lists every fusion
 recipe as a discovered or `???` card. `src/ui/codex_panel.gd` reads
 `FusionLibrary.recipes()` and the run's `Profile` (`src/core/profile.gd`), so its
@@ -50,6 +52,8 @@ list lives in `docs/ASSET_CONTRACT.md` and is enforced by
 restores 3 lives, resets the score to the continue digit and replays the sector,
 at most 3 times a run. Any continue makes the run unranked on the local board.
 `src/run/continue_rules.gd`, wired by `src/run/run_arcade.gd`.
+
+**Dash** — A short speed burst with a brief invulnerability window. Bound to C on the keyboard and the left shoulder on a pad. `src/combat/combat_feel.gd`.
 
 **Daily Run** — An opt-in run whose seed is derived from the local date and which
 grants one deterministic free upgrade, the daily gift. `src/core/run_options.gd`
@@ -114,6 +118,8 @@ implements it, and it never feeds back into gameplay or determinism.
 orbits the ship. `src/player/option_trail.gd` owns their formations, history
 trail and bullet-blocking behaviour.
 
+**Parry** — A short window (Q, or right-stick click) that cancels the closest enemy bullet within reach. Bullets whose kind is `laser`, `energy` or `plasma` are reflected; every other kind is only cancelled. A miss locks the next press briefly. `src/combat/parry_window.gd`, wired by `src/combat/combat_kit.gd`.
+
 **Pew Pressure (pressure)** — The opt-in difficulty ladder of eight cumulative
 hostile rule patches. `src/core/run_options.gd` applies conditions 1..N from
 `data/pressure/` and compounds their `score_mult`; pressure 0 leaves the rules
@@ -143,6 +149,8 @@ screen. `src/run/side_objectives.gd`, wired by `src/run/run_arcade.gd`.
 fall back to another set. `src/skins/skin_def.gd` defines it, and
 `src/skins/skin_library.gd` discovers the style folders selected with
 `--skin=<style>`.
+
+**Tutorial** — The optional training run on region 1 (`src/tutorial/`) plus the How to Play page and the first-time mechanic hints. Finishing, skipping or dismissing it sets `Profile.tutorial_seen` so it is not offered again. TRAINING on the title replays it.
 
 **Type Pew** — The typing-only run mode selected with `--typepew` or the TYPE PEW
 title row. `RunOptions.MODE_TYPING` (`"typing"`) in `src/core/run_options.gd`

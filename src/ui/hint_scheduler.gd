@@ -32,6 +32,15 @@ const HINTS: Array[Dictionary] = [
 	{"id": "fusion", "trigger": "first_fusion",
 		"text": "Fusion ready. Matching tags in your bar ignite it.",
 		"priority": 50},
+	{"id": "parry", "trigger": "first_deflectable",
+		"text": "Parry with {parry}. Shots in reach are cancelled. Laser, energy and plasma reflect.",
+		"priority": 25},
+	{"id": "shield_buy", "trigger": "first_shield",
+		"text": "Shield slot. Buy it with {power}. It spends hits before you lose a life.",
+		"priority": 26},
+	{"id": "weapon_mod", "trigger": "first_mod",
+		"text": "Buy the highlighted weapon mod with {power}.",
+		"priority": 27},
 ]
 
 ## When false, notify() always returns {}. Persisted with the rest of the state.
