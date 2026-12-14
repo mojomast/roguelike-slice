@@ -7,6 +7,8 @@ extends Control
 ## How many past runs the results screen lists.
 const HISTORY_LIMIT := 3
 const HISTORY_FONT_SIZE := 16
+const ACHIEVEMENT_FONT_SIZE := 18
+const ACHIEVEMENT_WIDTH := 600.0
 ## The headline rows the Stats block owns. The Detail block ("RUN STATS") lists
 ## only the rows outside this set, so each stat appears exactly once.
 const STATS_KEYS := ["score", "kills", "max_chain", "grazes", "capsules", "seed"]
@@ -34,11 +36,13 @@ const MIN_SCROLL_PX := 120
 ## Optional injected history; when null the screen loads `history_path`.
 var history: RunHistory = null
 var history_path: String = RunHistory.DEFAULT_PATH
+var achievement_tracker: AchievementTracker = null
 
 var _seed := 0
 ## ACH-1 tally, shown on the results screen only when blood was spilled.
 var _gore: GoreStats
 var _history_box: VBoxContainer = null
+var _achievements_label: Label = null
 var detail: Label
 var share: LineEdit
 
@@ -97,6 +101,7 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	var found: Array = stats.get("discovered", [])
 	discoveries_label.visible = not found.is_empty()
 	discoveries_label.text = "New fusions discovered: " + ", ".join(found)
+	_show_achievements(_evaluate_achievements(won, stats))
 	_refresh_history()
 	# Rank and the share code are filled by the shell on this same signal.
 	_fill_detail.call_deferred(stats)
@@ -119,6 +124,60 @@ func _show_new_best() -> void:
 	var tw := new_best_label.create_tween().set_loops(3)
 	tw.tween_property(new_best_label, "scale", Vector2(1.15, 1.15), 0.18).from(Vector2.ONE)
 	tw.tween_property(new_best_label, "scale", Vector2.ONE, 0.18)
+
+
+func _evaluate_achievements(won: bool, stats: Dictionary) -> Array:
+	var tracker := _achievement_tracker()
+	var ui := get_parent()
+	var main := ui.get_parent() if ui != null else null
+	if main != null:
+		var rc := main.get_node_or_null("RunController") as RunController
+		if rc != null:
+			tracker.read_only = rc.autoplay or (rc.profile != null and rc.profile.read_only)
+	var view := stats.duplicate()
+	view["won"] = won
+	return tracker.evaluate(view)
+
+
+func _achievement_tracker() -> AchievementTracker:
+	if achievement_tracker == null:
+		achievement_tracker = AchievementTracker.new()
+	return achievement_tracker
+
+
+func _show_achievements(ids: Array) -> void:
+	_clear_achievements()
+	if ids.is_empty():
+		return
+	var parent := stats_label.get_parent()
+	if parent == null:
+		return
+	AchievementDefs.add_strings(MetaShell.strings())
+	var lines := PackedStringArray()
+	for id: Variant in ids:
+		lines.append("ACHIEVEMENT: " + MetaShell.loc_key(AchievementDefs.title_key(str(id))))
+	var label := Label.new()
+	label.name = "Achievements"
+	label.text = "\n".join(lines)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = ACHIEVEMENT_WIDTH
+	label.add_theme_color_override("font_color", Palette.GOLD)
+	label.add_theme_font_size_override("font_size", ACHIEVEMENT_FONT_SIZE)
+	parent.add_child(label)
+	parent.move_child(label, discoveries_label.get_index() + 1)
+	_achievements_label = label
+
+
+func _clear_achievements() -> void:
+	if _achievements_label == null or not is_instance_valid(_achievements_label):
+		_achievements_label = null
+		return
+	var parent := _achievements_label.get_parent()
+	if parent != null:
+		parent.remove_child(_achievements_label)
+	_achievements_label.free()
+	_achievements_label = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
