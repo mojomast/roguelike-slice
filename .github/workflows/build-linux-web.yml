@@ -1,0 +1,139 @@
+name: build-linux-web
+
+# Builds the Linux and Web (HTML5) releases with the Godot version pinned in
+# tools/godot_version.txt. The Windows build lives in release.yml.
+#   - pull_request (only when export/engine/release files or GPU/VFX code change),
+#     workflow_dispatch: build, smoke-test, upload the archives as workflow artifacts.
+#   - push of a v* tag: the same, then attach the archives to that tag's GitHub release.
+#   - Optional GitHub Pages deploy of the web build on a v* tag. It does nothing until the
+#     repository owner turns it on (Settings -> Pages -> Source: GitHub Actions, plus the
+#     repository variable DEPLOY_PAGES=true). See docs/RELEASING.md.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - 'export_presets.cfg'
+      - 'project.godot'
+      - 'tools/godot_version.txt'
+      - 'tools/release/**'
+      - 'src/gpu_fx/**'
+      - 'src/vfx/**'
+      - '.github/workflows/build-linux-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Linux + Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache Godot binary
+        uses: actions/cache@v4
+        with:
+          path: .godot-bin
+          key: godot-Linux-${{ hashFiles('tools/godot_version.txt') }}
+
+      - name: Install export templates (Linux + single-threaded Web)
+        run: tools/release/install_templates.sh linux web
+
+      - name: Export Linux and Web
+        run: tools/release/export.sh linux web
+
+      - name: Smoke-run the Linux build (headless autoplay)
+        run: |
+          chmod +x build/linux/ShottyPewPew2.x86_64
+          build/linux/ShottyPewPew2.x86_64 --headless --quit-after 120 -- --autoplay --seed=7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Smoke-test the Web build in headless Chrome
+        run: node tools/release/web_smoke.mjs --dir build/web --out build/web-smoke
+
+      - name: Upload web smoke screenshots and console log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-smoke
+          path: build/web-smoke/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Package
+        run: tools/release/package.sh
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShottyPewPew2-linux-x86_64
+          path: build/ShottyPewPew2-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShottyPewPew2-web
+          path: build/ShottyPewPew2-web.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload web build for GitHub Pages
+        if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  release:
+    name: Attach to GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ShottyPewPew2-linux-x86_64
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: ShottyPewPew2-web
+          path: out
+      - name: Create the release if it is missing, then upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          # release.yml (Windows) may create the release at the same moment; tolerate the race.
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${flags[@]}" \
+            || gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" out/* --clobber
+
+  deploy-pages:
+    name: Deploy web build to GitHub Pages
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

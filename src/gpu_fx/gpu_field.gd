@@ -23,7 +23,9 @@ var backend: Backend = Backend.CPU
 var gpu_capacity := GPU_TARGET_CAPACITY
 var impulses_received := 0
 var last_step_time_ms := 0.0
-var _compute: GpuFieldCompute
+## A GpuFieldCompute, held untyped: naming that class here would make this script
+## depend on RenderingDevice, which the Web export does not have.
+var _compute
 var _gpu_support_probe: Callable
 var _compute_factory: Callable
 var _gpu_init_failed := false
@@ -39,7 +41,7 @@ var _buffer := PackedFloat32Array()
 
 static func gpu_supported() -> bool:
 	var method := str(RenderingServer.get_current_rendering_method())
-	return method in ["forward_plus", "mobile"] and RenderingServer.get_rendering_device() != null \
+	return method in ["forward_plus", "mobile"] and RenderDeviceProbe.has_device() \
 		and DisplayServer.get_name() != "headless"
 
 
@@ -115,9 +117,9 @@ func impulse(at: Vector2, strength: float, radius: float) -> void:
 
 func _init_gpu() -> bool:
 	if _compute_factory.is_valid():
-		_compute = _compute_factory.call() as GpuFieldCompute
+		_compute = _compute_factory.call()
 	else:
-		_compute = GpuFieldCompute.new()
+		_compute = (load("res://src/gpu_fx/gpu_field_compute.gd") as GDScript).new()
 	if _compute == null:
 		_gpu_initialization_error = "compute factory returned no backend"
 		return false

@@ -252,4 +252,4 @@ func _target_buffer_size() -> Vector2i:
 
 ## Used by the audit/tests: true when the current renderer can run the pass.
 static func supports_metaball() -> bool:
-	return RenderingServer.get_rendering_device() != null
+	return RenderDeviceProbe.has_device()

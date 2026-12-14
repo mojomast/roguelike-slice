@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - 'v*'
+  pull_request:
+    # Only PRs that can change what ships: export settings, the engine pin, release tooling.
+    paths:
+      - 'export_presets.cfg'
+      - 'project.godot'
+      - 'tools/godot_version.txt'
+      - 'tools/export.ps1'
+      - 'tools/release/**'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/build-linux-web.yml'
   workflow_dispatch:
 
 permissions:
@@ -101,7 +111,8 @@ jobs:
             Write-Error "Expected build\ShottyPewPew2.exe to exist after export."
             exit 1
           }
-          & build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7
+          # Out-Host makes PowerShell wait for the exe (it is a GUI-subsystem program), so $LASTEXITCODE is real.
+          & build\ShottyPewPew2.exe --headless --quit-after 120 -- --autoplay --seed=7 | Out-Host
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Smoke run failed with exit code $LASTEXITCODE."
             exit $LASTEXITCODE
@@ -117,6 +128,14 @@ jobs:
             Write-Error "Expected release zip at $zipPath."
             exit 1
           }
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShottyPewPew2-windows-x86_64
+          path: build/ShottyPewPew2-windows-x86_64.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Attach zip to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
