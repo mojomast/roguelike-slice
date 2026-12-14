@@ -11,3 +11,10 @@ Acceptance: integrated GUT (including `test_run_sim.gd` and the four sets of
 contract tests), `tools/balance_report.gd` for all five levels on seeds 0–7,
 static site extractor/build/size checks, and a browser smoke test. Compare
 real seeded gameplay and live training before and after; keep media out of Git.
+
+Browser render budget: `src/vfx/{vfx_profile,glow_setup,post/post_stack}.gd`,
+`src/typing/view/typing_view.gd`, `tests/vfx/test_web_budget.gd` and UID.
+Avoid idle full-canvas copies, multi-pass glow, refraction and desaturation
+on WebGL. Retain combat cues, active flash limits, all desktop profiles and
+the fixed 60 Hz simulation. Verify the browser profile, active and idle post
+passes, `test_post_stack.gd`, `test_typing_view.gd` and the release web smoke.

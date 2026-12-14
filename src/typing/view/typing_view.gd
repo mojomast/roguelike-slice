@@ -189,6 +189,7 @@ func _apply() -> void:
 	if _desaturate != null:
 		_desaturate.position = Vector2.ZERO
 		_desaturate.size = view_size
-		_desaturate.visible = effect > 0.001
+		_desaturate.visible = effect > 0.001 and _desaturate_material != null \
+				and not (VfxBus.profile != null and VfxBus.profile.web_budget)
 	if _desaturate_material != null:
 		_desaturate_material.set_shader_parameter("amount", effect)
