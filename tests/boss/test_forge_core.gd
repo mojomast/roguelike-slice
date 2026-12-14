@@ -62,8 +62,8 @@ func test_forge_core_builds_from_def() -> void:
 	assert_eq(BOSS.phases.size(), 3, "the forge has three phases")
 	assert_eq(BOSS.parts.size(), 2, "two destructible coolant valves")
 
-	assert_almost_eq(BOSS.hp, HEART.hp, 8.0, "its pool is close to the Heart of the Vein's")
-	assert_almost_eq(BOSS.hp, DREADNOUGHT.hp, 8.0, "and to the Dreadnought's")
+	assert_almost_eq(BOSS.hp, HEART.hp + 40.0, 0.001, "its final-boss pool is 40 above the Heart of the Vein's")
+	assert_almost_eq(BOSS.hp, DREADNOUGHT.hp + 36.0, 0.001, "and 36 above the Dreadnought's")
 	assert_almost_eq(BOSS.size.x, 368.0, 2.0, "the furnace is about 368 px wide")
 	assert_almost_eq(BOSS.size.y, 304.0, 2.0, "the furnace is about 304 px tall")
 	assert_eq(BOSS.sprite_key, "boss_forge_core", "the hull names the forge core art key")
