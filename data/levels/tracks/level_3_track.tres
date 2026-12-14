@@ -147,5 +147,6 @@ terrain_color = Color(0.25, 0.01, 0.04, 1)
 script = ExtResource("2_track")
 id = &"level_3_track"
 art_root = "res://assets/level3/track"
+keep_tiled_backdrop = true
 segments = Array[ExtResource("3_segment")]([SubResource("Resource_s01"), SubResource("Resource_s02"), SubResource("Resource_s03"), SubResource("Resource_s04"), SubResource("Resource_s05"), SubResource("Resource_s06")])
 default_layers = Array[ExtResource("1_layer")]([SubResource("Resource_sky"), SubResource("Resource_far"), SubResource("Resource_mid"), SubResource("Resource_near")])

@@ -59,6 +59,11 @@ func setup(p_runtime: TrackRuntime) -> void:
 		order += 1
 	_terrain_root = _make_root("Terrain", TERRAIN_Z)
 	_front_root = _make_root("FrontPieces", FRONT_Z + 10)
+	if track.keep_tiled_backdrop:
+		for root: Node2D in _roots.values():
+			root.visible = false
+		for loop: TrackLoopLayer in _loops.values():
+			loop.visible = false
 	update(runtime.distance)
 
 
@@ -230,5 +235,7 @@ func loop_layer(layer_name: StringName) -> TrackLoopLayer:
 
 
 func _draw() -> void:
+	if track.keep_tiled_backdrop:
+		return
 	var seg := track.segments[track.segment_at(render_distance + VIEW.x * 0.5)]
 	draw_rect(Rect2(-64, -64, VIEW.x + 128, VIEW.y + 128), seg.sky_top.darkened(0.3))
