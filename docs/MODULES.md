@@ -122,7 +122,7 @@ guard test only checks that every listed file exists and declares its
 
 | File | class_name | Purpose | Main API | Test | Status |
 | --- | --- | --- | --- | --- | --- |
-| `src/upgrades/boon_offer.gd` | `BoonOffer` | Post-boss distinct boon offer with rarity floor, escalating rerolls, pick/skip and state round-trip. | `make_offer`, `current_offer`, `reroll`, `reroll_cost`, `pick`, `skip`, `to_dict`, `from_dict` | `tests/upgrades/test_boon_offer.gd` | wired (`run/run_meta.gd`, `ui/run_meta_panel.gd`) |
+| `src/upgrades/boon_offer.gd` | `BoonOffer` | Post-boss distinct boon offer with rarity floor, escalating rerolls, pick/skip and state round-trip. | `make_offer`, `current_offer`, `reroll`, `reroll_cost`, `pick`, `skip`, `to_dict`, `from_dict` | `tests/upgrades/test_boon_offer.gd` | wired (`run/meta_group.gd`, `run/run_meta.gd` +1 more) |
 | `src/upgrades/effects/effect_engine.gd` | `EffectEngine` | Validated conditional-effect engine with triggers, stack modes, ticking, expiry and rule application. | `add_effect`, `notify`, `tick`, `active`, `apply_to_rules`, `clear_warnings` | `tests/upgrades/test_effect_engine.gd` | wired (`core/run_state.gd`) |
 | `src/upgrades/relic_inventory.gd` | `RelicInventory` | Slot-limited passive relic inventory with tag-count synergies and state round-trip. | `add`, `swap`, `remove`, `has`, `size`, `is_full`, `items`, `tag_counts`, `active_synergies`, `to_dict`, `from_dict` | `tests/upgrades/test_relic_inventory.gd` | wired (`run/run_meta.gd`) |
 
@@ -151,21 +151,11 @@ built and unit-tested, but nothing in the game calls them yet. VFX blocks under
 | `src/boss/phase_tracker.gd` | `PhaseTracker` | Boss phase bookkeeping, standalone from the boss scenes. |
 | `src/boss/telegraph_planner.gd` | `TelegraphPlanner` | Standalone warning schedule for boss attacks. |
 | `src/boss/weak_point_model.gd` | `WeakPointModel` | Boss weak-point bookkeeping, standalone (no Node tree, no scene). |
-| `src/combat/bomb_rules.gd` | `BombRules` | BOMB-1: screen-clear bomb rules as pure logic. |
-| `src/combat/bullet_cancel_rules.gd` | `BulletCancelRules` | Pure scoring rules for cancelling enemy bullets, Gradius-style. |
 | `src/combat/dps_meter.gd` | `DpsMeter` | Standalone damage statistics for the debug overlay and stats screen. |
-| `src/combat/parry_window.gd` | `ParryWindow` | Timed bullet parry rules, standalone and time-driven. |
 | `src/core/challenge_library.gd` | `ChallengeLibrary` | Weekly challenge roster. |
-| `src/core/hold_action.gd` | `HoldAction` | Hold-to-confirm model for destructive actions (quick retry, quit to title). |
 | `src/enemies/formation_slots.gd` | `FormationSlots` | Classic shmup formation / convoy positioning, standalone and deterministic. |
 | `src/run/event_library.gd` | `EventLibrary` | Data table and pure helpers for random run events. |
-| `src/run/ghost_trail.gd` | `GhostTrail` | GHOST-1: a standalone recording of the player's path for a best-run ghost. |
 | `src/run/intensity_curve.gd` | `IntensityCurve` | PACING-1: standalone sector pacing planner. |
-| `src/run/loadout_presets.gd` | `LoadoutPresets` | LOADOUT-1: named starting-loadout presets, saved in order and capped at MAX_PRESETS (the oldest preset is dropped first). |
 | `src/stage/spawn_safety.gd` | `SpawnSafety` | Picks enemy spawn points that are fair to the player: never on top of them, never in the space they are about to fly through, and spread... |
 | `src/stage/wave_composer.gd` | `WaveComposer` | Procedural wave generator for endless and challenge modes. |
-| `src/ui/boss_bar_model.gd` | `BossBarModel` | Data model for the segmented boss health bar: no drawing, no node tree. |
 | `src/ui/number_format.gd` | `NumberFormat` | Standalone number display formatting for the UI: digit grouping, compact K/M/B suffixes, clocks and percentages. |
-| `src/upgrades/draft_balancer.gd` | `DraftBalancer` | Weights upgrade draft offers against the last few drafts and the run's build. |
-| `src/weapons/heat_gauge.gd` | `HeatGauge` | Weapon overheat model for an optional heat-based weapon type. |
-| `src/weapons/lock_on_model.gd` | `LockOnModel` | R-Type / Rez style lock-on charge, standalone and headless-safe. |

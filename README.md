@@ -55,8 +55,20 @@ THUNDERCLAP, PRISM CANNON or the extremely unbalanced OMEGA SHOTTY.
 - **Five sectors, five art styles.** Neon Reef (neon synthwave), Iron Lattice
   (hard-surface pixel), Crimson Vein (blood and flesh), Cel Shock (toon cel) and
   Hive Forge (biomech). Each has its own stage, parallax backgrounds, HUD
-  art, mid-boss, end boss, stage music and boss music, and levels 1 and 3-5
+  art and layout, mid-boss, end boss, stage music and boss music, and levels 1 and 3-5
   also stream a full-length scrolling terrain track.
+- **Combat tools.** On top of fire, dash and bombs, you can parry (a timing
+  window that eats a bullet, and reflects some kinds back as your own shot),
+  hold a charge shot for a volley, and hold lock-on to mark enemies in a reticle
+  and fire one shot per lock on release. A heat gauge takes those extra shots
+  and locks your main gun while it cools. Bombs and parries clear enemy bullets
+  with a cancel burst.
+- **Loadouts and smarter drafts.** Pick a starting loadout on the title:
+  Standard, Vanguard (rail shot, one option, Pulse Drive) or Salvo (missiles,
+  two options), or none for the classic start. Shop, draft and boon offers skip
+  cards you just saw and, once your build has a direction, cards that don't fit
+  its tags. A new best run saves your flight path, and the next run shows it as
+  a ghost.
 - **Run building.** A branching sector map with shop, elite salvage, boon and
   rest stops; a scrap economy with rerolls; relics with tag synergies; sector
   modifiers; and over 100 upgrade cards.
@@ -100,8 +112,8 @@ different.
 
 ## How a run works
 
-1. **Pick your options on the title screen.** Choose a Pew Pressure level, the
-   Daily Run, or Type Pew mode, then start.
+1. **Pick your options on the title screen.** Choose a starting loadout, a Pew
+   Pressure level, the Daily Run, or Type Pew mode, then start.
 2. **Fly a sector.** Waves scroll in from the right over the level's backdrop.
    Shoot wrecks for capsules and scrap, graze bullets to build power, and spend
    capsules on the power bar. Losing a life costs your power-ups, as in Gradius,
@@ -141,6 +153,9 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 | Buy the highlighted power-up | X, K or Shift | B or RB |
 | Dash | C | LB |
 | Bomb | V | X |
+| Parry | Q | Right-stick click |
+| Charge shot (hold, release to fire) | F | Left trigger |
+| Lock-on (hold to mark, release to fire) | E | Right trigger |
 | Pick a draft card | 1, 2 or 3 | |
 | Confirm or start a new run | Enter | Start |
 | Retry the same seed | R | Y |
@@ -151,7 +166,8 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 | CRT scanlines | F6 | |
 
 On the title screen, Left and Right change the Pew Pressure level, D toggles the
-Daily Run, T toggles Type Pew mode and C opens the Fusion Codex.
+Daily Run, T toggles Type Pew mode, L cycles the starting loadout and C opens
+the Fusion Codex.
 
 ## Accessibility
 
@@ -307,10 +323,10 @@ in this repo, and [BACKLOG.md](BACKLOG.md) holds the tickets.
 
 | | |
 |---|---|
-| Commits | 1,028 |
-| Merged pull requests | 481 |
-| GDScript | 294 source files and 486 test files, about 92k lines |
-| GUT test functions | about 1,980 |
+| Commits | 1,038 |
+| Merged pull requests | 486 |
+| GDScript | 297 source files and 490 test files, about 94k lines |
+| GUT test functions | about 2,000 |
 | Content | 5 levels, 85 enemy definitions, 16 boss definitions, 110 upgrade cards, 30 fusion recipes |
 | Assets | 806 PNG images, 57 OGG music and sound files |
 
