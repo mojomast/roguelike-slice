@@ -108,6 +108,9 @@ func _ready() -> void:
 	var weave := WeaveHud.new()
 	weave.name = "WeaveHud"
 	add_child(weave)
+	var racks := WeaponRackHud.new()
+	racks.name = "WeaponRackHud"
+	add_child(racks)
 	_gore = GoreStats.new()
 	_gore.name = "GoreStats"
 	add_child(_gore)

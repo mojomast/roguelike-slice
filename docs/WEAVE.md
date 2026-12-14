@@ -51,8 +51,18 @@ instead of a name.
 
 `LayerStack.to_dict()` / `from_dict()` is versioned (`v: 1`). Missing keys
 load as an empty stack. Unknown layer ids and unexpected keys are ignored, so
-an older snapshot still loads. The run snapshot format is unchanged: the live
-stack is rebuilt from the Fusion Core and the slotted mods.
+an older snapshot still loads. The run snapshot stays version 1. Optional
+`weapon_slots` stores both guns (upgrades, essences, mod banks). A snapshot
+without that key loads its upgrade list into slot A and leaves slot B empty.
+The live stack is still rebuilt from the active gun's Fusion Core and mods.
+
+## Two guns
+
+The ship carries two builds. Tab (pad L3) swaps them after a short cooldown.
+Each build keeps its own weave layers, mods, fusion essences and drafted
+cards. Pickups and mods land on the gun that is up. A draft names the slot
+(Tab / L3 switches it) before 1 / 2 / 3 confirms. The first woven volley
+after a swap deals element damage at `WeaponRack.ELEMENT_BOOST`.
 
 ## Balance
 
@@ -60,19 +70,32 @@ stack is rebuilt from the Fusion Core and the slotted mods.
 each woven projectile deals that fraction of the weapon's damage, and volleys
 are at least `VOLLEY_GAP` (0.18 s) apart so a beam cannot flood the pool.
 `--weave-live` forces scale 1 for a film. `--weave=<id>` locks the bar to a
-combo id, `demo`, or a comma-separated layer list. The autopilot floor (at
+combo id, `demo`, or a comma-separated layer list. `--swap-demo` dresses
+Sun Lance on the live gun and Event Horizon on the parked gun, swaps once,
+then quits, for a film. The autopilot floor (at
 least 6/8, seeds 0 and 7 still winning) is measured with this scale on.
 Fusion payloads are untouched.
 
 ## How a run assembles combos
 
 The held gun, absorbed guns and infused essences merge their binds. Every
-fifth power capsule slots the next layer of a fixed ladder (pierce, burn,
-fork, shock, poison, helix, and onward), which walks the bar through Sun
-Lance, Plasma Fan and Combustor. A drafted upgrade with a `LayerModDef`
-slots that mod; every other draft still slots one layer from a fixed table,
-so a typical offer adds a layer. `LayerLibrary.describe(id)` is the sentence
-a tutorial reads.
+fifth power capsule slots the next layer. A classic sim (`variety_seed` -1)
+uses the fixed ladder (pierce, burn, fork, shock, poison, helix, and onward).
+A live run shuffles that ladder from the seed and leads with the featured
+combo, and queues every weave mod (including ones no card slots) one per
+layer step. A drafted upgrade with a `LayerModDef` slots that mod; every
+other draft still slots one layer from a fixed table, so a typical offer
+adds a layer. `LayerLibrary.describe(id)` is the sentence a tutorial reads.
+
+## Run variety
+
+Live runs set `variety_seed` to the run seed. Drafts weight a region and a
+focus (spread, rail, missile, poison, shock or orbit), put one showcase card
+in the offer, and in sector 2 a legendary rare. One enemy variant and one
+featured pickup rotate per sector. From sector 1, a route with no modifier
+takes the seed's mutator. A human who left the title loadout blank starts on
+Standard, Vanguard or Salvo from the seed. The bot, and any sim with
+`variety_seed` still -1, keeps the classic roller and the classic deck.
 
 ## Adding a layer
 

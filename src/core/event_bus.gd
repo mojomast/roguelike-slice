@@ -83,6 +83,10 @@ signal essence_infused(essence_id: StringName, position: Vector2)
 ## line, layer_ids are distinct layers in stack order, combo_id is a
 ## WeaveComboDef id or empty. Tutorials read LayerLibrary.describe(id).
 signal weave_changed(summary: String, layer_ids: PackedStringArray, combo_id: StringName)
+## The player asked to exchange the two weapon builds. RunController performs it.
+signal weapon_swap_requested
+## Active slot, then the compact line for slot A and slot B, then a 0..1 flash.
+signal weapon_rack_changed(active: int, slot_a: String, slot_b: String, flash: float)
 
 # --- Meta progression (core <-> ui) ------------------------------------------
 ## Title-screen run options for the next start_requested: Pew Pressure level

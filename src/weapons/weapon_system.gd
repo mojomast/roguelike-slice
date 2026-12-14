@@ -54,6 +54,11 @@ var fusion_view := FusionPresenter.new()
 var weave := LayerStack.new()
 var weave_sim := LayerSim.new()
 var weave_view := WeavePresenter.new()
+## Volleys left that carry the swap-in element boost.
+var swap_volleys := 0
+## When set, fusion changes are copied onto the active weapon build.
+var rack: WeaponRack
+var _rack_revision := -1
 
 var _cooldowns: Dictionary = {}
 var _beam_handles: Array[int] = []
@@ -70,6 +75,11 @@ var _accent_handle := 0
 ## Optional (now_s) -> bool. A false result refuses the next shot. Unset means
 ## the gun is not heat-gated.
 var heat_check: Callable = Callable()
+
+
+func bind_rack(next: WeaponRack) -> void:
+	rack = next
+	_rack_revision = -1
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -114,6 +124,9 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	_tick_ripples(dt, world)
 	var main := main_weapon(bar)
 	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
+	if rack != null and fusion.revision != _rack_revision:
+		_rack_revision = fusion.revision
+		rack.note_fusion(fusion)
 	weave_view.update(self, world)
 	var gun := _gun_that_fires(main)
 	payloads.tick(dt, world)

@@ -159,6 +159,9 @@ func _practice(_dt: float) -> void:
 		"dash":
 			if _world.controller.dash_time > 0.0 or _world.controller.last_intent.dash:
 				_latch = "dashed"
+		"swap":
+			if _world.controller.last_intent.swap:
+				_latch = "swapped"
 		"parry":
 			_tick_parry()
 		"charge":

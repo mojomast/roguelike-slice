@@ -104,6 +104,11 @@ var _prev_player := Vector2.ZERO
 var _player_vel_ready := false
 ## Last light enemy, repeated as a filler wing when a hot gap would be empty.
 var _light_enemy: EnemyDef
+## One seeded pickup substituted into the next spawn this sector. 0 leaves drops alone.
+var featured_pickup: StringName = &""
+var featured_left := 0
+## Ticked at the start of each step so a weapon swap can cool down.
+var weapon_rack: WeaponRack
 var _filler_groups := 0
 const FILLER_MAX_GROUPS := 2
 const FILLER_HP_MAX := 2.0
@@ -136,7 +141,7 @@ func _init() -> void:
 	difficulty.configure(AccessibilityOptions.DEFAULT_DYNAMIC_DIFFICULTY,
 		AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY)
 	ctx.damage_handler = _on_damage
-	ctx.pickup_handler = func(id: StringName, at: Vector2) -> Node2D: return pickups.spawn(id, at)
+	ctx.pickup_handler = _accept_pickup
 	director.spawn_requested.connect(_spawn_enemy)
 	director.elite_spawn_requested.connect(_spawn_elite)
 	director.boss_requested.connect(_spawn_boss)
@@ -218,6 +223,19 @@ func _on_overflow_scored(points: int) -> void:
 	score.add_overflow(points, ctx.rules)
 
 
+func apply_swapped_rules(rules: RuleSet) -> void:
+	ctx.rules = rules
+	if controller != null:
+		controller.apply_rules(rules)
+
+
+func _accept_pickup(id: StringName, at: Vector2) -> Node2D:
+	if featured_left > 0 and featured_pickup != &"":
+		id = featured_pickup
+		featured_left -= 1
+	return pickups.spawn(id, at)
+
+
 func set_intent_source(source: Variant) -> void:
 	if source is Autopilot:
 		source.bar = controller.receiver.bar
@@ -254,6 +272,8 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 		_prev_player = player.position
 	ctx.scroll_speed = stage.scroll_speed
 	ctx.time = 0.0
+	featured_left = 0
+	featured_pickup = &""
 	ctx.hazards.clear()
 	clear_field()
 	finished = false
@@ -293,6 +313,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func step(dt: float) -> void:
+	if weapon_rack != null:
+		weapon_rack.tick(dt)
 	if hitstop.consume():
 		return
 	tick_count += 1

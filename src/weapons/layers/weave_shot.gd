@@ -29,5 +29,7 @@ var phase := false
 var phased := false
 var mine := false
 var elements: Array[StringName] = []
+## 1 unless this volley is the swap-in bonus, which boosts element damage.
+var element_scale := 1.0
 var triggers: Array[StringName] = []
 var hit: Dictionary = {}
