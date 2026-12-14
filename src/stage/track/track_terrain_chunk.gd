@@ -23,7 +23,7 @@ func setup(p_track: LevelTrackDef, index: int, p_front: bool) -> void:
 		TrackArt.request(terrain_path())
 	for piece in segment.set_pieces:
 		if piece.front == front and piece.size != Vector2.ZERO:
-			TrackArt.request(track.art_path(index, piece.id))
+			TrackArt.request(track.piece_path(index, piece))
 
 
 func terrain_path() -> String:
@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 		dirty = _terrain_tex != null
 	for piece in segment.set_pieces:
 		if piece.front == front and not _pieces.has(piece.id):
-			var p := track.art_path(segment_index, piece.id)
+			var p := track.piece_path(segment_index, piece)
 			if TrackArt.exists(p):
 				var tex := TrackArt.fetch(p)
 				if tex != null:
@@ -121,7 +121,7 @@ func _draw_piece(piece: SetPieceDef) -> void:
 	if tex != null:
 		draw_texture_rect(tex, rect, false)
 		return
-	if TrackArt.exists(track.art_path(segment_index, piece.id)):
+	if TrackArt.exists(track.piece_path(segment_index, piece)):
 		return
 	draw_rect(rect, Color(segment.silhouette, 0.85))
 	draw_rect(rect, Color(segment.accent, 0.8), false, 2.0)

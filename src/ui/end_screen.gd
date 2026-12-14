@@ -91,7 +91,10 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	var detail_keys := PackedStringArray()
 	for row in RunStatsModel.build_rows(summary_view, STATS_KEYS):
 		detail_keys.append(String(row.get("key", "")))
-	stats_label.text = "\n".join(summary_lines(summary_view, detail_keys))
+	var lines := summary_lines(summary_view, detail_keys)
+	if not _read_only_run():
+		lines.append("GRADE: " + grade_letter(stats))
+	stats_label.text = "\n".join(lines)
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()
@@ -126,14 +129,42 @@ func _show_new_best() -> void:
 	tw.tween_property(new_best_label, "scale", Vector2.ONE, 0.18)
 
 
-func _evaluate_achievements(won: bool, stats: Dictionary) -> Array:
-	var tracker := _achievement_tracker()
+## The sector letter for the run's stats. Existing keys are mapped onto the
+## grader's inputs; inputs the run never tracks stay at the grader's documented
+## neutral zero, so no new gameplay stats are added. Display only.
+static func grade_letter(stats: Dictionary) -> String:
+	var grade_stats := {
+		"kills": int(stats.get("kills", 0)),
+		"spawned": int(stats.get("spawned", 0)),
+		"hits_taken": int(stats.get("hits_taken", stats.get("deaths", 0))),
+		"time_s": float(stats.get("time_s", stats.get("duration_s", 0.0))),
+		"par_time_s": float(stats.get("par_time_s", 0.0)),
+		"medals": int(stats.get("medals", 0)),
+		"medals_spawned": int(stats.get("medals_spawned", 0)),
+	}
+	return String(SectorGrade.grade(grade_stats)["letter"])
+
+
+## The live RunController, when this screen is mounted under the main scene.
+func _run_controller() -> RunController:
 	var ui := get_parent()
 	var main := ui.get_parent() if ui != null else null
-	if main != null:
-		var rc := main.get_node_or_null("RunController") as RunController
-		if rc != null:
-			tracker.read_only = rc.autoplay or (rc.profile != null and rc.profile.read_only)
+	if main == null:
+		return null
+	return main.get_node_or_null("RunController") as RunController
+
+
+## Bot and read-only runs suppress meta lines exactly like achievements do.
+func _read_only_run() -> bool:
+	var rc := _run_controller()
+	return rc != null and (rc.autoplay or (rc.profile != null and rc.profile.read_only))
+
+
+func _evaluate_achievements(won: bool, stats: Dictionary) -> Array:
+	var tracker := _achievement_tracker()
+	var rc := _run_controller()
+	if rc != null:
+		tracker.read_only = rc.autoplay or (rc.profile != null and rc.profile.read_only)
 	var view := stats.duplicate()
 	view["won"] = won
 	return tracker.evaluate(view)
