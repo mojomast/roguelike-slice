@@ -69,6 +69,19 @@ THUNDERCLAP, PRISM CANNON or the extremely unbalanced OMEGA SHOTTY.
   cards you just saw and, once your build has a direction, cards that don't fit
   its tags. A new best run saves your flight path, and the next run shows it as
   a ghost.
+- **Smarter bosses and waves.** Bosses telegraph their volleys and beams. Some
+  cycle weak points open (6 s) and sealed, and the core stays armoured until
+  those parts are destroyed. Squads fly in column and V formations, spawns are
+  moved off the ship and the space it's flying into, and a pacing curve can
+  bring a squad in up to 1.25 s early (or add a small wing of two light enemies)
+  when a hot stretch would otherwise sit empty.
+- **Arcade run structure.** Losing your last life opens a 10-second continue
+  offer (up to 3 per run) that restores 3 lives and replays the sector. Using
+  one marks the run unranked on the local board. Score extends grant extra
+  lives at 10,000 points and then every 30,000 (up to 4). Once per run, a clean
+  sector or one where you collected 10 medals unlocks a 15-second bonus medal
+  rush. Each sector also draws two seeded side objectives, such as "Down 25
+  hostiles" or "Boss down in 90s", that pay score.
 - **Run building.** A branching sector map with shop, elite salvage, boon and
   rest stops; a scrap economy with rerolls; relics with tag synergies; sector
   modifiers; and over 100 upgrade cards.
@@ -117,7 +130,10 @@ different.
 2. **Fly a sector.** Waves scroll in from the right over the level's backdrop.
    Shoot wrecks for capsules and scrap, graze bullets to build power, and spend
    capsules on the power bar. Losing a life costs your power-ups, as in Gradius,
-   but wrecks drop salvage capsules so you can come back.
+   but wrecks drop salvage capsules so you can come back. Score extends add
+   lives, and the HUD flashes EXTEND when you earn one. Lose your last life and
+   you get a 10-second continue offer: Enter accepts, Esc or the countdown
+   declines.
 3. **Beat the mid-boss and the end boss.** Each level has both:
 
    | Level | Name | Art style | Mid-boss | End boss |
@@ -130,17 +146,20 @@ different.
 
 4. **Watch the clock on bosses.** Like Big Core, an end boss warps out if it
    survives 75 seconds. The sector still counts as cleared, but you get no boss
-   loot. If the final boss escapes, the run is lost.
+   loot. If the final boss escapes, the run is lost; a boss escape never offers
+   a continue.
 5. **Type when the game asks.** Typing segments trigger at set times and during
    boss fights. Settings can turn them off or change their difficulty.
-6. **Build between sectors.** Draft one of three cards (the first draft always
+6. **Build between sectors.** If the sector qualifies, you first get the
+   one-time bonus medal rush (Enter cashes out). Then draft one of three cards (the first draft always
    offers a weapon-rewiring card), then pick a branch on the sector map. A stop
    can be a shop, elite salvage (bonus scrap, then a shop), a boon offer, or a
    rest stop that gives you an extra ship. Relics fill a limited set of
    slots, and matching tags unlock synergy bonuses.
 7. **Win, then keep going.** Clearing the fifth sector wins the run. A human
    run then continues into endless waves until the ship is lost. The results
-   screen shows your stats and any achievements you earned.
+   screen shows your stats, the side objectives you claimed, any achievements
+   you earned, and whether the run was unranked because you continued.
 
 ## Controls
 
@@ -159,6 +178,8 @@ Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_se
 | Pick a draft card | 1, 2 or 3 | |
 | Confirm or start a new run | Enter | Start |
 | Retry the same seed | R | Y |
+| Accept a continue / cash out the bonus rush | Enter | Start |
+| Decline a continue | Esc or P | Back |
 | Pause and settings | Esc or P | Back |
 | Fullscreen | F11 | |
 | Film mode (hide debug text) | F2 | |
