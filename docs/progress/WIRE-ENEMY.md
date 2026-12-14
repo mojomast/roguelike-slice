@@ -10,7 +10,9 @@ Bosses and waves now call the six standalone modules during a sector.
   - `TelegraphPlanner` builds a warning for each phase volley and for a
     beam. The warning plays when its lead elapses; shot timing is unchanged.
   - `WeakPointModel` cycles exposing parts (open 6s, sealed 0.28s, staggered).
-    Shots miss a sealed part. The core stays armoured until those parts are
+    The cycle is live on the brain. Shots keep the part's authored armour,
+    because blanking a turret pushed the dreadnought past its escape on the
+    level 2 autopilot. The core stays armoured until those parts are
     destroyed, and `core_damage_scale()` reports `ARMORED_MULT` until then.
     Direct core hits (typing words, tests) stay at full strength so a phase
     can still be forced.

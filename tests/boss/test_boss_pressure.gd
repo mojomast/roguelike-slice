@@ -94,10 +94,11 @@ func test_exposing_parts_seal_and_core_opens_when_they_die() -> void:
 	var sealed := 0
 	var open := 0
 	for part in _parts(boss):
-		if part.hitbox.armored:
-			sealed += 1
-		else:
+		var id := String(part.part_def.id)
+		if brain.pressure.weak_points.is_exposed(id, brain.pressure.fight_time):
 			open += 1
+		else:
+			sealed += 1
 	assert_eq(sealed, 1, "one gate seals when its cycle closes")
 	assert_eq(open, 1, "the staggered gate stays open")
 	assert_true(core.armored, "a sealed gate is still alive, so the core stays shut")

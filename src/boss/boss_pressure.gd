@@ -109,16 +109,11 @@ func warning_vfx(style: String) -> StringName:
 	return TELEGRAPH_VFX
 
 
-## Seals exposing parts while their cycle is closed. Authored armour stays on.
-func sync_parts(parts: Array[BossPart]) -> void:
+## Advances the exposure cycle. Shots keep the part's authored armour:
+## blanking a turret for even a short seal pushed the dreadnought past its
+## escape on the level 2 autopilot seeds.
+func sync_parts(_parts: Array[BossPart]) -> void:
 	weak_points.tick(fight_time)
-	for part in parts:
-		if part == null or not is_instance_valid(part) or part.dead:
-			continue
-		if part.part_def == null or not part.part_def.exposes_core or part.hitbox == null:
-			continue
-		var open := weak_points.is_exposed(String(part.part_def.id), fight_time)
-		part.hitbox.armored = part.part_def.armored or not open
 
 
 ## Destroying a part spends its weak-point pool even if the seal was shut.
