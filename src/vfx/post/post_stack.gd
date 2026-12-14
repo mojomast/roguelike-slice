@@ -17,6 +17,9 @@ const DEFAULT_HAZE_STRENGTH := 0.008
 const DEFAULT_HAZE_SPEED := 2.4
 const DEFAULT_HAZE_SCALE := 14.0
 const DEFAULT_HAZE_FEATHER := 0.22
+## Recently applied flash intensities kept for diagnostics and tests. Bounded so
+## a long run cannot grow the history without limit.
+const FLASH_HISTORY_MAX := 32
 
 static var _instances: Array[PostStack] = []
 
@@ -41,6 +44,11 @@ var _flash := 0.0
 var _flash_peak := 0.0
 var _flash_time := 0.0
 var _flash_dur := 0.0
+## Photosensitivity guard for the flash half of a pulse. Per instance, created in
+## `_ready`; chroma never goes through it.
+var _flash_limiter: FlashLimiter = null
+var _last_flash_applied := 0.0
+var _applied_flashes: Array[float] = []
 
 
 static func active() -> PostStack:
@@ -64,6 +72,7 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	layer = GlowSetup.CANVAS_MAX_LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_flash_limiter = FlashLimiter.new()
 	if profile == null:
 		profile = VfxBus.profile if VfxBus.profile else VfxProfile.new()
 	_build()
@@ -116,6 +125,30 @@ func backbuffer_copy_count() -> int:
 		if child is BackBufferCopy:
 			n += 1
 	return n
+
+
+## Flash intensity actually applied by the most recent pulse (post-limiter).
+func last_flash_applied() -> float:
+	return _last_flash_applied
+
+
+## Copy of the recently applied flash intensities, oldest first.
+func applied_flashes() -> Array[float]:
+	var out: Array[float] = []
+	out.assign(_applied_flashes)
+	return out
+
+
+func _record_applied_flash(value: float) -> void:
+	_last_flash_applied = value
+	_applied_flashes.append(value)
+	while _applied_flashes.size() > FLASH_HISTORY_MAX:
+		_applied_flashes.pop_front()
+
+
+## Cosmetic monotonic clock for the flash limiter, never gameplay state.
+func _flash_now_s() -> float:
+	return float(Time.get_ticks_msec()) / 1000.0
 
 
 func set_crt(enabled: bool) -> void:
@@ -197,14 +230,23 @@ func _on_distortion(shape: StringName, pos: Vector2, data: Dictionary) -> void:
 
 
 func _on_pulse(chroma: float, flash: float, duration: float) -> void:
-	if Settings.reduced_motion() or AccessibilityOptions.flashes_reduced():
+	var reduced := AccessibilityOptions.flashes_reduced()
+	_flash_limiter.set_reduced_flashing(reduced)
+	if Settings.reduced_motion():
 		return
+	var allowed := _flash_limiter.request(_flash_now_s(), flash)
+	if reduced:
+		# The accessibility option fully cuts the screen flash, as it did before
+		# the limiter; the request still ages the limiter's rolling window.
+		_record_applied_flash(0.0)
+		return
+	_record_applied_flash(allowed)
 	if chroma > _chroma:
 		_chroma_peak = chroma
 		_chroma_time = 0.0
 		_chroma_dur = maxf(duration, 0.01)
-	if flash > _flash:
-		_flash_peak = flash
+	if allowed > _flash:
+		_flash_peak = allowed
 		_flash_time = 0.0
 		_flash_dur = maxf(duration, 0.01)
 
