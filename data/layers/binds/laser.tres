@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"laser"
 pattern = &"beam"
-behaviors = PackedStringArray("pierce")
+behaviors = PackedStringArray()

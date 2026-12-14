@@ -155,5 +155,6 @@ also contributes orthogonal **layers** (a fire pattern, projectile behaviors,
 elements and triggers). Absorbing a gun or infusing an essence merges those
 layers, with caps, and a matching set of layers can light a named weave
 combo. The mix still works when no combo matches. See [WEAVE.md](WEAVE.md).
-`LayerBalance.LIVE_SCALE` is 0, so the woven volley does not change the
-pinned autopilot seeds; the Fusion Core's own payloads are unchanged.
+`LayerBalance.LIVE_SCALE` is 0.12, so a normal run fires the woven volley
+on top of the Fusion Core's own payloads. The autopilot floor is measured
+with that volley on.

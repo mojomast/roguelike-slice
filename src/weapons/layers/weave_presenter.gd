@@ -1,8 +1,8 @@
 class_name WeavePresenter
 extends RefCounted
-## Rebuilds the LayerStack from the Fusion Core, infused essences and slotted
-## mods, and announces it. The woven volley runs only while the live scale is
-## above zero, so a normal run keeps the Fusion Core's own payloads.
+## Rebuilds the LayerStack from the Fusion Core, infused essences, slotted
+## mods, capsule grants and drafted layers, and announces it. The woven
+## volley runs at LayerBalance.live_scale(), which is on in a normal run.
 
 var stack := LayerStack.new()
 var _signature := ""
@@ -11,6 +11,7 @@ var _locked := false
 var _cli_read := false
 var _revision := -1
 var _mod_sig := ""
+var _gap := 0.0
 
 static var _kill_bound := false
 static var _active: WeaponSystem
@@ -36,7 +37,9 @@ func update(system: WeaponSystem, world: WorldContext) -> void:
 			for id in built.ids():
 				ids.append(String(id))
 			var combo_id: StringName = named.id if named != null else &""
+			WeaveMods.note_combo(combo_id)
 			EventBus.weave_changed.emit(built.compact(), ids, combo_id)
+	_gap = maxf(0.0, _gap - world.dt)
 	var scale := LayerBalance.live_scale()
 	if scale <= 0.0:
 		return
@@ -46,11 +49,17 @@ func update(system: WeaponSystem, world: WorldContext) -> void:
 
 func note_shot(system: WeaponSystem, weapon: WeaponDef, origin: Vector2) -> void:
 	var scale := LayerBalance.live_scale()
-	if scale <= 0.0 or weapon == null:
+	if scale <= 0.0 or weapon == null or _gap > 0.0:
 		return
-	if system.fusion.primary != &"" and weapon.id != system.fusion.primary:
+	var layers := system.weave if system.weave != null else stack
+	if layers == null or layers.is_empty():
 		return
-	system.weave_sim.on_shot(origin, system.weave if system.weave != null else stack, weapon.damage, scale)
+	var damage := weapon.damage
+	if _world != null and _world.rules != null:
+		damage *= _world.rules.f("damage_mult")
+	if system.weave_sim.on_shot(origin, layers, damage, scale) <= 0:
+		return
+	_gap = LayerBalance.VOLLEY_GAP
 
 
 func note_kill(system: WeaponSystem, at: Vector2, world: WorldContext) -> void:
@@ -65,6 +74,7 @@ func on_power_lost(keep: bool) -> void:
 	_signature = ""
 	_revision = -1
 	_mod_sig = ""
+	_gap = 0.0
 
 
 func _mod_signature() -> String:
@@ -73,6 +83,12 @@ func _mod_signature() -> String:
 		parts.append(String(id))
 	parts.append("|")
 	for id in WeaveMods.manual:
+		parts.append(String(id))
+	parts.append("|")
+	for id in WeaveMods.from_capsules:
+		parts.append(String(id))
+	parts.append("|")
+	for id in WeaveMods.from_drafts:
 		parts.append(String(id))
 	return "+".join(parts)
 
@@ -95,6 +111,10 @@ func _build(core: FusionCore) -> LayerStack:
 		built.slot_mod(mod_id)
 	for mod_id in WeaveMods.manual:
 		built.slot_mod(mod_id)
+	for layer_id in WeaveMods.from_capsules:
+		built.add_layer(layer_id)
+	for layer_id in WeaveMods.from_drafts:
+		built.add_layer(layer_id)
 	return built
 
 

@@ -27,6 +27,31 @@
   caps, save round-trip, and a 30-trial fuzz). `tools/run_tests.sh
   -gselect=test_weave.gd` passed, and so did `tests/ui/test_ui_layout.gd`.
 
+## Live volley (follow-up)
+
+- `LayerBalance.LIVE_SCALE` is 0.12. A normal run fires the woven volley.
+  `--weave-live` still forces scale 1 for a film. Volleys are at least 0.18 s
+  apart (`VOLLEY_GAP`) and a volley is at most 5 shots, so a beam cannot fill
+  the pool of 48.
+- Every fifth power capsule walks a fixed ladder (pierce, burn, fork, shock,
+  poison, helix, then onward). Drafted upgrades with a `LayerModDef` slot
+  that mod; every other draft slots one layer from a fixed table.
+- `GameWorld.setup_run` clears those grants, because sim runs do not all go
+  through `RunController`'s `run_started`.
+- The stock laser bind is a beam with no pierce. Pierce is the first capsule
+  layer, so `test_laser_beam_hits_only_the_first_enemy` still describes the
+  unupgraded beam.
+
+Measured with weaving on, random policy, sectors 1-5:
+
+| Seeds | Result | Named combos |
+|---|---|---|
+| 0-7 | 8/8 wins | every seed lit Sun Lance, Plasma Fan, Combustor, and Glacier Needle. Seeds 1 and 4 also lit Plague Garden |
+
+`tests/player/test_autopilot_v2.gd` seeds 0-7 all win, and seed 7 is deterministic.
+`tests/sim/test_run_sim.gd` seed 7 still wins and still drafts a weapon card.
+Mean lives lost on the campaign stayed under 0.13 per sector.
+
 ## Left
 
 - Nothing in this ticket. Pickup spawning and tutorials are other workers;

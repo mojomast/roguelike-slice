@@ -5,7 +5,7 @@ extends RefCounted
 ##   --pressure=N (Pew Pressure 0-8, ignores the profile unlock)  --daily (Daily Run)
 ##   --typepew (Type Pew typing-only run)
 ##   --endless (after the last sector, keep going; human runs do this anyway)
-##   --weave-live (woven volley deals damage; off by default, see LayerBalance)
+##   --weave-live (woven volley at full scale; normal runs use LayerBalance.LIVE_SCALE)
 ##   --weave=<combo id|demo|layer,layer> (lock the bar to that combination)
 
 

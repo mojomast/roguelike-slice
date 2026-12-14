@@ -209,8 +209,8 @@ Behaviour is the sum of its children:
   (payload damage, multiplies) and `fusion_recursion` (extra chain-reaction
   depth on top of the recipe's).
 - The weave (docs/WEAVE.md) reads those same absorbed guns as orthogonal
-  layers. `LayerBalance.LIVE_SCALE` stays at 0 so the extra volley does not
-  move kill timing; `--weave-live` turns it on.
+  layers. `LayerBalance.LIVE_SCALE` is 0.12, so the extra volley is on in a
+  normal run; `--weave-live` forces full scale.
 
 ## 6. VFX architecture
 

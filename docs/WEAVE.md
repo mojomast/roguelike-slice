@@ -56,12 +56,23 @@ stack is rebuilt from the Fusion Core and the slotted mods.
 
 ## Balance
 
-`LayerBalance.LIVE_SCALE` is **0**. The woven volley does not add damage,
-projectiles or kill-time changes on a normal run, which keeps the autopilot
-floor (at least 6/8, seeds 0 and 7 still winning). Fusion payloads are
-untouched. `--weave-live` runs the volley at full scale, and `--weave=<id>`
-locks the bar to a combo id, `demo`, or a comma-separated layer list.
-Tests call `LayerSim` at scale 1 directly.
+`LayerBalance.LIVE_SCALE` is **0.12**. A normal run fires the woven volley:
+each woven projectile deals that fraction of the weapon's damage, and volleys
+are at least `VOLLEY_GAP` (0.18 s) apart so a beam cannot flood the pool.
+`--weave-live` forces scale 1 for a film. `--weave=<id>` locks the bar to a
+combo id, `demo`, or a comma-separated layer list. The autopilot floor (at
+least 6/8, seeds 0 and 7 still winning) is measured with this scale on.
+Fusion payloads are untouched.
+
+## How a run assembles combos
+
+The held gun, absorbed guns and infused essences merge their binds. Every
+fifth power capsule slots the next layer of a fixed ladder (pierce, burn,
+fork, shock, poison, helix, and onward), which walks the bar through Sun
+Lance, Plasma Fan and Combustor. A drafted upgrade with a `LayerModDef`
+slots that mod; every other draft still slots one layer from a fixed table,
+so a typical offer adds a layer. `LayerLibrary.describe(id)` is the sentence
+a tutorial reads.
 
 ## Adding a layer
 

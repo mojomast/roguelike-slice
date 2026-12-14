@@ -1,7 +1,7 @@
 extends GutTest
 ## Weave: orthogonal layers merge with caps, elements react, and the sim
-## stays inside the projectile and recursion caps. Live damage stays off
-## (LayerBalance.LIVE_SCALE) so pinned autopilot seeds are unchanged.
+## stays inside the projectile and recursion caps. Live damage is on
+## (LayerBalance.LIVE_SCALE) in a normal run, including these checks.
 
 var combat: CombatSpace
 var world: WorldContext
@@ -51,6 +51,14 @@ func _stack(ids: Array) -> LayerStack:
 	var stack := LayerStack.new()
 	for id in ids:
 		stack.add_layer(StringName(id))
+	return stack
+
+
+func _stack_with_capsules() -> LayerStack:
+	var stack := LayerStack.new()
+	stack.merge_weapon(&"shot")
+	for id in WeaveMods.from_capsules:
+		stack.add_layer(id)
 	return stack
 
 
@@ -188,14 +196,40 @@ func test_absorbed_gun_merges_into_the_core_weave() -> void:
 	assert_gte(built.stacks_of(&"lightning"), 1)
 
 
-func test_live_scale_stays_off_unless_forced() -> void:
-	assert_eq(LayerBalance.LIVE_SCALE, 0.0)
-	assert_eq(LayerBalance.live_scale(), 0.0)
+func test_live_scale_is_on_for_a_normal_run() -> void:
+	assert_gt(LayerBalance.LIVE_SCALE, 0.0)
+	assert_almost_eq(LayerBalance.live_scale(), LayerBalance.LIVE_SCALE, 0.0001)
 	LayerBalance.forced_scale = 1.0
-	assert_eq(LayerBalance.live_scale(), 1.0)
+	assert_almost_eq(LayerBalance.live_scale(), 1.0, 0.0001)
 	var parsed := CliArgs.parse(PackedStringArray(["--weave-live", "--weave=sun_lance"]))
 	assert_true(bool(parsed.weave_live))
 	assert_eq(String(parsed.weave), "sun_lance")
+
+
+func test_capsules_and_drafts_assemble_several_combos() -> void:
+	WeaveMods.clear_all()
+	var seen: Array[StringName] = []
+	var steps := WeaveMods.CAPSULES_PER_LAYER * WeaveMods.CAPSULE_LAYERS.size()
+	for _i in steps:
+		WeaveMods._on_pickup(&"capsule", Vector2.ZERO)
+		var named := _stack_with_capsules().combo()
+		if named != null and not seen.has(named.id):
+			seen.append(named.id)
+	assert_gte(seen.size(), 3, "combos walked: %s" % str(seen))
+	WeaveMods._on_pickup(&"medal", Vector2.ZERO)
+	WeaveMods._on_pickup(&"bomb", Vector2.ZERO)
+	assert_eq(WeaveMods.from_capsules.size(), WeaveMods.CAPSULE_LAYERS.size())
+	var plain := UpgradeDef.new()
+	plain.id = &"steady_hands"
+	var coil := UpgradeDef.new()
+	coil.id = &"arc_coil"
+	WeaveMods._on_upgrades([plain, coil])
+	assert_eq(WeaveMods.from_upgrades.size(), 1)
+	assert_false(WeaveMods.from_drafts.is_empty(), "a draft with no mod still slots a layer")
+	var with_draft := _stack_with_capsules()
+	for id in WeaveMods.from_drafts:
+		with_draft.add_layer(id)
+	assert_false(with_draft.is_empty())
 
 
 func test_weave_bar_is_centered_and_clear_of_the_hud() -> void:
