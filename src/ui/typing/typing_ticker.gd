@@ -7,25 +7,15 @@ extends Control
 
 const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 
-const BAR_WIDTH := 720.0
+const BAR_WIDTH := 860.0
 const BAR_HEIGHT := 72.0
-## Clears the power bar (top y 650) and the caption plate above it.
-const BAR_BOTTOM_MARGIN := 122.0
-const BAR_INNER_PAD := 28.0
-const FONT_SIZE := 26
+## The lower iris masks the inactive power bar. Keep the flight path free.
+const BAR_BOTTOM_MARGIN := 10.0
+const FONT_SIZE := 36
 const BASELINE_RATIO := 0.34
 const QUEUE_PREVIEW_MAX := 2
 const NINE_SLICE_PATH := "res://assets/ui/typing/ticker_frame.png"
 const NINE_SLICE_MARGIN := 24
-const QUEUE_SCALE := 0.6
-const QUEUE_ALPHA := 0.5
-const QUEUE_GAP := 18.0
-const UNDERLINE_HZ := 2.2
-const UNDERLINE_OFFSET := 5.0
-const UNDERLINE_THICKNESS := 2.0
-const UNDERLINE_MIN_ALPHA := 0.25
-const UNDERLINE_MAX_ALPHA := 0.9
-const BOLD_OFFSET := 0.6
 const FRAME_BORDER_WIDTH := 2.0
 
 const COLOR_TYPED := Color(0.25, 0.92, 1.0)
@@ -49,6 +39,12 @@ const MISTAKE_SHAKE_CYCLES := 2.0
 
 var reduced_motion := false
 var text_scale := 1.0
+var focus_id := 0
+var seconds := -1.0
+var boss := false
+var any_key := false
+var deflect_key := ""
+var reflected := false
 
 var _engine: TypingEngine
 var _locked_id := 0
@@ -56,7 +52,6 @@ var _locked_text := ""
 var _locked_progress := 0
 var _queue := PackedStringArray()
 var _cues: Dictionary = {}
-var _time := 0.0
 var _frame_box: StyleBoxTexture
 var _flat_box: StyleBoxFlat
 var _frame_ready := false
@@ -76,7 +71,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	tick(delta)
+	if visible:
+		tick(delta)
 
 
 ## Rebinds to `engine`, disconnecting the previous engine first.
@@ -86,6 +82,7 @@ func bind(engine: TypingEngine) -> void:
 	_locked_id = 0
 	_locked_text = ""
 	_locked_progress = 0
+	focus_id = 0
 	_cues.clear()
 	if _engine == null:
 		queue_redraw()
@@ -141,11 +138,10 @@ func cue(name: StringName) -> float:
 	return float(_cues.get(name, 0.0))
 
 
-## Advances every cue and the pulsing underline clock.
+## Advances transient feedback without touching simulation time.
 func tick(dt: float) -> void:
 	if dt <= 0.0:
 		return
-	_time += dt
 	for key in _cues.keys():
 		var name := StringName(key)
 		var remaining := float(_cues[key]) - dt
@@ -218,6 +214,7 @@ func _on_target_released(id: int) -> void:
 
 
 func _on_letter_accepted(id: int, _index: int, _ch: String) -> void:
+	_cues.erase(&"mistake")
 	if id == _locked_id:
 		_sync_locked(id)
 	_start_cue(&"letter")
@@ -278,27 +275,35 @@ func _draw() -> void:
 		draw_rect(bar, FRAME_FILL)
 		draw_rect(bar, FRAME_RIM, false, FRAME_BORDER_WIDTH)
 
-	var scale := text_scale
-	var layout := TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
-	var word_width := TypingGlyphLayout.width(layout)
-	var queue_width := _queue_width(scale)
-	var natural := word_width
-	if queue_width > 0.0:
-		natural += (QUEUE_GAP if word_width > 0.0 else 0.0) + queue_width
-	var fitted := fit_scale(natural, bar.size.x - BAR_INNER_PAD)
-	if fitted < 0.999:
-		scale *= fitted
-		layout = TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
-		word_width = TypingGlyphLayout.width(layout)
-	var origin_x := bar.size.x * 0.5 - natural * fitted * 0.5
-	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * scale * BASELINE_RATIO
-	var font_size := maxi(1, int(round(float(FONT_SIZE) * scale)))
-	var shake := shake_offset()
-	var at := Vector2(origin_x + shake, baseline)
-	if not layout.is_empty():
-		_draw_locked(layout, at, font_size)
-	var queue_x := origin_x + word_width + QUEUE_GAP if not layout.is_empty() else origin_x
-	_draw_queue(queue_x, baseline, scale)
+	if _engine == null:
+		return
+	var text := _locked_text if _locked_id != 0 else _engine.text(focus_id)
+	var progress := _locked_progress if _locked_id != 0 else _engine.progress(focus_id)
+	var status := "LOCKED" if _locked_id != 0 else "TARGET"
+	var accent := COLOR_TYPED
+	if cue(&"mistake") > 0.0:
+		status = "RETRY"
+		accent = COLOR_MISTAKE
+	elif cue(&"word") > 0.0:
+		status = "CLEARED"
+		accent = Palette.GOLD
+	elif text.is_empty():
+		status = "SCANNING"
+	_label(status, Vector2(26, 43), 19, accent)
+	_label("COMBO  ×%d" % _engine.combo, Vector2(bar.size.x - 157, 43), 19,
+		Palette.GOLD if cue(&"combo") > 0.0 else Palette.TEXT)
+	_draw_instruments()
+	if text.is_empty():
+		_label("Watch for the next word", Vector2(bar.size.x * 0.5, 43), 20, Palette.TEXT, true)
+		return
+	var layout := TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, text_scale)
+	var fitted := fit_scale(TypingGlyphLayout.width(layout), bar.size.x - 340)
+	var factor := minf(text_scale * fitted, 1.23)
+	if factor != text_scale:
+		layout = TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, factor)
+	var x := (bar.size.x - TypingGlyphLayout.width(layout)) * 0.5 + shake_offset()
+	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * factor * BASELINE_RATIO
+	_draw_locked(layout, Vector2(x, baseline), roundi(FONT_SIZE * factor))
 
 
 func _draw_locked(glyphs: Array, origin: Vector2, font_size: int) -> void:
@@ -309,20 +314,41 @@ func _draw_locked(glyphs: Array, origin: Vector2, font_size: int) -> void:
 		var state := int(glyph["state"])
 		var color := _glyph_color(i, state)
 		var at := Vector2(origin.x + pos.x, origin.y)
-		draw_string(FONT, at, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 		if state == TypingGlyphLayout.GlyphState.NEXT:
-			draw_string(FONT, at + Vector2(BOLD_OFFSET, 0.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				font_size, color)
-			_draw_underline(at, glyph)
+			var cell: Vector2 = glyph["size"]
+			var key := Rect2(at.x - 1, at.y - font_size * 0.86, cell.x + 2, font_size * 1.13)
+			draw_rect(key, Palette.GOLD if cue(&"mistake") <= 0.0 else COLOR_MISTAKE)
+			color = Palette.BG
+		draw_string(FONT, at, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
-func _draw_underline(at: Vector2, glyph: Dictionary) -> void:
-	var advance: Vector2 = glyph["size"]
-	var pulse := UNDERLINE_MIN_ALPHA + (UNDERLINE_MAX_ALPHA - UNDERLINE_MIN_ALPHA) \
-		* (0.5 + 0.5 * sin(_time * UNDERLINE_HZ * TAU))
-	var y := at.y + UNDERLINE_OFFSET
-	draw_line(Vector2(at.x, y), Vector2(at.x + advance.x, y), Color(COLOR_NEXT, pulse),
-		UNDERLINE_THICKNESS)
+func _draw_instruments() -> void:
+	var y := 56.0 - position.y
+	var hint := "Type a word to fire" if _locked_id == 0 else "Finish the word   /   Backspace to switch"
+	if boss:
+		hint = "Type the lit words to damage the boss"
+	if any_key:
+		hint = "Tap any letter to fire"
+	var accent := Palette.TEXT
+	if not deflect_key.is_empty():
+		hint = "DEFLECT   [ %s ]   NOW" % deflect_key
+		accent = Palette.GOLD
+	elif reflected:
+		hint = "REFLECTED"
+		accent = Palette.GOLD
+	_label("TYPE PEW", Vector2(42 - position.x, y), 24, COLOR_TYPED)
+	_label(hint, Vector2(size.x * 0.5, y), 24, accent, true)
+	var metric := "%d%%  ACC" % roundi(100 * _engine.accuracy())
+	if seconds >= 0:
+		metric = "%02d s" % ceili(seconds)
+	_label(metric, Vector2(size.x + position.x - 136, y), 24,
+		Palette.DANGER if seconds >= 0 and seconds <= 3 else Palette.TEXT)
+
+
+func _label(text: String, at: Vector2, px: int, color: Color, centered := false) -> void:
+	if centered:
+		at.x -= FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5
+	draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 
 
 func _glyph_color(index: int, state: int) -> Color:
@@ -345,33 +371,3 @@ func _cue_ratio(name: StringName) -> float:
 	if duration <= 0.0:
 		return 0.0
 	return clampf(cue(name) / duration, 0.0, 1.0)
-
-
-func _queue_width(scale: float) -> float:
-	if _queue.is_empty():
-		return 0.0
-	var queue_scale := scale * QUEUE_SCALE
-	var total := 0.0
-	for i in _queue.size():
-		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
-		total += TypingGlyphLayout.width(glyphs)
-		if i + 1 < _queue.size():
-			total += QUEUE_GAP
-	return total
-
-
-func _draw_queue(start_x: float, baseline: float, scale: float) -> void:
-	if _queue.is_empty():
-		return
-	var queue_scale := scale * QUEUE_SCALE
-	var font_size := maxi(1, int(round(float(FONT_SIZE) * queue_scale)))
-	var tint := Color(COLOR_REMAINING, QUEUE_ALPHA)
-	var x := start_x
-	for i in _queue.size():
-		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
-		for j in glyphs.size():
-			var glyph: Dictionary = glyphs[j]
-			var pos: Vector2 = glyph["pos"]
-			draw_string(FONT, Vector2(x + pos.x, baseline), String(glyph["ch"]),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
-		x += TypingGlyphLayout.width(glyphs) + QUEUE_GAP

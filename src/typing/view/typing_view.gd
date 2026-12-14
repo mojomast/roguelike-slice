@@ -27,6 +27,7 @@ const IRIS_FALLBACK_COLOR := Color(0.01, 0.0, 0.03, 1.0)
 ## Accessibility: keeps a calm cue (letterbox bars and slow background) but
 ## skips the zoom push, the iris and the desaturation.
 var reduced_motion := false
+var lead := Vector2.ZERO
 
 var _camera: CameraRig
 var _overlay: CanvasLayer
@@ -126,6 +127,7 @@ func enter() -> void:
 
 func exit() -> void:
 	_entering = false
+	lead = Vector2.ZERO
 
 
 ## Advances the eased 0..1 lock-on progress and applies it to the overlay.
@@ -166,8 +168,7 @@ func _viewport_size() -> Vector2:
 func _apply() -> void:
 	if _camera != null:
 		_camera.base_zoom = 1.0 if reduced_motion else lerpf(1.0, PUSH_ZOOM, _eased)
-		# The ship docks to the screen centre, so the view needs no pan.
-		_camera.base_offset = (CENTER - _camera.position) * 0.0
+		_camera.base_offset = Vector2.ZERO if reduced_motion else lead * _eased
 	if _overlay == null:
 		return
 	var view_size := _viewport_size()

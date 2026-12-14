@@ -65,6 +65,14 @@ func advance(dt: float) -> void:
 	age += dt * speed_scale
 	if approach.is_valid():
 		position = approach.call(age)
+	_frame_art()
+
+
+func _frame_art() -> void:
+	if _sprite != null:
+		_sprite.position = TypingFlight.project(global_position) - global_position
+	if _fallback:
+		queue_redraw()
 
 
 func set_locked(value: bool) -> void:
@@ -103,6 +111,7 @@ func _build_sprite() -> void:
 
 func _ready() -> void:
 	_refresh_art_fallback()
+	_frame_art()
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _refresh_art_fallback())
 
 
@@ -116,6 +125,7 @@ func _refresh_art_fallback() -> void:
 func _draw() -> void:
 	if not _fallback:
 		return
+	draw_set_transform(TypingFlight.project(global_position) - global_position)
 	if ability != &"" or enemy == null:
 		var radius := FALLBACK_RADIUS + 4.0
 		var points := PackedVector2Array([

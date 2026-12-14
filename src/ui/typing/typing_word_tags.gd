@@ -10,11 +10,10 @@ const RETICLE_PATH := "res://assets/ui/typing/lock_reticle.png"
 
 const MAX_TAGS := 6
 const UNTARGETED_ALPHA := 0.7
-const TAG_FONT_SIZE := 18
-const TAG_SCALE := 0.8
+const TAG_FONT_SIZE := 22
 const BASELINE_RATIO := 0.34
 const PILL_BORDER_WIDTH := 1
-const PILL_HEIGHT := 30.0
+const PILL_HEIGHT := 36.0
 const PILL_PADDING := 12.0
 const PILL_GAP := 4.0
 const PILL_BG := Color(0.02, 0.01, 0.05, 0.82)
@@ -28,16 +27,31 @@ const RETICLE_ARM := 11.0
 const RETICLE_THICKNESS := 2.0
 
 var _tags: Dictionary = {}
+var focus_id := 0
+var text_scale := 1.0
+var _placed: Array[Rect2] = []
 var _locked := 0
 var _pill: StyleBoxFlat
 var _reticle: Texture2D
 var _reticle_checked := false
 
 
-func set_tag(id: int, text: String, progress: int, world_pos: Vector2) -> void:
+func set_tag(id: int, text: String, progress: int, world_pos: Vector2,
+		blocked := false, kind: StringName = &"") -> void:
 	if not _tags.has(id) and _tags.size() >= MAX_TAGS:
-		return
-	_tags[id] = {"text": text, "progress": progress, "pos": world_pos}
+		if id != focus_id:
+			return
+		_tags.erase(_tags.keys().back())
+	var tag: Dictionary = _tags.get(id, {})
+	if tag.is_empty() or tag.progress != progress or tag.text != text or tag.scale != text_scale:
+		var factor := clampf(text_scale, 0.8, 1.4)
+		var glyphs := TypingGlyphLayout.layout(text, progress, FONT, TAG_FONT_SIZE, factor)
+		tag = {"text": text, "progress": progress, "scale": text_scale, "glyphs": glyphs,
+			"width": TypingGlyphLayout.width(glyphs), "font_size": roundi(TAG_FONT_SIZE * factor)}
+		_tags[id] = tag
+	tag.pos = world_pos
+	tag.blocked = blocked
+	tag.kind = kind
 	queue_redraw()
 
 
@@ -73,44 +87,66 @@ func _draw() -> void:
 	if _pill == null:
 		_pill = StyleBoxFlat.new()
 		_pill.set_corner_radius_all(int(PILL_HEIGHT * 0.5))
-	var order: Array[int] = []
+	_placed.clear()
+	# Reserve the clearest spot for the current word before laying out others.
+	if _tags.has(focus_id):
+		_draw_tag(focus_id)
 	for key in _tags.keys():
 		var id := int(key)
-		if id != _locked:
-			order.append(id)
-	order.sort()
-	if _locked != 0 and _tags.has(_locked):
-		order.append(_locked)
-	for id in order:
-		_draw_tag(id)
+		if id != focus_id:
+			_draw_tag(id)
 
 
 func _draw_tag(id: int) -> void:
 	var tag: Dictionary = _tags[id]
-	var text := String(tag["text"])
-	var progress := int(tag["progress"])
-	var pos: Vector2 = tag["pos"]
-	var locked := is_locked_tag(id)
-	var alpha := tag_alpha(id)
-	var glyphs := TypingGlyphLayout.layout(text, progress, FONT, TAG_FONT_SIZE, TAG_SCALE)
-	var text_width := TypingGlyphLayout.width(glyphs)
-	var rect := Rect2(pos.x - (text_width + PILL_PADDING * 2.0) * 0.5,
-		pos.y - PILL_HEIGHT * 0.5 - PILL_GAP, text_width + PILL_PADDING * 2.0, PILL_HEIGHT)
+	# Tags are on a CanvasLayer: world coordinates need the live camera transform.
+	var pos := get_viewport().canvas_transform * TypingFlight.project(tag.pos)
+	var focused := id == focus_id or is_locked_tag(id)
+	var alpha := 0.42 if tag.blocked else (1.0 if focused else UNTARGETED_ALPHA)
+	var glyphs: Array = tag.glyphs
+	var rect := _place(pos, float(tag.width) + PILL_PADDING * 2.0)
+	var rim := Palette.GOLD if focused else PILL_RIM
+	if tag.kind == &"bonus":
+		rim = Palette.OPTION
+	draw_line(pos, rect.get_center(), Color(rim, alpha * 0.52), 1.5, true)
 	_pill.bg_color = Color(PILL_BG, PILL_BG.a * alpha)
-	_pill.border_color = Color(PILL_RIM, PILL_RIM.a * alpha)
+	_pill.border_color = Color(rim, alpha)
 	_pill.set_border_width_all(PILL_BORDER_WIDTH)
 	draw_style_box(_pill, rect)
-	var baseline := rect.position.y + rect.size.y * 0.5 + float(TAG_FONT_SIZE) * TAG_SCALE * BASELINE_RATIO
-	var font_size := maxi(1, int(round(float(TAG_FONT_SIZE) * TAG_SCALE)))
+	var font_size := int(tag.font_size)
+	var baseline := rect.get_center().y + font_size * BASELINE_RATIO
 	var x := rect.position.x + PILL_PADDING
 	for i in glyphs.size():
 		var glyph: Dictionary = glyphs[i]
 		var color := _glyph_color(int(glyph["state"]), alpha)
+		if not tag.blocked and glyph.state == TypingGlyphLayout.GlyphState.NEXT:
+			color = Color(Palette.GOLD, alpha)
 		var offset: Vector2 = glyph["pos"]
 		draw_string(FONT, Vector2(x + offset.x, baseline), String(glyph["ch"]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	if locked:
+	if focused:
 		_draw_reticle(rect, alpha)
+
+
+func _place(pos: Vector2, width: float) -> Rect2:
+	var view := get_viewport_rect().size
+	var x := clampf(pos.x - width * 0.5, 16, view.x - width - 16)
+	var rect := Rect2(x, 0, width, PILL_HEIGHT)
+	var side := 1.0 if pos.y < view.y * 0.5 else -1.0
+	for i in MAX_TAGS * 2:
+		var offset := side * (48.0 + floorf(i * 0.5) * (PILL_HEIGHT + PILL_GAP))
+		if i % 2 == 1:
+			offset = -offset
+		rect.position.y = clampf(pos.y + offset - PILL_HEIGHT * 0.5, 108, view.y - 108 - PILL_HEIGHT)
+		var clear := true
+		for other in _placed:
+			if other.grow(PILL_GAP).intersects(rect):
+				clear = false
+				break
+		if clear:
+			break
+	_placed.append(rect)
+	return rect
 
 
 func _glyph_color(state: int, alpha: float) -> Color:
