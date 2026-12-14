@@ -17,6 +17,13 @@ var registry := UpgradeRegistry.load_dir()
 var meta: RunMeta
 ## Level track to play the stage on (null = the plain timeline).
 var track: LevelTrackDef
+## Opt-in: play sectors 0..4 on the real levels 1..5 through
+## LevelLibrary.for_sector, the same mapping RunController uses. Default false
+## replays stage_1 for every sector so existing sim results stay unchanged.
+var levels_mode := false
+## Stage id the driver began for each sector it attempted, in order. Recorded
+## in both modes so callers can assert which level a sector played.
+var stage_ids: Array[StringName] = []
 var _result: Variant = null
 
 
@@ -25,6 +32,7 @@ func _init(p_parent: Node) -> void:
 
 
 func start(run_seed: int) -> void:
+	stage_ids.clear()
 	world = GameWorld.new()
 	parent.add_child(world)
 	world.set_physics_process(false)
@@ -41,8 +49,18 @@ func play_sector() -> Variant:
 	var rules := run.rules()
 	if meta != null:
 		rules = meta.apply_relics(rules)
-	world.begin_sector(STAGE, rules, run.sector_rng(), run.sector, track)
-	for i in MAX_SECTOR_TICKS * (3 if track else 1):
+	var stage := STAGE
+	var sector_track := track
+	var index := run.sector
+	if levels_mode:
+		var level := LevelLibrary.for_sector(run.sector)
+		if level != null:
+			stage = level.stage
+			sector_track = level.track
+		index = run.sector_rank()
+	stage_ids.append(stage.id)
+	world.begin_sector(stage, rules, run.sector_rng(), index, sector_track)
+	for i in MAX_SECTOR_TICKS * (3 if sector_track else 1):
 		world.step(GameWorld.DT)
 		if _result != null:
 			break
