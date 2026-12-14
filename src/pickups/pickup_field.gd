@@ -32,6 +32,9 @@ const ORB_COLLECT_RADIUS := 34.0
 var live: Array[Node2D] = []
 var total_collected := 0
 var medal_chain: MedalChain = MedalChain.new()
+## The pickup magnet: reach bonus and vacuum burst state. Public so a later
+## pickup or ability can call `magnet.start_vacuum`.
+var magnet: MagnetModel = MagnetModel.new()
 
 
 ## The pickup id of an Essence Orb carrying `essence`.
@@ -76,34 +79,40 @@ func _track(c: Node2D, pickup_id: StringName, at: Vector2) -> Node2D:
 
 
 func tick(dt: float, world: WorldContext) -> void:
-	var magnet := world.rules.f("capsule_magnet")
+	var magnet_rule := world.rules.f("capsule_magnet")
+	magnet.tick(dt)
 	var i := 0
 	while i < live.size():
 		var c := live[i]
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
 		var orb := c is EssenceOrb
-		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
+		var drift := ORB_DRIFT if orb else DRIFT
+		var reach := maxf(magnet_rule, ORB_MAGNET) if orb else magnet_rule
+		var radius := magnet.effective_radius(reach)
+		var velocity := drift
+		if world.player_alive:
+			velocity = magnet.velocity_for(c.position, world.player_pos, radius, drift)
+		var step := velocity * dt
+		if world.player_alive:
+			var dist := c.position.distance_to(world.player_pos)
+			if dist > 0.0 and step.length() > dist:
+				step = step.limit_length(dist)
+		var p := c.position + step + Vector2(0, sin(age * 3.0) * 12.0 * dt)
 		if orb:
 			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
-		if world.player_alive:
-			var to := world.player_pos - p
-			var d := to.length()
-			var reach := maxf(magnet, ORB_MAGNET) if orb else magnet
-			if reach > 0.0 and d < reach:
-				p += to.normalized() * minf(d, 420.0 * dt)
-			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
-				var id: StringName = c.get_meta("pickup_id")
-				total_collected += 1
-				collected.emit(id, p)
-				# Orbs announce themselves as essence_infused (GameWorld), not as a capsule.
-				if not orb:
-					EventBus.pickup_collected.emit(id, p)
-				if id == MEDAL_ID:
-					EventBus.overflow_scored.emit(medal_chain.collect(), p)
-				c.queue_free()
-				live.remove_at(i)
-				continue
+		if world.player_alive and p.distance_to(world.player_pos) < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
+			var id: StringName = c.get_meta("pickup_id")
+			total_collected += 1
+			collected.emit(id, p)
+			# Orbs announce themselves as essence_infused (GameWorld), not as a capsule.
+			if not orb:
+				EventBus.pickup_collected.emit(id, p)
+			if id == MEDAL_ID:
+				EventBus.overflow_scored.emit(medal_chain.collect(), p)
+			c.queue_free()
+			live.remove_at(i)
+			continue
 		c.position = p
 		if p.x < -40.0:
 			if c.get_meta("pickup_id") == MEDAL_ID:
