@@ -1,7 +1,7 @@
 # AUD-2 progress: chiptune soundtrack and MusicDirector
 
 ## Done
-- 14 cues composed in `tools/music/capsule_score.py`, rendered with MorningDAW 1.6.3 chip
+- 14 cues composed in `tools/music/capsule_score.py`, rendered with an offline chip-synth renderer's chip
   engines (2A03 pulse, SID, PSG49, Wyvern, FM) and committed as OGG Vorbis (q5) in
   `assets/music/`, with editable MIDI in `assets/music/midi/`.
 - `MusicDef`, `SoundtrackDef`, `MusicDirector`, `LevelDef.music`/`boss_music`; level 1 plays

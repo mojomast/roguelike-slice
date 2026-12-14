@@ -1,8 +1,8 @@
-# Music: the Capsule Drive soundtrack
+# Music: the Shotty Pew Pew 2 soundtrack
 
 A chiptune score: 2A03-style pulse leads, SID triangle, pulse, saw and noise, an AY/YM
 (PSG49) square, and a touch of wavetable and FM where it helps. It was written as code
-(`tools/music/capsule_score.py`) and rendered with [MorningDAW](https://morningdaw.com)'s
+(`tools/music/capsule_score.py`) and rendered with an offline chip-synth renderer's
 built-in chip engines, using our own instrument settings and no factory samples or presets.
 
 ## Cues
@@ -85,12 +85,12 @@ python3 tools/music/capsule_score.py --midi assets/music/midi
 Each cue is a Python function using small helpers (`mel` for melody text such as
 `"A4:.5 C5:.5 E5:1"`, `arp`, `bassline`, `drums`, `harmonize`, `swing`). The MIDI files
 in `assets/music/midi/` open in any DAW or tracker (voices map to General MIDI, drums
-on channel 10). Rendering the OGGs needs MorningDAW on the composer's machine. The
+on channel 10). Rendering the OGGs needs the offline chip-synth renderer on the composer's machine. The
 render step isn't in this repo, so changing a cue means re-rendering it there.
 
 ## Licence
 
 The score, MIDI and rendered audio are part of this repository and under its MIT
-licence. MorningDAW's licence lets rendered productions be distributed freely. The
+licence. The renderer's licence lets rendered productions be distributed freely. The
 audio uses only its synth engines with our own settings: no factory samples,
 multisamples or presets are embedded or redistributed.

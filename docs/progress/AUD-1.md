@@ -19,7 +19,7 @@
 - `timeout 900 tools/run_tests.sh`: 73 scripts, 299/299 tests passed (3230 asserts, 100.2 s).
 
 ## Left / Follow-up
-- **Stem rendering (host-side MorningDAW pipeline):** Rendering real multi-stem OGGs (`pad`, `bass`, `drums`, `lead`) from `tools/music/capsule_score.py` requires the host-side MorningDAW pipeline, which is not available in this sandbox. Follow-up work on a host with MorningDAW should render per-stem OGGs into `assets/music/` and populate `layers` and `layer_gains_db` on the stage `data/music/*.tres` resources; no further engine changes are required.
+- **Stem rendering (host-side chip-synth render pipeline):** Rendering real multi-stem OGGs (`pad`, `bass`, `drums`, `lead`) from `tools/music/capsule_score.py` requires the host-side chip-synth render pipeline, which is not available in this sandbox. Follow-up work on a host with the chip-synth renderer should render per-stem OGGs into `assets/music/` and populate `layers` and `layer_gains_db` on the stage `data/music/*.tres` resources; no further engine changes are required.
 
 ## Assumptions
 - When a layered stage cue is active, `boss_warning` and `boss_spawned` keep the layered cue playing and fade in `drums` and `lead` respectively, rather than interrupting it with the single-stream `boss_warning` sting and `boss` loop. Single-stream cues keep their exact AUD-2 sting-and-boss-loop behavior.

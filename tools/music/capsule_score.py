@@ -3,7 +3,7 @@
 Pure Python 3 (standard library only). Every cue is a function that returns a Score
 (parts of notes in beats). `python3 tools/music/capsule_score.py --midi assets/music/midi`
 writes an editable type-1 MIDI file per cue. The audio in assets/music/ was rendered from
-these scores with MorningDAW's chip engines (2A03 pulse, SID triangle/pulse/saw/noise,
+these scores with the offline renderer's chip engines (2A03 pulse, SID triangle/pulse/saw/noise,
 PSG49 square, plus a little wavetable and FM). See docs/MUSIC.md.
 
 Voices are chip-style keys (pulse_lead, tri_bass, kick, ...). The MIDI export maps them to

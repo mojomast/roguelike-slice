@@ -1,4 +1,4 @@
-# Adding content to Capsule Drive
+# Adding content to Shotty Pew Pew 2
 
 This is the contributor recipe for every kind of content that is data, not code.
 The game reads content from `data/`; most additions are one new `.tres` file

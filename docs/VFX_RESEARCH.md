@@ -1,6 +1,6 @@
 # VFX research: fast, high-wow effects for the Gradius-style shooter (Godot 4.8)
 
-Prepared 2026-12-11 for `mojomast/roguelike-slice` (public). Research only; nothing here has been committed to the repo.
+Prepared 2026-12-11 for `mojomast/roguelike-slice` (public). This is the original research brief; ARCHITECTURE.md §6 describes the VFX architecture that shipped.
 Target: Godot 4.8, GDScript, 2D, **Forward+ primary**, **Compatibility fallback**. Every factual claim cites a source in the
 Sources list at the bottom ([S1], [S2], ...). Where no data exists, this file says so. No benchmark numbers are invented; the
 few numbers quoted are the source's own measurements.

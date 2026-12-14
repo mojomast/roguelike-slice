@@ -3,7 +3,7 @@ extends Resource
 ## One piece of music: data/music/<id>.tres. A loop (stage, boss, draft,
 ## title, game over) repeats from loop_offset; a sting plays once and then
 ## hands back to whatever the MusicDirector queued. The audio lives in
-## assets/music/ (rendered with MorningDAW, see docs/MUSIC.md).
+## assets/music/ (rendered with an offline chip-synth renderer, see docs/MUSIC.md).
 ##
 ## Optional intensity layers: when `layers` is non-empty, it holds synced stem
 ## streams in canonical order [pad, bass, drums, lead] and `layer_gains_db`

@@ -1,8 +1,9 @@
 # Shotty Pew Pew 2: Architecture
 
 A Gradius-style horizontal shooter with a Balatro-style roguelike twist, built in
-Godot 4.8 (GDScript). Formerly "Capsule Drive"; renamed **Shotty Pew Pew 2**
-with the Fusion Core weapon-mixing system ([docs/FUSION.md](docs/FUSION.md)). This document is the design source of truth. Change it in the
+Godot 4.8 (GDScript). The game was first called "Capsule Drive" and was renamed
+**Shotty Pew Pew 2** with the Fusion Core weapon-mixing system
+([docs/FUSION.md](docs/FUSION.md)). This document is the design source of truth. Change it in the
 same PR as any change to module boundaries, EventBus signals, data formats, or the
 GPU feature contract.
 
@@ -55,7 +56,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | Folder | System | Talks to others through |
 |---|---|---|
 | `src/core/` | `EventBus` (signals only), `GameWorld` (fixed-step orchestrator), `RunController` (state machine), `RunState`, `SeededRng`, `ScoreKeeper`, `CliArgs`, `InputSetup`, `Palette`, `ResourceDirectory`, `Profile` (persistent meta progress, owned by RunController; see docs/META.md), `RunOptions` (Pew Pressure and Daily Run helpers), `main.tscn` | EventBus |
-| `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes | API (owned by GameWorld) |
+| `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes; `CombatFeel` (hit-stop, shake, kill streak), `ComboMeter`, `GrazeTracker`, `StatusEffects` (burn, slow, shock), `RumbleDriver` (gamepad rumble) | API (owned by GameWorld) |
 | `src/components/` | Composable parts: `Entity`, `Health`, `Hitbox`, `Mover`(+`MoveDef`), `Emitter`, `DropTable`/`DropOnDeath`, `PowerUpReceiver`, `WorldContext` | `WorldContext` passed to `tick()` |
 | `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner`, `PlayerShotTint` (cosmetic recipe tint on player bullets) | API through WorldContext |
 | `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs), `fusion/` (`EssenceDef`, `FusionRecipeDef`, `FusionLibrary`, `FusionCore`, `FusionPayloads`, `FusionPresenter`; see docs/FUSION.md) | VFX ids, EventBus `fusion_changed`/`fusion_ignited` |
@@ -70,8 +71,8 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/typing/` | Typing mode: `TypingEngine` (pure target/lock/combo/scoring), `TypingDirector` and `TypingCarrier`, difficulty/word-bank/segment/reward defs, glyph-shot field, boss phase rules, `approach/` paths and the lock-on `view/` | WorldContext + EventBus |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), theme | EventBus only |
-| `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `EndlessDirector`, `EventLibrary`, and `RunMeta` (the glue RunController calls) | called by RunController |
+| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), theme | EventBus only |
+| `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `ShopInventory`, `EndlessDirector`, `ModifierDef` (sector modifiers), `AchievementTracker`, and `RunMeta` (the glue RunController calls) | called by RunController |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `data/typing/` | Typing mode content: `difficulty/` profiles, `words/` banks, `rewards/` tiers, `segments/` segments and `cards/` typing draft cards | loaded by id |
@@ -79,6 +80,10 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
 | `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
+
+Some standalone modules (for example `ParryWindow`, `ContinueRules` and
+`EventLibrary`) are built and tested but not called from the game yet.
+[docs/MODULES.md](docs/MODULES.md) lists them under "Built but not wired yet".
 
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
 pure `RefCounted`.
@@ -572,11 +577,17 @@ Each recipe is data first. Run the named tests afterwards.
 
 ## 12. Roadmap
 
-1. VFX-15 on a GPU machine: Neon Storm compute backend.
-2. LVL-1, LVL-2 (full-length level tracks), then LVL-3 to LVL-6: adopt the full
-   `assets/level1/` neon set, render level 1's track art, then one level per
-   remaining audition style (hard-surface pixel, low-poly flat, toon,
-   biomech), all data. After that, boss 2, a branching sector map (RUN-1), and a
-   draft shop with reroll.
-3. Intensity layers on top of the MusicDirector (AUD-1), a settings and pause menu (reduced motion,
-   CRT, volume), and Windows export presets.
+As of Dec 14, 2026 the slice is feature-complete for a first release: five
+levels (§8), each with its own stage, mid-boss, end boss, backgrounds, HUD set
+and music (levels 1 and 3-5 also stream a terrain track); the branching sector map with shop, elite salvage, boon and rest stops;
+relics with tag synergies; typing segments; Pew Pressure and the Daily Run;
+achievements, credits and accessibility options; and the Neon Storm field with
+its CPU fallback (§10). The work left is wrap-up rather than new systems:
+
+1. Balance passes across all five sectors (docs/BALANCE.md).
+2. Desktop release builds (Windows and Linux) from the export presets and the
+   tag-driven release workflow (docs/RELEASING.md). A browser build is being
+   evaluated and is not promised yet.
+3. Measuring the Neon Storm compute backend on a real GPU machine (VFX-15).
+
+BACKLOG.md is the live list of tickets and their status.
