@@ -8,7 +8,7 @@
 		var query = input.value.trim().toLowerCase();
 		var shown = 0;
 		sections.forEach(function (section) {
-			var rows = Array.prototype.slice.call(section.querySelectorAll("tbody tr"));
+			var rows = Array.prototype.slice.call(section.querySelectorAll("tbody tr, .build-card"));
 			var heading = section.querySelector("h2");
 			var headText = heading ? heading.textContent.toLowerCase() : "";
 			var sectionHit = !query || headText.indexOf(query) !== -1;
