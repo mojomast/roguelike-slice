@@ -14,6 +14,8 @@ const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const SHOP_DESC_PX := 15
 const SHOP_DESC_MIN_PX := 13
 const SHOP_DESC_WRAP_CHARS := 110
+## Minimum width of a card body label (card is 280 wide minus 14 px padding each side).
+const CARD_COPY_MIN_W := 200.0
 ## Blank line between the description and the price line.
 const SHOP_BLURB_GAP := "\n\n"
 const SHOP_BLURB_FALLBACK := "A new rule-bender for your ship."
@@ -224,6 +226,10 @@ func _card(index: int, title: String, rarity: String, blurb: String, color: Colo
 	var copy := _label(SHOP_DESC_PX, Palette.TEXT)
 	copy.text = blurb
 	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Autowrap labels report no width of their own; without a minimum width and
+	# vertical fill the body collapsed to nothing inside the card column.
+	copy.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	copy.custom_minimum_size = Vector2(CARD_COPY_MIN_W, 0)
 	if dense:
 		copy.clip_text = true
 		if blurb.length() > SHOP_DESC_WRAP_CHARS:
