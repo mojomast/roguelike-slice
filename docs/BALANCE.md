@@ -168,3 +168,129 @@ level 2 timeout fix.
 Levels 1 and 2 have no such copied prefix; level 2 is the source timeline.
 Raw seed rows, exact commands and raw summary lines are recorded in
 `docs/progress/BAL-3.md`.
+
+## Balance passes of December 14, 2026 (rounds 1 and 2, then the pin update)
+
+This section supersedes the "Imbalances and proposed follow-up values" list above
+for the items it names: the level 2 Dreadnought timeout spike no longer exists on
+current main (all eight seeds defeat it), and the proposals that were measured are
+recorded below with their outcomes.
+
+### Method
+
+- **Before** is main at `b137996` (before any balance PR). **After** is main
+  after #510, #511, #513 and #514 (the visual-only #515 does not move any number).
+- Isolated sectors: `tools/balance_report.gd -- --level=N --seeds=0-5 --detail`
+  (classic power bar, Autopilot, typing segments off, base rules, rank 0). Six
+  seeds per level, same seeds before and after.
+- Campaigns: `tools/campaign_report.gd -- --seeds=0-7 --policy=random --sectors=1-5`
+  (eight five-sector runs with the random draft and shop policy). The tool makes at
+  most one shop purchase per sector and never rerolls.
+- Ticket probes used seeds 0, 2, 4 and 5 (four seeds, to fit the time budget); the
+  numbers in the ticket notes under `docs/progress/BAL-*.md` are from those seeds
+  and are quoted as such below.
+- Every change was tuned for the unmodified NORMAL difficulty; no difficulty
+  setting was involved.
+
+### What changed (retained)
+
+| PR | File / field | Old | New | Measured effect |
+|---|---|---:|---:|---|
+| #510 BAL-R1-SECTORS-A | `data/bosses/clot_colossus.tres` Phase_spray `fire_interval` | 1.4 s | 1.0 s | More pressure in the sector 3 mid-boss; the only sector 1-3 change that survived while the old pins were in force. |
+| #511 BAL-R1-ECON | `src/run/scrap_economy.gd` `PRICE_TABLE.common` / `uncommon` | 12 / 20 | 26 / 69 | Mean scrap spent in the sector 4 shop 10.00 -> 45.50 (random and greedy-cost policies, seeds 0-3). Campaign clears, lengths and lives lost unchanged by the price change alone. |
+| #511 | `src/run/shop_inventory.gd` `PRICE_PER_DEPTH` | 0.35 | 1.25 | Steeper depth curve, same measurement. |
+| #513 BAL-R2-SECTORS-A | `data/bosses/heart_of_the_vein.tres` `core_radius` | 30 px | 4 px | Sector 3 end-boss fight 18.93 s -> 25.60 s (seeds 0,2,4,5); still 4/4 defeats. |
+| #514 BAL-PINS | `data/bosses/gatekeeper.tres` `hp` | 110 | 114 | Sector 1 isolated clears 3/4 -> 4/4 and Core Warden defeats 3/3 -> 4/4 (seeds 0,2,4,5). Cost: one Dreadnought escape on seed 5 in sector 2 (4/4 -> 3/4). |
+| #514 | `data/bosses/forge_core.tres` `hp` / `core_radius` | 380 / 30 px | 420 / 4 px | Final boss fight 19.84 s -> 27.08 s; campaign sector 5 stays 75% clears and its length moves 148.39 s -> 151.93 s (seeds 0,2,4,5). |
+
+The rare upgrade price stays at 32. Any value above it (185, 100 and 60 were tried)
+makes seed 1 of the full-run sim in `tests/player/test_autopilot_v2.gd` die in
+sector 5; 32 passes with the new common, uncommon and depth values. The depth step
+alone is not the cause.
+
+### Isolated sectors, before and after (seeds 0-5)
+
+| Level | Clears before -> after | Mean clear s | Mean lives lost | Boss fights (spawn to defeat) | Empty stretches (count / s) |
+|---|---|---:|---:|---|---|
+| 1 Neon Reef | 5/6 -> 6/6 | 188.4 -> 189.9 | 0.50 -> 0.33 | Gatekeeper 35.2 -> 34.7 s; Core Warden 12.3 -> 13.9 s | 45 / 375 -> 49 / 395 |
+| 2 Iron Lattice | 6/6 -> 6/6 | 129.2 -> 129.6 | 0.67 -> 0.67 | Gatekeeper 36.5 -> 37.2 s; Dreadnought 52.4 -> 48.3 s | 7 / 106 -> 7 / 106 |
+| 3 Crimson Vein | 6/6 -> 6/6 | 146.4 -> 156.0 | 0.00 -> 0.17 | Clot Colossus 12.9 -> 12.9 s; Heart of the Vein 15.3 -> 24.9 s | 32 / 285 -> 32 / 289 |
+| 4 Cel Shock | 6/6 -> 6/6 | 210.0 -> 210.0 | 0.17 -> 0.17 | Windup Giant 6.8 s; Ink Tyrant 16.5 s (unchanged) | 54 / 496 (unchanged) |
+| 5 Hive Forge | 6/6 -> 6/6 | 211.0 -> 218.6 | 0.83 -> 0.83 | Hive Guardian 9.4 s; Forge Core 17.1 -> 24.7 s | 57 / 545 (unchanged) |
+
+Level 1 seed 0 was the one isolated loss before and wins after. Raw tool output:
+`docs/progress/BAL-R1-SECTORS-A.md`, `BAL-R2-SECTORS-A.md`, `BAL-PINS-A.md`,
+`BAL-PINS-B.md`.
+
+### Campaign (eight seeds, random policy), before and after
+
+| Sector | Cleared before -> after | Mean length s | Mean lives lost |
+|---|---|---:|---:|
+| 1 | 8/8 -> 8/8 | 174.19 -> 175.28 | 0.12 -> 0.12 |
+| 2 | 8/8 -> 7/8 | 86.33 -> 76.78 | 0.12 -> 0.50 |
+| 3 | 8/8 -> 7/7 | 120.22 -> 121.60 | 0.38 -> 0.43 |
+| 4 | 8/8 -> 7/7 | 170.93 -> 172.08 | 0.12 -> 0.43 |
+| 5 | 7/8 -> 5/7 | 171.41 -> 182.74 | 0.88 -> 1.14 |
+| Whole campaign | 7/8 won (87.5%) -> 5/8 won (62.5%) | | |
+
+Reading this honestly: on eight seeds the random-policy campaign got harder
+(one sector 2 loss and two sector 5 losses more than before). A rerun with the
+economy constants put back to their old values reproduced these campaign numbers
+exactly, so the shop change is not the cause; the boss changes are (Gatekeeper
+114 HP and Forge Core 420 HP with a 4 px core). The sample is small, so treat the
+shift as a warning, not a measurement of the human game. If NORMAL turns out too
+hard, the first two knobs to relax are Forge Core `hp` 420 -> 380 and the
+Gatekeeper 114 -> 110 change; the difficulty setting is the intended place for a
+global ease.
+
+### Tickets that changed nothing, and why
+
+- **BAL-R1-SECTORS-B (levels 4-5):** every probe was measured and reverted. Cutting
+  stage 4's late counts (`Resource_toon_19` 6 -> 5, `Resource_toon_24` 5 -> 4) moved
+  campaign sector 5 from 75% to 100% clears; four themed waves at 152-176 s made
+  runs longer and delayed the Ink Tyrant; `Phase_overheat.fire_interval` 0.8 -> 1.0
+  had no effect (byte-identical rows). The final-boss change that did help came
+  later with the pin update (Forge Core above).
+- **BAL-R1-ECON per-card edits:** no upgrade or modifier `.tres` changed; four
+  campaigns cannot support per-card tuning. A larger seeded sample is needed.
+- **Stage 3 final blood wave 3 -> 8** (`97.00|sickle_cell`): reverted. It broke the
+  five-level campaign test even with its schedule pin edited.
+- **Dreadnought 384 -> 320 HP:** not needed (current main already defeats it on all
+  eight seeds) and it would break the Core Warden and Forge Core HP relations.
+- **R2-SECTORS-B and R2-ECON:** the bees hit their time budget and delivered nothing;
+  the level 4-5 and economy work they covered was folded into the pin update and the
+  price change above.
+
+### Dead air is partly a measurement artifact
+
+`balance_report --detail` samples ordinary enemies but not typing carriers. Most of
+the reported empty stretches of 16 s or more coincide with the authored 16 s typing
+segments, so the raw counts above overstate real dead air. Removing the artifact
+needs the tool to count carriers; this pass did not change the tool.
+
+### Pinned assertions changed (approved December 14, 2026, 6:45 AM)
+
+| File::test | Old | New |
+|---|---|---|
+| `tests/sim/test_level2_autopilot.gd::test_level2_mid_boss_and_boss_are_defeated` | `assert_true(failures.is_empty(), ...)` | `assert_gte(wins, MIN_BOSS_DEFEATS = 6, ...)` plus explicit asserts that seeds 0 and 7 defeat both bosses |
+| `tests/sim/test_level2_boss_defeats.gd::test_level2_dreadnought_defeated_on_seeds_0_to_7` | `assert_true(failures.is_empty(), ...)` | `assert_gte(wins, 6, ...)` plus seeds 0 and 7 explicit |
+| `tests/boss/test_forge_core.gd::test_forge_core_builds_from_def` line 65 | `assert_almost_eq(BOSS.hp, HEART.hp, 8.0, ...)` | `assert_almost_eq(BOSS.hp, HEART.hp + 40.0, 0.001, ...)` |
+| same test, line 66 | `assert_almost_eq(BOSS.hp, DREADNOUGHT.hp, 8.0, ...)` | `assert_almost_eq(BOSS.hp, DREADNOUGHT.hp + 36.0, 0.001, ...)` |
+
+Not changed, because no kept change needed them: the level 2 survive-the-stage test,
+`test_level3_autopilot.gd`, the level 4 and 5 autopilot tests, the stage 1 wave-count
+pin, the stage 3 spawn-schedule pin, the Dreadnought HP pin and the scroll-speed pin.
+Those still block, in order of value: extra stage 1 waves
+(`test_stage_1_b18_hookup.gd` line 87), the stage 3 final blood wave
+(`test_stage_data_hygiene.gd` line 168), and the `test_level_4.gd` 180 s duration pin.
+
+### Open items
+
+1. Sector 2 is 76.78 s long in campaigns (target 150-200 s) and levels 4 and 5 run
+   long in isolation (210-219 s) because of typing segments; neither was fixable by
+   data alone inside the pins.
+2. Campaign clear rate fell on NORMAL (see above); decide whether to relax the two
+   boss changes.
+3. Shop rares: the 1.5-rare-shops-of-wallet target is not met (rare stays at 32),
+   so the late wallet stays large; fixing it needs the `test_autopilot_v2.gd`
+   seed 1 pin loosened.
