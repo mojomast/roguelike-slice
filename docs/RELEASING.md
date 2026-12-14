@@ -72,12 +72,14 @@ needs **no** SharedArrayBuffer and **no** COOP/COEP headers.
 - **itch.io**: new project, kind "HTML", upload the web zip, tick "This file will be played in the browser", set the
   viewport to 1280x720, leave "SharedArrayBuffer support" off. The pck is about 34 MB, under itch's usual per-file limit.
 - **GitHub Pages** (optional, off by default): the `deploy-pages` job in `build-linux-web.yml` publishes the Web build on
-  a `v*` tag, but only after the repository owner changes two settings (agents must not change these):
+  a `v*` tag or a manual run from `main`, but only after the repository owner changes two settings (agents must not change these):
   1. Settings, Pages, Build and deployment, Source: **GitHub Actions**.
   2. Settings, Secrets and variables, Actions, Variables: add `DEPLOY_PAGES` = `true`.
 
   Read-only check afterwards: `gh api repos/<owner>/<repo>/pages --jq .build_type` prints `workflow`, and the next
-  tag's run shows a green `deploy-pages` job with the site URL.
+  tag or manual run shows a green `deploy-pages` job with the site URL.
+
+  Pages can be deployed from `main` via Actions > build-linux-web > Run workflow (or `gh workflow run build-linux-web.yml --ref main`). That run uploads `build/web` (`index.html` at the root of the Pages artifact) and runs `deploy-pages` when `DEPLOY_PAGES` is `true`. Attaching archives to a GitHub Release stays on `v*` tags. The Web preset is already single-threaded (`variant/thread_support=false`, PWA off), so Pages can serve it without COOP/COEP headers.
 
 ## Web: what is different
 
