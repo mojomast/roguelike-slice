@@ -712,6 +712,10 @@ func _remember_run(won: bool, stats: Dictionary) -> void:
 		mode = "normal"
 	# RunController._append_history is the only writer. This reloads that file.
 	_reload_history()
+	# A continue resets the score and takes the run off the board.
+	if bool(stats.get("unranked", false)):
+		last_rank = -1
+		return
 	last_rank = leaderboard.submit(mode, {
 		"score": int(stats.get("score", 0)),
 		"seed": int(stats.get("seed", 0)),

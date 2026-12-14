@@ -38,6 +38,8 @@ signal shield_hit(position: Vector2)
 signal player_died(position: Vector2, lives_left: int)
 signal player_respawned(position: Vector2)
 signal lives_changed(lives: int)
+## ExtendRules granted this many extra lives for a score threshold (core -> ui).
+signal extend_granted(lives: int)
 signal grazed(position: Vector2, total: int)
 signal bullets_cancelled(position: Vector2, count: int)
 

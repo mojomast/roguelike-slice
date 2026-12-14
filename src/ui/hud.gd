@@ -141,6 +141,8 @@ func _ready() -> void:
 		_mult = mult
 		_chain = chain)
 	EventBus.lives_changed.connect(func(l: int) -> void: _lives = l)
+	EventBus.extend_granted.connect(func(gained: int) -> void:
+		_show_banner("EXTEND", "%d UP" % gained, Palette.GOLD, 1.6))
 	EventBus.sector_started.connect(func(i: int, n: int, stage_name: String) -> void:
 		_sector = i
 		_sectors = n

@@ -13,7 +13,7 @@ extends Node
 ## Command line (after `--`): --seed=N  --autoplay  --film  --skin=<id>  --level=<id>
 ##   --pressure=N  --daily  --typepew
 
-enum State { TITLE, PLAYING, DRAFT, ROUTE, ENDED }
+enum State { TITLE, PLAYING, DRAFT, ROUTE, ENDED, CONTINUE, BONUS }
 
 const POWER_BAR_DIR := "res://data/power_bar"
 const TYPING_CARD_DIR := "res://data/typing/cards"
@@ -26,6 +26,7 @@ const SECTOR_MAP_SCENE := preload("res://src/ui/sector_map.tscn")
 ## untouched; tests override `history_path` with their own temp file.
 const HISTORY_TEST_PATH := "user://run_history_under_test.json"
 const META_PANEL := preload("res://src/ui/run_meta_panel.gd")
+const ARCADE_PANEL := preload("res://src/ui/run_arcade_panel.gd")
 const ENDLESS_GRUNT := preload("res://data/enemies/dart.tres")
 const AUTOPLAY_TITLE_DELAY := 1.0
 const AUTOPLAY_PICK_DELAY := 2.2
@@ -60,10 +61,13 @@ var run_typing_difficulty := 0
 var want_endless := false
 ## Shop, boons, relics, scrap, loot and endless for the live run.
 var meta: RunMeta
+## Continues, score extends, the bonus rush and side objectives for the live run.
+var arcade: RunArcade
 
 var _draft_picker: DraftPicker = null
 var _sector_map: SectorMap = null
 var _meta_panel: RunMetaPanel = null
+var _arcade_panel: RunArcadePanel = null
 var _meta_open := false
 var _offer: Array[UpgradeDef] = []
 var _route_offer: Array[RunState.RouteNode] = []
@@ -98,6 +102,8 @@ func _ready() -> void:
 		_draft_picker.banish_requested.connect(_on_draft_banish)
 	_ensure_sector_map()
 	_ensure_meta_panel()
+	_ensure_arcade_panel()
+	_ensure_arcade_hooks()
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.route_chosen.connect(_on_route_chosen)
@@ -227,6 +233,8 @@ func start_run(run_seed: int = -1) -> void:
 	_meta_open = false
 	meta = RunMeta.new()
 	meta.begin(run, profile, _draft_registry())
+	arcade = RunArcade.new()
+	arcade.begin_run()
 	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
@@ -266,6 +274,8 @@ func _start_resumed(resumed: RunState) -> void:
 	_meta_open = false
 	meta = RunMeta.new()
 	meta.begin(run, profile, _draft_registry())
+	arcade = RunArcade.new()
+	arcade.begin_run()
 	if not EventBus.enemy_destroyed.is_connected(_on_loot_kill):
 		EventBus.enemy_destroyed.connect(_on_loot_kill)
 	route_modifiers = ModifierDef.assign_to_map(run.sector_map, run.run_seed)
@@ -274,6 +284,11 @@ func _start_resumed(resumed: RunState) -> void:
 	_arm_meta(run.run_seed)
 	world.score.score = run.score
 	world.score.max_chain = int(run.stats.get("max_chain", 0))
+	if arcade != null:
+		var resumed_lives: int = arcade.on_score(run.score, world.lives)
+		if resumed_lives > 0:
+			world.lives += resumed_lives
+			EventBus.lives_changed.emit(world.lives)
 	for key in ["kills", "grazes", "deaths", "capsules"]:
 		world.stats[key] = int(run.stats.get(key, 0))
 	EventBus.run_started.emit(run.run_seed)
@@ -288,6 +303,8 @@ func return_to_title() -> void:
 		world.running = false
 	_offer.clear()
 	_route_offer.clear()
+	if _arcade_panel != null:
+		_arcade_panel.hide_all()
 	_set_state(State.TITLE)
 
 
@@ -323,29 +340,45 @@ func _begin_sector() -> void:
 	world.hold_victory = false
 	world.step_hook = Callable()
 	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null, run.sector)
+	if arcade != null:
+		arcade.draw_for_sector(run.run_seed, run.sector)
 	_set_state(State.PLAYING)
+	if _arcade_panel != null and arcade != null:
+		_arcade_panel.hide_prompt()
+		_arcade_panel.show_objectives(arcade)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	if _meta_panel != null and meta != null:
 		_meta_panel.show_wallet(meta)
 
 
 func _on_sector_finished(won: bool) -> void:
+	if state == State.ENDED or state == State.CONTINUE:
+		return
+	var from_bonus := state == State.BONUS
+	if from_bonus:
+		_pay_bonus()
+		if won:
+			_open_draft()
+			return
 	var fled := world.boss_fled
 	world.boss_fled = false
 	if meta != null and meta.endless_active:
 		if not won:
+			if _try_open_continue(fled, true):
+				return
 			_end_run(meta.campaign_cleared)
 		return
 	# The final boss has to be killed. Warping out clears nothing, pays no
-	# boss rewards, and must not open endless.
+	# boss rewards, and must not open endless or a continue.
 	if won and fled and run.is_final_sector():
 		won = false
-	run.record_sector(world.stats, world.score.score, world.score.max_chain, won)
-	if won and meta != null:
-		meta.on_sector_cleared(run.sector)
 	if not won:
+		if _try_open_continue(fled, false):
+			return
+		_close_sector(false)
 		_end_run(false)
 		return
+	_close_sector(true)
 	EventBus.sector_cleared.emit(run.sector)
 	if run.is_final_sector():
 		if _continue_endless():
@@ -353,6 +386,21 @@ func _on_sector_finished(won: bool) -> void:
 		else:
 			_end_run(true)
 		return
+	if not from_bonus and _try_open_bonus():
+		return
+	_open_draft()
+
+
+func _close_sector(won: bool) -> void:
+	if arcade != null:
+		_add_score(arcade.claim_objectives())
+	if run != null:
+		run.record_sector(world.stats, world.score.score, world.score.max_chain, won)
+	if won and meta != null:
+		meta.on_sector_cleared(run.sector)
+
+
+func _open_draft() -> void:
 	var draft_registry := _draft_registry()
 	_offer = run.roll_draft(draft_registry)
 	var group := _live_group()
@@ -372,6 +420,141 @@ func _on_sector_finished(won: bool) -> void:
 		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
 	EventBus.upgrades_offered.emit(_offer)
+
+
+## Lives at zero can continue. A boss escape never can, and the bot declines
+## so a scripted death still ends the run in the same call.
+func _try_open_continue(fled: bool, endless: bool) -> bool:
+	if autoplay or arcade == null or world == null:
+		return false
+	if not arcade.death_can_continue(world.lives, fled):
+		return false
+	arcade.open_continue(world.score.score, endless)
+	world.running = false
+	_set_typing_modal(true)
+	_set_state(State.CONTINUE)
+	if _arcade_panel != null:
+		_arcade_panel.show_continue(arcade)
+	return true
+
+
+func _accept_continue() -> void:
+	if arcade == null or state != State.CONTINUE or world == null:
+		return
+	var result: Dictionary = arcade.accept_continue()
+	if not bool(result.get("ok", false)):
+		_decline_continue()
+		return
+	world.lives = int(result.get("lives", 0))
+	world.score.score = int(result.get("score", 0))
+	world.score.chain = 0
+	if world.controller != null:
+		world.controller.can_respawn = true
+	if run != null:
+		run.score = world.score.score
+	var endless: bool = arcade.resume_endless
+	EventBus.lives_changed.emit(world.lives)
+	if endless:
+		world.finished = false
+		world.running = true
+		_set_typing_modal(false)
+		_set_state(State.PLAYING)
+		if _arcade_panel != null:
+			_arcade_panel.hide_prompt()
+			_arcade_panel.show_objectives(arcade)
+		EventBus.score_changed.emit(world.score.score, 0, world.score.multiplier(), world.score.chain)
+		return
+	_begin_sector()
+	EventBus.score_changed.emit(world.score.score, 0, world.score.multiplier(), world.score.chain)
+
+
+func _decline_continue() -> void:
+	if arcade == null or state != State.CONTINUE:
+		return
+	var endless: bool = arcade.resume_endless
+	arcade.decline_continue()
+	if _arcade_panel != null:
+		_arcade_panel.hide_prompt()
+	if endless:
+		if arcade != null:
+			_add_score(arcade.claim_objectives())
+		if run != null and world != null:
+			run.score = world.score.score
+		_end_run(meta.campaign_cleared if meta != null else false)
+		return
+	_close_sector(false)
+	_end_run(false)
+
+
+func _try_open_bonus() -> bool:
+	if arcade == null or world == null or run == null:
+		return false
+	if not arcade.should_offer_bonus(world.tick_count, run.is_final_sector(), autoplay):
+		return false
+	if not arcade.open_bonus():
+		return false
+	_arm_bonus_field()
+	_set_state(State.BONUS)
+	_set_typing_modal(true)
+	if _arcade_panel != null:
+		_arcade_panel.show_bonus(arcade)
+	return true
+
+
+func _arm_bonus_field() -> void:
+	world.boss = null
+	world.mid_boss = null
+	world.boss_fled = false
+	world.finished = false
+	world.hold_victory = false
+	world.clear_field()
+	world.step_hook = Callable(self, "_on_bonus_tick")
+	if world.controller != null and world.controller.health != null:
+		world.controller.health.invulnerable_time = BonusStageRules.DURATION_S + 1.0
+	for at in RunArcade.bonus_medal_positions():
+		world.pickups.spawn(PickupField.MEDAL_ID, at)
+	world.running = true
+
+
+func _on_bonus_tick(dt: float, _enemies_alive: int) -> void:
+	if arcade == null:
+		return
+	arcade.advance_clock(dt)
+	if _arcade_panel != null:
+		_arcade_panel.refresh(arcade)
+	if arcade.bonus_finished():
+		_pay_bonus()
+		_open_draft()
+
+
+func _cash_out_bonus() -> void:
+	if state != State.BONUS:
+		return
+	_pay_bonus()
+	_open_draft()
+
+
+func _pay_bonus() -> void:
+	if arcade == null or world == null or not arcade.bonus_open:
+		return
+	world.running = false
+	world.finished = true
+	world.step_hook = Callable()
+	_add_score(arcade.cash_out_bonus())
+	if world.controller != null and world.controller.health != null:
+		world.controller.health.invulnerable_time = 0.0
+	world.clear_field()
+	if _arcade_panel != null:
+		_arcade_panel.hide_prompt()
+
+
+func _add_score(points: int) -> void:
+	if points <= 0 or world == null:
+		return
+	world.score.score += points
+	if run != null:
+		run.score = world.score.score
+	EventBus.score_changed.emit(world.score.score, points, world.score.multiplier(), world.score.chain)
 
 
 func _on_upgrade_chosen(id: StringName) -> void:
@@ -595,6 +778,109 @@ func _ensure_meta_panel() -> void:
 		_meta_panel.continued.connect(_on_meta_continue)
 
 
+func _ensure_arcade_panel() -> void:
+	var ui_layer := get_node_or_null(UI_LAYER_PATH)
+	if ui_layer == null:
+		return
+	_arcade_panel = ui_layer.get_node_or_null("RunArcadePanel") as RunArcadePanel
+	if _arcade_panel == null:
+		_arcade_panel = ARCADE_PANEL.new()
+		_arcade_panel.name = "RunArcadePanel"
+		ui_layer.add_child(_arcade_panel)
+	if not _arcade_panel.accepted.is_connected(_accept_continue):
+		_arcade_panel.accepted.connect(_accept_continue)
+		_arcade_panel.declined.connect(_decline_continue)
+		_arcade_panel.cashed_out.connect(_cash_out_bonus)
+
+
+func _ensure_arcade_hooks() -> void:
+	if not EventBus.score_changed.is_connected(_on_arcade_score):
+		EventBus.score_changed.connect(_on_arcade_score)
+	if not EventBus.enemy_destroyed.is_connected(_on_arcade_kill):
+		EventBus.enemy_destroyed.connect(_on_arcade_kill)
+	if not EventBus.player_died.is_connected(_on_arcade_died):
+		EventBus.player_died.connect(_on_arcade_died)
+	if not EventBus.shield_hit.is_connected(_on_arcade_shield):
+		EventBus.shield_hit.connect(_on_arcade_shield)
+	if not EventBus.pickup_collected.is_connected(_on_arcade_pickup):
+		EventBus.pickup_collected.connect(_on_arcade_pickup)
+	if not EventBus.boss_defeated.is_connected(_on_arcade_boss):
+		EventBus.boss_defeated.connect(_on_arcade_boss)
+	if not EventBus.stage_progress.is_connected(_on_arcade_progress):
+		EventBus.stage_progress.connect(_on_arcade_progress)
+
+
+func _on_arcade_score(total: int, _base: int, _mult: float, _chain: int) -> void:
+	if arcade == null or world == null:
+		return
+	if state == State.TITLE or state == State.ENDED:
+		return
+	var gained: int = arcade.on_score(total, world.lives)
+	if gained <= 0:
+		return
+	world.lives += gained
+	EventBus.lives_changed.emit(world.lives)
+	EventBus.extend_granted.emit(gained)
+	if _arcade_panel != null:
+		_arcade_panel.refresh(arcade)
+
+
+func _on_arcade_kill(_enemy_id: StringName, _at: Vector2, _points: int) -> void:
+	if not _arcade_playing():
+		return
+	arcade.note_kill()
+	_refresh_arcade()
+
+
+func _on_arcade_died(_at: Vector2, _lives_left: int) -> void:
+	if not _arcade_playing():
+		return
+	arcade.note_hit()
+	_refresh_arcade()
+
+
+func _on_arcade_shield(_at: Vector2) -> void:
+	if not _arcade_playing():
+		return
+	arcade.note_hit()
+	_refresh_arcade()
+
+
+func _on_arcade_pickup(pickup_id: StringName, _at: Vector2) -> void:
+	if arcade == null or pickup_id != PickupField.MEDAL_ID:
+		return
+	if state == State.PLAYING:
+		arcade.note_medal(true, false)
+	elif state == State.BONUS:
+		arcade.note_medal(false, true)
+	else:
+		return
+	if _arcade_panel != null:
+		_arcade_panel.refresh(arcade)
+
+
+func _on_arcade_boss(_name: String, _at: Vector2) -> void:
+	if not _arcade_playing() or world == null:
+		return
+	arcade.note_boss(world.ctx.time)
+	_refresh_arcade()
+
+
+func _on_arcade_progress(_fraction: float) -> void:
+	if not _arcade_playing() or world == null:
+		return
+	arcade.note_time(world.ctx.time)
+
+
+func _arcade_playing() -> bool:
+	return arcade != null and state == State.PLAYING
+
+
+func _refresh_arcade() -> void:
+	if _arcade_panel != null and arcade != null:
+		_arcade_panel.refresh(arcade)
+
+
 ## The bot's draft taste: weapon rewiring first (it films best), then rare.
 static func autoplay_pick(offer: Array[UpgradeDef]) -> UpgradeDef:
 	return RunFlowHelpers.autoplay_pick(offer)
@@ -616,6 +902,8 @@ func _end_run(won: bool) -> void:
 	if _meta_panel != null:
 		_meta_panel.close_prompt()
 		_meta_panel.hide_wallet()
+	if _arcade_panel != null:
+		_arcade_panel.hide_all()
 	var mode := _run_mode()
 	var is_best := _record_run(won)
 	if meta != null and not autoplay:
@@ -623,6 +911,8 @@ func _end_run(won: bool) -> void:
 	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
 	if meta != null:
 		meta.stamp_stats(stats)
+	if arcade != null:
+		arcade.stamp(stats)
 	stats["mode_label"] = RunOptions.mode_label(run.pressure, run.is_daily(), run.daily_date, run_typing)
 	_append_history(won, stats, _now_unix())
 	world.running = false
@@ -653,9 +943,13 @@ func _draft_registry() -> UpgradeRegistry:
 func _record_run(won: bool) -> bool:
 	if autoplay or profile == null:
 		return false
-	var is_best := profile.record_run(_run_mode(), run.score, won, run.pressure, run.daily_date)
+	# A continue keeps the clear and the play, but the score stays off the
+	# board and off the profile best. Posting 0 cannot raise a best.
+	var ranked: bool = arcade == null or not arcade.continues.disqualifies_leaderboard()
+	var posted := run.score if ranked else 0
+	var is_best := profile.record_run(_run_mode(), posted, won, run.pressure, run.daily_date)
 	profile.save()
-	return is_best
+	return is_best and ranked
 
 
 ## Appends the finished run to the on-disk history. Read-only profiles (bot
@@ -722,6 +1016,13 @@ func _process(delta: float) -> void:
 		State.ROUTE:
 			if autoplay and _tick_timer(delta) and not _route_offer.is_empty():
 				EventBus.route_chosen.emit(autoplay_pick_route(_route_offer).id)
+		State.CONTINUE:
+			if arcade != null:
+				arcade.advance_clock(delta)
+				if _arcade_panel != null:
+					_arcade_panel.refresh(arcade)
+				if arcade.continue_expired():
+					_decline_continue()
 		State.ENDED:
 			if autoplay and _tick_timer(delta):
 				start_run(run.run_seed + 1)

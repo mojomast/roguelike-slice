@@ -300,6 +300,20 @@ static func summary_lines(stats: Dictionary, detail_keys: PackedStringArray) -> 
 		for item in unlocked:
 			unlock_names.append(str(item))
 		lines.append("Unlocked  " + ", ".join(unlock_names))
+	var objectives := String(stats.get("objectives", ""))
+	if objectives != "" and not detail_keys.has("objectives"):
+		lines.append("Side objectives  " + objectives)
+	var bonus_pay := int(stats.get("bonus_payout", 0))
+	if bonus_pay > 0 and not detail_keys.has("bonus_payout"):
+		lines.append("Bonus stage  %d" % bonus_pay)
+	var extra_lives := int(stats.get("extends", 0))
+	if extra_lives > 0 and not detail_keys.has("extends"):
+		lines.append("Extra lives  %d" % extra_lives)
+	var continues_used := int(stats.get("continues_used", 0))
+	if continues_used > 0 and not detail_keys.has("continues_used"):
+		lines.append("Continues  %d" % continues_used)
+	if bool(stats.get("unranked", false)) and not detail_keys.has("unranked"):
+		lines.append("Board  unranked")
 	return lines
 
 
