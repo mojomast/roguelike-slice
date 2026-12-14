@@ -201,8 +201,10 @@ class Manual:
 		version = re.search(r'config/version="([^"]+)"', project)
 		readme = read(self.root / "README.md")
 		pitch = re.search(r"\*\*(.+?)\*\*", readme, re.S)
-		if name is None or version is None or pitch is None:
-			raise ParseError("project name, version, or README pitch is missing")
+		pin = read(self.root / "tools" / "godot_version.txt").strip()
+		release = pin.split("-", 1)[0]
+		if name is None or version is None or pitch is None or release.count(".") != 1:
+			raise ParseError("project name, version, README pitch, or Godot pin is missing")
 		return {
 			"name": name.group(1),
 			"version": version.group(1),
@@ -210,8 +212,8 @@ class Manual:
 			"repo": "https://github.com/mojomast/roguelike-slice",
 			"releases": "https://github.com/mojomast/roguelike-slice/releases",
 			"license": "MIT",
-			"engine": "Godot 4.8",
-			"engine_pin": read(self.root / "tools" / "godot_version.txt").strip(),
+			"engine": "Godot " + release,
+			"engine_pin": pin,
 		}
 
 	def credits(self) -> dict:
