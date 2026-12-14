@@ -52,6 +52,7 @@ Guidance for every AI worker (and human) touching this repo. Before you start:
   | Title: Pew Pressure down / up | Left / Right |
   | Title: toggle Daily Run | D |
   | Title: Fusion Codex | C (Esc closes) |
+| Title: cycle loadout | L |
 
   A gamepad works too: A fires, B or RB buys the power-up.
 - **Import pass.** After pulling new assets, or if class names are "not found", run
