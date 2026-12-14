@@ -3,7 +3,7 @@ extends Control
 ## In-game HUD, built in code and fed only by EventBus signals: score with
 ## base x chain, lives, sector, stage progress, segmented boss bar, the
 ## Gradius power bar (cursor + levels), banners, upgrade chips, a style
-## toast for skin auditions, and a debug line hidden in film mode. Edge
+## toast for skin auditions, and an opt-in debug line hidden in film mode. Edge
 ## overlays (FeverOverlay for the chain, DangerOverlay for hits and the last
 ## life) sit behind the widgets.
 ## Placement and art keys come from the active level's HudLayoutDef; every
@@ -11,6 +11,14 @@ extends Control
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const BAR_GAP := 6.0
+const BOSS_TITLE_MIN_PX := 20
+const BOSS_TITLE_PLATE_ALPHA := 0.6
+const BOSS_TITLE_PADDING := Vector2(8.0, 4.0)
+const BOSS_TITLE_MARGIN := 4.0
+const BOSS_TITLE_BAR_GAP := 4.0
+const BOSS_TITLE_SHADOW_OFFSET := Vector2(2.0, 2.0)
+const BOSS_TITLE_OUTLINE_PX := 2
+const BOSS_TITLE_DARK := Color(0.01, 0.01, 0.02, 0.95)
 ## BloodMeter placement: top-right, below the lives/sector rows (which end
 ## near y 76 in the default layout), clear of the power bar (bottom centre)
 ## and the fusion HUD (bottom right).
@@ -56,6 +64,7 @@ var _toast_t := 0.0
 var hint_text := ""
 var hint_t := 0.0
 var _film := false
+var debug_hud := false
 var _seed := 0
 var _time := 0.0
 var _cursor_pulse := 0.0
@@ -67,6 +76,7 @@ var _art: Dictionary = {}
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	debug_hud = OS.get_cmdline_user_args().has("--debug-hud")
 	# Edge overlays draw behind the HUD's own widgets so text stays crisp.
 	fever = FeverOverlay.new()
 	fever.name = "FeverOverlay"
@@ -193,6 +203,10 @@ func show_hint(text: String) -> void:
 	queue_redraw()
 
 
+static func debug_footer_visible(film: bool, debug_hud: bool) -> bool:
+	return not film and debug_hud
+
+
 func _on_film_mode_changed(on: bool) -> void:
 	_film = on
 	if popups != null:
@@ -266,7 +280,7 @@ func _draw() -> void:
 	if hint_t > 0.0 and not _film and hint_text != "":
 		draw_string(fallback, Vector2(80, size.y - 156), hint_text, HORIZONTAL_ALIGNMENT_CENTER, w - 160, 18,
 			Color(Palette.GOLD, minf(1.0, hint_t * 2.0)))
-	if not _film:
+	if debug_footer_visible(_film, debug_hud):
 		draw_string(fallback, Vector2(28, size.y - 14), "seed %d   %d fps   F3 style  F6 crt  F2 film" % [
 			_seed, Engine.get_frames_per_second()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.TEXT_DIM, 0.7))
 
@@ -340,15 +354,41 @@ func _draw_lives() -> void:
 			_draw_fitted(icon, cell)
 
 
+static func boss_title_plate_rect(bar: Rect2, text_width: float) -> Rect2:
+	var available_width := maxf(0.0, bar.size.x - BOSS_TITLE_MARGIN * 2.0)
+	var plate_width := minf(available_width, maxf(0.0, text_width) + BOSS_TITLE_PADDING.x * 2.0)
+	var plate_height := float(BOSS_TITLE_MIN_PX) + BOSS_TITLE_PADDING.y * 2.0
+	return Rect2(bar.position + Vector2(BOSS_TITLE_MARGIN, bar.size.y + BOSS_TITLE_BAR_GAP),
+		Vector2(plate_width, plate_height))
+
+
 func _draw_boss_bar(font: Font) -> void:
 	var r := layout.boss_bar_rect
 	var frame := art(layout.boss_bar_frame_key)
 	var fill := art(layout.boss_bar_fill_key)
 	var title := _boss_name.to_upper()
-	if _score_font:
-		_score_font.draw_text(self, Rect2(r.position.x, r.end.y + 4, r.size.x, 14), title, Palette.BOSS)
-	else:
-		draw_string(font, Vector2(r.position.x, r.position.y - 4), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.BOSS)
+	if title != "":
+		var title_width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_TITLE_MIN_PX).x
+		if _score_font:
+			title_width = _score_font.text_width(title, BOSS_TITLE_MIN_PX)
+		var plate := boss_title_plate_rect(r, title_width)
+		var text_rect := Rect2(plate.position + BOSS_TITLE_PADDING,
+			Vector2(maxf(0.0, plate.size.x - BOSS_TITLE_PADDING.x * 2.0), BOSS_TITLE_MIN_PX))
+		if _score_font:
+			draw_rect(plate, Color(0.0, 0.0, 0.0, BOSS_TITLE_PLATE_ALPHA))
+			_score_font.draw_text(self, Rect2(text_rect.position + BOSS_TITLE_SHADOW_OFFSET, text_rect.size),
+				title, BOSS_TITLE_DARK)
+			_score_font.draw_text(self, text_rect, title, Palette.BOSS)
+		else:
+			plate.position.y = r.position.y - BOSS_TITLE_BAR_GAP - plate.size.y
+			text_rect.position = plate.position + BOSS_TITLE_PADDING
+			draw_rect(plate, Color(0.0, 0.0, 0.0, BOSS_TITLE_PLATE_ALPHA))
+			var baseline := text_rect.position.y + font.get_ascent(BOSS_TITLE_MIN_PX)
+			var origin := Vector2(text_rect.position.x, baseline)
+			draw_string_outline(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x,
+				BOSS_TITLE_MIN_PX, BOSS_TITLE_OUTLINE_PX, BOSS_TITLE_DARK)
+			draw_string(font, origin, title, HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x,
+				BOSS_TITLE_MIN_PX, Palette.BOSS)
 	var bar := r
 	if frame.is_empty():
 		draw_rect(r.grow(2), Color(0, 0, 0, 0.5))
