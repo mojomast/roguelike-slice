@@ -107,36 +107,37 @@ func tick(dt: float, world: WorldContext) -> void:
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
 		var orb := c is EssenceOrb
-		var logical: Vector2 = c.get_meta("logical", c.position)
-		logical += (ORB_DRIFT if orb else DRIFT) * dt
+		# The small sine is part of the drift the magnet tests pin. The big
+		# bob below is draw-only, so a capsule can pulse without leaving that path.
+		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
 		if orb:
-			logical.y += (ORB_HOME_Y - logical.y) * minf(1.0, ORB_HOME_RATE * dt)
+			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
 		if world.player_alive:
-			var to := world.player_pos - logical
+			var to := world.player_pos - p
 			var d := to.length()
 			var reach := maxf(magnet_rule, ORB_MAGNET) if orb else magnet_rule
 			var radius := magnet.effective_radius(reach)
 			if d > 0.0 and (magnet.is_vacuum_active() or (radius > 0.0 and d < radius)):
-				logical += to.normalized() * minf(d, pull_speed(logical, world.player_pos, radius) * dt)
+				p += to.normalized() * minf(d, pull_speed(p, world.player_pos, radius) * dt)
 			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
-				collected.emit(id, logical)
+				collected.emit(id, p)
 				# Orbs announce themselves as essence_infused (GameWorld), not as a capsule.
 				if not orb:
-					EventBus.pickup_collected.emit(id, logical)
+					EventBus.pickup_collected.emit(id, p)
 				if id == MEDAL_ID:
-					EventBus.overflow_scored.emit(medal_chain.collect(), logical)
+					EventBus.overflow_scored.emit(medal_chain.collect(), p)
 				c.queue_free()
 				live.remove_at(i)
 				continue
-		c.set_meta("logical", logical)
-		var bob := 0.0 if orb else sin(age * BOB_HZ) * BOB_AMPLITUDE
-		c.position = logical + Vector2(0.0, bob)
-		if not orb and c is CanvasItem:
+		c.position = p
+		if not orb and c is SkinnedSprite:
+			var sprite := c as SkinnedSprite
+			sprite.draw_offset = Vector2(0.0, sin(age * BOB_HZ) * BOB_AMPLITUDE)
 			var pulse := 1.0 + PULSE_AMPLITUDE * sin(age * PULSE_HZ)
-			(c as CanvasItem).scale = Vector2(pulse, pulse)
-		if c.position.x < -40.0:
+			sprite.scale = Vector2(pulse, pulse)
+		if p.x < -40.0:
 			if c.get_meta("pickup_id") == MEDAL_ID:
 				medal_chain.miss()
 			c.queue_free()
@@ -152,6 +153,8 @@ func _draw() -> void:
 		if not is_instance_valid(c) or c is EssenceOrb:
 			continue
 		var at := c.position
+		if c is SkinnedSprite:
+			at += (c as SkinnedSprite).draw_offset
 		var pulse := c.scale.x
 		draw_circle(at, 22.0 * pulse, HALO_CYAN)
 		draw_circle(at, 13.0 * pulse, HALO_GOLD)

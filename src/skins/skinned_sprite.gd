@@ -13,6 +13,9 @@ extends Node2D
 @export var tint: Color = Color.WHITE
 ## Which pose of a multi-pose strip to hold (boss phase, bank amount).
 @export var pose: int = 0
+## Cosmetic shift. Gameplay position stays put so pickups can bob without
+## moving the point the magnet and the soak tests measure.
+var draw_offset := Vector2.ZERO
 
 const FLASH_MATERIAL := preload("res://assets/vfx/materials/hit_flash.tres")
 
@@ -105,13 +108,15 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _entry.is_empty():
+		draw_set_transform(draw_offset, 0.0, Vector2.ONE)
 		PlaceholderArt.draw(self, asset_key, size, _time, flip_h, tint)
+		draw_set_transform(Vector2.ZERO)
 		return
 	var frame_size: Vector2 = _entry.frame_size
 	var frame := frame_at(_entry, _time, pose, _flash > 0.5)
 	var draw_size := draw_size_for(_entry, size)
-	if flip_h:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+	var flip := Vector2(-1, 1) if flip_h else Vector2.ONE
+	draw_set_transform(draw_offset, 0.0, flip)
 	draw_texture_rect_region(_entry.texture, Rect2(-draw_size * 0.5, draw_size),
 		Rect2(Vector2(frame_size.x * frame, 0), frame_size), tint)
 	draw_set_transform(Vector2.ZERO)

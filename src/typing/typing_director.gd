@@ -438,10 +438,9 @@ func _sync_ui_state() -> void:
 func _update_word_tags() -> void:
 	if tags == null or _engine == null:
 		return
-	var camera := _world.camera_rig() if _world != null else null
+	tags.view_camera = _world.camera_rig() if _world != null else null
 	for carrier in carriers:
-		var at := TypingWordTags.project(carrier.global_position, camera)
-		tags.set_tag(carrier.target_id, carrier.word, _engine.progress(carrier.target_id), at)
+		tags.set_tag(carrier.target_id, carrier.word, _engine.progress(carrier.target_id), carrier.global_position)
 	tags.set_locked(_engine.locked())
 
 

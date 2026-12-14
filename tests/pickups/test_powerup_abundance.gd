@@ -42,11 +42,12 @@ func test_capsules_bob_pulse_and_use_a_hot_halo() -> void:
 	world.player_alive = true
 	var capsule := field.spawn(&"capsule", Vector2(500, 300))
 	field.tick(1.0 / 60.0, world)
-	var y0: float = capsule.position.y
 	var scale0: float = capsule.scale.x
 	for _i in 30:
 		field.tick(1.0 / 60.0, world)
-	assert_gt(absf(capsule.position.y - y0), 1.0, "the capsule bobs")
+	var sprite := capsule as SkinnedSprite
+	assert_not_null(sprite, "a capsule is a skinned sprite")
+	assert_gt(absf(sprite.draw_offset.y), 1.0, "the capsule bobs")
 	assert_gt(absf(capsule.scale.x - scale0), 0.01, "the capsule pulses")
 	assert_gt(PickupField.HALO_CYAN.g, 1.2, "the halo is a bright cyan")
 	assert_gt(PickupField.HALO_CYAN.b, 1.2)

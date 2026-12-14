@@ -33,6 +33,9 @@ const RETICLE_THICKNESS := 2.0
 
 var _tags: Dictionary = {}
 var _locked := 0
+## Set by the director. Tags store the carrier's world position (tests read
+## that) and this camera turns it into a canvas position while drawing.
+var view_camera: Camera2D
 var _pill: StyleBoxFlat
 var _reticle: Texture2D
 var _reticle_checked := false
@@ -118,7 +121,8 @@ func _draw_tag(id: int) -> void:
 	var tag: Dictionary = _tags[id]
 	var text := String(tag["text"])
 	var progress := int(tag["progress"])
-	var pos: Vector2 = tag["pos"]
+	var world_pos: Vector2 = tag["pos"]
+	var pos := project(world_pos, view_camera)
 	var locked := is_locked_tag(id)
 	var alpha := tag_alpha(id)
 	var glyphs := TypingGlyphLayout.layout(text, progress, FONT, TAG_FONT_SIZE, TAG_SCALE)
