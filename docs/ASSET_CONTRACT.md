@@ -181,6 +181,22 @@ Sizes are **logical** pixels. The PNG is 2x this.
 | `enemy_scatterling` | 56x48 | 112x96 | 1 | Fast fodder that scatters a short spray when hit. (ENM-17) |
 | `enemy_marrow_turret` | 64x56 | 128x112 | 1 | Blood level: bony turret that fires a 3-way bone-shard spread. (ENM-19) |
 | `enemy_plasma_cell` | 32x32 | 64x64 | 1 | Blood level: fast red-blood-cell fodder in wavy groups. (ENM-19) |
+| `enemy_antibody` | 56x56 | 112x112 | 1 | Level 3 blood: Y-shaped antibody hunter that homes on the player and fires aimed darts. |
+| `enemy_basophil` | 52x46 | 104x92 | 1 | Level 3 blood: pale-violet basophil that drifts straight in and drops a medal. |
+| `enemy_bile_spitter` | 56x48 | 112x96 | 1 | Level 3 blood: wave-riding spitter that lobs bile globs. |
+| `enemy_dendritic_cell` | 50x44 | 100x88 | 1 | Level 3 blood: homing dendritic cell that chases the player's lane. |
+| `enemy_eosinophil` | 46x40 | 92x80 | 1 | Level 3 blood: wide-sine flyer that sheds eosinophil granules. |
+| `enemy_fibrin_weaver` | 52x44 | 104x88 | 1 | Level 3 blood: weaver that parks and spins a fibrin web. |
+| `enemy_lymph_node` | 56x52 | 112x104 | 1 | Level 3 blood: lymph node that parks and bursts a lymph ring. |
+| `enemy_macrophage` | 72x64 | 144x128 | 1 | Level 3 blood: slow armoured macrophage blocker. |
+| `enemy_mast_cell` | 48x48 | 96x96 | 1 | Level 3 blood: parked mast cell that bursts histamine rings. |
+| `enemy_neutrophil` | 44x38 | 88x76 | 1 | Level 3 blood: fast curving neutrophil that spits aimed pairs. |
+| `enemy_parasite` | 24x20 | 48x40 | 1 | Level 3 blood: tiny homing parasite fodder. |
+| `enemy_platelet_mine` | 40x40 | 80x80 | 1 | Level 3 blood: drifting platelet mine that bursts on death. |
+| `enemy_prion` | 26x22 | 52x44 | 1 | Level 3 blood: tiny fast prion that weaves on a sine. |
+| `enemy_sickle_cell` | 48x40 | 96x80 | 1 | Level 3 blood: sickle cell that sweeps a sine and fires a slash. |
+| `enemy_tapeworm_head` | 72x48 | 144x96 | 1 | Level 3 blood: tapeworm head that rides a wide sine and drops a medal. |
+| `enemy_thrombus` | 80x70 | 160x140 | 1 | Level 3 blood: slow heavy thrombus blocker. |
 | `enemy_bone_turret` | 24x22 | 48x44 | 1 | Level 5 biomech: parked Bone Turret emplacement with fanned barrels. |
 | `enemy_cable_snake` | 24x22 | 48x44 | 1 | Level 5 biomech: Cable Snake that slithers on a wide sine. |
 | `enemy_chrome_wasp` | 24x22 | 48x44 | 1 | Level 5 biomech: Chrome Wasp striker that sprays then dashes. |
@@ -277,6 +293,7 @@ key exists.
 | `explosion_large` | strip (10) | `explode_medium`, `explode_boss`, `player_death` |
 | `impact_spark` | strip (4) | `hit_spark`, `armor_spark` |
 | `shockwave_ring` | strip (6) | `explode_boss`, `player_death`, `boss_phase` |
+| `smoke_puff` | strip (6) | `explode_medium`, `explode_boss` (lingering smoke under the flash) |
 | `hit_flash` | 1 | `shield_hit`, `capsule_collect` |
 | `muzzle_flash` | strip (3) | `muzzle_shot` |
 | `laser_beam_segment` | 1, tiles horizontally | `laser_beam` |
@@ -299,6 +316,18 @@ crossfades in on the boss warning and stays until the next sector. Level 1 uses:
 | `bg_l1b_far` | 16 | Broken arches. |
 | `bg_l1b_mid` | 34 | Industrial towers. |
 | `bg_l1b_near` | 72 | Heavy cables and conduits. |
+| `bg_l2a_sky` | 8 | Level 2 Iron Lattice: opaque back layer (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_far` | 18 | Level 2 Iron Lattice: far silhouettes, mostly transparent (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_mid` | 34 | Level 2 Iron Lattice: mid structures, transparent centre (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l2a_near` | 62 | Level 2 Iron Lattice: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level2/backgrounds/`). |
+| `bg_l3a_sky` | 6 | Level 3 Crimson Vein: opaque back layer (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_far` | 14 | Level 3 Crimson Vein: far silhouettes, mostly transparent (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_mid` | 30 | Level 3 Crimson Vein: mid structures, transparent centre (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l3a_near` | 68 | Level 3 Crimson Vein: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level3/backgrounds/`). |
+| `bg_l5a_sky` | 6 | Level 5 Hive Forge: opaque back layer (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_far` | 14 | Level 5 Hive Forge: far silhouettes, mostly transparent (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_mid` | 32 | Level 5 Hive Forge: mid structures, transparent centre (1920x1080, `assets/level5/backgrounds/`). |
+| `bg_l5a_near` | 70 | Level 5 Hive Forge: sparse foreground at the top and bottom edges only (middle 60% clear) (1920x1080, `assets/level5/backgrounds/`). |
 | `bg_l2b_far` | 6 | Level 2 Iron Lattice boss approach: far armoured dock wall (1920x1080). |
 | `bg_l2b_mid` | 22 | Level 2 Iron Lattice boss approach: industrial bulkheads and gantries (1920x1080). |
 | `bg_l2b_near` | 54 | Level 2 Iron Lattice boss approach: foreground pipes and cables (1920x1080). |

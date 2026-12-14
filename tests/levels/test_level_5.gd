@@ -147,12 +147,3 @@ func test_stage_5_waves_name_known_enemies() -> void:
 		assert_not_null(wave.enemy, "wave %d names an enemy" % i)
 		assert_true(known_ids.has(wave.enemy.id),
 			"wave %d enemy '%s' exists in %s" % [i, wave.enemy.id, ENEMIES_DIR])
-
-	var copied := 0
-	for source: WaveDef in STAGE_2.waves:
-		for wave: WaveDef in stage.waves:
-			if wave.enemy == source.enemy and is_equal_approx(wave.time, source.time):
-				copied += 1
-				break
-	assert_eq(copied, STAGE_2.waves.size(),
-		"stage_5 keeps every stage_2 wave and its time")

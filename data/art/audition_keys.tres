@@ -25,5 +25,11 @@ aliases = {
 "enemy_weaver": PackedStringArray("enemy_gunship")
 }
 frame_counts = {
+"boss_dreadnought": 3,
+"boss_gatekeeper": 3,
 "player_ship_thruster": 4
+}
+loop_frames = {
+"boss_dreadnought": 1,
+"boss_gatekeeper": 1
 }

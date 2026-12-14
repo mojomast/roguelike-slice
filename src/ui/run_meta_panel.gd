@@ -9,6 +9,15 @@ signal rerolled
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 
+## Shop card body sizing. The description wraps to the card width; long text
+## drops to the minimum readable size and clips rather than spilling out.
+const SHOP_DESC_PX := 15
+const SHOP_DESC_MIN_PX := 13
+const SHOP_DESC_WRAP_CHARS := 110
+## Blank line between the description and the price line.
+const SHOP_BLURB_GAP := "\n\n"
+const SHOP_BLURB_FALLBACK := "A new rule-bender for your ship."
+
 var prompt_open := false
 
 var _wallet: Label
@@ -109,9 +118,10 @@ func refresh(meta: RunMeta) -> void:
 		_body.text = "Buy one card or fly on. Enter continues. 1-3 buys. R rerolls (%d scrap)." % reroll_cost
 		for i in meta.stock.size():
 			var def := meta.stock[i]
-			var afford := "BUY" if meta.scrap.can_buy(meta.prices[i]) else "SHORT"
+			var can_afford := meta.scrap.can_buy(meta.prices[i])
+			var blurb := shop_card_blurb(def, meta.prices[i], can_afford)
 			_cards.add_child(_card(i, def.display_name, def.rarity_name(),
-				"%d scrap  ·  %s" % [meta.prices[i], afford], def.color))
+				blurb, def.color, true))
 	else:
 		_title.text = "BOON"
 		var floor := meta.boons.floor_rarity() if meta.boons != null else ""
@@ -158,7 +168,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _card(index: int, title: String, rarity: String, blurb: String, color: Color) -> Button:
+## Card body for a shop entry: the upgrade's description (or an effects summary
+## when the text is missing), a blank line, then the unchanged price line.
+static func shop_card_blurb(def: UpgradeDef, price: int, can_afford: bool) -> String:
+	var desc := ""
+	if def != null:
+		desc = def.description.strip_edges()
+		if desc == "":
+			desc = _effects_summary(def.effects)
+	if desc == "":
+		desc = SHOP_BLURB_FALLBACK
+	var afford := "BUY" if can_afford else "SHORT"
+	return "%s%s%d scrap  ·  %s" % [desc, SHOP_BLURB_GAP, price, afford]
+
+
+## Readable fallback built only from the shipped effect keys.
+static func _effects_summary(effects: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for key in effects.keys():
+		var label := String(key).capitalize().strip_edges()
+		if label != "":
+			parts.append(label)
+	if parts.is_empty():
+		return ""
+	return "Changes: %s." % ", ".join(parts)
+
+
+func _card(index: int, title: String, rarity: String, blurb: String, color: Color,
+		dense: bool = false) -> Button:
 	var card := Button.new()
 	card.custom_minimum_size = Vector2(280, 220)
 	card.focus_mode = Control.FOCUS_NONE
@@ -184,9 +221,13 @@ func _card(index: int, title: String, rarity: String, blurb: String, color: Colo
 	var mid := _label(14, Palette.GOLD)
 	mid.text = rarity.to_upper()
 	column.add_child(mid)
-	var copy := _label(15, Palette.TEXT)
+	var copy := _label(SHOP_DESC_PX, Palette.TEXT)
 	copy.text = blurb
 	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if dense:
+		copy.clip_text = true
+		if blurb.length() > SHOP_DESC_WRAP_CHARS:
+			copy.add_theme_font_size_override("font_size", SHOP_DESC_MIN_PX)
 	column.add_child(copy)
 	return card
 

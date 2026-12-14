@@ -12,6 +12,9 @@ const PRINTABLE_MAX := 126
 const BACKSPACE_TOKEN := "\b"
 
 var active := false
+## Set while a modal panel owns the keyboard: keys are left unhandled so the
+## shop, boon and results screens receive their 1-3, R and Enter bindings.
+var modal_open := false
 var max_buffer := MAX_BUFFER_DEFAULT
 
 var _buffer := PackedStringArray()
@@ -25,7 +28,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 ## Consumes one event. Returns true when it was accepted into the buffer.
 ## Public and scene-tree free so tests can drive it directly.
 func handle_event(event: InputEvent) -> bool:
-	if not active:
+	if not active or modal_open:
 		return false
 	if not (event is InputEventKey):
 		return false
