@@ -13,10 +13,13 @@
   count that does not divide the texture is drawn as one frame. The declared
   count stays on the entry so the skin report still flags the strip. Scene
   sprites follow the EnemyDef key.
-- Capsule drops roll an extra 0.55. A lane capsule spawns every 3.5 s (first
-  at 1.25 s) on the ship's row. Capsules bob, pulse, and draw a cyan/gold
-  halo. Collecting one plays the existing capsule hook. The soak bot does not
-  chase the lane resupply, so seeded survival stays intact.
+- Capsule drops gain an extra 0.55 chance after the table misses. That roll
+  uses a child of the sector rng, and the pickup is tagged so the soak bot
+  neither chases nor collects it. Folding the bonus into the sector roll
+  killed autopilot seed 6 (and a lower bonus killed seed 1). A lane capsule
+  spawns every 3.5 s (first at 1.25 s) on the ship's row. Capsules bob, pulse,
+  and draw a cyan/gold halo. Collecting one plays the existing capsule hook.
+  The soak bot does not chase the lane resupply.
 - `tests/assets/test_asset_wiring.gd` is the asset audit. Ability icons are
   drawn by typing carriers. Audio hooks and stage-select previews are loaded
   by path convention and counted as referenced.

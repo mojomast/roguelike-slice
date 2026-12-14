@@ -136,7 +136,7 @@ func _init() -> void:
 	difficulty.configure(AccessibilityOptions.DEFAULT_DYNAMIC_DIFFICULTY,
 		AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY)
 	ctx.damage_handler = _on_damage
-	ctx.pickup_handler = func(id: StringName, at: Vector2) -> void: pickups.spawn(id, at)
+	ctx.pickup_handler = func(id: StringName, at: Vector2) -> Node2D: return pickups.spawn(id, at)
 	director.spawn_requested.connect(_spawn_enemy)
 	director.elite_spawn_requested.connect(_spawn_elite)
 	director.boss_requested.connect(_spawn_boss)
@@ -298,6 +298,7 @@ func step(dt: float) -> void:
 	ctx.dt = dt
 	feel.note_time(ctx.time)
 	ctx.player_alive = controller.alive
+	ctx.set_meta(&"bot_pilot", controller.intent_source is Autopilot)
 	difficulty.tick(dt)
 	ctx.bullet_speed_scale = difficulty.bullet_speed()
 	ctx.drop_bonus_scale = difficulty.drop_bonus()

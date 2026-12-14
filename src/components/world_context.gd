@@ -41,7 +41,7 @@ var track: TrackRuntime
 var spawn_root: Node2D
 ## damage_handler(hitbox: Hitbox, amount: float, at: Vector2) -> void
 var damage_handler: Callable
-## pickup_handler(pickup_id: StringName, at: Vector2) -> void
+## pickup_handler(pickup_id: StringName, at: Vector2) -> Node2D
 var pickup_handler: Callable
 ## status_handler(entity: Entity, essence: StringName, damage: float) -> void
 var status_handler: Callable
@@ -60,9 +60,11 @@ func report_status(entity: Entity, essence: StringName, damage: float) -> void:
 	status_handler.call(entity, essence, damage)
 
 
-func spawn_pickup(pickup_id: StringName, at: Vector2) -> void:
+func spawn_pickup(pickup_id: StringName, at: Vector2) -> Node2D:
 	if pickup_handler.is_valid():
-		pickup_handler.call(pickup_id, at)
+		var spawned: Variant = pickup_handler.call(pickup_id, at)
+		return spawned as Node2D
+	return null
 
 
 ## (ceiling, floor) of the terrain at a screen x; far off screen when there

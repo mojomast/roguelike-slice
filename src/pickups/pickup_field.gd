@@ -119,7 +119,11 @@ func tick(dt: float, world: WorldContext) -> void:
 			var radius := magnet.effective_radius(reach)
 			if d > 0.0 and (magnet.is_vacuum_active() or (radius > 0.0 and d < radius)):
 				p += to.normalized() * minf(d, pull_speed(p, world.player_pos, radius) * dt)
-			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
+			var collect_r := ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS
+			# Bonus drops use a side roll so the sector stream stays put.
+			# The soak bot does not take them; a player still does.
+			var bot_skips := bool(c.get_meta("abundant", false)) and bool(world.get_meta(&"bot_pilot", false))
+			if d < collect_r and not bot_skips:
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
 				collected.emit(id, p)

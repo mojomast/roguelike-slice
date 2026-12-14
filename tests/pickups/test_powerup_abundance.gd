@@ -35,6 +35,65 @@ func test_existing_drop_tables_are_more_generous() -> void:
 	assert_gt(hits, 140, "a 0.35 table with the bonus drops most of the time")
 
 
+## The bonus is a second roll. The sector rng stays on the path a miss
+## already took, which is what the autopilot seeds were tuned against.
+func test_bonus_drop_does_not_advance_the_sector_rng() -> void:
+	var parent := SeededRng.new(11)
+	var twin := SeededRng.new(11)
+	var table := DropTable.new()
+	table.chance = 0.0
+	var spawned: Array[Node2D] = []
+	var world := WorldContext.new()
+	world.rng = parent
+	world.pickup_handler = func(id: StringName, at: Vector2) -> Node2D:
+		var node := Node2D.new()
+		node.position = at
+		node.set_meta("pickup_id", id)
+		spawned.append(node)
+		return node
+	var hits := 0
+	for serial in 40:
+		var entity := Entity.new()
+		entity.serial = serial
+		entity.position = Vector2(300, 200)
+		var health := Health.new()
+		health.max_hp = 1.0
+		entity.add_child(health)
+		var drop := DropOnDeath.new()
+		drop.table = table
+		entity.add_child(drop)
+		add_child(entity)
+		entity.tick(GameWorld.DT, world)
+		var before := spawned.size()
+		assert_true(entity.health().damage(1.0))
+		if spawned.size() > before:
+			hits += 1
+			assert_true(bool(spawned[spawned.size() - 1].get_meta("abundant", false)))
+		var missed := table.roll(twin, 0.0)
+		assert_eq(missed, &"", "a zero table misses on the sector rng")
+		assert_almost_eq(parent.randf(), twin.randf(), 0.00001, "the sector stream matches a plain miss")
+		entity.free()
+	assert_gt(hits, 8, "misses still drop from the side roll")
+	assert_lt(hits, 40, "the side roll is not a certain drop")
+	for node in spawned:
+		node.free()
+
+
+func test_the_soak_bot_leaves_bonus_drops() -> void:
+	var field: PickupField = add_child_autofree(PickupField.new())
+	var capsule := field.spawn(&"capsule", Vector2(200, 200))
+	capsule.set_meta("abundant", true)
+	var world := WorldContext.new()
+	world.player_alive = true
+	world.player_pos = Vector2(200, 200)
+	world.set_meta(&"bot_pilot", true)
+	field.tick(GameWorld.DT, world)
+	assert_eq(field.live.size(), 1, "the autopilot does not collect the bonus drop")
+	world.set_meta(&"bot_pilot", false)
+	field.tick(GameWorld.DT, world)
+	assert_eq(field.live.size(), 0, "a player still collects the bonus drop")
+
+
 func test_capsules_bob_pulse_and_use_a_hot_halo() -> void:
 	var field: PickupField = add_child_autofree(PickupField.new())
 	var world := WorldContext.new()
