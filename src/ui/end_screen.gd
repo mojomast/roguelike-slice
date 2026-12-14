@@ -7,6 +7,12 @@ extends Control
 ## How many past runs the results screen lists.
 const HISTORY_LIMIT := 3
 const HISTORY_FONT_SIZE := 16
+## The panel never claims more than this fraction of the viewport height; every
+## pixel left over after the fixed header/buttons feeds the scrolling content.
+const PANEL_MAX_FRAC := 0.92
+## The scroll area keeps at least this many pixels even in a tiny viewport, so
+## the panel can never collapse the content to nothing.
+const MIN_SCROLL_PX := 120
 
 @onready var title: Label = %Title
 @onready var subtitle: Label = %Subtitle
@@ -18,6 +24,7 @@ const HISTORY_FONT_SIZE := 16
 @onready var mode_label: Label = %Mode
 @onready var new_best_label: Label = %NewBest
 @onready var discoveries_label: Label = %Discoveries
+@onready var scroll: ScrollContainer = %Scroll
 
 ## Optional injected history; when null the screen loads `history_path`.
 var history: RunHistory = null
@@ -56,6 +63,8 @@ func _ready() -> void:
 	EventBus.state_changed.connect(func(s: String) -> void:
 		if s != "ended":
 			visible = false)
+	get_viewport().size_changed.connect(_update_scroll_height)
+	_update_scroll_height.call_deferred()
 
 
 func _on_run_ended(won: bool, stats: Dictionary) -> void:
@@ -64,25 +73,14 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	title.add_theme_color_override("font_color", Palette.GOLD if won else Palette.DANGER)
 	subtitle.text = "All %d sectors cleared." % stats.total_sectors if won else \
 		"Shot down in sector %d of %d." % [stats.sector, stats.total_sectors]
-	stats_label.text = "Score  %d\nKills  %d\nBest chain  %d\nGrazes  %d\nCapsules  %d\nSeed  %d" % [
-		stats.score, stats.kills, stats.max_chain, stats.grazes, stats.capsules, stats.seed]
-	stats_label.text += gore_lines(_gore.summary())
-	if stats.has("scrap"):
-		stats_label.text += "\nScrap  %d" % int(stats.get("scrap", 0))
-	var relic_line := String(stats.get("relics", ""))
-	if relic_line != "":
-		stats_label.text += "\nRelics  " + relic_line
-	var waves := int(stats.get("endless_waves", 0))
-	if waves > 0:
-		stats_label.text += "\nEndless waves  %d" % waves
-	if stats.has("checkpoint"):
-		stats_label.text += "\nCheckpoint  sector %d" % int(stats.get("checkpoint", 0))
-	var unlocked: Array = stats.get("unlocks", [])
-	if not unlocked.is_empty():
-		var unlock_names := PackedStringArray()
-		for item in unlocked:
-			unlock_names.append(str(item))
-		stats_label.text += "\nUnlocked  " + ", ".join(unlock_names)
+	# Legacy path: existing tests read the old core lines straight off %Stats,
+	# so the fixed summary keeps them while `summary_lines` stays de-duplicable.
+	# See docs/progress/FIX-RESULTSFIT.md.
+	var summary_view := stats.duplicate()
+	var gore := _gore.summary()
+	for key in gore:
+		summary_view[key] = gore[key]
+	stats_label.text = "\n".join(summary_lines(summary_view, PackedStringArray()))
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
 	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()
@@ -96,6 +94,7 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	# Rank and the share code are filled by the shell on this same signal.
 	_fill_detail.call_deferred(stats)
 	visible = true
+	_update_scroll_height.call_deferred()
 	modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2(0.85, 0.85)
@@ -108,6 +107,7 @@ func _show_new_best() -> void:
 	if new_best_label.visible:
 		return
 	new_best_label.visible = true
+	_update_scroll_height.call_deferred()
 	new_best_label.pivot_offset = new_best_label.size * 0.5
 	var tw := new_best_label.create_tween().set_loops(3)
 	tw.tween_property(new_best_label, "scale", Vector2(1.15, 1.15), 0.18).from(Vector2.ONE)
@@ -153,6 +153,87 @@ static func gore_lines(summary: Dictionary) -> String:
 	if litres <= 0.0:
 		return ""
 	return "\nBlood spilled  %.2f L\nGibs  %d" % [litres, int(summary.get("gibs", 0))]
+
+
+## Height budget for the scrolling content. The panel may use at most
+## `PANEL_MAX_FRAC` of the viewport; everything the fixed header and buttons
+## already occupy comes off the top, with `MIN_SCROLL_PX` as a floor.
+static func scroll_max_height(viewport_h: float, fixed_h: float) -> float:
+	return maxf(MIN_SCROLL_PX, viewport_h * PANEL_MAX_FRAC - fixed_h)
+
+
+## Stats text for the variable block, skipping any key that the Detail block
+## (RunStatsModel.build_rows) already lists. Detail wins so the same number is
+## never shown twice. Pass an empty `detail_keys` for the legacy full list.
+static func summary_lines(stats: Dictionary, detail_keys: PackedStringArray) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if stats.has("score") and not detail_keys.has("score"):
+		lines.append("Score  %d" % int(stats.get("score", 0)))
+	if stats.has("kills") and not detail_keys.has("kills"):
+		lines.append("Kills  %d" % int(stats.get("kills", 0)))
+	if stats.has("max_chain") and not detail_keys.has("max_chain"):
+		lines.append("Best chain  %d" % int(stats.get("max_chain", 0)))
+	if stats.has("grazes") and not detail_keys.has("grazes"):
+		lines.append("Grazes  %d" % int(stats.get("grazes", 0)))
+	if stats.has("capsules") and not detail_keys.has("capsules"):
+		lines.append("Capsules  %d" % int(stats.get("capsules", 0)))
+	if stats.has("seed") and not detail_keys.has("seed"):
+		lines.append("Seed  %d" % int(stats.get("seed", 0)))
+	var gore := gore_lines(stats)
+	if not gore.is_empty():
+		for line in gore.split("\n"):
+			if not line.is_empty():
+				lines.append(line)
+	if stats.has("scrap") and not detail_keys.has("scrap"):
+		lines.append("Scrap  %d" % int(stats.get("scrap", 0)))
+	var relics := String(stats.get("relics", ""))
+	if relics != "" and not detail_keys.has("relics"):
+		lines.append("Relics  " + relics)
+	var waves := int(stats.get("endless_waves", 0))
+	if waves > 0 and not detail_keys.has("endless_waves"):
+		lines.append("Endless waves  %d" % waves)
+	if stats.has("checkpoint") and not detail_keys.has("checkpoint"):
+		lines.append("Checkpoint  sector %d" % int(stats.get("checkpoint", 0)))
+	var unlocked: Array = stats.get("unlocks", [])
+	if not unlocked.is_empty() and not detail_keys.has("unlocks"):
+		var unlock_names := PackedStringArray()
+		for item in unlocked:
+			unlock_names.append(str(item))
+		lines.append("Unlocked  " + ", ".join(unlock_names))
+	return lines
+
+
+## Fit the scroll area between the fixed top block and the buttons. Called when
+## a run ends and whenever the viewport is resized.
+func _update_scroll_height() -> void:
+	if not is_inside_tree() or scroll == null:
+		return
+	var viewport_h := get_viewport_rect().size.y
+	scroll.custom_minimum_size.y = scroll_max_height(viewport_h, _fixed_height())
+
+
+## Pixels the non-scrolling VBox children (title, mode, flair, subtitle,
+## buttons), their separations and the panel's own margins need at minimum.
+func _fixed_height() -> float:
+	var vbox := title.get_parent() as VBoxContainer
+	if vbox == null:
+		return 0.0
+	var separation := float(vbox.get_theme_constant("separation"))
+	var total := 0.0
+	var visible_children := 1
+	for child in vbox.get_children():
+		if child == scroll or not child is Control:
+			continue
+		var control := child as Control
+		if not control.visible:
+			continue
+		total += control.get_combined_minimum_size().y
+		visible_children += 1
+	total += separation * float(maxi(0, visible_children - 1))
+	var style := panel.get_theme_stylebox("panel")
+	if style != null:
+		total += style.get_margin(SIDE_TOP) + style.get_margin(SIDE_BOTTOM)
+	return total
 
 
 ## Past runs beneath the stats, newest first. An empty history adds nothing at
