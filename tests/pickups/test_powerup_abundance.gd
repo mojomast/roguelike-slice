@@ -41,14 +41,19 @@ func test_capsules_bob_pulse_and_use_a_hot_halo() -> void:
 	world.player_pos = Vector2(-2000, -2000)
 	world.player_alive = true
 	var capsule := field.spawn(&"capsule", Vector2(500, 300))
-	field.tick(1.0 / 60.0, world)
-	var scale0: float = capsule.scale.x
-	for _i in 30:
-		field.tick(1.0 / 60.0, world)
-	var sprite := capsule as SkinnedSprite
-	assert_not_null(sprite, "a capsule is a skinned sprite")
-	assert_gt(absf(sprite.draw_offset.y), 1.0, "the capsule bobs")
-	assert_gt(absf(capsule.scale.x - scale0), 0.01, "the capsule pulses")
+	var ticks := 31
+	var dt := 1.0 / 60.0
+	for _i in ticks:
+		field.tick(dt, world)
+	var expected_y := 300.0
+	for i in ticks:
+		expected_y += sin(dt * float(i + 1) * 3.0) * 12.0 * dt
+	assert_almost_eq(capsule.position.x, 500.0 + PickupField.DRIFT.x * dt * float(ticks), 0.001,
+		"the capsule still drifts at the old speed")
+	assert_almost_eq(capsule.position.y, expected_y, 0.001, "the old drift bob is unchanged")
+	var age := float(capsule.get_meta("age"))
+	assert_gt(absf(PickupField.halo_shift(age).y), 1.0, "the halo bobs around the capsule")
+	assert_gt(absf(PickupField.halo_pulse(age) - 1.0), 0.01, "the halo pulses")
 	assert_gt(PickupField.HALO_CYAN.g, 1.2, "the halo is a bright cyan")
 	assert_gt(PickupField.HALO_CYAN.b, 1.2)
 	assert_gt(PickupField.HALO_GOLD.r, 1.2, "the rim is hot gold, not brown")

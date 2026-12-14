@@ -107,8 +107,8 @@ func tick(dt: float, world: WorldContext) -> void:
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
 		var orb := c is EssenceOrb
-		# The small sine is part of the drift the magnet tests pin. The big
-		# bob below is draw-only, so a capsule can pulse without leaving that path.
+		# This sine is the drift the magnet tests pin. The bright halo bobs
+		# on its own in _draw and does not move the pickup.
 		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
 		if orb:
 			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
@@ -132,11 +132,6 @@ func tick(dt: float, world: WorldContext) -> void:
 				live.remove_at(i)
 				continue
 		c.position = p
-		if not orb and c is SkinnedSprite:
-			var sprite := c as SkinnedSprite
-			sprite.draw_offset = Vector2(0.0, sin(age * BOB_HZ) * BOB_AMPLITUDE)
-			var pulse := 1.0 + PULSE_AMPLITUDE * sin(age * PULSE_HZ)
-			sprite.scale = Vector2(pulse, pulse)
 		if p.x < -40.0:
 			if c.get_meta("pickup_id") == MEDAL_ID:
 				medal_chain.miss()
@@ -148,14 +143,22 @@ func tick(dt: float, world: WorldContext) -> void:
 	queue_redraw()
 
 
+## Draw-only bob. Pickup motion stays on the old drift sine.
+static func halo_shift(age: float) -> Vector2:
+	return Vector2(0.0, sin(age * BOB_HZ) * BOB_AMPLITUDE)
+
+
+static func halo_pulse(age: float) -> float:
+	return 1.0 + PULSE_AMPLITUDE * sin(age * PULSE_HZ)
+
+
 func _draw() -> void:
 	for c in live:
 		if not is_instance_valid(c) or c is EssenceOrb:
 			continue
-		var at := c.position
-		if c is SkinnedSprite:
-			at += (c as SkinnedSprite).draw_offset
-		var pulse := c.scale.x
+		var age := float(c.get_meta("age", 0.0))
+		var at := c.position + halo_shift(age)
+		var pulse := halo_pulse(age)
 		draw_circle(at, 22.0 * pulse, HALO_CYAN)
 		draw_circle(at, 13.0 * pulse, HALO_GOLD)
 		draw_arc(at, 16.0 * pulse, 0.0, TAU, 24, HALO_RIM, 2.0)
