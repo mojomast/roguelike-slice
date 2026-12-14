@@ -42,6 +42,8 @@ static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origin
 	if w.sound != "":
 		EventBus.sound_requested.emit(w.sound, 1.0)
 	EventBus.player_fired.emit(w.id, origins[0])
+	if not origins.is_empty():
+		system.weave_view.note_shot(system, w, origins[0])
 
 
 static func spawn_ripple(system: WeaponSystem, w: WeaponDef, o: Vector2, damage_scale: float = 1.0) -> void:
@@ -94,6 +96,8 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 				VFX.play(w.impact_vfx if hb.is_damageable() else &"armor_spark", at, {"rotation": PI})
 	if spark:
 		EventBus.player_fired.emit(w.id, origins[0])
+		if not origins.is_empty():
+			system.weave_view.note_shot(system, w, origins[0])
 
 
 static func beam_probe(world: WorldContext, o: Vector2, reach: float, width: float) -> Dictionary:

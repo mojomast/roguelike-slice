@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"helix"
+display_name = "Helix"
+kind = 0
+glyph = "HX"
+color = Color(1, 0.45, 0.75, 1)
+blurb = "A pair of shots corkscrews forward."
+mode = 0
+motion = 8
+stack_cap = 2
+count = 2
+speed = 560
+duration = 1.0
+radius = 10
+spread_deg = 14
+damage_scale = 1.0

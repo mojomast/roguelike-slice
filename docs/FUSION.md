@@ -147,3 +147,13 @@ per impact spark, worth `BEAM_PROC_SCALE` (10%) of its per-second damage.
   `tests/stage/test_elite_spawning.gd` cover infusion, orbs and elites.
   `tests/weapons/test_fusion.gd` checks that every weapon names a real
   essence, every payload kind is used, and every recipe's essences and VFX exist.
+
+## Weave
+
+Essences stay the Fusion Core's on-hit payloads. On top of that, each gun
+also contributes orthogonal **layers** (a fire pattern, projectile behaviors,
+elements and triggers). Absorbing a gun or infusing an essence merges those
+layers, with caps, and a matching set of layers can light a named weave
+combo. The mix still works when no combo matches. See [WEAVE.md](WEAVE.md).
+`LayerBalance.LIVE_SCALE` is 0, so the woven volley does not change the
+pinned autopilot seeds; the Fusion Core's own payloads are unchanged.

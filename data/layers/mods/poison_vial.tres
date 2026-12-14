@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LayerModDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_mod_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"poison_vial"
+display_name = "Poison Vial"
+blurb = "Slots poison into the woven weapon."
+grants = PackedStringArray("poison")
+color = Color(0.45, 0.9, 0.35, 1)

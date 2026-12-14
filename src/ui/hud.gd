@@ -105,6 +105,9 @@ func _ready() -> void:
 	var fusion := FusionHud.new()
 	fusion.name = "FusionHud"
 	add_child(fusion)
+	var weave := WeaveHud.new()
+	weave.name = "WeaveHud"
+	add_child(weave)
 	_gore = GoreStats.new()
 	_gore.name = "GoreStats"
 	add_child(_gore)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lightning"
+display_name = "Lightning"
+kind = 3
+glyph = "LN"
+color = Color(0.5, 0.7, 1, 1)
+blurb = "Lightning hops from the hit to nearby enemies."
+mode = 2
+stack_cap = 2
+count = 3
+damage_scale = 0.5
+on_kill = false

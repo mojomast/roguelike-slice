@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boomerang"
+display_name = "Boomerang"
+kind = 0
+glyph = "BO"
+color = Color(0.4, 1, 0.7, 1)
+blurb = "The shot flies out and comes back."
+mode = 0
+motion = 16
+stack_cap = 2
+count = 1
+speed = 520
+duration = 1.1
+radius = 11
+spread_deg = 0
+damage_scale = 1.0

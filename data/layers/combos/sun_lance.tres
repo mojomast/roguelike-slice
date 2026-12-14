@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaveComboDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/weave_combo_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sun_lance"
+display_name = "Sun Lance"
+tagline = "A fanned lance that sets the lane on fire."
+requires = PackedStringArray("spread", "pierce", "burn")
+color = Color(1, 0.82, 0.35, 1)
+priority = 3

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nova"
+display_name = "Nova"
+kind = 3
+glyph = "NV"
+color = Color(1, 0.7, 0.85, 1)
+blurb = "A kill throws a ring of shots."
+mode = 5
+stack_cap = 2
+count = 6
+damage_scale = 0.35
+on_kill = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"burn"
+display_name = "Burn"
+kind = 2
+glyph = "BR"
+color = Color(1, 0.4, 0.15, 1)
+blurb = "Deals damage over time after the hit."
+mode = 0
+stack_cap = 2
+count = 0
+duration = 1.2
+damage_scale = 0.8

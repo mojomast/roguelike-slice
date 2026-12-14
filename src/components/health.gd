@@ -32,6 +32,16 @@ func is_invulnerable() -> bool:
 	return invulnerable_time > 0.0
 
 
+## Restores hp up to max_hp. Returns the amount actually restored.
+## Dead entities stay dead. Used by the weave's leech trigger.
+func heal(amount: float) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	var before := hp
+	hp = minf(max_hp, hp + amount)
+	return hp - before
+
+
 ## Returns true if this hit killed it.
 func damage(amount: float) -> bool:
 	if is_dead or is_invulnerable() or amount <= 0.0:

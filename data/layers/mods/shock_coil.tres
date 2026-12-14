@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LayerModDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_mod_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shock_coil"
+display_name = "Shock Coil"
+blurb = "Slots shock. Drafting Arc Coil slots it too."
+grants = PackedStringArray("shock")
+color = Color(0.45, 0.75, 1, 1)
+upgrade_id = &"arc_coil"

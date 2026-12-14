@@ -59,7 +59,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/combat/` | `CombatSpace`: a private PhysicsServer2D space for all hit queries, with no nodes; `CombatFeel` (hit-stop, shake, kill streak), `ComboMeter`, `GrazeTracker`, `StatusEffects` (burn, slow, shock), `RumbleDriver` (gamepad rumble) | API (owned by GameWorld) |
 | `src/components/` | Composable parts: `Entity`, `Health`, `Hitbox`, `Mover`(+`MoveDef`), `Emitter`, `DropTable`/`DropOnDeath`, `PowerUpReceiver`, `WorldContext` | `WorldContext` passed to `tick()` |
 | `src/bullets/` | `BulletField` (one MultiMesh per BulletDef, struct-of-arrays pools), `BulletPool`, `BulletDef`, `PatternDef`, `PatternRunner`, `PlayerShotTint` (cosmetic recipe tint on player bullets) | API through WorldContext |
-| `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs), `fusion/` (`EssenceDef`, `FusionRecipeDef`, `FusionLibrary`, `FusionCore`, `FusionPayloads`, `FusionPresenter`; see docs/FUSION.md) | VFX ids, EventBus `fusion_changed`/`fusion_ignited` |
+| `src/weapons/` | `WeaponDef`, `WeaponLibrary`, `WeaponSystem` (shot, beam, rail, chain, missile), `MissileSwarm`, `PowerBar`(+defs), `fusion/` (`EssenceDef`, `FusionRecipeDef`, `FusionLibrary`, `FusionCore`, `FusionPayloads`, `FusionPresenter`; see docs/FUSION.md), `layers/` (`LayerDef`, `ReactionDef`, `WeaveComboDef`, `LayerStack`, `LayerSim`, `LayerSimFx`, `WeaveVolley`, `WeavePresenter`; see docs/WEAVE.md) | VFX ids, EventBus `fusion_changed`/`fusion_ignited`/`weave_changed` |
 | `src/player/` | `player.tscn`, `PlayerController`, `OptionTrail`, `ShieldView`, `HumanIntent`, `Autopilot` | components + EventBus |
 | `src/enemies/` | `EnemyDef`, `EnemyFactory` (composes components from data) | data |
 | `src/boss/` | `BossDef`, `BossPhaseDef`, `BossFactory`, `BossBrain` (phases, telegraphed beams) | WorldContext, VFX ids |
@@ -71,12 +71,13 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/typing/` | Typing mode: `TypingEngine` (pure target/lock/combo/scoring), `TypingDirector` and `TypingCarrier`, difficulty/word-bank/segment/reward defs, glyph-shot field, boss phase rules, `approach/` paths and the lock-on `view/` | WorldContext + EventBus |
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
-| `src/ui/` | `Hud` (+`FusionHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), `RunArcadePanel` (continue and bonus prompts), theme | EventBus only |
+| `src/ui/` | `Hud` (+`FusionHud`, `WeaveHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), `RunArcadePanel` (continue and bonus prompts), theme | EventBus only |
 | `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `ShopInventory`, `EndlessDirector`, `ModifierDef` (sector modifiers), `AchievementTracker`, `RunMeta` (the glue RunController calls), and `RunArcade` (continues, score extends, the bonus medal rush, side objectives) | called by RunController |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
 | `data/typing/` | Typing mode content: `difficulty/` profiles, `words/` banks, `rewards/` tiers, `segments/` segments and `cards/` typing draft cards | loaded by id |
 | `data/fusion/` | Fusion Core content: `essences/` payload defs and `recipes/` named fusion recipes (see docs/FUSION.md) | loaded by id |
+| `data/layers/` | Weave layers: `patterns/`, `behaviors/`, `elements/`, `triggers/`, `reactions/`, `combos/`, weapon `binds/`, `essence_binds/`, `mods/` (see docs/WEAVE.md) | loaded by id |
 | `assets/vfx/` | Shaders (`lib/` include set), ShaderMaterials (the "looks"), textures | referenced by data |
 | `assets/level1/` | The level 1 (neon synthwave) art set, built by art workers in any sub-folder layout | read through `data/art/neon_synthwave.tres` |
 | `assets/auditions/` | Art workers' style auditions. **Code workers never touch it.** | read by SkinLibrary |
@@ -179,6 +180,10 @@ Behaviour is the sum of its children:
 | `WeaponDef` | `data/weapons/` | kind (PROJECTILE/BEAM/RAIL/CHAIN/MISSILE), damage, cooldown, width, hops, missile stats, **essence** (Fusion Core), and **VFX ids** (muzzle/beam/impact/trail) |
 | `EssenceDef` | `data/fusion/essences/` | payload kind (RICOCHET/SHRAPNEL/LANCE/OVERCHARGE/ARC/BLAST/RING), damage scale, count, reach, colour, glyph, VFX ids |
 | `FusionRecipeDef` | `data/fusion/recipes/` | required essences (multiset), potency, fire rate, recursion, proc gap, bonus essences, overload flag, aura/ignite VFX |
+| `LayerDef` | `data/layers/patterns|behaviors|elements|triggers/` | kind, glyph, blurb (tutorial line), mode, motion, stack cap, count, speed, duration, radius, damage scale |
+| `ReactionDef` | `data/layers/reactions/` | element pair, damage scale, radius, spawned children |
+| `WeaveComboDef` | `data/layers/combos/` | required layer ids, display name, tagline. Names a mix; it does not gate it |
+| `LayerBindDef` / `LayerModDef` | `data/layers/binds|essence_binds|mods/` | weapon or essence to layers; a mod slots layers, optionally when an upgrade is drafted |
 | `PowerBarDef` + `PowerSlotDef` | `data/power_bar/` | slots, max level or max rule, exclusive group, `weapon_rule` (which rule key names the weapon) |
 | `EnemyDef` + `MoveDef` + `DropTable` | `data/enemies/` | hp, hitbox, points, move, patterns, fire interval, telegraph, drop, death/hit VFX |
 | `StageDef` + `WaveDef` | `data/stages/` | waves (time, enemy, count, formation, y, spacing, formation_drop), duration, boss, parallax speeds/tints |
@@ -203,6 +208,9 @@ Behaviour is the sum of its children:
 - The Fusion Core reads `fusion_slots` (absorbed guns held), `fusion_potency`
   (payload damage, multiplies) and `fusion_recursion` (extra chain-reaction
   depth on top of the recipe's).
+- The weave (docs/WEAVE.md) reads those same absorbed guns as orthogonal
+  layers. `LayerBalance.LIVE_SCALE` stays at 0 so the extra volley does not
+  move kill timing; `--weave-live` turns it on.
 
 ## 6. VFX architecture
 
@@ -425,6 +433,14 @@ Each recipe is data first. Run the named tests afterwards.
 **A fusion recipe.** Data only: add `data/fusion/recipes/<id>.tres`
 (`FusionRecipeDef`) with `requires`, a name, a tagline and the knobs. Tests:
 `tests/weapons/test_fusion.gd`.
+
+**A weave layer.** Data only: add a `LayerDef` under `data/layers/patterns/`,
+`behaviors/`, `elements/` or `triggers/`. Set `blurb` (the tutorial line),
+`mode` / `motion` and the numbers. A new pattern with `motion` 0 is a fan of
+`count` shots. A new behavior reuses a mode (pierce, bounce, homing, split,
+chain, return, phase, fork). Pair elements with a `ReactionDef`. Name a mix
+with a `WeaveComboDef`; unnamed mixes still fire. Point a weapon at the layer
+with `data/layers/binds/<weapon>.tres`. Tests: `tests/weapons/test_weave.gd`.
 
 **An enemy.**
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LayerDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"split"
+display_name = "Split"
+kind = 1
+glyph = "SL"
+color = Color(0.7, 0.85, 1, 1)
+blurb = "A hit breaks the shot into two children."
+mode = 3
+stack_cap = 2
+count = 2
+damage_scale = 1.0

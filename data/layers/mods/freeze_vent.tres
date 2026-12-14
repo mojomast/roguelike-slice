@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LayerModDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/layer_mod_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"freeze_vent"
+display_name = "Freeze Vent"
+blurb = "Slots freeze into the woven weapon."
+grants = PackedStringArray("freeze")
+color = Color(0.7, 0.9, 1, 1)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/layers/reaction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sepsis"
+display_name = "Sepsis"
+blurb = "Poison and bleed fester into sepsis."
+a = &"poison"
+b = &"bleed"
+color = Color(0.6, 0.8, 0.3, 1)
+damage_scale = 1.7
+radius = 42
+spawn = 0

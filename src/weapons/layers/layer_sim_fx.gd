@@ -1,0 +1,260 @@
+class_name LayerSimFx
+extends RefCounted
+## Elements, reactions and triggers for a LayerSim. Split, chain and spawn
+## stop at the balance caps. The sim owns the pool and the status racks.
+
+var sim: LayerSim
+
+
+func apply_elements(shot: WeaveShot, hb: Hitbox, serial: int, amount: float, world: WorldContext) -> void:
+	for id in shot.elements:
+		var amp_def := LayerLibrary.layer(id)
+		if amp_def != null and amp_def.mode == LayerDef.AMP:
+			_rack(serial)["amp"] = maxf(_amp(serial), amp_def.damage_scale)
+			_rack(serial)["has:" + String(id)] = true
+	var amp := _amp(serial)
+	for id in shot.elements:
+		var def := LayerLibrary.layer(id)
+		if def == null or def.mode == LayerDef.AMP:
+			continue
+		if def.mode == LayerDef.DOT:
+			var rack := _rack(serial)
+			rack[String(id)] = {"dps": amount * def.damage_scale, "left": def.duration, "hb": hb.get_instance_id(), "at": shot.pos}
+		else:
+			hurt(world, hb, amount * def.damage_scale * amp, shot.pos)
+			if def.count > 0:
+				chain(shot.pos, serial, amount * def.damage_scale, mini(def.count, LayerBalance.MAX_CHAIN), shot.depth, world)
+	_react(serial, amount * amp, shot.pos, shot.depth, world)
+
+
+func trigger(def: LayerDef, at: Vector2, amount: float, depth: int, world: WorldContext) -> void:
+	if sim._budget <= 0:
+		return
+	match def.mode:
+		LayerDef.EXPLODE:
+			explode(at, maxf(def.radius, 24.0), amount * maxf(def.damage_scale, 0.2), depth, world)
+		LayerDef.SPAWN:
+			_spawn_fan(at, mini(def.count, 4), amount * def.damage_scale, depth)
+		LayerDef.LIGHTNING:
+			chain(at, -1, amount * def.damage_scale, mini(def.count, LayerBalance.MAX_CHAIN), depth, world)
+		LayerDef.LEECH:
+			sim.leech += maxf(amount, 0.0) * def.damage_scale
+		LayerDef.MARK:
+			sim._marked[sim._nearest_serial(world, at)] = def.damage_scale
+		LayerDef.NOVA:
+			_spawn_fan(at, mini(def.count, LayerBalance.MAX_VOLLEY), amount * def.damage_scale, depth)
+
+
+func explode(at: Vector2, radius: float, amount: float, depth: int, world: WorldContext) -> void:
+	_hurt_circle(world, at, radius, amount, depth)
+
+
+func child(parent: WeaveShot, vel: Vector2, split_left: int) -> void:
+	if parent.depth >= LayerBalance.MAX_RECURSION:
+		return
+	var shot := sim._alloc()
+	if shot == null:
+		return
+	shot.pos = parent.pos
+	shot.origin = parent.pos
+	shot.vel = vel.normalized() * parent.speed if vel.length() > 1.0 else parent.vel
+	shot.dir = shot.vel.normalized() if shot.vel.length() > 1.0 else Vector2.RIGHT
+	shot.speed = parent.speed
+	shot.damage = parent.damage * 0.5
+	shot.radius = parent.radius
+	shot.life = parent.life * 0.6
+	shot.age = 0.0
+	shot.travel = 0.0
+	shot.depth = parent.depth + 1
+	shot.pierce = 0
+	shot.bounces = 0
+	shot.homing = parent.homing
+	shot.split = split_left
+	shot.chain = 0
+	shot.helix = 0.0
+	shot.returning = false
+	shot.phase = false
+	shot.phased = false
+	shot.mine = false
+	shot.orbit = 0.0
+	shot.elements.clear()
+	for id in parent.elements:
+		shot.elements.append(id)
+	shot.triggers.clear()
+	for id in parent.triggers:
+		shot.triggers.append(id)
+	sim.max_depth_seen = maxi(sim.max_depth_seen, shot.depth)
+
+
+func chain(from: Vector2, skip_serial: int, amount: float, hops: int, depth: int, world: WorldContext) -> void:
+	var cursor := from
+	var skipped := skip_serial
+	for _hop in mini(hops, LayerBalance.MAX_CHAIN):
+		if sim._budget <= 0 or amount <= 0.05:
+			return
+		var hb := sim._nearest_hitbox(world, cursor, skipped)
+		if hb == null:
+			return
+		var entity := hb.entity()
+		var serial := entity.serial if entity != null else -1
+		hurt(world, hb, amount, hb.global_position)
+		cursor = hb.global_position
+		skipped = serial
+		amount *= 0.65
+		depth += 1
+		sim.max_depth_seen = maxi(sim.max_depth_seen, mini(depth, LayerBalance.MAX_RECURSION))
+
+
+func hurt(world: WorldContext, hb: Hitbox, amount: float, at: Vector2) -> void:
+	if hb == null or amount <= 0.0 or sim._budget <= 0:
+		return
+	sim._budget -= 1
+	sim.procs += 1
+	sim.damage_dealt += amount
+	world.damage(hb, amount, at)
+	var entity := hb.entity()
+	if entity != null:
+		_rack(entity.serial)["touched"] = true
+		_tag_burst(entity.serial)
+
+
+func tick_dots(dt: float, world: WorldContext) -> void:
+	var dead: Array[int] = []
+	for key: Variant in sim._racks.keys():
+		var serial := int(key)
+		var rack: Dictionary = sim._racks[serial]
+		var amp := float(rack.get("amp", 1.0))
+		var any := false
+		for id in LayerLibrary.ids_of_kind(LayerDef.Kind.ELEMENT):
+			var slot: Variant = rack.get(String(id), null)
+			if typeof(slot) != TYPE_DICTIONARY:
+				continue
+			var dot: Dictionary = slot
+			var left := float(dot.get("left", 0.0))
+			if left <= 0.0:
+				continue
+			any = true
+			var step := minf(dt, left)
+			var hb := instance_from_id(int(dot.get("hb", 0))) as Hitbox
+			if hb != null and hb.is_damageable():
+				hurt(world, hb, float(dot.get("dps", 0.0)) * step * amp, dot.get("at", Vector2.ZERO))
+			dot["left"] = left - dt
+			rack[String(id)] = dot
+		for cd_key: Variant in rack.keys():
+			if String(cd_key).begins_with("cd:"):
+				rack[cd_key] = maxf(0.0, float(rack[cd_key]) - dt)
+		if not any and float(rack.get("amp", 0.0)) <= 0.0:
+			dead.append(serial)
+	for serial in dead:
+		sim._racks.erase(serial)
+
+
+func _react(serial: int, amount: float, at: Vector2, depth: int, world: WorldContext) -> void:
+	var rack := _rack(serial)
+	var present: Array[StringName] = []
+	for id in LayerLibrary.ids_of_kind(LayerDef.Kind.ELEMENT):
+		if _rack_has(rack, id):
+			present.append(id)
+	for id in present:
+		for other in present:
+			if String(id) >= String(other):
+				continue
+			_try_reaction(id, other, serial, amount, at, depth, world)
+
+
+func _try_reaction(a: StringName, b: StringName, serial: int, amount: float, at: Vector2, depth: int, world: WorldContext) -> void:
+	var reaction := LayerLibrary.reaction_for(a, b)
+	if reaction == null:
+		return
+	var rack := _rack(serial)
+	var key := "cd:" + String(reaction.id)
+	if float(rack.get(key, 0.0)) > 0.0:
+		return
+	if not _rack_has(rack, a) or not _rack_has(rack, b):
+		return
+	rack[key] = 0.45
+	sim.reaction_ids.append(reaction.id)
+	_hurt_circle(world, at, reaction.radius, amount * reaction.damage_scale, depth)
+	if reaction.spawn > 0 and depth < LayerBalance.MAX_RECURSION:
+		for i in mini(reaction.spawn, 4):
+			_spawn_dir(at, Vector2.from_angle(TAU * float(i) / float(reaction.spawn)), amount * 0.35, depth + 1)
+
+
+func _spawn_fan(at: Vector2, count: int, damage: float, depth: int) -> void:
+	if depth >= LayerBalance.MAX_RECURSION:
+		return
+	for i in maxi(count, 0):
+		_spawn_dir(at, Vector2.from_angle(TAU * float(i) / float(maxi(count, 1))), damage, depth + 1)
+
+
+func _spawn_dir(at: Vector2, dir: Vector2, damage: float, depth: int) -> void:
+	if depth > LayerBalance.MAX_RECURSION:
+		return
+	var shot := sim._alloc()
+	if shot == null:
+		return
+	shot.pos = at
+	shot.origin = at
+	shot.dir = dir
+	shot.speed = 420.0
+	shot.vel = dir * shot.speed
+	shot.damage = damage
+	shot.radius = LayerSim.SHOT_RADIUS
+	shot.life = 0.45
+	shot.age = 0.0
+	shot.travel = 0.0
+	shot.depth = depth
+	shot.pierce = 0
+	shot.bounces = 0
+	shot.homing = 0.0
+	shot.split = 0
+	shot.chain = 0
+	shot.helix = 0.0
+	shot.returning = false
+	shot.phase = false
+	shot.phased = false
+	shot.mine = false
+	shot.orbit = 0.0
+	shot.elements.clear()
+	shot.triggers.clear()
+	sim.max_depth_seen = maxi(sim.max_depth_seen, depth)
+
+
+func _hurt_circle(world: WorldContext, at: Vector2, radius: float, amount: float, _depth: int) -> void:
+	if world.combat == null or amount <= 0.0 or sim._budget <= 0:
+		return
+	var hits := world.combat.overlap_circle(at, radius, CombatSpace.Layer.ENEMY_HURT, 8)
+	for hit: Dictionary in hits:
+		if sim._budget <= 0:
+			return
+		var hb := instance_from_id(int(hit.collider_id)) as Hitbox
+		if hb != null and hb.is_damageable():
+			hurt(world, hb, amount, at)
+
+
+func _tag_burst(serial: int) -> void:
+	if sim._stack == null:
+		return
+	var rack := _rack(serial)
+	for id in sim._stack.ids_of(LayerDef.Kind.ELEMENT):
+		var def := LayerLibrary.layer(id)
+		if def != null and def.mode != LayerDef.DOT:
+			rack["has:" + String(id)] = true
+
+
+func _rack(serial: int) -> Dictionary:
+	if not sim._racks.has(serial):
+		sim._racks[serial] = {}
+	return sim._racks[serial]
+
+
+func _rack_has(rack: Dictionary, id: StringName) -> bool:
+	if rack.has(String(id)):
+		return true
+	return bool(rack.get("has:" + String(id), false))
+
+
+func _amp(serial: int) -> float:
+	if not sim._racks.has(serial):
+		return 1.0
+	return maxf(float(sim._racks[serial].get("amp", 1.0)), 1.0)
