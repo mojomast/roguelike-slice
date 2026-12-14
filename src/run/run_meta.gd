@@ -69,6 +69,8 @@ var rarities := RarityRoller.new()
 var last_drop := ""
 
 var _rarity_rng := RandomNumberGenerator.new()
+var _variety_rng := RandomNumberGenerator.new()
+var _enemy_cache: Dictionary = {}
 
 var _pressure_ready := false
 var _base_bullet := 1.0
@@ -347,6 +349,9 @@ func start_endless(p_grunt: EnemyDef, p_boss: BossDef) -> void:
 	grunt = p_grunt
 	boss_def = p_boss
 	_pressure_ready = false
+	_enemy_cache.clear()
+	var seed_value := run.run_seed if run != null else 0
+	_variety_rng.seed = SeededRng.derive(seed_value, "endless-variety")
 
 
 func on_endless_tick(world: GameWorld, dt: float, alive: int) -> void:
@@ -355,10 +360,11 @@ func on_endless_tick(world: GameWorld, dt: float, alive: int) -> void:
 	var report := endless.tick(dt, alive)
 	_apply_pressure(world, report)
 	var request := String(report.get("request", ""))
-	if request == "spawn_wave" or (request == "spawn_boss" and boss_def == null):
+	if request == "spawn_wave":
 		_spawn_wave(world, report)
 	elif request == "spawn_boss":
-		world.spawn_extra_boss(boss_def)
+		if not _spawn_endless_boss(world, int(report.get("wave_index", 0)) + 1):
+			_spawn_wave(world, report)
 		endless_waves = endless.wave_index + 1
 	elif request == "offer_shop":
 		shop_waiting = true
@@ -452,10 +458,45 @@ func _spawn_wave(world: GameWorld, report: Dictionary) -> void:
 	if grunt == null:
 		return
 	var count := clampi(int(round(float(report.get("budget", 8.0)) / EndlessDirector.BASE_BUDGET)), 1, 5)
+	var wave := int(report.get("wave_index", 0)) + 1
+	var ids := EndlessPool.pick_enemy_ids(wave, _variety_rng.randf())
 	for i in count:
-		world.spawn_extra(grunt, Vector2(1260.0, 120.0 + float(i) * 110.0))
+		world.spawn_extra(_enemy_for_slot(ids, i), Vector2(1260.0, 120.0 + float(i) * 110.0))
 	if endless != null:
 		endless_waves = endless.wave_index + 1
+
+
+func _enemy_for_slot(ids: Array[StringName], slot: int) -> EnemyDef:
+	if ids.is_empty():
+		return grunt
+	var def := _load_enemy(ids[slot % ids.size()])
+	return def if def != null else grunt
+
+
+func _load_enemy(id: StringName) -> EnemyDef:
+	if id == &"":
+		return null
+	if _enemy_cache.has(id):
+		return _enemy_cache[id] as EnemyDef
+	var def: EnemyDef = null
+	var path := "res://data/enemies/%s.tres" % String(id)
+	if ResourceLoader.exists(path):
+		def = load(path) as EnemyDef
+	_enemy_cache[id] = def
+	return def
+
+
+func _spawn_endless_boss(world: GameWorld, wave: int) -> bool:
+	var def := boss_def
+	var path := EndlessPool.pick_boss_path(wave)
+	if path != "" and ResourceLoader.exists(path):
+		var picked := load(path) as BossDef
+		if picked != null:
+			def = picked
+	if def == null:
+		return false
+	world.spawn_extra_boss(def)
+	return true
 
 
 func _apply_pressure(world: GameWorld, report: Dictionary) -> void:
