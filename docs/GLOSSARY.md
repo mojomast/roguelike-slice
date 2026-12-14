@@ -26,6 +26,12 @@ bosses defeated and peak enemies. It lives in `tools/balance_report.gd`, and
 in litres and gibs. `src/ui/blood_meter.gd` draws it from a `GoreStats` summary
 (`src/run/gore_stats.gd`) and stays hidden until blood is spilled.
 
+**Bonus stage** — The once-per-run 15-second medal rush offered to a human
+player after a qualifying sector (no hits taken, or 10 medals), before the
+draft. `src/run/bonus_stage_rules.gd` holds the rules and payout;
+`src/run/run_arcade.gd` wires it into the run. Never offered after the final
+sector or to the autopilot.
+
 **Boss warning** — The telegraphed pause before the end-of-stage boss. It is the
 `WARNING` phase of `src/stage/stage_director.gd`, lasts `StageDef.boss_warning_time`,
 and raises the `boss_warning` signal in `src/core/event_bus.gd`.
@@ -40,6 +46,11 @@ promises art will supply; an undocumented one fails the art contract test. The
 list lives in `docs/ASSET_CONTRACT.md` and is enforced by
 `tests/skins/test_asset_contract.gd`.
 
+**Continue** — The 10-second offer after the last life is lost: accepting
+restores 3 lives, resets the score to the continue digit and replays the sector,
+at most 3 times a run. Any continue makes the run unranked on the local board.
+`src/run/continue_rules.gd`, wired by `src/run/run_arcade.gd`.
+
 **Daily Run** — An opt-in run whose seed is derived from the local date and which
 grants one deterministic free upgrade, the daily gift. `src/core/run_options.gd`
 builds the seed with FNV-1a and picks the gift; a Daily Run always plays at
@@ -52,6 +63,10 @@ pressure 0.
 **Essence** — The payload flavour a weapon contributes when it melts into the
 Fusion Core. `src/weapons/fusion/essence_def.gd` defines each essence's payload
 kind, numbers, colour, glyph and VFX, shipped under `data/fusion/essences/`.
+
+**Extend** — An extra life earned from score: the first at 10,000 points, then
+one every 30,000, at most 4 per run. `src/run/extend_rules.gd`; the run raises
+`EventBus.extend_granted`.
 
 **Fusion** — The weapon-mixing system where an absorbed gun's essence rides along
 on every hit of the active gun. `docs/FUSION.md` is the design page, and the
@@ -114,6 +129,11 @@ choice, then a shop, boon or rest stop from the sector graph. `src/core/run_stat
 counts five sectors, stores the current index and rank bonus, and builds the
 seeded route map.
 
+**Side objective** — One of two seeded optional goals drawn each sector (for
+example "Down 25 hostiles", "Collect 5 medals", "15 kills, no hit" or "Boss
+down in 90s"). Claimed rewards are added to the score and listed on the results
+screen. `src/run/side_objectives.gd`, wired by `src/run/run_arcade.gd`.
+
 **Skin** — One art set: a `SkinDef` that resolves art keys to textures and can
 fall back to another set. `src/skins/skin_def.gd` defines it, and
 `src/skins/skin_library.gd` discovers the style folders selected with
@@ -127,3 +147,7 @@ selects it; it plays at pressure 0 and turns waves and boss phases into typing.
 player types words instead of flying. `src/typing/typing_segment_def.gd` defines
 the trigger, timing, approach, word bank and live-word cap, and stages list
 segments in `StageDef.typing_segments`.
+
+**Weak point** — A boss part that cycles exposed and sealed (open 6 s, sealed
+0.28 s, staggered); the boss core stays armoured until those parts are
+destroyed. `src/boss/weak_point_model.gd`, driven by `src/boss/boss_pressure.gd`.

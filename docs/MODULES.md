@@ -99,10 +99,10 @@ guard test only checks that every listed file exists and declares its
 | `src/run/endless_director.gd` | `EndlessDirector` | Endless wave/clearing/intermission/boss phase director with monotonic escalation curves and state round-trip. | `tick`, `phase_name`, `to_dict`, `from_dict`, `budget_for_wave`, `speed_mult_for_wave`, `bullet_mult_for_wave`, `is_boss_wave` | `tests/run/test_endless_director.gd` | wired (`run/run_meta.gd`) |
 | `src/run/scrap_economy.gd` | `ScrapEconomy` | Shop wallet, sector-scaled prices, rerolls, refunds, capped interest and state round-trip. | `earn`, `price_for`, `reroll_cost`, `new_shop`, `pay_reroll`, `can_buy`, `buy`, `refund`, `interest`, `owns`, `earned_for`, `to_dict`, `from_dict` | `tests/run/test_scrap_economy.gd` | wired (`run/run_meta.gd`) |
 | `src/run/sector_graph.gd` | `SectorGraph` | Seeded branching sector map with lanes, non-crossing edges, route enumeration and JSON round-trip. | `generate`, `nodes`, `edges_from`, `paths`, `to_dict`, `from_dict` | `tests/run/test_sector_graph.gd` | wired (`core/run_controller.gd`, `run/run_meta.gd`) |
-| `src/run/continue_rules.gd` | `ContinueRules` | Arcade continue offer: countdown, capped lives, score reset, unranked. | `on_game_over`, `accept`, `seconds_left`, `expired`, `disqualifies_leaderboard` | `tests/run/test_continue_rules.gd` | `wired (RunArcade)` |
-| `src/run/extend_rules.gd` | `ExtendRules` | Score-threshold extra lives, capped per run and by max lives. | `on_score`, `next_threshold`, `awarded` | `tests/run/test_extend_rules.gd` | `wired (RunArcade)` |
-| `src/run/bonus_stage_rules.gd` | `BonusStageRules` | One timed medal rush between sectors after a clean or medal-rich clear. | `eligible`, `start`, `collect`, `finished`, `payout` | `tests/run/test_bonus_stage_rules.gd` | `wired (RunArcade)` |
-| `src/run/side_objectives.gd` | `SideObjectives` | Optional per-sector objectives; rewards are claimed once and shown on the results screen. | `draw`, `on_event`, `on_hit_taken`, `claim_rewards` | `tests/run/test_side_objectives.gd` | `wired (RunArcade)` |
+| `src/run/continue_rules.gd` | `ContinueRules` | Arcade continue offer: countdown, capped lives, score reset, unranked. | `on_game_over`, `accept`, `seconds_left`, `expired`, `disqualifies_leaderboard` | `tests/run/test_continue_rules.gd` | wired (`run/run_arcade.gd`, `ui/run_arcade_panel.gd`) |
+| `src/run/extend_rules.gd` | `ExtendRules` | Score-threshold extra lives, capped per run and by max lives. | `on_score`, `next_threshold`, `awarded` | `tests/run/test_extend_rules.gd` | wired (`run/run_arcade.gd`) |
+| `src/run/bonus_stage_rules.gd` | `BonusStageRules` | One timed medal rush between sectors after a clean or medal-rich clear. | `eligible`, `start`, `collect`, `finished`, `payout` | `tests/run/test_bonus_stage_rules.gd` | wired (`core/run_controller.gd`, `run/run_arcade.gd`) |
+| `src/run/side_objectives.gd` | `SideObjectives` | Optional per-sector objectives; rewards are claimed once and shown on the results screen. | `draw`, `on_event`, `on_hit_taken`, `claim_rewards` | `tests/run/test_side_objectives.gd` | wired (`run/run_arcade.gd`) |
 
 ## Score
 
@@ -148,14 +148,8 @@ built and unit-tested, but nothing in the game calls them yet. VFX blocks under
 
 | File | class_name | Summary |
 | --- | --- | --- |
-| `src/boss/phase_tracker.gd` | `PhaseTracker` | Boss phase bookkeeping, standalone from the boss scenes. |
-| `src/boss/telegraph_planner.gd` | `TelegraphPlanner` | Standalone warning schedule for boss attacks. |
-| `src/boss/weak_point_model.gd` | `WeakPointModel` | Boss weak-point bookkeeping, standalone (no Node tree, no scene). |
 | `src/combat/dps_meter.gd` | `DpsMeter` | Standalone damage statistics for the debug overlay and stats screen. |
 | `src/core/challenge_library.gd` | `ChallengeLibrary` | Weekly challenge roster. |
-| `src/enemies/formation_slots.gd` | `FormationSlots` | Classic shmup formation / convoy positioning, standalone and deterministic. |
 | `src/run/event_library.gd` | `EventLibrary` | Data table and pure helpers for random run events. |
-| `src/run/intensity_curve.gd` | `IntensityCurve` | PACING-1: standalone sector pacing planner. |
-| `src/stage/spawn_safety.gd` | `SpawnSafety` | Picks enemy spawn points that are fair to the player: never on top of them, never in the space they are about to fly through, and spread... |
 | `src/stage/wave_composer.gd` | `WaveComposer` | Procedural wave generator for endless and challenge modes. |
 | `src/ui/number_format.gd` | `NumberFormat` | Standalone number display formatting for the UI: digit grouping, compact K/M/B suffixes, clocks and percentages. |
