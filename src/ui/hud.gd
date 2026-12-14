@@ -34,6 +34,8 @@ var danger: DangerOverlay
 var blood_meter: BloodMeter
 ## WIRE-KILLFEED: cosmetic right-aligned kill feed, fed only by EventBus.
 var kill_feed: KillFeed
+## WIRE-CAPTION: optional subtitles for key sound cues, bottom-centre.
+var captions: CaptionLabel
 var _gore: GoreStats
 
 var _score := 0
@@ -108,6 +110,9 @@ func _ready() -> void:
 	kill_feed = KillFeed.new()
 	kill_feed.name = "KillFeed"
 	add_child(kill_feed)
+	captions = CaptionLabel.new()
+	captions.name = "CaptionLabel"
+	add_child(captions)
 	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
 	EventBus.combo_changed.connect(func(combo: int, mult: float, _best: int) -> void:
