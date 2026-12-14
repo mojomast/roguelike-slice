@@ -1,5 +1,34 @@
 # BAL-R1-ECON: shop economy and picks, round 1
 
+## CORRECTION after CI: rare price kept at 32 (pinned autopilot seed)
+
+CI on this PR failed on both OSes at `tests/player/test_autopilot_v2.gd::test_seeds_zero_to_seven_win`
+(assertion text `seed 1: {...}`, `assert_eq(out.outcome, true, ...)` line 41): with
+`PRICE_TABLE.rare` = 185, seed 1 of the full-run sim dies in sector 5 (`cleared` 4,
+score 589237, deaths 4). Bisect, one change at a time, same test (3/3 pass = fine):
+
+| common / uncommon / rare | depth step | test_autopilot_v2 |
+|---|---:|---|
+| 26 / 69 / 185 | 1.25 | FAIL (seed 1) |
+| 26 / 69 / 185 | 0.35 | FAIL (seed 1) |
+| 12 / 20 / 185 | 0.35 | FAIL (seed 1) |
+| 26 / 69 / 100 | 0.35 | FAIL (seed 1) |
+| 26 / 69 / 60 | 0.35 | FAIL (seed 1) |
+| 26 / 69 / 32 | 0.35 | pass |
+| **26 / 69 / 32** | **1.25** | **pass (final)** |
+
+The rare price therefore stays at **32** (unchanged). The final change is
+`PRICE_TABLE.common` 12 -> 26, `PRICE_TABLE.uncommon` 20 -> 69 and `PRICE_PER_DEPTH`
+0.35 -> 1.25. The AFTER campaign tool numbers below were re-measured with these
+final constants (seeds 0-3): random spent 6.50 / 14.75 / 45.50 and greedy_cost
+17.25 / 29.50 / 45.50 for sectors 2 / 3 / 4, identical to the rare-185 probe, because
+the one-purchase-per-shop campaign policies buy commons and uncommons. Rare prices
+now scale from the old base 32 (roughly one sixth of the figures quoted in the
+Target check section, which assumed 185), so the "1.5 depth-3 rare shops" ceiling is NOT met
+for rares; the leftover wallet is a residual economy limitation. Raising the rare price
+needs the seed-1 pin (`test_autopilot_v2.gd` line 41) to be relaxed. Tables and
+rationale below describe the original 185 attempt, kept for the record.
+
 ## Done
 
 - Measured the unchanged economy with `tools/campaign_report.gd` on fixed seeds

@@ -9,7 +9,7 @@ extends RefCounted
 const PRICE_TABLE: Dictionary = {
 	"common": 26,
 	"uncommon": 69,
-	"rare": 185,
+	"rare": 32,
 }
 
 ## Per-sector price multiplier curve. Index 0 is the first sector; sectors past
