@@ -11,6 +11,7 @@ var _auto_fire := true
 
 func before_each() -> void:
 	_auto_fire = Settings.instance().auto_fire
+	_reset_shared_state()
 	DirAccess.make_dir_recursive_absolute(DIR)
 	_point_paths()
 	_wipe()
@@ -33,6 +34,7 @@ func after_each() -> void:
 		Input.action_release("move_right")
 	_clear_paths()
 	_wipe()
+	_reset_shared_state()
 
 
 func test_title_seed_code_weekly_and_focus_chain() -> void:
@@ -180,6 +182,18 @@ func test_main_scene_reaches_scores_bestiary_hints_replay_and_resume() -> void:
 	assert_false(csv.contains("http"))
 
 
+func test_history_file_is_reset_between_runs() -> void:
+	var history := RunHistory.new()
+	for i in RunHistory.MAX_RECORDS:
+		history.add({"score": i, "mode": "normal", "seed": i})
+	assert_eq(history.size(), RunHistory.MAX_RECORDS)
+	assert_eq(history.save(RunController.HISTORY_TEST_PATH), OK)
+	_reset_shared_state()
+	var loaded := RunHistory.new()
+	loaded.load(RunController.HISTORY_TEST_PATH)
+	assert_eq(loaded.size(), 0)
+
+
 func _title() -> TitleScreen:
 	return add_child_autofree(TITLE.instantiate()) as TitleScreen
 
@@ -220,6 +234,34 @@ func _wipe() -> void:
 		var path := DIR + "/" + file_name
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+
+
+func _reset_shared_state() -> void:
+	_remove_file(RunController.HISTORY_TEST_PATH)
+	_remove_dir_contents(MetaShell.SCRATCH_DIR)
+
+
+func _remove_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _remove_dir_contents(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if file_name != "." and file_name != "..":
+			var child_path := path.path_join(file_name)
+			if dir.current_is_dir():
+				_remove_dir_contents(child_path)
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(child_path))
+			else:
+				_remove_file(child_path)
+		file_name = dir.get_next()
+	dir.list_dir_end()
 
 
 func _collect_shells(node: Node, out: Array[MetaShell]) -> void:
