@@ -303,9 +303,16 @@ func _tick_enemy_status(dt: float) -> void:
 			continue
 		var fx: StatusEffects = _enemy_status[serial]
 		var step: Dictionary = fx.tick(dt)
-		if float(step["damage"]) > 0.0 and world.tick_count % 6 == 0:
-			var sprite := entity.get_component(SkinnedSprite) as SkinnedSprite
-			flash_sprite(sprite, 0.08, 0.65)
+		var damage := float(step["damage"])
+		if damage > 0.0:
+			var health := entity.get_component(Health) as Health
+			if health != null and health.damage(damage):
+				world._kill(entity, entity.global_position)
+				stale.append(serial)
+				continue
+			if world.tick_count % 6 == 0:
+				var sprite := entity.get_component(SkinnedSprite) as SkinnedSprite
+				flash_sprite(sprite, 0.08, 0.65)
 	for serial in stale:
 		_enemy_status.erase(serial)
 

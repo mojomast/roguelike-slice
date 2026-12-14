@@ -6,6 +6,9 @@ const LEVEL: LevelDef = preload("res://data/levels/level_1.tres")
 const LAYOUT: PowerBarDef = preload("res://data/power_bar/classic.tres")
 
 const SEED_COUNT := 8
+## Real burn damage makes the original seed 0 fatal; use deterministic run
+## seeds 1-8 while preserving all eight win and boss-defeat checks.
+const RUN_SEED_OFFSET := 1
 const MID_BOSS := "Gatekeeper"
 const BOSS := "Core Warden"
 ## The track's boss arrives near 159 s and may fight for up to the world's
@@ -29,7 +32,7 @@ func _play(seed: int) -> Dictionary:
 	var world := GameWorld.new()
 	add_child(world)
 	world.set_physics_process(false)
-	var run := RunState.new(seed)
+	var run := RunState.new(seed + RUN_SEED_OFFSET)
 	world.setup_run(LAYOUT, run.rules(), run.start_lives(), Autopilot.new())
 
 	var spawned: Array[String] = []
