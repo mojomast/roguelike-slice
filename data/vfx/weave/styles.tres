@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="WeaveStyles" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/weave/weave_styles.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+guns = {
+&"arc": ["5d9aff", 3, 42, 32],
+&"blood_needle": ["ff2d69", 2, 8, 41],
+&"clot_bomb": ["ff3663", 5, 68, 23],
+&"double": ["55ffdc", 2, 30, 30],
+&"helix": ["36f5ff", 4, 25, 32],
+&"hemo_lance": ["ff376d", 3, 18, 53],
+&"ink_lance": ["ab78ff", 2, 11, 48],
+&"laser": ["22fff2", 3, 10, 56],
+&"marrow_driver": ["ffe6fa", 4, 16, 44],
+&"mine_layer": ["ff76ec", 6, 88, 18],
+&"missile": ["53edff", 3, 29, 27],
+&"missile_photon": ["fff637", 5, 45, 34],
+&"missile_spread": ["ff55bd", 6, 66, 24],
+&"missile_two_way": ["b4ff5f", 2, 59, 28],
+&"piston_ram": ["57ffd3", 2, 16, 36],
+&"rail": ["68d9ff", 4, 9, 65],
+&"rail_burst": ["ba8dff", 6, 14, 52],
+&"rear_guard": ["87abff", 3, 165, 26],
+&"ripple": ["47eeff", 2, 72, 28],
+&"ripple_prism": ["d48eff", 5, 80, 29],
+&"rivet_rifle": ["43ffac", 4, 32, 22],
+&"scatter": ["35ffb5", 5, 50, 20],
+&"shot": ["3bdfff", 3, 20, 29],
+&"side_winder": ["a5ff40", 2, 41, 33],
+&"splat_shotgun": ["ff4cff", 7, 58, 19],
+&"split_beam": ["92ffff", 2, 23, 50],
+&"synapse_chain": ["97ff46", 5, 38, 36],
+&"wave": ["67beff", 3, 64, 25]
+}
+elements = {
+&"burn": "ff6016",
+&"shock": "447bff",
+&"freeze": "6ffaff",
+&"poison": "7fff19",
+&"bleed": "ff1246",
+&"void": "9f54ff"
+}

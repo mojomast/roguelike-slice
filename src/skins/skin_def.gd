@@ -146,10 +146,18 @@ func _resolve_stem(stem: String) -> Dictionary:
 			ct.diffuse_texture = diffuse
 			ct.normal_texture = normal
 			texture = ct
+	# frame_counts describes strips (level 1's enemy_gunship.png is 3 frames).
+	# A later art set can ship the same stem as one picture. Slicing that
+	# picture by a count that does not divide its width draws a fractional
+	# sliver, which is how Cel Shock's weaver and spinner vanished. The
+	# declared count stays on the entry so the skin report still flags it.
+	var declared_frames := frames
+	if frames > 1 and diffuse.get_width() % frames != 0:
+		frames = 1
 	var size := Vector2(diffuse.get_width() / float(frames), diffuse.get_height())
 	var loop := key_map.loop_for(stem, frames) if key_map else frames
 	var flash := key_map.flash_frame_for(stem, frames) if key_map else -1
-	return {"texture": texture, "frames": frames, "frame_size": size, "loop": loop, "flash_frame": flash,
+	return {"texture": texture, "frames": frames, "declared_frames": declared_frames, "frame_size": size, "loop": loop, "flash_frame": flash,
 		"fit": fit_to_size, "fit_scale": fit_scale, "pixel_scale": pixel_scale, "fps": anim_fps,
 		"texture_filter": texture_filter, "path": path}
 

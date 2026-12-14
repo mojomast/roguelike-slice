@@ -16,6 +16,8 @@ const BOSS_CLEAR_HP_MARGIN := 0.001
 const DOCK_SECONDS := 0.6
 const RING_RADIUS := 700.0
 ## Carriers appear just outside the pushed-in iris view (half view 512 x 288).
+## Word tags are projected onto the canvas, so this ring stays the tuned
+## travel distance. Pulling it inward makes glyph shots arrive early.
 const SPAWN_RADIUS_X := 700.0
 const SPAWN_RADIUS_Y := 420.0
 ## Reference travel distance: carriers spawned closer to the centre (top and bottom
@@ -461,6 +463,7 @@ func _sync_ui_state() -> void:
 func _update_word_tags() -> void:
 	if tags == null or _engine == null:
 		return
+	tags.view_camera = _world.camera_rig() if _world != null else null
 	for carrier in carriers:
 		tags.set_tag(carrier.target_id, carrier.word, _engine.progress(carrier.target_id),
 			carrier.global_position, carrier.locked, _boss_target_kind.get(carrier.target_id, carrier.ability))
@@ -489,6 +492,9 @@ func _update_readout() -> void:
 func _configure_stage_if_needed() -> void:
 	if _world.stage == _stage and _world.sector_index == _sector_index:
 		return
+	# A sector boundary must not keep the dock's neutral pilot. That intent
+	# has no fire and no move, and the same ship is used for the next region.
+	_abort_for_new_sector()
 	_stage = _world.stage
 	_sector_index = _world.sector_index
 	_stage_clock = 0.0
@@ -685,6 +691,7 @@ func _begin_segment(segment: TypingSegmentDef) -> void:
 	if ticker != null:
 		ticker.bind(_engine)
 		ticker.set_queue(PackedStringArray())
+		ticker.set_banner(START_BANNER)
 	view.setup(_world.camera_rig(), self)
 	_make_autopilot()
 	var cancelled := _world.bullets.cancel_all(BulletField.Team.ENEMY)
@@ -1163,6 +1170,22 @@ func _advance_carriers(dt: float) -> void:
 
 ## Drains wave conversions. The StageDirector has already applied the
 ## WaveDef's authored time; the queue only waits for live-word capacity or a lockable first letter.
+## A word the player can type. Falls back through the bank so a tight
+## difficulty band or a crowded first-letter set cannot leave the segment blank.
+func _pick_word() -> String:
+	if _segment == null or _segment.word_bank == null or _profile == null or _engine == null:
+		return ""
+	var bank := _segment.word_bank
+	var word := bank.pick(_rng, _profile.min_word_len, _profile.max_word_len, _engine.first_letters_in_use())
+	if word.is_empty():
+		word = bank.pick(_rng, _profile.min_word_len, _profile.max_word_len)
+	if word.is_empty():
+		word = bank.pick(_rng, 1, 64)
+	if word.is_empty() and not bank.words.is_empty():
+		word = bank.words[_rng.randi_range(0, bank.words.size() - 1)]
+	return word
+
+
 func _spawn_wave_carriers() -> void:
 	if _segment == null:
 		return
@@ -1177,10 +1200,7 @@ func _spawn_wave_carrier(item: Dictionary) -> bool:
 	var enemy := item.get("enemy") as EnemyDef
 	if enemy == null or _segment == null or _segment.word_bank == null or _engine == null:
 		return false
-	var word := _segment.word_bank.pick(
-		_rng, _profile.min_word_len, _profile.max_word_len, _engine.first_letters_in_use())
-	if word.is_empty():
-		word = _segment.word_bank.pick(_rng, _profile.min_word_len, _profile.max_word_len)
+	var word := _pick_word()
 	if word.is_empty():
 		return false
 	var target_id := _engine.add_target(word, 0.0)
@@ -1228,8 +1248,7 @@ func _spawn_carrier() -> bool:
 	var enemy := _rng.pick(_segment.roster) as EnemyDef
 	if enemy == null:
 		return false
-	var word := _segment.word_bank.pick(
-		_rng, _profile.min_word_len, _profile.max_word_len, _engine.first_letters_in_use())
+	var word := _pick_word()
 	if word.is_empty():
 		return false
 	var target_id := _engine.add_target(word, 0.0)
@@ -1513,6 +1532,23 @@ func _word_chips(length: int) -> int:
 	return TypingEngine.WORD_CHIP_BASE * length + TypingEngine.WORD_CHIP_BONUS_PER_LETTER * bonus
 
 
+## Drops an in-progress segment when the stage changes. Type Pew's boss
+## finish would otherwise start another segment and keep the neutral intent.
+func _abort_for_new_sector() -> void:
+	if not is_active():
+		return
+	var saved: Variant = _saved_intent
+	var was_run := _typing_run
+	_typing_run = false
+	_finish_segment()
+	_typing_run = was_run
+	if is_active():
+		_state = State.IDLE
+		_segment = null
+	if _world.controller != null and saved != null and _world.controller.intent_source == _neutral_intent:
+		_world.controller.intent_source = saved
+
+
 func _finish_segment() -> void:
 	if _segment == null:
 		return
@@ -1530,6 +1566,7 @@ func _finish_segment() -> void:
 	if ticker != null:
 		ticker.bind(null)
 		ticker.set_queue(PackedStringArray())
+		ticker.set_banner("")
 	if view != null and not resume_waves:
 		view.exit()
 	input.active = false

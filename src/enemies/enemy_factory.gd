@@ -17,6 +17,11 @@ static func build(def: EnemyDef, at: Vector2, mirror: bool = false, elite: bool 
 	var e: Entity
 	if def.scene:
 		e = def.scene.instantiate()
+		# Hand-built scenes can pin a placeholder key. The def is the art
+		# the stage asked for, so the sprite follows it once the skin is on.
+		var scene_sprite := e.get_component(SkinnedSprite) as SkinnedSprite
+		if scene_sprite != null and def.sprite_key != "":
+			scene_sprite.asset_key = def.sprite_key
 	else:
 		e = Entity.new()
 		var sprite := SkinnedSprite.new()

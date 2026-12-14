@@ -9,6 +9,10 @@ const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 const RETICLE_PATH := "res://assets/ui/typing/lock_reticle.png"
 
 const MAX_TAGS := 6
+const VIEW_SIZE := Vector2(1280.0, 720.0)
+const TAG_MARGIN := Vector2(56.0, 48.0)
+## Keeps a tag above the ticker bar.
+const TAG_BOTTOM_MARGIN := 100.0
 const UNTARGETED_ALPHA := 0.7
 const TAG_FONT_SIZE := 22
 const BASELINE_RATIO := 0.34
@@ -31,9 +35,24 @@ var focus_id := 0
 var text_scale := 1.0
 var _placed: Array[Rect2] = []
 var _locked := 0
+## Set by the director. Tags store the carrier's world position (tests read
+## that) and this camera turns it into a canvas position while drawing.
+var view_camera: Camera2D
 var _pill: StyleBoxFlat
 var _reticle: Texture2D
 var _reticle_checked := false
+
+
+## CanvasLayer labels must account for the live camera's pan, zoom and shake.
+static func project(world_pos: Vector2, camera: Camera2D) -> Vector2:
+	var view := VIEW_SIZE
+	var screen := TypingFlight.project(world_pos)
+	if camera != null and camera.is_inside_tree():
+		view = camera.get_viewport_rect().size
+		screen = camera.get_viewport().canvas_transform * screen
+	return Vector2(
+		clampf(screen.x, TAG_MARGIN.x, view.x - TAG_MARGIN.x),
+		clampf(screen.y, TAG_MARGIN.y, view.y - TAG_BOTTOM_MARGIN))
 
 
 func set_tag(id: int, text: String, progress: int, world_pos: Vector2,
@@ -99,8 +118,7 @@ func _draw() -> void:
 
 func _draw_tag(id: int) -> void:
 	var tag: Dictionary = _tags[id]
-	# Tags are on a CanvasLayer: world coordinates need the live camera transform.
-	var pos := get_viewport().canvas_transform * TypingFlight.project(tag.pos)
+	var pos := project(tag.pos, view_camera)
 	var focused := id == focus_id or is_locked_tag(id)
 	var alpha := 0.42 if tag.blocked else (1.0 if focused else UNTARGETED_ALPHA)
 	var glyphs: Array = tag.glyphs

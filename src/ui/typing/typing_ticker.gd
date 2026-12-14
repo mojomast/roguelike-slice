@@ -51,6 +51,12 @@ var _locked_id := 0
 var _locked_text := ""
 var _locked_progress := 0
 var _queue := PackedStringArray()
+var _banner := ""
+var _layout: Array = []
+var _layout_word := ""
+var _layout_progress := -1
+var _layout_factor := 0.0
+var _layout_px := FONT_SIZE
 var _cues: Dictionary = {}
 var _frame_box: StyleBoxTexture
 var _flat_box: StyleBoxFlat
@@ -98,6 +104,15 @@ func bind(engine: TypingEngine) -> void:
 		_sync_locked(_engine.locked())
 	else:
 		queue_redraw()
+
+
+func set_banner(text: String) -> void:
+	_banner = text
+	queue_redraw()
+
+
+func banner_text() -> String:
+	return _banner
 
 
 ## The upcoming words, capped at QUEUE_PREVIEW_MAX.
@@ -279,6 +294,8 @@ func _draw() -> void:
 		return
 	var text := _locked_text if _locked_id != 0 else _engine.text(focus_id)
 	var progress := _locked_progress if _locked_id != 0 else _engine.progress(focus_id)
+	if text.is_empty() and not _queue.is_empty():
+		text = _queue[0]
 	var status := "LOCKED" if _locked_id != 0 else "TARGET"
 	var accent := COLOR_TYPED
 	if cue(&"mistake") > 0.0:
@@ -294,16 +311,21 @@ func _draw() -> void:
 		Palette.GOLD if cue(&"combo") > 0.0 else Palette.TEXT)
 	_draw_instruments()
 	if text.is_empty():
-		_label("Watch for the next word", Vector2(bar.size.x * 0.5, 43), 20, Palette.TEXT, true)
+		_label(_banner, Vector2(bar.size.x * 0.5, 43), 20, Palette.TEXT, true)
 		return
-	var layout := TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, text_scale)
-	var fitted := fit_scale(TypingGlyphLayout.width(layout), bar.size.x - 340)
-	var factor := minf(text_scale * fitted, 1.23)
-	if factor != text_scale:
-		layout = TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, factor)
-	var x := (bar.size.x - TypingGlyphLayout.width(layout)) * 0.5 + shake_offset()
-	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * factor * BASELINE_RATIO
-	_draw_locked(layout, Vector2(x, baseline), roundi(FONT_SIZE * factor))
+	if text != _layout_word or progress != _layout_progress or text_scale != _layout_factor:
+		_layout_word = text
+		_layout_progress = progress
+		_layout_factor = text_scale
+		_layout = TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, text_scale)
+		var fitted := fit_scale(TypingGlyphLayout.width(_layout), bar.size.x - 340)
+		var factor := minf(text_scale * fitted, 1.23)
+		if factor != text_scale:
+			_layout = TypingGlyphLayout.layout(text, progress, FONT, FONT_SIZE, factor)
+		_layout_px = roundi(FONT_SIZE * factor)
+	var x := (bar.size.x - TypingGlyphLayout.width(_layout)) * 0.5 + shake_offset()
+	var baseline := bar.size.y * 0.5 + _layout_px * BASELINE_RATIO
+	_draw_locked(_layout, Vector2(x, baseline), _layout_px)
 
 
 func _draw_locked(glyphs: Array, origin: Vector2, font_size: int) -> void:

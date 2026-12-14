@@ -73,13 +73,29 @@ func heat() -> float:
 
 ## True while firing is locked. Clears the lock once both the lockout time and
 ## the resume heat threshold have been met.
+## A clock that restarts behind `overheat_start_s` (a new sector, or a snapshot
+## restored onto that clock) must not keep the gun locked until the new clock
+## catches the old timestamp. The lockout starts over from `now_s` instead.
 func is_overheated(now_s: float) -> bool:
 	if not overheated:
 		return false
+	if now_s < overheat_start_s:
+		overheat_start_s = now_s
+		if last_fire_s > now_s:
+			last_fire_s = now_s
 	if heat_value < RESUME_AT and now_s - overheat_start_s >= overheat_lockout_s:
 		overheated = false
 		return false
 	return true
+
+
+## Moves stamps that sit in the future onto `now_s`. Sector start and snapshot
+## restore both hand the gauge a clock that has gone back to zero.
+func rebase(now_s: float) -> void:
+	if last_fire_s > now_s:
+		last_fire_s = now_s
+	if overheated and now_s < overheat_start_s:
+		overheat_start_s = now_s
 
 
 func to_dict() -> Dictionary:
