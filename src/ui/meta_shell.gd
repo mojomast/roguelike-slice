@@ -29,6 +29,8 @@ const STRINGS := {
 	"meta.bad_code": "That code doesn't check out.",
 	"meta.seed_placeholder": "seed or share code",
 	"meta.pilot": "Pilot name",
+	"meta.loadout": "LOADOUT",
+	"meta.loadout_named": "LOADOUT {name}",
 	"meta.seed_help": "Type a number or a share code. WEEKLY starts the shared UTC week seed. The D toggle still starts the local Daily Run.",
 	"meta.daily_line": "UTC daily seed {seed} for {date}.",
 	"meta.weekly_line": "Weekly {week} seed {seed}.",
@@ -62,6 +64,8 @@ static var snapshot_path := ""
 static var replay_path := ""
 static var board_path := ""
 static var prefs_path := ""
+static var preset_path := ""
+static var ghost_path := ""
 static var record_in_headless := false
 
 var history := RunHistory.new()
@@ -79,7 +83,9 @@ var scores_button: Button
 var weekly_button: Button
 var continue_button: Button
 var replay_button: Button
+var loadout_button: Button
 var name_edit: LineEdit
+var group: MetaGroup
 var _menu_buttons: Array[Button] = []
 
 var pilot_name := LocalLeaderboard.DEFAULT_NAME
@@ -98,6 +104,8 @@ var _snapshot_file := ""
 var _replay_file := ""
 var _board_file := ""
 var _prefs_file := ""
+var _preset_file := ""
+var _ghost_file := ""
 var _recording: InputRecording
 var _playing := false
 var _replaying := false
@@ -182,6 +190,8 @@ func _bind_paths() -> void:
 	_replay_file = _resolve(replay_path, InputRecording.DEFAULT_PATH)
 	_board_file = _resolve(board_path, "user://leaderboard.json")
 	_prefs_file = _resolve(prefs_path, "user://meta_prefs.cfg")
+	_preset_file = _resolve(preset_path, "user://loadout_presets.json")
+	_ghost_file = _resolve(ghost_path, "user://best_ghost.bin")
 
 
 func _resolve(override: String, fallback: String) -> String:
@@ -194,6 +204,10 @@ func _resolve(override: String, fallback: String) -> String:
 
 
 func _load_state() -> void:
+	group = MetaGroup.new()
+	group.preset_path = _preset_file
+	group.ghost_path = _ghost_file
+	group.load_files()
 	_reload_history()
 	bestiary.load(_bestiary_file)
 	access.load(_access_file)
@@ -277,6 +291,12 @@ func attach_title(title: TitleScreen) -> void:
 	weekly_button.pressed.connect(start_weekly)
 	menu_root.add_child(weekly_button)
 	buttons.append(weekly_button)
+	loadout_button = Button.new()
+	loadout_button.name = "LoadoutButton"
+	loadout_button.text = loadout_label()
+	loadout_button.pressed.connect(_on_loadout_pressed)
+	menu_root.add_child(loadout_button)
+	buttons.append(loadout_button)
 	continue_button = _menu_button("meta.continue", continue_run)
 	buttons.append(continue_button)
 	replay_button = _menu_button("meta.replay", replay_last)
@@ -364,6 +384,24 @@ func consume_seed_text(text: String, panel: RunOptionsPanel) -> int:
 		return SEED_REJECTED
 	_apply_seed_desc(desc, panel)
 	return int(desc.get("seed", -1))
+
+
+func _on_loadout_pressed() -> void:
+	cycle_loadout(1)
+
+
+func cycle_loadout(direction: int = 1) -> void:
+	if group == null:
+		return
+	group.cycle(direction)
+	if loadout_button != null:
+		loadout_button.text = loadout_label()
+
+
+func loadout_label() -> String:
+	if group == null or group.selected == "":
+		return loc_key("meta.loadout")
+	return loc_key("meta.loadout_named", {"name": group.selected})
 
 
 func start_weekly() -> void:
@@ -825,6 +863,8 @@ func _refresh_title_buttons() -> void:
 		replay_button.visible = has_replay()
 	if weekly_button != null:
 		weekly_button.text = loc_key("meta.weekly", {"week": String(weekly_info().get("week", ""))})
+	if loadout_button != null:
+		loadout_button.text = loadout_label()
 	if title_screen != null and is_instance_valid(title_screen) and name_edit != null:
 		_chain_focus(title_screen.start_button, _visible_menu_buttons(), name_edit)
 
@@ -851,6 +891,18 @@ func _allow_record() -> bool:
 	if DisplayServer.get_name() == "headless" and not record_in_headless:
 		return false
 	return true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if title_screen == null or not is_instance_valid(title_screen) or not title_screen.visible or is_open():
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.keycode != KEY_L:
+		return
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	cycle_loadout(1)
+	get_viewport().set_input_as_handled()
 
 
 func _suppress_chrome() -> bool:

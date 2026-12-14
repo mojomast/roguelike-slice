@@ -67,6 +67,8 @@ var lives_granted := 0
 var checkpoints := CheckpointPlanner.new()
 var rarities := RarityRoller.new()
 var last_drop := ""
+## Set by RunController when the meta shell is live. Null keeps the vanilla shop.
+var shaper: MetaGroup
 
 var _rarity_rng := RandomNumberGenerator.new()
 
@@ -237,11 +239,12 @@ func reroll_prompt() -> bool:
 			return false
 		var rng := RandomNumberGenerator.new()
 		rng.seed = SeededRng.derive(run.run_seed, "shop-reroll:%d:%d" % [run.sector, cost])
-		var result := shop_inv.reroll(rng, _shop_pool(), maxi(run.sector, 1), scrap.scrap)
+		var result := shop_inv.reroll(rng, _shaped_shop_pool(), maxi(run.sector, 1), scrap.scrap)
 		if not bool(result.get("ok", false)):
 			return false
 		scrap.earn(int(result.get("wallet", scrap.scrap)) - scrap.scrap, "reroll")
 		_sync_shop_stock()
+		_note_shop()
 		return true
 	if boons == null:
 		return false
@@ -260,6 +263,8 @@ func prepare_boon(kind: StringName) -> void:
 	boons = BoonOffer.new(_boon_pool(), rng)
 	var floor := "uncommon" if kind == SectorGraph.REST else ""
 	boons.make_offer(BoonOffer.DEFAULT_OFFER_COUNT, floor)
+	if shaper != null and registry != null and run != null:
+		shaper.shape_boon(boons, registry, _owned_ids(), run.sector)
 
 
 func pick_boon(index: int) -> Dictionary:
@@ -388,8 +393,47 @@ func _fill_stock() -> void:
 	var rng := RandomNumberGenerator.new()
 	var visit := int(shop_inv.to_dict().get("rerolls_used", 0))
 	rng.seed = SeededRng.derive(run.run_seed, "shop:%d:%d" % [run.sector, visit])
-	shop_inv.generate(rng, _shop_pool(), maxi(run.sector, 1), RunState.DRAFT_SIZE)
+	shop_inv.generate(rng, _shaped_shop_pool(), maxi(run.sector, 1), RunState.DRAFT_SIZE)
 	_sync_shop_stock()
+	_note_shop()
+
+
+func _shaped_shop_pool() -> Array:
+	var pool := _shop_pool()
+	if shaper == null:
+		return pool
+	return shaper.prepare_shop_pool(pool, _owned_tags(), RunState.DRAFT_SIZE)
+
+
+func _note_shop() -> void:
+	if shaper == null:
+		return
+	var ids: Array = []
+	for def in stock:
+		ids.append(String(def.id))
+	shaper.note_ids(ids)
+
+
+func _owned_ids() -> Array:
+	var ids: Array = []
+	if run == null:
+		return ids
+	for raw in run.upgrade_ids:
+		ids.append(raw)
+	return ids
+
+
+func _owned_tags() -> Dictionary:
+	var tags := {}
+	if registry == null or run == null:
+		return tags
+	for raw in run.upgrade_ids:
+		var def := _upgrade_by_id(StringName(raw))
+		if def == null:
+			continue
+		for tag in def.tags:
+			tags[String(tag)] = true
+	return tags
 
 
 func _shop_pool() -> Array:

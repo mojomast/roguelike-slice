@@ -104,7 +104,7 @@ unless a test points the static paths elsewhere.
 
 | What you see | Where | Module |
 |---|---|---|
-| LOCAL SCORES, BESTIARY, SEED, ACCESS, WEEKLY, pilot name | Title, right column. D-pad / arrows follow the focus chain from Start. | LocalLeaderboard, Bestiary, SeedCode, AccessibilityOptions, DailySeed, StringTable |
+| LOCAL SCORES, BESTIARY, SEED, ACCESS, WEEKLY, LOADOUT, pilot name | Title, right column. D-pad / arrows follow the focus chain from Start. L cycles the loadout. | LocalLeaderboard, Bestiary, SeedCode, AccessibilityOptions, DailySeed, LoadoutPresets, StringTable |
 | CONTINUE / REPLAY | Same column, only when a snapshot or a tape exists | RunSnapshot, InputRecording |
 | Seed field | A number starts that seed. A share code also sets Pew Pressure or Daily. WEEKLY starts this UTC week's seed and shows three featured upgrade ids; it does not grant them. The D toggle is still the local Daily Run. | SeedCode, DailySeed |
 | Pause: BESTIARY, SEED, ACCESS | Inserted above Quit. Quit saves the sector and returns to the title. | Bestiary, SeedCode, AccessibilityOptions, RunSnapshot |
@@ -114,3 +114,16 @@ unless a test points the static paths elsewhere.
 | ACCESS | Colour assist, contrast, speed, fire toggle, flashes, large HUD, hints, local telemetry | AccessibilityOptions, RunTelemetry |
 
 Telemetry stays off until ACCESS opts in, and it only writes a CSV on this machine. Colour assist tints the palette. Bullets that do not read `Palette` keep their own colours. Resume restarts the saved sector with score, upgrades and route; it does not restore mid-combat positions. Replay plays the last input tape through `ReplayIntent`.
+
+## Loadout, drafts and the ghost
+
+`MetaShell` keeps one `MetaGroup` for the session. Headless runs write its files under `user://meta_shell_scratch` unless a test points `MetaShell.preset_path` and `MetaShell.ghost_path` elsewhere. With no preset selected, the run stays on the classic deck and the first draft is unchanged.
+
+| What you see | Where | Module |
+|---|---|---|
+| LOADOUT, then the preset name. L or the button cycles Standard, Vanguard, Salvo, then back to none. | Title, right column | LoadoutPresets |
+| The chosen ship deck, primary gun, starting options and modifier patch | Applied when the run starts | LoadoutPresets |
+| Shop stock and draft cards skip ids from the last few offers, and skip off-theme cards once the build has tags and enough on-theme cards remain | Between sectors | DraftBalancer |
+| A fading afterimage of the ship, and a translucent chevron that replays the best run | During play | GhostTrail |
+
+A new best saves the live trail. The next run replays it. Bot runs do not overwrite that file. Standard leaves the gun, the deck and the option count where a normal run already starts. Vanguard is the vanguard deck, a rail shot, one option and Pulse Drive. Salvo is the salvo deck, missiles and two options.
