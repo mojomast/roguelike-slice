@@ -75,7 +75,7 @@ needs **no** SharedArrayBuffer and **no** COOP/COEP headers.
 ## Web: what is different
 
 The Web build always uses the **Compatibility** (OpenGL ES 3 / WebGL 2) renderer, whatever
-`project.godot` says. Checked in headless Chrome: the title screen, intro, HUDs, shaders (CRT, grade, distortion, heat
+`project.godot` says. Checked in headless Chrome (SwiftShader): the title screen, intro, HUDs, shaders (CRT, grade, distortion, heat
 haze, dissolve, beams), particles, music and gameplay all render and run with no script errors.
 
 What degrades or changes:
@@ -110,9 +110,11 @@ enforces this.
 - **Windows and Linux** use Forward+ (Vulkan) and fall back to OpenGL 3 when Vulkan is missing
   (`rendering_device/fallback_to_opengl3`). To force the Compatibility renderer, run the binary with
   `--rendering-method gl_compatibility`.
-- On a machine with only a software Vulkan driver (llvmpipe/lavapipe, for example a headless CI box), Forward+ draws speckled
-  noise over the playfield while `--rendering-method gl_compatibility` on the same machine is clean, and so is the Web
-  build. It was seen only on software rendering, not on a real GPU.
+- **Neon Storm density**: on Forward+ (Windows and Linux with Vulkan or lavapipe) the cosmetic Neon Storm field runs its
+  65k-mote compute path, which draws a dense speckle over the whole playfield. On Compatibility (Web, or
+  `--rendering-method gl_compatibility`) it runs the 1.2k-mote CPU path and the screen is much calmer. This is the feature
+  working as built, not a driver artefact, but it is the biggest visual difference between the desktop and Web builds and
+  makes screenshots look noisy.
 - The Linux binary needs X11 or Wayland, OpenGL/Vulkan drivers and ALSA/PulseAudio like any Godot 4 game. It is built on the
   Godot 4.8 template, not in a container, so very old distributions may lack a new enough glibc.
 - macOS is not built (no preset, no signing/notarisation).
