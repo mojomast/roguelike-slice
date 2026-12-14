@@ -257,9 +257,9 @@ func _begin_sector() -> void:
 		sector_rules = meta.apply_relics(sector_rules)
 	world.hold_victory = false
 	world.step_hook = Callable()
-	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null)
-	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
+	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null, run.sector)
 	_set_state(State.PLAYING)
+	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, level.display_name if level else stage.display_name)
 	if _meta_panel != null and meta != null:
 		_meta_panel.show_wallet(meta)
 
@@ -473,7 +473,7 @@ func _enter_endless() -> void:
 	if meta != null:
 		sector_rules = meta.apply_relics(sector_rules)
 	world.hold_victory = true
-	world.begin_sector(quiet, sector_rules, run.sector_rng(), run.sector_rank(), null)
+	world.begin_sector(quiet, sector_rules, run.sector_rng(), run.sector_rank(), null, run.sector)
 	world.step_hook = Callable(self, "_on_endless_tick")
 	_set_state(State.PLAYING)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, "Endless")
