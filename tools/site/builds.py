@@ -63,6 +63,19 @@ WILD_STACKS = [
 	},
 ]
 
+# Two guns in the rack. `live` is the weave the run starts on. `parked` is the
+# other slot. `swap` films the gold flash as the parked gun comes up.
+DUAL_PAIRS = [
+	{"id": "dual_sun_thunder", "live": "sun_lance", "parked": "thunderang", "swap": False},
+	{"id": "dual_shatter_swap", "live": "shatterglass", "parked": "combustor", "swap": True},
+	{"id": "dual_plague_plasma", "live": "plague_garden", "parked": "plasma_fan", "swap": False},
+	{"id": "dual_glacier_swap", "live": "glacier_needle", "parked": "storm_mine", "swap": True},
+	{"id": "dual_horizon_bloom", "live": "event_horizon", "parked": "void_bloom", "swap": False},
+	{"id": "dual_carnival_sepsis", "live": "red_carnival", "parked": "sepsis_burst", "swap": False},
+	{"id": "dual_orbit_shatter", "live": "orbit,homing,split,burn,poison,explode", "parked": "spread,fork,shock,freeze,lightning", "swap": True},
+	{"id": "dual_leech_entropy", "live": "leech_mine", "parked": "entropy_wheel", "swap": False},
+]
+
 
 def esc(value) -> str:
 	return html.escape("" if value is None else str(value), quote=True)
@@ -314,15 +327,22 @@ def _loadout(required: list[str], sources: list[dict], layers: dict[str, dict]) 
 	}
 
 
-def _capture(index: int, weave: str, levels: dict[str, str]) -> dict:
+def _capture(index: int, weave: str, levels: dict[str, str], parked: str = "", swap: bool = False) -> dict:
 	level_id = LEVELS[index % len(LEVELS)]
 	seed = 21 + index
+	flags = "--autoplay --film --weave-live --level=%s --seed=%d --weave=%s" % (level_id, seed, weave)
+	if parked:
+		flags += " --parked=%s" % parked
+	if swap:
+		flags += " --swap"
 	return {
 		"level": level_id,
 		"level_name": levels.get(level_id, level_id),
 		"seed": seed,
 		"weave": weave,
-		"flags": "--autoplay --film --weave-live --level=%s --seed=%d --weave=%s" % (level_id, seed, weave),
+		"parked": parked,
+		"swap": swap,
+		"flags": flags,
 	}
 
 
@@ -349,7 +369,88 @@ def _card(ident: str, name: str, tagline: str, kind: str, layer_ids: list[str], 
 		"also_named": also,
 		"filters": filters,
 		"capture": capture,
+		"parked_layers": [],
+		"badge": "Named combo" if kind == "named" else "Unnamed stack",
 	}
+
+
+def _combo_fields(combos: list[dict], ident: str) -> dict | None:
+	for fields in combos:
+		if _ident(fields.get("id")) == ident:
+			return fields
+	return None
+
+
+def _spec_layers(spec: str, combos: list[dict]) -> list[str]:
+	if "," in spec:
+		return [piece for piece in spec.split(",") if piece]
+	fields = _combo_fields(combos, spec)
+	if fields is None:
+		raise ValueError("unknown weave %s" % spec)
+	return _strings(fields.get("requires"))
+
+
+def _spec_name(spec: str, combos: list[dict], layers: dict[str, dict], reactions: list[dict]) -> str:
+	fields = None if "," in spec else _combo_fields(combos, spec)
+	if fields is not None:
+		return text(fields.get("display_name")) or spec
+	ids = _spec_layers(spec, combos)
+	return _wild_name(ids, layers, _reactions_for(ids, reactions, layers))
+
+
+def _dual_card(pair: dict, index: int, combos: list[dict], layers: dict[str, dict],
+		reactions: list[dict], sources: list[dict], level_names: dict[str, str]) -> dict:
+	live_ids = _spec_layers(pair["live"], combos)
+	parked_ids = _spec_layers(pair["parked"], combos)
+	live_name = _spec_name(pair["live"], combos, layers, reactions)
+	parked_name = _spec_name(pair["parked"], combos, layers, reactions)
+	swap = bool(pair["swap"])
+	# After a swap the parked gun is the one firing, so the card describes that frame.
+	shown_ids = parked_ids if swap else live_ids
+	dim_ids = live_ids if swap else parked_ids
+	shown_name = parked_name if swap else live_name
+	dim_name = live_name if swap else parked_name
+	if swap:
+		name = "Swap: %s" % shown_name
+		tagline = "Tab brings %s up under the gold flash. Its weave is the ink on screen, and the first volley carries an element boost. %s stays parked." % (shown_name, dim_name)
+		badge = "Dual rack · swap"
+	else:
+		name = "%s / %s" % (shown_name, dim_name)
+		tagline = "%s is live. %s is parked on the other slot. Each gun keeps its own weave." % (shown_name, dim_name)
+		badge = "Dual rack"
+	card = _card(
+		pair["id"],
+		name,
+		tagline,
+		"dual",
+		shown_ids,
+		layers,
+		reactions,
+		sources,
+		_capture(index, pair["live"], level_names, pair["parked"], swap),
+		_contained(shown_ids, combos),
+	)
+	card["parked_layers"] = [_layer_record(layer_id, layers) for layer_id in dim_ids]
+	card["badge"] = badge
+	card["loadouts"] = [
+		_loadout(shown_ids, sources, layers),
+		_loadout(dim_ids, sources, layers),
+	]
+	card["loadouts"][0]["slot"] = "primary"
+	card["loadouts"][1]["slot"] = "secondary"
+	extra = _reactions_for(dim_ids, reactions, layers)
+	seen = {row["id"] for row in card["reactions"]}
+	for row in extra:
+		if row["id"] not in seen:
+			card["reactions"].append(row)
+			seen.add(row["id"])
+	card["filters"] = []
+	for row in list(card["layers"]) + list(card["parked_layers"]):
+		if row["kind"] in ("pattern", "element"):
+			key = "%s:%s" % (row["kind"], row["id"])
+			if key not in card["filters"]:
+				card["filters"].append(key)
+	return card
 
 
 def _wild_name(layer_ids: list[str], layers: dict[str, dict], reaction_rows: list[dict]) -> str:
@@ -414,11 +515,14 @@ def gallery(root: Path) -> dict:
 			_capture(len(cards), ",".join(layer_ids), level_names),
 			also,
 		))
+	for pair in DUAL_PAIRS:
+		cards.append(_dual_card(pair, len(cards), combos, layers, reactions, sources, level_names))
 	filters = [{"id": "all", "label": "All"}]
 	seen = set()
 	pool = []
 	for card in cards:
-		for row in card["layers"]:
+		rows = list(card["layers"]) + list(card.get("parked_layers") or [])
+		for row in rows:
 			if row["kind"] not in ("element", "pattern"):
 				continue
 			key = "%s:%s" % (row["kind"], row["id"])
@@ -435,7 +539,7 @@ def gallery(root: Path) -> dict:
 		"paragraphs": [
 			"Each card is a woven weapon filmed with the autopilot, --weave-live, and --weave set to that combo or stack. The frame is the full 1280×720 HUD.",
 			"Pattern, behavior, element and trigger lines are the blurbs LayerLibrary.describe reads. A reaction is the element pair on that stack. The loadout is one minimal cover from the gun binds, essence binds, mods, and the capsule ladder.",
-			"loadouts is a list with one ship. A dual-weapon loadout appends a second object with slot secondary. That slot is omitted while a run holds one gun.",
+			"A single gun has one loadout. A dual card appends the parked gun as slot secondary. Swap cards are filmed during the gold flash, after that parked gun comes up and its weave is the ink on screen.",
 		],
 		"filters": filters,
 		"cards": cards,
@@ -450,6 +554,8 @@ def shot_plan(root: Path) -> list[dict]:
 		plan.append({
 			"id": card["id"],
 			"weave": capture["weave"],
+			"parked": capture.get("parked", ""),
+			"swap": bool(capture.get("swap", False)),
 			"level": capture["level"],
 			"seed": capture["seed"],
 			"out": "site/media/builds/%s.webp" % card["id"],
@@ -468,9 +574,9 @@ def loadouts_html(loadouts: list[dict]) -> str:
 	for loadout in loadouts:
 		slot = loadout.get("slot") or "primary"
 		if several and slot == "secondary":
-			heading = "Second ship"
+			heading = "Parked gun"
 		elif several:
-			heading = "This ship"
+			heading = "Live gun"
 		else:
 			heading = "How to assemble"
 		items = []
@@ -495,12 +601,22 @@ def cards_html(section: dict) -> str:
 		)
 	articles = []
 	for card in section.get("cards") or []:
-		layers = []
-		for row in card["layers"]:
-			layers.append(
-				"<li><span class=\"build-kind\">%s</span> <strong>%s</strong>. %s</li>"
-				% (esc(row["kind_label"]), esc(row["name"]), esc(row["describe"]))
+		def layer_items(rows: list[dict]) -> str:
+			bits = []
+			for row in rows:
+				bits.append(
+					"<li><span class=\"build-kind\">%s</span> <strong>%s</strong>. %s</li>"
+					% (esc(row["kind_label"]), esc(row["name"]), esc(row["describe"]))
+				)
+			return "".join(bits)
+
+		parked_rows = card.get("parked_layers") or []
+		if parked_rows:
+			layers_html = "<h4>Live</h4><ul class=\"build-layers\">%s</ul><h4>Parked</h4><ul class=\"build-layers\">%s</ul>" % (
+				layer_items(card["layers"]), layer_items(parked_rows),
 			)
+		else:
+			layers_html = "<ul class=\"build-layers\">%s</ul>" % layer_items(card["layers"])
 		if card["reactions"]:
 			reaction_bits = []
 			for reaction in card["reactions"]:
@@ -514,6 +630,8 @@ def cards_html(section: dict) -> str:
 			card["tagline"],
 			" ".join(row["name"] for row in card["layers"]),
 			" ".join(row["describe"] for row in card["layers"]),
+			" ".join(row["name"] for row in card.get("parked_layers") or []),
+			" ".join(row["describe"] for row in card.get("parked_layers") or []),
 			" ".join(reaction["name"] for reaction in card["reactions"]),
 			card["capture"]["level_name"],
 		]).lower()
@@ -526,7 +644,7 @@ def cards_html(section: dict) -> str:
 <p class="eyebrow">%s · %s · seed %d</p>
 <h3>%s</h3>
 <p class="tagline">%s</p>
-<ul class="build-layers">%s</ul>
+%s
 <div class="build-reaction">%s</div>
 <div class="build-loadouts">%s</div>
 </article>"""
@@ -539,11 +657,11 @@ def cards_html(section: dict) -> str:
 				int(card["height"]),
 				esc(caption + ", full HUD"),
 				esc(card["capture"]["level_name"]),
-				esc("Named combo" if card["kind"] == "named" else "Unnamed stack"),
+				esc(card.get("badge") or card["kind"]),
 				int(card["capture"]["seed"]),
 				esc(card["name"]),
 				esc(card["tagline"]),
-				"".join(layers),
+				layers_html,
 				reaction_html,
 				loadouts_html(card["loadouts"]),
 			)

@@ -160,6 +160,17 @@ class ExtractDataTest(unittest.TestCase):
 		self.assertTrue({"spread", "pierce", "burn"} <= granted)
 		self.assertEqual(sun["loadouts"][0]["slot"], "primary")
 		self.assertEqual(len(sun["loadouts"]), 1)
+		dual = [card for card in cards.values() if card["kind"] == "dual"]
+		self.assertGreaterEqual(len(dual), 6)
+		self.assertLessEqual(len(dual), 8)
+		swaps = [card for card in dual if card["capture"]["swap"]]
+		self.assertGreaterEqual(len(swaps), 1)
+		rack = cards["dual_sun_thunder"]
+		self.assertEqual([row["slot"] for row in rack["loadouts"]], ["primary", "secondary"])
+		self.assertEqual([row["id"] for row in rack["layers"]], ["spread", "pierce", "burn"])
+		self.assertEqual([row["id"] for row in rack["parked_layers"]], ["boomerang", "chain", "shock"])
+		self.assertIn("Live gun", loadouts_html(rack["loadouts"]))
+		self.assertIn("Parked gun", loadouts_html(rack["loadouts"]))
 		shatter = load_tres(ROOT / "data" / "layers" / "reactions" / "shatter.tres")
 		glass = cards["shatterglass"]
 		self.assertEqual(glass["reactions"][0]["id"], "shatter")
@@ -175,8 +186,8 @@ class ExtractDataTest(unittest.TestCase):
 			sun["loadouts"][0],
 			{"slot": "secondary", "pieces": sun["loadouts"][0]["pieces"], "missing": []},
 		])
-		self.assertIn("This ship", second)
-		self.assertIn("Second ship", second)
+		self.assertIn("Live gun", second)
+		self.assertIn("Parked gun", second)
 		self.assertIn("How to assemble", loadouts_html(sun["loadouts"]))
 
 
