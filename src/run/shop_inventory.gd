@@ -11,7 +11,7 @@ extends RefCounted
 const SLOTS: int = 4
 const REROLL_BASE_COST: int = 5
 const REROLL_STEP: int = 2
-const PRICE_PER_DEPTH: float = 0.35
+const PRICE_PER_DEPTH: float = 1.25
 const MAX_DISCOUNT: float = 0.9
 const MIN_PRICE: int = 1
 const DEFAULT_WEIGHT: float = 1.0
