@@ -110,6 +110,14 @@ guard test only checks that every listed file exists and declares its
 | --- | --- | --- | --- | --- | --- |
 | `src/core/local_leaderboard.gd` | `LocalLeaderboard` | Per-mode top-N score table with tie-breaking, name sanitising and JSON persistence. | `submit`, `top`, `personal_best`, `save_json`, `load_json`, `sanitise_name` | `tests/core/test_local_leaderboard.gd` | wired (`ui/meta_overlay.gd`, `ui/meta_shell.gd`) |
 
+## Tutorial
+
+| File | class_name | Purpose | Main API | Test | Status |
+| --- | --- | --- | --- | --- | --- |
+| `src/tutorial/tutorial_flow.gd` | `TutorialFlow` | Step machine: one check per step, a readable hold, skip, and a replayable restart. | `start`, `note`, `skip`, `current`, `finished`, `completed` | `tests/tutorial/test_tutorial_flow.gd` | wired (`tutorial/tutorial_range.gd`) |
+| `src/tutorial/tutorial_catalog.gd` | `TutorialCatalog` | Training prompts and How to Play copy. Weapon-mod lines are built from the power bar and WeaponDef. | `steps`, `step_ids`, `mod_hint`, `how_to_sections`, `slot_event`, `is_weapon_mod` | `tests/tutorial/test_tutorial_flow.gd` | wired (`tutorial/tutorial_range.gd`, `ui/how_to_play.gd`) |
+| `src/tutorial/input_glyphs.gd` | `InputGlyphs` | Keyboard and pad labels taken from InputSetup, with the last-used device first. | `format`, `line`, `key_labels`, `pad_labels`, `note_event` | `tests/tutorial/test_tutorial_flow.gd` | wired (`ui/tutorial_banner.gd`, `ui/meta_shell.gd`) |
+
 ## UI and meta
 
 | File | class_name | Purpose | Main API | Test | Status |

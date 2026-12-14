@@ -43,6 +43,10 @@ var fusions_ignited := 0
 ## UnlockTracker ids already earned. The tracker owns the rules; the profile
 ## only remembers which ones have fired.
 var unlock_ids := PackedStringArray()
+## Set when the player finishes training, skips it, or dismisses the offer.
+## A later launch does not put the training prompt up again. The TRAINING
+## button on the title still starts it.
+var tutorial_seen := false
 
 
 static func load_default() -> Profile:
@@ -80,6 +84,7 @@ func load() -> Error:
 				unlock_ids.append(unlock_id)
 	bests = _read_section(cfg, BESTS)
 	daily_bests = _read_section(cfg, DAILY)
+	tutorial_seen = bool(cfg.get_value(SECTION, "tutorial_seen", false))
 	return OK
 
 
@@ -93,6 +98,7 @@ func save() -> Error:
 	cfg.set_value(SECTION, "runs_won", runs_won)
 	cfg.set_value(SECTION, "fusions_ignited", fusions_ignited)
 	cfg.set_value(SECTION, "unlocks", unlock_ids)
+	cfg.set_value(SECTION, "tutorial_seen", tutorial_seen)
 	for mode: String in bests:
 		cfg.set_value(BESTS, mode, int(bests[mode]))
 	for date: String in daily_bests:

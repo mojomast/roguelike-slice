@@ -62,6 +62,9 @@ var run_typing_difficulty := 0
 var run_difficulty: int = DifficultyLevel.Id.NORMAL
 ## --endless forces endless after the last sector. Human runs enter it anyway.
 var want_endless := false
+## Title TRAINING sets this. The next start_run teaches on sector 1, then plays it.
+var tutorial_pending := false
+var tutorial: TutorialRange
 ## Shop, boons, relics, scrap, loot and endless for the live run.
 var meta: RunMeta
 ## Continues, score extends, the bonus rush and side objectives for the live run.
@@ -213,6 +216,9 @@ static func _initial_history_path() -> String:
 
 
 func start_run(run_seed: int = -1) -> void:
+	var training := tutorial_pending and not autoplay
+	tutorial_pending = false
+	_disarm_tutorial()
 	if resume_state != null:
 		var resumed := resume_state
 		resume_state = null
@@ -257,6 +263,8 @@ func start_run(run_seed: int = -1) -> void:
 	EventBus.run_started.emit(run_seed)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
+	if training:
+		_arm_tutorial()
 
 
 func _make_intent() -> Variant:
@@ -341,6 +349,36 @@ func _current_modifier() -> ModifierDef:
 ## only. The patch is rebuilt every call and never written back to the run.
 static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet:
 	return RunFlowHelpers.rules_with_modifier(base, modifier)
+
+
+func _arm_tutorial() -> void:
+	if world == null or world.controller == null:
+		return
+	_disarm_tutorial()
+	tutorial = TutorialRange.new()
+	tutorial.name = "TutorialRange"
+	tutorial.finished.connect(_on_tutorial_finished)
+	world.add_child(tutorial)
+	tutorial.attach(world, power_layout)
+
+
+func _on_tutorial_finished(_completed: bool) -> void:
+	if profile != null and not profile.read_only:
+		profile.tutorial_seen = true
+		profile.save()
+	var done := tutorial
+	tutorial = null
+	if done != null and is_instance_valid(done):
+		done.queue_free()
+
+
+func _disarm_tutorial() -> void:
+	var done := tutorial
+	tutorial = null
+	if done != null and is_instance_valid(done):
+		if done.finished.is_connected(_on_tutorial_finished):
+			done.finished.disconnect(_on_tutorial_finished)
+		done.queue_free()
 
 
 func _begin_sector() -> void:
