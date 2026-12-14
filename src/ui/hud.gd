@@ -75,6 +75,7 @@ var _toast_t := 0.0
 var hint_text := ""
 var hint_t := 0.0
 var _film := false
+var _typing := false
 ## A between-sector shop/boon prompt or the results screen covers the playfield;
 ## the combo and dash/bomb readouts would draw over its text, so hide them.
 var _prompt_open := false
@@ -108,6 +109,13 @@ func _ready() -> void:
 	var weave := WeaveHud.new()
 	weave.name = "WeaveHud"
 	add_child(weave)
+	EventBus.typing_segment_started.connect(func(_id: StringName) -> void:
+		_typing = true
+		weave.hide()
+		fusion.hide()
+		kill_feed.hide())
+	EventBus.typing_segment_ended.connect(func(_id: StringName, _stats: Dictionary) -> void:
+		_end_typing(weave, fusion))
 	_gore = GoreStats.new()
 	_gore.name = "GoreStats"
 	add_child(_gore)
@@ -189,6 +197,7 @@ func _ready() -> void:
 	EventBus.film_mode_changed.connect(_on_film_mode_changed)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.run_started.connect(func(s: int) -> void:
+		_end_typing(weave, fusion)
 		_seed = s
 		_score = 0
 		_shown_score = 0.0
@@ -200,6 +209,14 @@ func _ready() -> void:
 		_results_open = s == "ended")
 	EventBus.prompt_open_changed.connect(func(open: bool) -> void: _prompt_open = open)
 	refresh_art()
+
+
+func _end_typing(weave: WeaveHud, fusion: FusionHud) -> void:
+	if _typing:
+		_typing = false
+		weave.show()
+		fusion.show()
+		kill_feed.show()
 
 
 ## Re-reads the level's HUD layout and art (level or style change).
@@ -321,6 +338,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _typing:
+		return
 	var font := DISPLAY_FONT
 	var fallback := ThemeDB.fallback_font
 	var w := size.x

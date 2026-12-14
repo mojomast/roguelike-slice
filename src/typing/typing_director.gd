@@ -474,6 +474,7 @@ func _update_readout() -> void:
 	if ticker == null or _engine == null:
 		return
 	ticker.boss = _boss_runtime_active()
+	ticker.lives = _world.lives
 	ticker.any_key = _profile.any_key_counts
 	ticker.seconds = _boss_phase.remaining_time() if ticker.boss else (
 		-1.0 if _typing_run else _segment.duration - _elapsed)
@@ -647,6 +648,7 @@ func _take_due_segment() -> TypingSegmentDef:
 func _begin_segment(segment: TypingSegmentDef) -> void:
 	_clear_carriers()
 	flight.reset()
+	_world.controller.options.visible = false
 	view.lead = Vector2.ZERO
 	_elapsed = 0.0
 	if glyph_shots != null:
@@ -1223,12 +1225,30 @@ func _spawn_wave_carrier(item: Dictionary) -> bool:
 	return true
 
 
-## Wave x authorship becomes the side of the iris the carrier enters from;
-## wave y authorship is preserved proportionally inside the typing ring.
+## A whole formation often snaps to a single approach lane. Keep the
+## authored heading when clear, then fan out by the smallest free spoke.
+## Rotating the spawn preserves travel distance and consumes no RNG.
 func _wave_spawn_position(at: Vector2) -> Vector2:
 	var side := -1.0 if at.x < CENTRE.x else 1.0
 	var y := clampf((at.y - CENTRE.y) / WAVE_Y_REFERENCE, -1.0, 1.0)
-	return CENTRE + Vector2(side * SPAWN_RADIUS_X, y * SPAWN_RADIUS_Y)
+	var offset := Vector2(side * SPAWN_RADIUS_X, y * SPAWN_RADIUS_Y)
+	var step := TAU / ApproachLanes.SPOKES
+	var heading := snappedf(offset.angle(), step) if _segment.approach == TypingSegmentDef.Approach.LANES else offset.angle()
+	var best := heading
+	var widest := -1.0
+	for i in ApproachLanes.SPOKES:
+		var spoke := ceili(i * 0.5) * (1 if i % 2 else -1)
+		var angle := heading + step * spoke
+		var clearance := PI
+		for other in carriers:
+			var bearing := (other.position - CENTRE).angle()
+			clearance = minf(clearance, absf(angle_difference(bearing, angle)))
+		if clearance > widest:
+			widest = clearance
+			best = angle
+		if clearance > step * 0.7:
+			break
+	return CENTRE + Vector2.from_angle(best) * offset.length()
 
 
 func _spawn_carriers(dt: float) -> void:
@@ -1374,7 +1394,7 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		VFX.play(&"explode_small", at)
 	if enemy != null:
 		if wave_kill:
-			_world.score_typing_kill(enemy, at, formation_id, elite)
+			_world.score_typing_kill(enemy, carrier.global_position, formation_id, elite)
 		else:
 			var pts := _world.score.add_kill(enemy.points, _world.ctx.rules)
 			EventBus.enemy_destroyed.emit(enemy.id, at, pts)
@@ -1553,6 +1573,7 @@ func _finish_segment() -> void:
 	if _segment == null:
 		return
 	flight.reset()
+	_world.controller.options.visible = true
 	view.lead = Vector2.ZERO
 	_release_boss()
 	var finished_segment := _segment

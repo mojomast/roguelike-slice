@@ -45,6 +45,7 @@ var boss := false
 var any_key := false
 var deflect_key := ""
 var reflected := false
+var lives := 0
 
 var _engine: TypingEngine
 var _locked_id := 0
@@ -358,12 +359,14 @@ func _draw_instruments() -> void:
 	elif reflected:
 		hint = "REFLECTED"
 		accent = Palette.GOLD
-	_label("TYPE PEW", Vector2(42 - position.x, y), 24, COLOR_TYPED)
+	var left := 42.0 - position.x
+	_label("TYPE PEW", Vector2(left, y), 24, COLOR_TYPED)
+	_label("×%d" % lives, Vector2(left + 128, y), 22, Palette.TEXT)
 	_label(hint, Vector2(size.x * 0.5, y), 24, accent, true)
 	var metric := "%d%%  ACC" % roundi(100 * _engine.accuracy())
 	if seconds >= 0:
 		metric = "%02d s" % ceili(seconds)
-	_label(metric, Vector2(size.x + position.x - 136, y), 24,
+	_label(metric, Vector2(size.x + position.x - 164, y), 24,
 		Palette.DANGER if seconds >= 0 and seconds <= 3 else Palette.TEXT)
 
 

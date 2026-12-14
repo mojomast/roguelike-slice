@@ -37,7 +37,22 @@ func test_ship_tracks_hits_without_moving_the_damage_dock() -> void:
 	assert_eq(flight.shot_left, 0.0)
 
 
+func test_wave_formation_fans_out_at_equal_flight_distance() -> void:
+	var director: TypingDirector = add_child_autofree(TypingDirector.new())
+	director._segment = TypingSegmentDef.new()
+	for i in TypingSegmentDef.MAX_LIVE_WORDS:
+		var next := director._wave_spawn_position(DOCK + Vector2.RIGHT * 700)
+		assert_almost_eq(DOCK.distance_to(next), TypingDirector.SPAWN_RADIUS_X, 0.01)
+		for carrier in director.carriers:
+			var gap := TypingFlight.project(next).distance_to(TypingFlight.project(carrier.position))
+			assert_gt(gap, 120.0)
+		var target: TypingCarrier = add_child_autofree(TypingCarrier.new())
+		target.position = next
+		director.carriers.append(target)
+
+
 func test_live_target_input_feedback_and_exit() -> void:
+	var hud: Hud = add_child_autofree(Hud.new())
 	var world: GameWorld = add_child_autofree(GameWorld.new())
 	world.set_physics_process(false)
 	var rules := RuleSet.new()
@@ -47,6 +62,8 @@ func test_live_target_input_feedback_and_exit() -> void:
 	var director := world.typing
 	world.step(GameWorld.DT)
 	director._begin_segment(load("res://data/typing/segments/l1_time.tres"))
+	assert_false(hud.kill_feed.visible)
+	assert_false(world.controller.options.visible)
 	for i in 180:
 		world.step(GameWorld.DT)
 		if not director.carriers.is_empty():
@@ -72,6 +89,8 @@ func test_live_target_input_feedback_and_exit() -> void:
 	director.set_modal_open(true)
 	assert_false(director.flight.visible)
 	director._finish_segment()
+	assert_true(hud.kill_feed.visible)
+	assert_true(world.controller.options.visible)
 	assert_eq(world.controller.sprite.position, Vector2.ZERO)
 	assert_eq(world.controller.sprite.rotation, 0.0)
 	assert_eq(director.view.lead, Vector2.ZERO)
