@@ -6,9 +6,14 @@ var move := Vector2.ZERO
 var fire := false
 ## Edge-triggered: buy the highlighted power-bar slot this tick.
 var power := false
-## Edge-triggered active abilities. The autopilot leaves both false.
+## Edge-triggered active abilities. The autopilot leaves these false.
 var dash := false
 var bomb := false
+## Edge-triggered parry. The autopilot leaves it false.
+var parry := false
+## Held actions. Lock-on charges while held; charge completes a HoldAction volley.
+var lock_on := false
+var charge := false
 
 
 static func make(p_move: Vector2, p_fire: bool, p_power: bool) -> PlayerIntent:

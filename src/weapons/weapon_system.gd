@@ -63,6 +63,9 @@ var _charge_handle := 0
 var _spin_up := 0.0
 var _fire_release := 0.0
 var _accent_handle := 0
+## Optional (now_s) -> bool. A false result refuses the next shot. Unset means
+## the gun is not heat-gated.
+var heat_check: Callable = Callable()
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -94,16 +97,18 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	if _charging and (main == null or not _supports_charge(main) or main.id != _charge_weapon):
 		_cancel_charge()
 	var beam_active := false
+	var heat_ok := _heat_allows(world)
 	if firing and main != null:
 		if main.kind == WeaponDef.Kind.BEAM:
-			beam_active = true
-			_tick_beam(dt, world, main, _origins_for(main, origins))
+			if heat_ok:
+				beam_active = true
+				_tick_beam(dt, world, main, _origins_for(main, origins))
 		elif _supports_charge(main):
 			_tick_charge(dt, main, _origins_for(main, origins))
-		elif _ready_to_fire(main, world):
+		elif heat_ok and _ready_to_fire(main, world):
 			_fire(main, world, _origins_for(main, origins), 1.0, 1, 0.0, option_fire_angles)
 		var missile := missile_weapon(bar)
-		if missile and _ready_to_fire(missile, world):
+		if missile and heat_ok and _ready_to_fire(missile, world):
 			_fire(missile, world, [origins[0]])
 	elif _charging:
 		_release_charge(main, world, _origins_for(main, origins), option_fire_angles)
@@ -156,6 +161,12 @@ func _cooldown_scale(world: WorldContext) -> float:
 	return 1.0 / (1.0 + max_spin * t)
 
 
+func _heat_allows(world: WorldContext) -> bool:
+	if not heat_check.is_valid():
+		return true
+	return bool(heat_check.call(world.time))
+
+
 func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 	if float(_cooldowns.get(w.id, 0.0)) > 0.0:
 		return false
@@ -200,7 +211,7 @@ func _release_charge(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 	else:
 		charge_model.cancel()
 	_cancel_charge()
-	if full and w != null:
+	if full and w != null and _heat_allows(world):
 		_fire(w, world, origins, w.charge_damage_mult, maxi(1, w.charge_pattern_mult), w.charge_spread_deg,
 			option_fire_angles)
 
