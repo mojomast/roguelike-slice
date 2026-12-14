@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_layer"]
 [ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_track"]
 [ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_segment"]
+[ext_resource type="Script" path="res://src/stage/track/set_piece_def.gd" id="4_piece"]
 
 [sub_resource type="Resource" id="Resource_sky"]
 script = ExtResource("1_layer")
@@ -27,11 +28,57 @@ name = &"near"
 factor = 0.75
 tint = Color(0.8, 0.8, 0.85, 0.9)
 
+[sub_resource type="Resource" id="Resource_piece_ink_fall"]
+script = ExtResource("4_piece")
+id = &"ink_fall"
+at = Vector2(1200, 120)
+size = Vector2(128, 320)
+label = "Falling ink curtain"
+art_path = "res://assets/level4/setpieces/ink_fall.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_stage_curtain"]
+script = ExtResource("4_piece")
+id = &"stage_curtain"
+at = Vector2(1200, 110)
+size = Vector2(170.666667, 128)
+label = "Boulevard stage curtain"
+art_path = "res://assets/level4/setpieces/stage_curtain.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_paint_drip_cluster"]
+script = ExtResource("4_piece")
+id = &"paint_drip_cluster"
+at = Vector2(1200, 120)
+size = Vector2(160, 106.666667)
+label = "Comic city paint drips"
+art_path = "res://assets/level4/setpieces/paint_drip_cluster.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_candy_arch"]
+script = ExtResource("4_piece")
+id = &"candy_arch"
+at = Vector2(1200, 640)
+size = Vector2(213.333333, 160)
+label = "Candy arch on the floor"
+art_path = "res://assets/level4/setpieces/candy_arch.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_balloon_bunch"]
+script = ExtResource("4_piece")
+id = &"balloon_bunch"
+at = Vector2(1200, 150)
+size = Vector2(85.333333, 85.333333)
+label = "Balloons above the lane"
+art_path = "res://assets/level4/setpieces/balloon_bunch.png"
+front = false
+
 [sub_resource type="Resource" id="Resource_s01"]
 script = ExtResource("3_segment")
 id = &"s01_ink_gate"
 display_name = "Ink Gate"
 biome = "toon cel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_ink_fall")])
 enter_event = &"opening"
 sky_top = Color(0.08, 0.03, 0.18, 1)
 sky_bottom = Color(0.55, 0.1, 0.55, 1)
@@ -45,6 +92,7 @@ script = ExtResource("3_segment")
 id = &"s02_cel_boulevard"
 display_name = "Cel Boulevard"
 biome = "toon cel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_stage_curtain")])
 sky_top = Color(0.2, 0.06, 0.42, 1)
 sky_bottom = Color(0.15, 0.7, 0.95, 1)
 silhouette = Color(0.32, 0.14, 0.58, 1)
@@ -57,6 +105,7 @@ script = ExtResource("3_segment")
 id = &"s03_comic_city"
 display_name = "Comic City"
 biome = "toon cel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_paint_drip_cluster")])
 sky_top = Color(0.9, 0.12, 0.5, 1)
 sky_bottom = Color(1, 0.78, 0.2, 1)
 silhouette = Color(0.4, 0.12, 0.5, 1)
@@ -69,6 +118,7 @@ script = ExtResource("3_segment")
 id = &"s04_candy_chasm"
 display_name = "Candy Chasm"
 biome = "toon cel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_candy_arch")])
 sky_top = Color(0.95, 0.3, 0.7, 1)
 sky_bottom = Color(0.62, 0.36, 1, 1)
 silhouette = Color(0.32, 0.1, 0.45, 1)
@@ -81,6 +131,7 @@ script = ExtResource("3_segment")
 id = &"s05_balloon_sky"
 display_name = "Balloon Sky"
 biome = "toon cel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_balloon_bunch")])
 sky_top = Color(0.1, 0.8, 1, 1)
 sky_bottom = Color(1, 0.86, 0.3, 1)
 silhouette = Color(0.45, 0.2, 0.7, 1)

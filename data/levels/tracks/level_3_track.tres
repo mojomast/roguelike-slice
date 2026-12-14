@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="1_layer"]
 [ext_resource type="Script" path="res://src/stage/track/level_track_def.gd" id="2_track"]
 [ext_resource type="Script" path="res://src/stage/track/segment_def.gd" id="3_segment"]
+[ext_resource type="Script" path="res://src/stage/track/set_piece_def.gd" id="4_piece"]
 
 [sub_resource type="Resource" id="Resource_sky"]
 script = ExtResource("1_layer")
@@ -23,11 +24,57 @@ script = ExtResource("1_layer")
 name = &"near"
 factor = 0.75
 
+[sub_resource type="Resource" id="Resource_piece_bone_arch"]
+script = ExtResource("4_piece")
+id = &"bone_arch"
+at = Vector2(1200, 640)
+size = Vector2(213.333333, 160)
+label = "Bone arch at the gate"
+art_path = "res://assets/level3/setpieces/bone_arch.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_vein_cluster"]
+script = ExtResource("4_piece")
+id = &"vein_cluster"
+at = Vector2(1200, 120)
+size = Vector2(160, 106.666667)
+label = "Ceiling vein cluster"
+art_path = "res://assets/level3/setpieces/vein_cluster.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_heart_valve"]
+script = ExtResource("4_piece")
+id = &"heart_valve"
+at = Vector2(1200, 120)
+size = Vector2(170.666667, 128)
+label = "Heart valve overhead"
+art_path = "res://assets/level3/setpieces/heart_valve.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_blood_fall"]
+script = ExtResource("4_piece")
+id = &"blood_fall"
+at = Vector2(1200, 120)
+size = Vector2(128, 320)
+label = "Falling blood curtain"
+art_path = "res://assets/level3/setpieces/blood_fall.png"
+front = false
+
+[sub_resource type="Resource" id="Resource_piece_pus_bubble"]
+script = ExtResource("4_piece")
+id = &"pus_bubble"
+at = Vector2(1200, 600)
+size = Vector2(85.333333, 85.333333)
+label = "Pus bubble below the lane"
+art_path = "res://assets/level3/setpieces/pus_bubble.png"
+front = false
+
 [sub_resource type="Resource" id="Resource_s01"]
 script = ExtResource("3_segment")
 id = &"s01_vein_gate"
 display_name = "Vein Gate"
 biome = "blood vessel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_bone_arch")])
 enter_event = &"opening"
 sky_top = Color(0.09, 0, 0.02, 1)
 sky_bottom = Color(0.42, 0.03, 0.08, 1)
@@ -40,6 +87,7 @@ script = ExtResource("3_segment")
 id = &"s02_artery_tunnel"
 display_name = "Artery Tunnel"
 biome = "blood vessel"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_vein_cluster")])
 sky_top = Color(0.09, 0, 0.02, 1)
 sky_bottom = Color(0.42, 0.03, 0.08, 1)
 silhouette = Color(0.82, 0.42, 0.46, 1)
@@ -51,6 +99,7 @@ script = ExtResource("3_segment")
 id = &"s03_heart_chamber"
 display_name = "Heart Chamber"
 biome = "heart"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_heart_valve")])
 sky_top = Color(0.09, 0, 0.02, 1)
 sky_bottom = Color(0.42, 0.03, 0.08, 1)
 silhouette = Color(0.82, 0.42, 0.46, 1)
@@ -62,6 +111,7 @@ script = ExtResource("3_segment")
 id = &"s04_marrow_falls"
 display_name = "Marrow Falls"
 biome = "marrow"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_blood_fall")])
 sky_top = Color(0.09, 0, 0.02, 1)
 sky_bottom = Color(0.42, 0.03, 0.08, 1)
 silhouette = Color(0.82, 0.42, 0.46, 1)
@@ -73,6 +123,7 @@ script = ExtResource("3_segment")
 id = &"s05_clot_fields"
 display_name = "Clot Fields"
 biome = "clot"
+set_pieces = Array[ExtResource("4_piece")]([SubResource("Resource_piece_pus_bubble")])
 sky_top = Color(0.09, 0, 0.02, 1)
 sky_bottom = Color(0.42, 0.03, 0.08, 1)
 silhouette = Color(0.82, 0.42, 0.46, 1)
