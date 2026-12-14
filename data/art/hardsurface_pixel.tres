@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkinDef" format=3]
 
 [ext_resource type="Resource" path="res://data/art/audition_keys.tres" id="1_aukm"]
+[ext_resource type="Resource" path="res://data/art/neon_synthwave.tres" id="3_fallback"]
 [ext_resource type="Script" path="res://src/skins/skin_def.gd" id="2_skin"]
 
 [resource]
@@ -13,3 +14,4 @@ fit_to_size = false
 pixel_scale = 0.5
 anim_fps = 12.0
 texture_filter = 1
+fallback = ExtResource("3_fallback")
