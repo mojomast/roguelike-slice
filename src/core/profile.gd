@@ -47,6 +47,8 @@ var unlock_ids := PackedStringArray()
 ## A later launch does not put the training prompt up again. The TRAINING
 ## button on the title still starts it.
 var tutorial_seen := false
+## Training lesson ids the player has passed on their real check, in no order.
+var lessons_passed := PackedStringArray()
 
 
 static func load_default() -> Profile:
@@ -85,6 +87,11 @@ func load() -> Error:
 	bests = _read_section(cfg, BESTS)
 	daily_bests = _read_section(cfg, DAILY)
 	tutorial_seen = bool(cfg.get_value(SECTION, "tutorial_seen", false))
+	lessons_passed = PackedStringArray()
+	var saved_lessons: Variant = cfg.get_value(SECTION, "lessons_passed", PackedStringArray())
+	if saved_lessons is PackedStringArray or saved_lessons is Array:
+		for id: Variant in saved_lessons:
+			note_lesson(str(id))
 	return OK
 
 
@@ -99,6 +106,7 @@ func save() -> Error:
 	cfg.set_value(SECTION, "fusions_ignited", fusions_ignited)
 	cfg.set_value(SECTION, "unlocks", unlock_ids)
 	cfg.set_value(SECTION, "tutorial_seen", tutorial_seen)
+	cfg.set_value(SECTION, "lessons_passed", lessons_passed)
 	for mode: String in bests:
 		cfg.set_value(BESTS, mode, int(bests[mode]))
 	for date: String in daily_bests:
@@ -113,6 +121,18 @@ static func _read_section(cfg: ConfigFile, section: String) -> Dictionary:
 	for key in cfg.get_section_keys(section):
 		out[key] = int(cfg.get_value(section, key, 0))
 	return out
+
+
+## Remembers a passed training lesson. True only the first time.
+func note_lesson(id: String) -> bool:
+	if id == "" or lessons_passed.has(id):
+		return false
+	lessons_passed.append(id)
+	return true
+
+
+func has_lesson(id: String) -> bool:
+	return lessons_passed.has(id)
 
 
 func is_discovered(recipe_id: StringName) -> bool:

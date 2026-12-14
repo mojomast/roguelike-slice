@@ -54,6 +54,9 @@ const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 
 var difficulty_option: OptionButton
 var help_button: Button
+var skip_lesson_button: Button
+var replay_lesson_button: Button
+var end_training_button: Button
 var help: HowToPlay
 var _settings_scroll: ScrollContainer
 
@@ -154,6 +157,7 @@ func _open() -> void:
 	_hide_help()
 	menu.visible = true
 	_set_settings_open(false)
+	_sync_training_buttons()
 	_sync_controls()
 	visible = true
 	_suppress_cancel_until = Time.get_ticks_msec() + CANCEL_SUPPRESS_MSEC
@@ -237,10 +241,60 @@ func _build_help() -> void:
 	for child in menu.get_children():
 		if child is Button:
 			_buttons.append(child as Button)
+	_build_training_buttons()
 	help = HowToPlay.new()
 	help.name = "HowToPlay"
 	help.mount_on(self)
 	help.closed.connect(_on_help_closed)
+
+
+func _build_training_buttons() -> void:
+	skip_lesson_button = _training_button("SkipLessonButton", "SKIP LESSON", _skip_lesson)
+	replay_lesson_button = _training_button("ReplayLessonButton", "REPLAY LESSON", _replay_lesson)
+	end_training_button = _training_button("EndTrainingButton", "END TRAINING", _end_training)
+
+
+func _training_button(node_name: String, label: String, call: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = label
+	button.visible = false
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(call)
+	menu.add_child(button)
+	menu.move_child(button, quit_button.get_index())
+	return button
+
+
+func _sync_training_buttons() -> void:
+	var rc := _run_controller()
+	var training := rc != null and rc.training_session and rc.tutorial != null
+	for button in [skip_lesson_button, replay_lesson_button, end_training_button]:
+		if button == null:
+			continue
+		button.visible = training
+		button.focus_mode = Control.FOCUS_ALL if training else Control.FOCUS_NONE
+
+
+func _skip_lesson() -> void:
+	var rc := _run_controller()
+	if rc != null and rc.tutorial != null:
+		rc.tutorial.skip_lesson()
+	resume()
+
+
+func _replay_lesson() -> void:
+	var rc := _run_controller()
+	if rc != null and rc.tutorial != null:
+		rc.tutorial.replay_lesson()
+	resume()
+
+
+func _end_training() -> void:
+	var rc := _run_controller()
+	if rc != null and rc.tutorial != null:
+		rc.tutorial.skip()
+	resume()
 
 
 func _run_controller() -> RunController:

@@ -30,6 +30,14 @@ Kimi and SWE-2.1 bees never review each other's work.
 (landed in the slice with the remaining scope listed). Progress notes go in
 `docs/progress/<ID>.md`.
 
+### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5
+
+One integration ticket for live enemy sizes, boss geometry, continuous
+post-mid-boss waves, interactive training, and Type Pew readability. The
+[integration contract](docs/progress/LIVE-ENCOUNTERS.md) coordinates the
+shared world/controller hooks and names the verification runs. Each
+subsystem's `LIVE-*` note lists owned files and GUT contracts.
+
 **Shared contracts.** These are owned by exactly one ticket below. Anyone else who
 needs a change writes a progress note asking that ticket's owner.
 

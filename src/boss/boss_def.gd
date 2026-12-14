@@ -26,3 +26,45 @@ extends Resource
 ## How white the hull flashes on a hit (0..1). Bosses are hit many times a
 ## second, so a full white-out would keep the whole hull blown out.
 @export_range(0.0, 1.0) var hit_flash: float = 0.3
+
+## Uniform size multiplier for the whole body: art, hull circles, core, guns
+## and parts. The authored geometry above stays at 1x; the helpers below return
+## what actually spawns. 1.0 keeps a def exactly as authored.
+@export_range(0.5, 4.0) var body_scale: float = 1.0
+## Leftmost world x the boss's hitboxes may reach while moving (0 = no clamp).
+## Keeps a lane on the player's side of the screen free of hull.
+@export var arena_front_x: float = 0.0
+## A gun holds fire while the player is inside this radius of its muzzle, so a
+## scaled-forward gun cannot spawn bullets on top of the player (0 = off).
+@export var muzzle_safe_radius: float = 0.0
+
+
+func scaled_size() -> Vector2:
+	return size * body_scale
+
+
+func scaled_core_offset() -> Vector2:
+	return core_offset * body_scale
+
+
+func scaled_core_radius() -> float:
+	return core_radius * body_scale
+
+
+func scaled_hull_circle(i: int) -> Vector3:
+	return hull_circles[i] * body_scale
+
+
+func scaled_gun_offset(i: int) -> Vector2:
+	return gun_offsets[i] * body_scale
+
+
+## Smallest x offset (from the boss centre) reached by any hitbox: hull
+## circles, the core and every part. Used by the arena clamp.
+func front_extent() -> float:
+	var front := core_offset.x - core_radius
+	for c in hull_circles:
+		front = minf(front, c.x - c.z)
+	for part in parts:
+		front = minf(front, part.offset.x - part.hitbox_radius)
+	return front * body_scale

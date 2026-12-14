@@ -15,6 +15,8 @@ signal death_finished
 
 enum Mode { ENTRANCE, FIGHT, RETREAT, DYING, GONE }
 
+const RETREAT_X_CAP := 1690.0
+
 var def: BossDef
 var phase_index := -1
 var beams_fired := 0
@@ -51,6 +53,7 @@ var _death_explosions := 0
 var attack_clock: BossAttackClock
 var pressure := BossPressure.new()
 var _pressure_ready := false
+var _emitters: Array[Emitter] = []
 
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
@@ -67,11 +70,14 @@ func _ready() -> void:
 				part.destroyed.connect(_on_part_destroyed)
 
 
+## The boss's guns, cached: this is read every fight tick. BossFactory mounts
+## every gun before the brain, so the list is built once on first use. Callers
+## only iterate it.
 func emitters() -> Array[Emitter]:
-	var out: Array[Emitter] = []
-	for e in body.get_components(Emitter):
-		out.append(e)
-	return out
+	if _emitters.is_empty():
+		for e in body.get_components(Emitter):
+			_emitters.append(e)
+	return _emitters
 
 
 ## Fires an arbitrary pattern through the first gun, reusing the emitter's
@@ -167,6 +173,8 @@ func tick(dt: float, world: WorldContext) -> void:
 	if mode == Mode.ENTRANCE:
 		_tick_entrance(dt)
 	_ensure_pressure()
+	if def.arena_front_x > 0.0 and mode == Mode.FIGHT and not typing_hold:
+		body.position = BossArena.clamp_center(def, body.position, world.bounds)
 	if mode == Mode.ENTRANCE or mode == Mode.FIGHT:
 		var frac := health.fraction() if health != null else 1.0
 		var want := pressure.advance(frac, dt, phase_index)
@@ -224,8 +232,9 @@ func begin_retreat(world: WorldContext) -> void:
 	var ph := _choreo()
 	retreat_left = maxf(ph.retreat_time if ph else 1.2, 0.001)
 	retreat_done = false
-	var margin := def.size.x * 0.5 + 60.0 if def else 200.0
-	_retreat_target_x = world.bounds.end.x + margin
+	var margin := def.scaled_size().x * 0.5 + 60.0 if def else 200.0
+	# GameWorld culls enemies past x=1700; finish the retreat before that.
+	_retreat_target_x = minf(world.bounds.end.x + margin, RETREAT_X_CAP)
 	var dx := maxf(_retreat_target_x - body.position.x, 1.0)
 	_retreat_velocity = Vector2(dx / retreat_left, 0.0)
 	if def and VFX.has_def(def.phase_vfx):
@@ -305,7 +314,7 @@ func _play_death_explosion(index: int) -> void:
 	var ph := _choreo()
 	if ph and not ph.death_vfx_ids.is_empty():
 		id = ph.death_vfx_ids[index % ph.death_vfx_ids.size()]
-	var spread := def.size.length() * 0.18 if def else 40.0
+	var spread := def.scaled_size().length() * 0.18 if def else 40.0
 	var angle := float(index) * 2.399963
 	var at := body.global_position + Vector2(cos(angle), sin(angle)) * spread
 	if VFX.has_def(id):
@@ -445,7 +454,7 @@ func _tick_beams(dt: float, world: WorldContext) -> void:
 	while i < _beams.size():
 		var b: Dictionary = _beams[i]
 		b.t += dt
-		var origin: Vector2 = body.global_position + Vector2(-def.size.x * 0.4, 0)
+		var origin: Vector2 = body.global_position + Vector2(-def.scaled_size().x * 0.4, 0)
 		var y: float = b.y
 		var rect := Rect2(0, y - ph.beam_width * 0.5, origin.x, ph.beam_width)
 		var warn := ph.beam_warning
@@ -473,7 +482,7 @@ func _tick_beams(dt: float, world: WorldContext) -> void:
 
 
 func _start_volley(ph: BossPhaseDef, world: WorldContext) -> void:
-	var origin := body.global_position + Vector2(-def.size.x * 0.4, 0)
+	var origin := body.global_position + Vector2(-def.scaled_size().x * 0.4, 0)
 	for k in ph.beam_count:
 		var offset := (k - (ph.beam_count - 1) * 0.5) * ph.beam_spacing
 		var y := clampf(world.player_pos.y + offset, 40.0, world.bounds.end.y - 40.0)
@@ -529,3 +538,4 @@ func _exit_tree() -> void:
 	for b in _beams:
 		VFX.stop(b.handle)
 	_beams.clear()
+

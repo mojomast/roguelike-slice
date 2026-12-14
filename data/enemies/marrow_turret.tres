@@ -24,3 +24,4 @@ fire_interval = 1.6
 fire_delay = 0.8
 telegraph = 0.3
 death_vfx = &"explode_medium"
+size_cap = 0

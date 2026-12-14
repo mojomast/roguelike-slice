@@ -66,9 +66,18 @@ var run_typing_difficulty := 0
 var run_difficulty: int = DifficultyLevel.Id.NORMAL
 ## --endless forces endless after the last sector. Human runs enter it anyway.
 var want_endless := false
-## Title TRAINING sets this. The next start_run teaches on sector 1, then plays it.
+## Title TRAINING sets this. The next start_run opens the training sandbox.
 var tutorial_pending := false
+## Lesson ids for the next training. Empty runs the whole course.
+var tutorial_lessons := PackedStringArray()
 var tutorial: TutorialRange
+## True from a training start until the next real run or the title. The
+## sandbox never writes the real run's snapshot, history or profile score.
+var training_session := false
+## `--training-demo`: a scripted pilot plays every lesson, then the app quits.
+var training_demo := false
+var _training_seed := -1
+var _training_then_play := false
 ## Shop, boons, relics, scrap, loot and endless for the live run.
 var meta: RunMeta
 ## Continues, score extends, the bonus rush and side objectives for the live run.
@@ -107,6 +116,7 @@ func _ready() -> void:
 	want_endless = bool(cli.get("endless", false))
 	profile = Profile.load_default()
 	profile.read_only = autoplay
+	_read_training_cli()
 	_use_level(0)
 	_draft_picker = get_node_or_null(DRAFT_PICKER_PATH) as DraftPicker
 	if _draft_picker:
@@ -120,7 +130,7 @@ func _ready() -> void:
 	EventBus.start_requested.connect(start_run)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.route_chosen.connect(_on_route_chosen)
-	EventBus.restart_requested.connect(func() -> void: start_run(-1))
+	EventBus.restart_requested.connect(_on_restart_requested)
 	EventBus.run_options_changed.connect(_on_run_options_changed)
 	_ensure_type_pew_signal()
 	EventBus.fusion_ignited.connect(_on_fusion_ignited)
@@ -202,12 +212,20 @@ func _modifier_ids() -> Array:
 
 ## Fresh balancer and ghost for this run. Safe when the shell is absent.
 func _arm_meta(seed: int) -> void:
+	if world != null:
+		world.scrap_handler = _bank_size_scrap
 	var group := _live_group()
 	if group == null or meta == null or world == null:
 		return
 	group.begin_run(seed)
 	meta.shaper = group
 	group.attach_ghost(world)
+
+
+## Scrap a brute, elite or giant kill pays (GameWorld.scrap_handler).
+func _bank_size_scrap(amount: int, reason: String) -> void:
+	if meta != null and meta.scrap != null:
+		meta.scrap.earn(amount, reason)
 
 
 func _ensure_sector_map() -> void:
@@ -234,9 +252,13 @@ static func _initial_history_path() -> String:
 
 
 func start_run(run_seed: int = -1) -> void:
-	var training := tutorial_pending and not autoplay
+	var training := tutorial_pending and not autoplay and resume_state == null
 	tutorial_pending = false
 	_disarm_tutorial()
+	if training:
+		_start_training(run_seed)
+		return
+	training_session = false
 	if resume_state != null:
 		var resumed := resume_state
 		resume_state = null
@@ -286,11 +308,11 @@ func start_run(run_seed: int = -1) -> void:
 	_begin_sector()
 	if swap_demo:
 		_arm_swap_demo()
-	if training:
-		_arm_tutorial()
 
 
 func _make_intent() -> Variant:
+	if training_session and training_demo:
+		return TrainingBot.new()
 	if autoplay:
 		return Autopilot.new()
 	if replay_recording != null:
@@ -344,6 +366,8 @@ func _start_resumed(resumed: RunState) -> void:
 
 ## Pause → Quit. The snapshot, if the shell saved one, is what Continue loads.
 func return_to_title() -> void:
+	_disarm_tutorial()
+	training_session = false
 	get_tree().paused = false
 	if world != null:
 		world.running = false
@@ -376,7 +400,58 @@ static func rules_with_modifier(base: RuleSet, modifier: ModifierDef) -> RuleSet
 	return RunFlowHelpers.rules_with_modifier(base, modifier)
 
 
-func _arm_tutorial() -> void:
+func _read_training_cli() -> void:
+	var cli := TrainingSession.parse_cli(OS.get_cmdline_user_args())
+	if not bool(cli.get("training", false)) or autoplay:
+		return
+	training_demo = bool(cli.get("demo", false))
+	tutorial_pending = true
+	tutorial_lessons = cli.get("lessons", PackedStringArray())
+	if training_demo:
+		profile.read_only = true
+	start_run.call_deferred(-1)
+
+
+## The sandbox: a throwaway run on region 1's stage with no track and no
+## typing segments. No meta, arcade, daily gift or pressure. The player's
+## requested seed waits for the real run that follows.
+func _start_training(requested_seed: int) -> void:
+	var lessons := tutorial_lessons
+	tutorial_lessons = PackedStringArray()
+	_training_seed = requested_seed
+	_training_then_play = lessons.is_empty() and not training_demo \
+		and (profile == null or not profile.tutorial_seen)
+	training_session = true
+	get_tree().paused = false
+	run_typing = false
+	_apply_loadout_deck()
+	run = RunFlowHelpers.create_run(TrainingSession.SEED, &"", selected_deck_id, 0, false, "", registry, 1)
+	_run_discoveries.clear()
+	_offer = []
+	_route_offer = []
+	_meta_open = false
+	meta = null
+	arcade = null
+	route_modifiers = {}
+	_capture_difficulty()
+	world.setup_run(power_layout, run.rules(), _starting_lives(), _make_intent(), false, true)
+	_set_typing_modal(false)
+	if _arcade_panel != null:
+		_arcade_panel.hide_all()
+	if _meta_panel != null:
+		_meta_panel.hide_wallet()
+	EventBus.run_started.emit(run.run_seed)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_use_level(0)
+	world.hold_victory = false
+	world.step_hook = Callable()
+	world.begin_sector(TrainingSession.sandbox_stage(stage), run.rules(), run.sector_rng(), 0, null, 0)
+	_set_state(State.PLAYING)
+	EventBus.sector_started.emit(0, RunState.TOTAL_SECTORS, TrainingSession.SECTOR_NAME)
+	_arm_tutorial(lessons)
+
+
+func _arm_tutorial(lessons: PackedStringArray = PackedStringArray()) -> void:
 	if world == null or world.controller == null:
 		return
 	_disarm_tutorial()
@@ -384,17 +459,49 @@ func _arm_tutorial() -> void:
 	tutorial.name = "TutorialRange"
 	tutorial.finished.connect(_on_tutorial_finished)
 	world.add_child(tutorial)
-	tutorial.attach(world, power_layout)
+	tutorial.attach(world, power_layout, lessons, run, registry)
+	if world.controller.intent_source is TutorialRange.TutorialIntent:
+		var bot := (world.controller.intent_source as TutorialRange.TutorialIntent).inner as TrainingBot
+		if bot != null:
+			bot.range = tutorial
 
 
 func _on_tutorial_finished(_completed: bool) -> void:
-	if profile != null and not profile.read_only:
-		profile.tutorial_seen = true
-		profile.save()
 	var done := tutorial
 	tutorial = null
+	if profile != null and not profile.read_only:
+		profile.tutorial_seen = true
+		if done != null:
+			for id in done.passed_lessons():
+				profile.note_lesson(id)
+		profile.save()
 	if done != null and is_instance_valid(done):
 		done.queue_free()
+	if world != null:
+		world.running = false
+	_after_training.call_deferred()
+
+
+## A first full course rolls straight into region 1 on the requested seed.
+## A replay or a drill goes back to the title; the demo quits.
+func _after_training() -> void:
+	if not training_session:
+		return
+	training_session = false
+	if training_demo:
+		get_tree().quit()
+		return
+	if _training_then_play:
+		start_run(_training_seed)
+	else:
+		return_to_title()
+
+
+func _on_restart_requested() -> void:
+	if training_session and tutorial != null:
+		tutorial.replay_lesson()
+		return
+	start_run(-1)
 
 
 func _disarm_tutorial() -> void:
@@ -494,7 +601,7 @@ func _begin_sector() -> void:
 
 
 func _on_sector_finished(won: bool) -> void:
-	if state == State.ENDED or state == State.CONTINUE:
+	if state == State.ENDED or state == State.CONTINUE or training_session:
 		return
 	var from_bonus := state == State.BONUS
 	if from_bonus:

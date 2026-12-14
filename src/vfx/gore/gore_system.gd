@@ -31,6 +31,8 @@ const DEATH_LIFE := Vector2(0.6, 1.5)
 const DEATH_SIZE := Vector2(5.0, 14.0)
 const DEATH_GIB_MIN := 6
 const DEATH_GIB_MAX := 12
+## Cap on the size multiplier a sized enemy's death can apply to gore.
+const MAX_DEATH_SCALE := 3.2
 
 const PLAYER_DROPLETS := 30
 const PLAYER_SPEED := Vector2(60.0, 250.0)
@@ -204,10 +206,15 @@ func _on_enemy_damaged(_enemy_id: StringName, position: Vector2) -> void:
 func _on_enemy_destroyed(_enemy_id: StringName, position: Vector2, _points: int) -> void:
 	if not active() or particles == null:
 		return
-	particles.spawn_blood(position, Vector2.RIGHT, _scaled(DEATH_DROPLETS), _color(BLOOD_ROLE, BLOOD_BASE),
-		DEATH_SPEED, DEATH_LIFE, DEATH_SIZE, TAU)
+	# Brutes and giants publish a scale (EnemySizeFx): droplets and chunks grow
+	# and fly wider with it, and the chunk count rises on top. 1.0 is the old burst.
+	var big := clampf(EnemySizeFx.death_scale, 1.0, MAX_DEATH_SCALE)
+	particles.spawn_blood(position, Vector2.RIGHT, _scaled(int(round(DEATH_DROPLETS * big))),
+		_color(BLOOD_ROLE, BLOOD_BASE), DEATH_SPEED * sqrt(big), DEATH_LIFE, DEATH_SIZE * big, TAU)
 	var base_gibs := _rng.randi_range(DEATH_GIB_MIN, DEATH_GIB_MAX)
-	particles.spawn_gibs(position, _scaled(base_gibs), _color(BLOOD_DARK_ROLE, BLOOD_DARK_BASE))
+	particles.spawn_gibs(position, _scaled(int(round(base_gibs * big))),
+		_color(BLOOD_DARK_ROLE, BLOOD_DARK_BASE), GoreParticles.GIB_SPEED * sqrt(big),
+		GoreParticles.GIB_LIFE, GoreParticles.GIB_SIZE * big)
 
 
 func _on_shield_hit(position: Vector2) -> void:

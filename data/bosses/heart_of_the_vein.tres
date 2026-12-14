@@ -13,9 +13,9 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-120, 0)
-amplitude = 110.0
+amplitude = 22.0
 frequency = 0.2
-stop_x = 1010.0
+stop_x = 965.4
 
 [sub_resource type="Resource" id="Phase_pulse"]
 script = ExtResource("1_phase")
@@ -23,7 +23,7 @@ display_name = "Pulse"
 move = SubResource("Move_pulse")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_pulse")])
 fire_interval = 1.2
-telegraph = 0.35
+telegraph = 0.47
 entrance_time = 1.4
 retreat_time = 1.2
 death_time = 1.8
@@ -34,9 +34,9 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-130, 0)
-amplitude = 140.0
+amplitude = 22.0
 frequency = 0.24
-stop_x = 1060.0
+stop_x = 965.4
 
 [sub_resource type="Resource" id="Phase_arteries"]
 script = ExtResource("1_phase")
@@ -45,15 +45,15 @@ starts_below = 0.66
 move = SubResource("Move_arteries")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash"), ExtResource("4_pulse")])
 fire_interval = 1.4
-telegraph = 0.3
+telegraph = 0.41
 
 [sub_resource type="Resource" id="Move_bleed"]
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-145, 0)
-amplitude = 170.0
+amplitude = 22.0
 frequency = 0.3
-stop_x = 980.0
+stop_x = 965.4
 
 [sub_resource type="Resource" id="Phase_bleed"]
 script = ExtResource("1_phase")
@@ -62,7 +62,7 @@ starts_below = 0.3
 move = SubResource("Move_bleed")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_pulse"), ExtResource("6_bleed")])
 fire_interval = 0.6
-telegraph = 0.18
+telegraph = 0.27
 
 [sub_resource type="Resource" id="Part_artery_top"]
 script = ExtResource("8_part")
@@ -75,7 +75,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_brood_pod"
 art_size = Vector2(72, 72)
 fire_interval = 1.7
-telegraph = 0.25
+telegraph = 0.35
 
 [sub_resource type="Resource" id="Part_artery_bottom"]
 script = ExtResource("8_part")
@@ -88,7 +88,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_brood_pod"
 art_size = Vector2(72, 72)
 fire_interval = 1.9
-telegraph = 0.25
+telegraph = 0.35
 
 [sub_resource type="Resource" id="Part_artery_side"]
 script = ExtResource("8_part")
@@ -101,7 +101,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_brood_pod"
 art_size = Vector2(64, 64)
 fire_interval = 1.6
-telegraph = 0.25
+telegraph = 0.35
 
 [resource]
 script = ExtResource("7_boss")
@@ -113,9 +113,12 @@ size = Vector2(352, 320)
 hp = 380.0
 points = 60000
 core_offset = Vector2(-40, 0)
-core_radius = 4.0
+core_radius = 8.0
 hull_circles = Array[Vector3]([Vector3(-70, -95, 50), Vector3(-70, 95, 50), Vector3(80, -80, 42), Vector3(80, 80, 42)])
-enter_from = Vector2(1600, 360)
+enter_from = Vector2(1600.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_pulse"), SubResource("Phase_arteries"), SubResource("Phase_bleed")])
 gun_offsets = Array[Vector2]([Vector2(0, -90), Vector2(0, 100)])
 parts = Array[ExtResource("8_part")]([SubResource("Part_artery_top"), SubResource("Part_artery_bottom"), SubResource("Part_artery_side")])
+body_scale = 2.0
+arena_front_x = 520.0
+muzzle_safe_radius = 110.0

@@ -54,4 +54,7 @@ extends Resource
 ## instead of `patterns`. Fixtures that leave drive_behaviors off still
 ## fire `patterns`.
 @export var generated_pattern: PatternDef
+## Biggest size tier this enemy may roll: -1 auto (EnemySizeTable.cap_for),
+## 0 never, 1 brute, 2 giant. Elites ignore it.
+@export var size_cap: int = -1
 @export var scene: PackedScene

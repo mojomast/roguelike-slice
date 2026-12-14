@@ -18,6 +18,9 @@ var serial := 0
 ## Enemies spawned by the same wave share a formation id (-1 = none).
 var formation_id := -1
 var dead := false
+## Enemy-time multiplier: scales the dt every component sees, so movement
+## and fire cadence slow or quicken together. Sized enemies set it.
+var tempo := 1.0
 var _tickers: Array[Node] = []
 
 
@@ -33,10 +36,11 @@ func refresh_components() -> void:
 
 
 func tick(dt: float, world: WorldContext) -> void:
+	var step := dt * tempo
 	for c in _tickers:
 		if dead:
 			return
-		c.tick(dt, world)
+		c.tick(step, world)
 
 
 func get_component(type: Script) -> Node:

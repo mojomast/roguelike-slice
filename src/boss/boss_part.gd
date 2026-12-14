@@ -29,19 +29,25 @@ var _sprite: SkinnedSprite
 var _guns: Array[Emitter] = []
 
 
-func setup(part_def: BossPartDef, part_hitbox: Hitbox) -> void:
+## 0..1 health of this part (for the in-world bar).
+func health_fraction() -> float:
+	return _health.fraction() if _health != null else 0.0
+
+
+func setup(part_def: BossPartDef, part_hitbox: Hitbox, body_scale: float = 1.0, muzzle_guard: float = 0.0) -> void:
 	self.part_def = part_def
 	entity_id = part_def.id
 	team = Entity.Team.ENEMY
-	position = part_def.offset
+	position = part_def.offset * body_scale
 	hitbox = part_hitbox
 	var owned := part_hitbox as PartHitbox
 	if owned:
 		owned.part = self
-	_sprite = SkinnedSprite.new()
+	_sprite = BossSprite.new()
 	_sprite.name = "Art"
 	_sprite.asset_key = part_def.art_key
 	_sprite.size = part_def.art_size
+	_sprite.scale = Vector2.ONE * body_scale
 	_sprite.flip_h = true
 	add_child(_sprite)
 	_health = Health.new()
@@ -57,6 +63,7 @@ func setup(part_def: BossPartDef, part_hitbox: Hitbox) -> void:
 		gun.initial_delay = part_def.fire_interval * 0.5
 		gun.telegraph = part_def.telegraph
 		gun.telegraph_vfx = &"telegraph"
+		gun.muzzle_guard_radius = muzzle_guard
 		add_child(gun)
 		gun.telegraphed.connect(_flash)
 		_guns.append(gun)

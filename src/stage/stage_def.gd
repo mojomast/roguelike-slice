@@ -17,6 +17,10 @@ extends Resource
 @export var mid_boss_time: float = 0.0
 @export var extra_mid_bosses: Array[BossDef] = []
 @export var extra_mid_boss_times: PackedFloat32Array = PackedFloat32Array()
+## Maximum authored-clock gap between ordinary encounters after the first
+## mid-boss and the end-boss arrival. Zero keeps the authored waves unchanged.
+## Track composition extends `duration`; StageDirector fills that added span.
+@export_range(0.0, 4.0, 0.1) var max_live_wave_gap: float = 0.0
 @export var boss_warning_time: float = 2.5
 @export var scroll_speed: float = 90.0
 ## Parallax speeds (px/s) for bg_layer_0..3. Layer 3 draws in front.

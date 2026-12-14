@@ -4,7 +4,7 @@ extends CanvasLayer
 ## the HUD (so the glow still sees it and the HUD stays crisp):
 ##   1. heat_haze   - screen-space heat shimmer rects behind engines/beams (hidden when idle)
 ##   2. distortion  - shockwave rings + rail-gun line warps (hidden when idle)
-##   3. grade       - chromatic pulse, screen flash, vignette (always on)
+##   3. grade       - chromatic pulse, screen flash, vignette (pulse only on WebGL)
 ##   4. crt         - scanlines/curvature (F6, off by default)
 ## A BackBufferCopy sits between passes so each reads the previous result.
 
@@ -106,6 +106,7 @@ func _build() -> void:
 		passes[id] = rect
 	passes[&"heat_haze"].visible = false
 	passes[&"distortion"].visible = false
+	passes[&"grade"].visible = not profile.web_budget
 	passes[&"crt"].visible = false
 	_sync_copy_visibility()
 
@@ -154,6 +155,7 @@ func _flash_now_s() -> float:
 func set_crt(enabled: bool) -> void:
 	crt_enabled = enabled and profile.post_crt
 	passes[&"crt"].visible = crt_enabled
+	_sync_copy_visibility()
 
 
 func active_rings() -> int:
@@ -256,6 +258,13 @@ func _process(delta: float) -> void:
 
 
 func advance(delta: float) -> void:
+	if profile.post_distortion:
+		_advance_distortion(delta)
+	_advance_grade(delta)
+	_sync_copy_visibility()
+
+
+func _advance_distortion(delta: float) -> void:
 	var size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
 	_advance_heat_haze(delta, size)
 
@@ -291,8 +300,9 @@ func advance(delta: float) -> void:
 	dist.set_shader_parameter("line_strength", strengths)
 	dist.set_shader_parameter("aspect", size.x / size.y)
 	passes[&"distortion"].visible = not _rings.is_empty() or not _lines.is_empty()
-	_sync_copy_visibility()
 
+
+func _advance_grade(delta: float) -> void:
 	if Settings.reduced_motion():
 		_chroma = 0.0
 		_chroma_peak = 0.0
@@ -303,6 +313,10 @@ func advance(delta: float) -> void:
 		_chroma = _chroma_peak * maxf(0.0, 1.0 - _chroma_time / maxf(_chroma_dur, 0.01))
 		_flash_time += delta
 		_flash = _flash_peak * maxf(0.0, 1.0 - _flash_time / maxf(_flash_dur, 0.01))
+	if profile.web_budget:
+		passes[&"grade"].visible = _flash > 0.0 or _chroma > 0.0
+		if not passes[&"grade"].visible:
+			return
 	var grade: ShaderMaterial = passes[&"grade"].material
 	grade.set_shader_parameter("chroma", _chroma)
 	grade.set_shader_parameter("flash", _flash)
@@ -361,6 +375,8 @@ func _sync_copy_visibility() -> void:
 		var haze_vis: bool = passes.has(&"heat_haze") and (passes[&"heat_haze"] as CanvasItem).visible
 		var dist_vis: bool = passes.has(&"distortion") and (passes[&"distortion"] as CanvasItem).visible
 		(_copies[&"distortion"] as BackBufferCopy).visible = haze_vis and dist_vis
+		(_copies[&"grade"] as BackBufferCopy).visible = passes[&"grade"].visible
+		(_copies[&"crt"] as BackBufferCopy).visible = crt_enabled
 
 
 func _rect_to_uv(rect: Rect2, size: Vector2, screen_space: bool) -> Vector4:

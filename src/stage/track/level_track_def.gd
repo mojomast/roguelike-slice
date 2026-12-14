@@ -37,6 +37,9 @@ const ART_HEIGHT := 1080
 @export var keep_behind: float = 128.0
 ## Play the stage's own waves too (timed from the start of the track).
 @export var use_stage_waves: bool = true
+## A track commonly outlasts its source stage timeline. The composed stage
+## uses this cadence to keep its post-mid-boss regions populated.
+@export_range(0.0, 4.0, 0.1) var max_live_wave_gap: float = 3.0
 
 
 func size() -> int:
@@ -175,6 +178,7 @@ func compose_stage(stage: StageDef) -> StageDef:
 			waves.append(shifted)
 	out.waves = waves
 	out.duration = boss_warning_time(stage.scroll_speed, stage.boss_warning_time)
+	out.max_live_wave_gap = maxf(stage.max_live_wave_gap, max_live_wave_gap)
 	return out
 
 

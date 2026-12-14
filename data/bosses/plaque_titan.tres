@@ -22,7 +22,7 @@ display_name = "Shards"
 move = SubResource("Move_shards")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_shards")])
 fire_interval = 1.4
-telegraph = 0.35
+telegraph = 0.53
 entrance_time = 1.2
 retreat_time = 1.2
 death_time = 1.5
@@ -44,7 +44,7 @@ starts_below = 0.5
 move = SubResource("Move_slam")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_shards"), ExtResource("5_slam")])
 fire_interval = 1.0
-telegraph = 0.25
+telegraph = 0.4
 
 [sub_resource type="Resource" id="Part_plaque_armour_plate"]
 script = ExtResource("7_part")
@@ -58,7 +58,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(64, 64)
 fire_interval = 1.0
-telegraph = 0.0
+telegraph = 0.3
 
 [resource]
 script = ExtResource("6_boss")
@@ -72,7 +72,10 @@ points = 16000
 core_offset = Vector2(36, 0)
 core_radius = 20.0
 hull_circles = Array[Vector3]([Vector3(85, -62, 30), Vector3(85, 62, 30)])
-enter_from = Vector2(1520, 360)
+enter_from = Vector2(1520.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_shards"), SubResource("Phase_slam")])
 gun_offsets = Array[Vector2]([Vector2(-44, -58), Vector2(-44, 58)])
 parts = Array[ExtResource("7_part")]([SubResource("Part_plaque_armour_plate")])
+body_scale = 2.5
+arena_front_x = 520.0
+muzzle_safe_radius = 125.0

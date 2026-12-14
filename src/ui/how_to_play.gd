@@ -131,7 +131,41 @@ func _rebuild() -> void:
 		body.add_theme_font_size_override("font_size", 16)
 		body.add_theme_color_override("font_color", INK)
 		block.add_child(body)
+		var lesson := String(row.get("lesson", ""))
+		if lesson != "":
+			var practice := Button.new()
+			practice.name = "Practice_%s" % lesson
+			var done := false
+			var rc := _controller()
+			if rc != null and rc.profile != null:
+				done = rc.profile.has_lesson(lesson)
+			practice.text = "PASSED  ·  PRACTICE" if done else "PRACTICE"
+			practice.pressed.connect(_practice.bind(lesson))
+			block.add_child(practice)
 		_sections.add_child(block)
+
+
+func _controller() -> RunController:
+	var node: Node = self
+	while node != null:
+		var found := node.get_node_or_null("RunController") as RunController
+		if found != null:
+			return found
+		node = node.get_parent()
+	return null
+
+
+func _practice(lesson: String) -> void:
+	var rc := _controller()
+	close()
+	if rc == null:
+		return
+	rc.tutorial_lessons = PackedStringArray([lesson])
+	rc.tutorial_pending = true
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+		EventBus.pause_toggled.emit(false)
+	EventBus.start_requested.emit(-1)
 
 
 func _input(event: InputEvent) -> void:
