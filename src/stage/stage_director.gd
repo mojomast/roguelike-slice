@@ -51,6 +51,9 @@ var _formation_seq := 0
 var _mid_boss_fired := false
 var _extra_mid_boss_schedule: Array[Dictionary] = []
 var _extra_mid_boss_cursor := 0
+## IntensityCurve lead. GameWorld turns this off for a typing run.
+var compress_gaps := true
+var pacing := SectorPacing.new()
 
 
 func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
@@ -79,6 +82,9 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 			return int(a.index) < int(b.index)
 		return float(a.time) < float(b.time))
 	_telegraphs.clear()
+	var pace_rng := RandomNumberGenerator.new()
+	pace_rng.seed = rng.child("pacing").seed_value
+	pacing.begin(stage.duration, clampf(rank, 0.0, 1.0), pace_rng)
 	_schedule = build_schedule(stage, rng, rank)
 	for s in _schedule:
 		if bool(s.get("telegraph", false)):
@@ -130,17 +136,24 @@ static func build_schedule(p_stage: StageDef, rng: SeededRng, rank: float) -> Ar
 			match w.formation:
 				WaveDef.Formation.LINE:
 					t += k * w.interval
+					var line := FormationLayout.line_delta(k, n, 0.0)
+					x += line.x
+					y += line.y
 				WaveDef.Formation.COLUMN:
-					y += (k - (n - 1) * 0.5) * w.spacing
+					y += FormationLayout.column_offset(k, n, w.spacing)
 				WaveDef.Formation.V:
-					y += (k - (n - 1) * 0.5) * w.spacing
-					x += absf(k - (n - 1) * 0.5) * w.spacing * V_DEPTH_RATIO
+					var wing := FormationLayout.vee_offset(k, n, w.spacing, V_DEPTH_RATIO)
+					y += wing.y
+					x += wing.x
 				WaveDef.Formation.STAGGER:
 					t += k * w.interval
 					y += (w.spacing if k % 2 == 0 else -w.spacing) * (-1.0 if mirror else 1.0)
 				WaveDef.Formation.SNAKE:
 					t += k * w.interval
 					enemy = snake_enemy
+					var snake := FormationLayout.line_delta(k, n, 0.0)
+					x += snake.x
+					y += snake.y
 				WaveDef.Formation.PINCER:
 					rear_spawn = k < rear_count
 					var lane := k if rear_spawn else k - rear_count
@@ -200,6 +213,16 @@ func spawn_count() -> int:
 	return _schedule.size()
 
 
+func spawn_clock() -> float:
+	return _spawn_time
+
+
+func next_spawn_time() -> float:
+	if _cursor >= _schedule.size():
+		return stage.duration if stage != null else time
+	return float(_schedule[_cursor].time)
+
+
 func progress() -> float:
 	if phase != Phase.WAVES:
 		return 1.0
@@ -211,6 +234,8 @@ func tick(dt: float, enemies_alive: int) -> void:
 	_spawn_time += dt * maxf(spawn_rate, 0.0)
 	match phase:
 		Phase.WAVES:
+			if compress_gaps:
+				_spawn_time += pacing.catch_up(time, _spawn_time, next_spawn_time(), enemies_alive)
 			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
 				_mid_boss_fired = true
 				mid_boss_requested.emit(stage.mid_boss)

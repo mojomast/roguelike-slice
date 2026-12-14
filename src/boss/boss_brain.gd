@@ -49,6 +49,8 @@ var _death_total := 0.0
 var _death_interval := 0.0
 var _death_explosions := 0
 var attack_clock: BossAttackClock
+var pressure := BossPressure.new()
+var _pressure_ready := false
 
 @onready var body: Entity = get_parent()
 @onready var health: Health = body.health()
@@ -164,9 +166,16 @@ func tick(dt: float, world: WorldContext) -> void:
 			return
 	if mode == Mode.ENTRANCE:
 		_tick_entrance(dt)
-	var want := _phase_for(health.fraction())
-	if want != phase_index:
-		_enter_phase(want, world)
+	_ensure_pressure()
+	if mode == Mode.ENTRANCE or mode == Mode.FIGHT:
+		var frac := health.fraction() if health != null else 1.0
+		var want := pressure.advance(frac, dt, phase_index)
+		if want >= 0 and want != phase_index and want < def.phases.size():
+			_enter_phase(want, world)
+		pressure.sync_parts(_parts)
+		_play_warnings()
+		if pressure.consume_enrage() and def != null and VFX.has_def(def.phase_vfx):
+			VFX.play(def.phase_vfx, body.global_position)
 	if _transition > 0.0:
 		_transition -= dt
 		for e in emitters():
@@ -360,7 +369,9 @@ func _has_live_exposing_parts() -> bool:
 	return false
 
 
-func _on_part_destroyed(_part: BossPart) -> void:
+func _on_part_destroyed(part: BossPart) -> void:
+	if part != null and part.part_def != null:
+		pressure.note_part_destroyed(String(part.part_def.id), part.part_def.hp)
 	_refresh_core_armor()
 
 
@@ -374,12 +385,23 @@ func _stop_attacks(world: WorldContext) -> void:
 		_clear_beams(world)
 
 
-func _phase_for(frac: float) -> int:
-	var idx := 0
-	for i in def.phases.size():
-		if frac <= def.phases[i].starts_below:
-			idx = i
-	return idx
+func _ensure_pressure() -> void:
+	if _pressure_ready:
+		return
+	_pressure_ready = true
+	pressure.setup(def, _parts)
+
+
+func _play_warnings() -> void:
+	if typing_hold or body == null:
+		return
+	for row in pressure.due_warnings():
+		var style := String(row.get("style", ""))
+		var id := pressure.warning_vfx(style)
+		if not VFX.has_def(id):
+			continue
+		var length := body.global_position.x + 40.0
+		VFX.play(id, body.global_position, {"rotation": PI, "length": length})
 
 
 func _enter_phase(i: int, world: WorldContext) -> void:
@@ -402,6 +424,7 @@ func _enter_phase(i: int, world: WorldContext) -> void:
 		var cancelled := world.bullets.cancel_all(BulletField.Team.ENEMY) if world.bullets else PackedVector2Array()
 		EventBus.bullets_cancelled.emit(body.global_position, cancelled.size())
 		EventBus.vfx_requested.emit(def.phase_vfx, body.global_position, 0.0)
+	pressure.plan_phase(ph, world.rank if world != null else 0.0)
 	phase_changed.emit(i)
 	EventBus.boss_phase_changed.emit(i)
 
