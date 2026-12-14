@@ -9,6 +9,10 @@ const FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
 const RETICLE_PATH := "res://assets/ui/typing/lock_reticle.png"
 
 const MAX_TAGS := 6
+const VIEW_SIZE := Vector2(1280.0, 720.0)
+const TAG_MARGIN := Vector2(56.0, 48.0)
+## Keeps a tag above the ticker bar.
+const TAG_BOTTOM_MARGIN := 150.0
 const UNTARGETED_ALPHA := 0.7
 const TAG_FONT_SIZE := 18
 const TAG_SCALE := 0.8
@@ -29,9 +33,37 @@ const RETICLE_THICKNESS := 2.0
 
 var _tags: Dictionary = {}
 var _locked := 0
+## Set by the director. Tags store the carrier's world position (tests read
+## that) and this camera turns it into a canvas position while drawing.
+var view_camera: Camera2D
 var _pill: StyleBoxFlat
 var _reticle: Texture2D
 var _reticle_checked := false
+
+
+## Screen position of a carrier. The tags live on a CanvasLayer, which does
+## not follow the lock-on zoom, so world coordinates would miss the sprite
+## and can land outside the 1280x720 canvas. Null camera (bare tests) keeps
+## the world position. The result is clamped onto the playfield.
+static func project(world_pos: Vector2, camera: Camera2D) -> Vector2:
+	var view := VIEW_SIZE
+	var screen := world_pos
+	if camera != null:
+		var zoom := 1.0
+		if camera is CameraRig:
+			zoom = (camera as CameraRig).base_zoom
+		else:
+			zoom = camera.zoom.x
+		if zoom <= 0.0:
+			zoom = 1.0
+		if camera.is_inside_tree():
+			var rect := camera.get_viewport_rect().size
+			if rect.x > 1.0 and rect.y > 1.0:
+				view = rect
+		screen = (world_pos - camera.global_position) * zoom + view * 0.5
+	return Vector2(
+		clampf(screen.x, TAG_MARGIN.x, view.x - TAG_MARGIN.x),
+		clampf(screen.y, TAG_MARGIN.y, view.y - TAG_BOTTOM_MARGIN))
 
 
 func set_tag(id: int, text: String, progress: int, world_pos: Vector2) -> void:
@@ -89,7 +121,8 @@ func _draw_tag(id: int) -> void:
 	var tag: Dictionary = _tags[id]
 	var text := String(tag["text"])
 	var progress := int(tag["progress"])
-	var pos: Vector2 = tag["pos"]
+	var world_pos: Vector2 = tag["pos"]
+	var pos := project(world_pos, view_camera)
 	var locked := is_locked_tag(id)
 	var alpha := tag_alpha(id)
 	var glyphs := TypingGlyphLayout.layout(text, progress, FONT, TAG_FONT_SIZE, TAG_SCALE)

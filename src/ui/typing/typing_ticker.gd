@@ -55,6 +55,7 @@ var _locked_id := 0
 var _locked_text := ""
 var _locked_progress := 0
 var _queue := PackedStringArray()
+var _banner := ""
 var _cues: Dictionary = {}
 var _time := 0.0
 var _frame_box: StyleBoxTexture
@@ -104,6 +105,13 @@ func bind(engine: TypingEngine) -> void:
 
 
 ## The upcoming words, capped at QUEUE_PREVIEW_MAX.
+## Shown in the bar when nothing is locked and the queue is still empty
+## (the opening grace, before the first carrier spawns).
+func set_banner(text: String) -> void:
+	_banner = text
+	queue_redraw()
+
+
 func set_queue(words: PackedStringArray) -> void:
 	_queue = PackedStringArray()
 	var limit := mini(words.size(), QUEUE_PREVIEW_MAX)
@@ -126,6 +134,10 @@ static func fit_scale(natural_width: float, inner_width: float) -> float:
 
 func locked_text() -> String:
 	return _locked_text
+
+
+func banner_text() -> String:
+	return _banner
 
 
 func locked_progress() -> int:
@@ -278,18 +290,31 @@ func _draw() -> void:
 		draw_rect(bar, FRAME_FILL)
 		draw_rect(bar, FRAME_RIM, false, FRAME_BORDER_WIDTH)
 
+	var headline := _locked_text
+	var headline_progress := _locked_progress
+	var queue_from := 0
+	if headline.is_empty() and not _queue.is_empty():
+		headline = _queue[0]
+		headline_progress = 0
+		queue_from = 1
+	elif headline.is_empty() and not _banner.is_empty():
+		headline = _banner
 	var scale := text_scale
-	var layout := TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
+	var layout := TypingGlyphLayout.layout(headline, headline_progress, FONT, FONT_SIZE, scale)
 	var word_width := TypingGlyphLayout.width(layout)
-	var queue_width := _queue_width(scale)
+	var queue_width := _queue_width(scale, queue_from)
 	var natural := word_width
 	if queue_width > 0.0:
 		natural += (QUEUE_GAP if word_width > 0.0 else 0.0) + queue_width
 	var fitted := fit_scale(natural, bar.size.x - BAR_INNER_PAD)
 	if fitted < 0.999:
 		scale *= fitted
-		layout = TypingGlyphLayout.layout(_locked_text, _locked_progress, FONT, FONT_SIZE, scale)
+		layout = TypingGlyphLayout.layout(headline, headline_progress, FONT, FONT_SIZE, scale)
 		word_width = TypingGlyphLayout.width(layout)
+		queue_width = _queue_width(scale, queue_from)
+		natural = word_width
+		if queue_width > 0.0:
+			natural += (QUEUE_GAP if word_width > 0.0 else 0.0) + queue_width
 	var origin_x := bar.size.x * 0.5 - natural * fitted * 0.5
 	var baseline := bar.size.y * 0.5 + float(FONT_SIZE) * scale * BASELINE_RATIO
 	var font_size := maxi(1, int(round(float(FONT_SIZE) * scale)))
@@ -298,7 +323,7 @@ func _draw() -> void:
 	if not layout.is_empty():
 		_draw_locked(layout, at, font_size)
 	var queue_x := origin_x + word_width + QUEUE_GAP if not layout.is_empty() else origin_x
-	_draw_queue(queue_x, baseline, scale)
+	_draw_queue(queue_x, baseline, scale, queue_from)
 
 
 func _draw_locked(glyphs: Array, origin: Vector2, font_size: int) -> void:
@@ -347,12 +372,12 @@ func _cue_ratio(name: StringName) -> float:
 	return clampf(cue(name) / duration, 0.0, 1.0)
 
 
-func _queue_width(scale: float) -> float:
-	if _queue.is_empty():
+func _queue_width(scale: float, from: int = 0) -> float:
+	if from >= _queue.size():
 		return 0.0
 	var queue_scale := scale * QUEUE_SCALE
 	var total := 0.0
-	for i in _queue.size():
+	for i in range(from, _queue.size()):
 		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
 		total += TypingGlyphLayout.width(glyphs)
 		if i + 1 < _queue.size():
@@ -360,14 +385,14 @@ func _queue_width(scale: float) -> float:
 	return total
 
 
-func _draw_queue(start_x: float, baseline: float, scale: float) -> void:
-	if _queue.is_empty():
+func _draw_queue(start_x: float, baseline: float, scale: float, from: int = 0) -> void:
+	if from >= _queue.size():
 		return
 	var queue_scale := scale * QUEUE_SCALE
 	var font_size := maxi(1, int(round(float(FONT_SIZE) * queue_scale)))
 	var tint := Color(COLOR_REMAINING, QUEUE_ALPHA)
 	var x := start_x
-	for i in _queue.size():
+	for i in range(from, _queue.size()):
 		var glyphs := TypingGlyphLayout.layout(_queue[i], 0, FONT, FONT_SIZE, queue_scale)
 		for j in glyphs.size():
 			var glyph: Dictionary = glyphs[j]

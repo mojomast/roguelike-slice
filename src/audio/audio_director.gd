@@ -256,6 +256,7 @@ func _build_streams() -> void:
 
 func _connect_events() -> void:
 	EventBus.sound_requested.connect(func(hook: String, pitch: float) -> void: play(hook, pitch))
+	EventBus.pickup_collected.connect(func(_id: StringName, _at: Vector2) -> void: play("capsule"))
 	EventBus.upgrades_offered.connect(func(_o: Array) -> void: play("offer"))
 	EventBus.upgrade_chosen.connect(func(_id: StringName) -> void: play("pick"))
 	EventBus.run_started.connect(func(_s: int) -> void: play("start"))

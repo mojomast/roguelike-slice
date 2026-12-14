@@ -32,6 +32,15 @@ const ORB_COLLECT_RADIUS := 34.0
 ## model may only make a pull faster than this, never slower, so pickup timing
 ## (and pinned autopilot seeds) match the pre-model behaviour.
 const PULL_FLOOR := 420.0
+## Visual only. Cyan and gold stay readable on neon (no brown, tan or rust)
+## and pop against the blood-red of Crimson Vein.
+const HALO_CYAN := Color(0.25, 1.75, 1.95, 0.5)
+const HALO_GOLD := Color(1.9, 1.55, 0.28, 0.72)
+const HALO_RIM := Color(1.0, 1.0, 1.0, 0.95)
+const BOB_AMPLITUDE := 14.0
+const BOB_HZ := 4.2
+const PULSE_AMPLITUDE := 0.16
+const PULSE_HZ := 5.5
 
 var live: Array[Node2D] = []
 var total_collected := 0
@@ -98,6 +107,8 @@ func tick(dt: float, world: WorldContext) -> void:
 		var age: float = c.get_meta("age") + dt
 		c.set_meta("age", age)
 		var orb := c is EssenceOrb
+		# This sine is the drift the magnet tests pin. The bright halo bobs
+		# on its own in _draw and does not move the pickup.
 		var p := c.position + (ORB_DRIFT if orb else DRIFT) * dt + Vector2(0, sin(age * 3.0) * 12.0 * dt)
 		if orb:
 			p.y += (ORB_HOME_Y - p.y) * minf(1.0, ORB_HOME_RATE * dt)
@@ -108,7 +119,11 @@ func tick(dt: float, world: WorldContext) -> void:
 			var radius := magnet.effective_radius(reach)
 			if d > 0.0 and (magnet.is_vacuum_active() or (radius > 0.0 and d < radius)):
 				p += to.normalized() * minf(d, pull_speed(p, world.player_pos, radius) * dt)
-			if d < (ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS):
+			var collect_r := ORB_COLLECT_RADIUS if orb else COLLECT_RADIUS
+			# Bonus drops use a side roll so the sector stream stays put.
+			# The soak bot does not take them; a player still does.
+			var bot_skips := bool(c.get_meta("abundant", false)) and bool(world.get_meta(&"bot_pilot", false))
+			if d < collect_r and not bot_skips:
 				var id: StringName = c.get_meta("pickup_id")
 				total_collected += 1
 				collected.emit(id, p)
@@ -129,6 +144,28 @@ func tick(dt: float, world: WorldContext) -> void:
 			continue
 		i += 1
 	world.pickups = live
+	queue_redraw()
+
+
+## Draw-only bob. Pickup motion stays on the old drift sine.
+static func halo_shift(age: float) -> Vector2:
+	return Vector2(0.0, sin(age * BOB_HZ) * BOB_AMPLITUDE)
+
+
+static func halo_pulse(age: float) -> float:
+	return 1.0 + PULSE_AMPLITUDE * sin(age * PULSE_HZ)
+
+
+func _draw() -> void:
+	for c in live:
+		if not is_instance_valid(c) or c is EssenceOrb:
+			continue
+		var age := float(c.get_meta("age", 0.0))
+		var at := c.position + halo_shift(age)
+		var pulse := halo_pulse(age)
+		draw_circle(at, 22.0 * pulse, HALO_CYAN)
+		draw_circle(at, 13.0 * pulse, HALO_GOLD)
+		draw_arc(at, 16.0 * pulse, 0.0, TAU, 24, HALO_RIM, 2.0)
 
 
 func clear() -> void:

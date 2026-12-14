@@ -8,6 +8,9 @@ const FALLBACK_RADIUS := 16.0
 const LOCKED_ALPHA := 0.38
 const ABILITY_COLOUR := Color(1.0, 0.74, 0.16)
 const ABILITY_RIM := Color(1.0, 0.95, 0.52)
+const ABILITY_ICON_DIR := "res://assets/ui/typing/abilities"
+
+static var _ability_icons: Dictionary = {}
 
 var target_id := 0
 var enemy: EnemyDef
@@ -116,6 +119,12 @@ func _refresh_art_fallback() -> void:
 func _draw() -> void:
 	if not _fallback:
 		return
+	if ability != &"":
+		var icon := _ability_icon(ability)
+		if icon != null:
+			var side := FALLBACK_RADIUS * 2.4
+			draw_texture_rect(icon, Rect2(-side * 0.5, -side * 0.5, side, side), false)
+			return
 	if ability != &"" or enemy == null:
 		var radius := FALLBACK_RADIUS + 4.0
 		var points := PackedVector2Array([
@@ -133,3 +142,14 @@ func _draw() -> void:
 			colour = enemy.tint
 	draw_circle(Vector2.ZERO, radius, colour)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Palette.ENEMY_ALT, 2.0)
+
+
+static func _ability_icon(id: StringName) -> Texture2D:
+	if _ability_icons.has(id):
+		return _ability_icons[id] as Texture2D
+	var path := "%s/ability_%s.png" % [ABILITY_ICON_DIR, String(id)]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	_ability_icons[id] = tex
+	return tex

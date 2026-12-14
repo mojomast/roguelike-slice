@@ -231,10 +231,14 @@ func _on_run_started(_run_seed: int) -> void:
 
 
 ## A sector restart keeps the streak, but the idle window starts over with the clock.
+## Heat stamps are absolute. Left alone, an overheat from the previous sector
+## refuses primary fire until this clock catches that old timestamp.
 func note_sector() -> void:
 	_enemy_status.clear()
 	if combo.combo > 0:
 		combo.last_kill_s = 0.0
+	kit.heat.rebase(0.0)
+	_clock = 0.0
 
 
 ## Called from GameWorld's own kill path so two worlds in tests do not share streaks.
