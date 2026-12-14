@@ -156,7 +156,7 @@ STYLE = {
         "membrane_strength": 0.85,
     },
     "pulse": {
-        "base_scale": 0.90,
+        "base_scale": 0.94,
         "scale_amp": 0.13,
         "core_scale_amp": 0.24,
         "glow_base": 1.20,
