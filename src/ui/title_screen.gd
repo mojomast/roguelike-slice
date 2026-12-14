@@ -22,6 +22,7 @@ const PROMPT_AT := 1.9
 
 @onready var seed_edit: LineEdit = %SeedEdit
 @onready var start_button: Button = %StartButton
+@onready var credits_button: Button = %CreditsButton
 @onready var prompt: Label = %Prompt
 @onready var title: Label = %Title
 @onready var tagline: Label = %Tagline
@@ -45,6 +46,9 @@ func _ready() -> void:
 	for i in 140:
 		_stars.append(Vector3(_rng.randf(), _rng.randf() * 0.7, _rng.randf_range(0.5, 2.2)))
 	start_button.pressed.connect(_start)
+	credits_button.pressed.connect(open_credits)
+	MetaOverlay.ensure_credits_strings()
+	credits_button.text = MetaShell.loc_key(MetaOverlay.CREDITS_LOC_KEY)
 	seed_edit.text_submitted.connect(func(_t: String) -> void: _start())
 	EventBus.state_changed.connect(func(s: String) -> void:
 		var was := visible
@@ -147,6 +151,13 @@ func _start() -> void:
 	elif text.is_valid_int():
 		seed = int(text)
 	EventBus.start_requested.emit(seed)
+
+
+## Opens the scrolling credits page through the shell overlay.
+func open_credits() -> void:
+	var shell := _shell if _shell != null and is_instance_valid(_shell) else MetaShell.find_from(self)
+	if shell != null and shell.overlay != null:
+		shell.overlay.open_credits()
 
 
 func _unhandled_input(event: InputEvent) -> void:
