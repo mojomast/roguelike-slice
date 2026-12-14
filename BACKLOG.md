@@ -353,9 +353,11 @@ procedural placeholders and the art set falls back to level 2, then level 1.
 
 **Status: partial.** Merged: the `LVL-4` data set (level, art set, palette,
 tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
-`sky`/`far`/`mid`/`near` art (`ART-L4A-D`), the 15 toon stage enemies with their
-own `enemy_<id>` keys (`ENM-L4A-C`, `ENM-L4D/E`), the Windup Giant mid-boss and
-Ink Tyrant end boss with their own hull and core sprites (`BOS-L4M/E`,
+`sky`/`far`/`mid`/`near` art (`ART-L4A-D`), the 15 toon stage enemies, each with
+its own `enemy_<id>` key (`ENM-L4A-C`, `ENM-L4D/E`; none still borrows a key, and
+the reused `dart`, `weaver` and `spinner` keep their own earlier keys), the
+Windup Giant mid-boss and Ink Tyrant end boss with their own hull and core sprites
+(`BOS-L4M/E`,
 `ART-BOS-L4M/E`, `WIRE-11`, `POSE45`), the toon enemy bullets and
 capsule/medal/bomb pickups (`ART-L4BUL`, `ART-L4PICK`), `HOOK-L4` and
 `HOOK-L4B` (a 54-wave toon timeline from 1.5 s to 145 s, mid-boss at 80 s, end
@@ -418,9 +420,10 @@ Look: a flat-shaded toon world with heavy ink outlines, cel shading, saturated f
 
 **Status: partial.** Merged: the `LVL-5` data set (level, art set, palette,
 tint, 180 s stage, eight-segment track), all eight 2048 px track segments with
-`sky`/`far`/`mid`/`near` art (`ART-L5A-D`), all 15 biomech stage enemies with
-their own `enemy_<id>` keys (`ENM-L5A-C`, `ENM-L5D/E`), the Hive Guardian
-mid-boss and Forge Core end boss with their own hull and core sprites
+`sky`/`far`/`mid`/`near` art (`ART-L5A-D`), all 15 biomech stage enemies, each
+with its own `enemy_<id>` key (`ENM-L5A-C`, `ENM-L5D/E`; none still borrows a
+key, and the reused `dart` and `weaver` keep their own earlier keys), the Hive
+Guardian mid-boss and Forge Core end boss with their own hull and core sprites
 (`BOS-L5M/E`, `ART-BOS-L5M/E`, `WIRE-11`, `POSE45`), the biomech enemy bullets
 and capsule/medal/bomb pickups (`ART-L5BUL`, `ART-L5PICK`), `HOOK-L5`,
 `HOOK-L5B2` and `STG-L5OPEN` (a 64-wave timeline from 0.8 s to 139.6 s, Hive
@@ -943,8 +946,8 @@ only the remaining scope.
   - Prewarmed pools, generation-tagged handles, stale handles are no-ops.
   - Steal-oldest at `max_alive`.
   - `attach` and `set_param`, and stop with linger.
-- **Remaining:** add `test_thousand_plays_allocate_nothing` (a stable
-  `Performance.OBJECT_COUNT` after prewarm).
+- **Remaining:** none; `test_thousand_plays_allocate_nothing` exists in
+  `tests/vfx/test_vfx_pool_alloc.gd`.
 
 ### VFX-02: Shared shader include library (SWE-2.1): done
 
@@ -1072,8 +1075,8 @@ only the remaining scope.
   material), the shield bubble shader with eight independent ripples, the
   `flash_event` and `dissolve` blocks with one shared dissolve material, and the
   `enemy_dissolve` VfxDef.
-- **Remaining:** `data/vfx/event_map.tres` still has no `enemy_destroyed` ->
-  `enemy_dissolve` binding, so enemy death does not play the dissolve yet.
+- **Remaining:** none; `data/vfx/event_map.tres` binds `enemy_destroyed` ->
+  `enemy_dissolve` (a round dissolve burst, VFX-DISSOLVE-R).
 
 ### VFX-12: Weapon and explosion VfxDef set (DeepSeek Flash): done
 
@@ -1114,8 +1117,8 @@ Done in VFX-13 and VFX-13B: the gallery, the F9 overlay, and the `main.tscn` /
   - `src/vfx/vfx_event_binder.gd`, `src/vfx/vfx_event_map.gd`
   - `tests/vfx/test_event_binder.gd`
 - **Landed:** an EventBus signal to VfxDef map in data (`event_map.tres`).
-- **Remaining:** add `test_gameplay_never_instances_vfx_nodes`, a grep test that
-  `src/` outside `src/vfx/` has no `VfxInstance.new` or `GPUParticles2D.new`.
+- **Remaining:** none; `test_gameplay_never_instances_vfx_nodes` exists in
+  `tests/vfx/test_vfx_architecture.gd` (its scan also skips `src/gpu_fx/`).
 
 ### VFX-15: Cloud GPU: "Neon Storm" compute field with CPU fallback (Kimi 3.1 Pro, reviewed by SWE-2.1)
 
