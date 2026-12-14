@@ -11,7 +11,7 @@ pass, and the whole GUT suite has no failing tests.
   `event="boss"`, `style="blood_flesh"`, 126 BPM and 40 bars (160 beats,
   76.19 s). `main()` supports `--midi DIR` (writes
   `boss_blood_flesh.mid` with `write_midi`) and `--render OUT.ogg`.
-- **Rendering.** MorningDAW is unavailable, so the loop is synthesized with the
+- **Rendering.** The external chip renderer is unavailable, so the loop is synthesized with the
   repo's own toolkit, `tools/sfx/dsp.py` (numpy + scipy), the same style as
   `tools/sfx/render_sfx.py`: pulse/triangle/saw voices, bitcrushed noise drums,
   pink-noise snare, a detuned supersaw choir pad. The score is rendered twice,
@@ -83,4 +83,4 @@ Nothing.
 
 ## Final render (MR.INDIA)
 
-The shipped `assets/music/boss_blood_flesh.ogg` was re-rendered from this score with MorningDAW's built-in chip engines, the same way as the rest of the soundtrack (see docs/MUSIC.md): a two-pass render, one loop of exactly bars x 4 beats cut from the middle so tails ring into the loop start, a 20 ms seam crossfade, levelled to about -15 LUFS with true peak at or under -1 dBTP, Vorbis q5. Length 76.19 s. The `--render` path in the score script is a numpy fallback synth for machines without MorningDAW; it was not used for the shipped file.
+The shipped `assets/music/boss_blood_flesh.ogg` was re-rendered from this score with the offline chip-synth renderer's built-in chip engines, the same way as the rest of the soundtrack (see docs/MUSIC.md): a two-pass render, one loop of exactly bars x 4 beats cut from the middle so tails ring into the loop start, a 20 ms seam crossfade, levelled to about -15 LUFS with true peak at or under -1 dBTP, Vorbis q5. Length 76.19 s. The `--render` path in the score script is a numpy fallback synth for machines without the chip-synth renderer; it was not used for the shipped file.

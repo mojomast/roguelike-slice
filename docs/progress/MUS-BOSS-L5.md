@@ -34,7 +34,7 @@ mechanical metal hits instead of the stage cue's drone-and-tick texture.
 Voices are chip-style: pulse/PSG buzz bass, triangle sub, detuned saw lead,
 pulse harmony, pulse pad drone, and noise/metal percussion. The score is written
 with the helpers from `tools/music/capsule_score.py` and rendered with
-`tools/sfx/dsp.py`; no MorningDAW is involved.
+`tools/sfx/dsp.py`; no external renderer is involved.
 
 ## Rendering
 
@@ -83,4 +83,4 @@ network.
 
 ## Final render (MR.INDIA)
 
-The shipped `assets/music/boss_biomech.ogg` was re-rendered from this score with MorningDAW's built-in chip engines, the same way as the rest of the soundtrack (see docs/MUSIC.md): a two-pass render, one loop of exactly bars x 4 beats cut from the middle so tails ring into the loop start, a 20 ms seam crossfade, levelled to about -15 LUFS with true peak at or under -1 dBTP, Vorbis q5. Length 88.88 s. The `--render` path in the score script is a numpy fallback synth for machines without MorningDAW; it was not used for the shipped file.
+The shipped `assets/music/boss_biomech.ogg` was re-rendered from this score with the offline chip-synth renderer's built-in chip engines, the same way as the rest of the soundtrack (see docs/MUSIC.md): a two-pass render, one loop of exactly bars x 4 beats cut from the middle so tails ring into the loop start, a 20 ms seam crossfade, levelled to about -15 LUFS with true peak at or under -1 dBTP, Vorbis q5. Length 88.88 s. The `--render` path in the score script is a numpy fallback synth for machines without the chip-synth renderer; it was not used for the shipped file.

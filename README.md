@@ -1,125 +1,339 @@
-# Shotty Pew Pew 2 (roguelike-slice)
+<div align="center">
 
-*Formerly "Capsule Drive".*
+# Shotty Pew Pew 2
 
-**Every gun you pick up fuses into the one you're holding.** Buy DOUBLE, then
-LASER, and the Double isn't thrown away: it melts into the Fusion Core, so your
-laser now sprays shrapnel on every hit. Add missiles and the shrapnel explodes.
-Stack the right essences and you get named fusions like THUNDERCLAP, PRISM
-CANNON or the extremely unbalanced OMEGA SHOTTY. See
-[docs/FUSION.md](docs/FUSION.md) for the full recipe book.
+**A Gradius-style shoot 'em up where your power bar is a deck and every gun you pick up fuses into the one you're holding.**
 
-**Why play again?**
-- Elites drop **Essence Orbs** that fuse new essences into your core, so every
-  run reaches different recipes.
-- The **Fusion Codex** tracks every recipe you've discovered.
-- **Pew Pressure** is an 8-step ladder of opt-in conditions for bigger scores.
-- The **Daily Run** gives everyone the same seed and gift card each day.
-- Personal bests are kept for every mode.
-- The **Neon Storm** streams energy motes past the ship and blows them outward on
-  every explosion. It runs on a CPU MultiMesh backend on every machine, with a
-  GPU compute backend for Forward+ (see ARCHITECTURE.md §10).
+[![tests](https://github.com/mojomast/roguelike-slice/actions/workflows/tests.yml/badge.svg)](https://github.com/mojomast/roguelike-slice/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Godot 4.8](https://img.shields.io/badge/Godot-4.8--stable-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/)
+[![Built by AI agents](https://img.shields.io/badge/built%20by-AI%20agents-ff4fd8)](https://github.com/mojomast/gamedevrizz)
 
-See [docs/META.md](docs/META.md) and
-[docs/REPLAYABILITY_RESEARCH.md](docs/REPLAYABILITY_RESEARCH.md).
+<img src="docs/media/hero.gif" alt="Level 1, Neon Reef: the ship trades fire with the Core Warden boss" width="720">
 
-Boot the game for a skippable intro cinematic and the new animated title
-sequence (`--skip-intro` jumps straight to the title).
+*Level 1, Neon Reef: the Core Warden fight, recorded from a seeded autopilot run.*
 
-**A Gradius-style shooter where the power bar is your deck.** Capsules walk the
-cursor along SPEED / MISSILE / DOUBLE / LASER / OPTION / ?, as usual. Between
-sectors, though, you draft rule-benders that rewrite the bar itself. LASER can
-become a piercing rail gun, DOUBLE can become chain lightning, the cursor can jump
-two boxes or stay put after you buy, and Options can orbit and eat bullets. The
-game is built in Godot 4.8, with neon glow, beams, shockwaves and screen-shake.
+</div>
 
-A normal run is five sectors, one for each level from Neon Reef through Hive
-Forge, with rising rank. Levels are data (`data/levels/*.tres`). Between sectors
-you draft a rule-bender, pick a branch, and then hit a shop, a boon, or a rest
-stop. Scrap from wrecks pays for the shop. After the final boss is killed, a
-human run keeps going into endless waves until the ship is lost. If that boss
-warps out, the run is a loss and endless does not start. `--autoplay` ends on
-the fifth-sector win unless you also pass `--endless`. The bot can fly a whole
-run for filming.
+Shotty Pew Pew 2 is a horizontal shmup roguelite built in Godot 4.8. You fly
+five sectors, each in its own art style. Between them you draft rule-bending
+cards that rewrite the classic Gradius power bar, spend scrap in shops, collect
+relics whose tags stack into synergies, and pick your route across a branching
+sector map. Stack the right weapons and they ignite named fusions like
+THUNDERCLAP, PRISM CANNON or the extremely unbalanced OMEGA SHOTTY.
 
-## Play (Windows, one click)
+> The GitHub repository is still named `roguelike-slice` from its first days
+> as a vertical slice. The game was also called "Capsule Drive" early on.
 
-Double-click **`play.bat`**. On first run it downloads portable Godot 4.8 (about
-70 MB) into `.godot-bin/`, then launches the game. If Godot 4.8 is already on your
-PATH or in `%GODOT%`, it uses that instead.
+## Contents
 
-- **`film.bat`** opens at 1920x1080 in film mode (no debug text) for OBS Window
-  Capture. You can add these options:
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [How a run works](#how-a-run-works)
+- [Controls](#controls)
+- [Accessibility](#accessibility)
+- [Play or download](#play-or-download)
+- [Build from source](#build-from-source)
+- [Run the tests](#run-the-tests)
+- [Architecture](#architecture)
+- [How it was built](#how-it-was-built)
+- [Documentation](#documentation)
+- [Credits and license](#credits-and-license)
 
-  | Option | Effect |
-  |---|---|
-  | `-Autoplay -Seed 7` | The bot plays a repeatable run |
-  | `-Movie captures\run.avi` | Records a locked-60fps video with Godot Movie Maker |
-  | `-Level level_1` | Starts at a level from `data/levels/` |
-  | `-Skin <style>` | Auditions an art style from `assets/auditions/` or `assets/skins/` |
-  | `-Compat` | Uses the OpenGL fallback renderer |
+## Features
 
-- **`edit.bat`** opens the project in the Godot editor (F5 runs it).
+- **The power bar is your deck.** Capsules walk the cursor along SPEED /
+  MISSILE / DOUBLE / LASER / OPTION / ?, as in Gradius. Between sectors you draft
+  rule-benders that change the bar itself: LASER can become a piercing rail gun,
+  DOUBLE can become chain lightning, the cursor can jump two boxes or stay put
+  after a buy, and Options can orbit and eat bullets.
+- **The Fusion Core.** Weapons you power past aren't thrown away. They melt into
+  your current gun, so a laser that absorbed a Double sprays shrapnel on every
+  hit. There are 30 named fusion recipes built from 7 essences, and elites drop
+  Essence Orbs that add new ones mid-run. The full recipe book is in
+  [docs/FUSION.md](docs/FUSION.md).
+- **Five sectors, five art styles.** Neon Reef (neon synthwave), Iron Lattice
+  (hard-surface pixel), Crimson Vein (blood and flesh), Cel Shock (toon cel) and
+  Hive Forge (biomech). Each has its own stage, parallax backgrounds, HUD
+  art, mid-boss, end boss, stage music and boss music, and levels 1 and 3-5
+  also stream a full-length scrolling terrain track.
+- **Run building.** A branching sector map with shop, elite salvage, boon and
+  rest stops; a scrap economy with rerolls; relics with tag synergies; sector
+  modifiers; and over 100 upgrade cards.
+- **Typing segments.** Parts of every level and boss fight turn into a typing
+  game: the ship docks, glyph shots drift in, and you type words to destroy
+  them. "Type Pew" mode plays a whole level that way.
+- **Reasons to run again.** The Fusion Codex records every recipe you find, Pew
+  Pressure is an 8-step ladder of opt-in difficulty conditions, the Daily Run
+  gives everyone the same seed, and the game keeps local high scores, a
+  bestiary, 12 achievements and shareable seed codes.
+- **Neon Storm.** A field of energy motes streams past the ship and blows
+  outward on every explosion. It runs on a CPU MultiMesh backend everywhere,
+  with a GPU compute backend on the Forward+ renderer.
+- **Feel and juice.** Glow, beams, shockwaves, hit-stop, screen shake, bullet
+  cancels, grazing, a kill feed, dissolving enemies, an optional gore layer,
+  gamepad rumble, music that ducks under boss stingers, and an original
+  chiptune soundtrack.
+- **A bot that plays.** `--autoplay` flies whole runs on a fixed seed, which
+  the tests use for full-run checks and which is handy for filming.
 
-**Controls.**
+## Screenshots
 
-| Action | Keys |
+| | |
 |---|---|
-| Move | arrows or WASD |
-| Fire (auto-fire is on) | Z, J or Space |
-| Buy the highlighted power-up | X, K or Shift |
-| Draft a card | 1, 2 or 3 |
-| Pause | Esc |
-| Retry the seed | R |
-| New run | Enter |
-| Switch art style | F3 / F4 |
-| CRT pass | F6 |
-| Film mode | F2 |
-| Fullscreen | F11 |
+| ![Title screen](docs/media/title.jpg) | ![Level 1, Neon Reef](docs/media/l1_neon_reef.jpg) |
+| **Title screen** with Pew Pressure and run options | **Neon Reef** (level 1, neon synthwave) |
+| ![Level 2, Iron Lattice](docs/media/l2_iron_lattice.jpg) | ![Level 3, Crimson Vein](docs/media/l3_crimson_vein.jpg) |
+| **Iron Lattice** (level 2, hard-surface pixel) | **Crimson Vein** (level 3, blood and flesh) |
+| ![Level 4, Cel Shock](docs/media/l4_cel_shock.jpg) | ![Level 5, Hive Forge](docs/media/l5_hive_forge.jpg) |
+| **Cel Shock** (level 4, toon cel) | **Hive Forge** (level 5, biomech) |
+| ![Drafting a rule-bender](docs/media/draft.jpg) | ![Choosing the next route](docs/media/route.jpg) |
+| **Draft a rule-bender** after each sector | **Choose the next route** on the sector map |
+| ![The shop](docs/media/shop.jpg) | ![A typing segment](docs/media/typing.jpg) |
+| **Shop**: spend scrap, reroll the stock | **Typing segment** in Crimson Vein |
+| ![The Core Warden](docs/media/l1_core_warden.jpg) | ![Run results](docs/media/results.jpg) |
+| **Core Warden**, the level 1 boss | **Results** at the end of a run |
 
-**On Linux or macOS,** run `godot --path .`. Add `-- --autoplay --seed=7` for the
-bot.
+Screenshots were captured on Dec 13, 2026 from seeded runs on main. Art on
+later levels has been tuned since, so the current build can look a little
+different.
 
-## Typing mode
+## How a run works
 
-Typing mode turns stretches of a level or boss fight into a typing game: the ship
-docks, glyph shots drift in, and you type words instead of flying. Typed letters
-match the live targets, finished words score, and combos climb five tiers that grant
-shields, ability words and multiplier boosts. Its four-stop difficulty ladder (Super
-Easy, Easy, Medium, Hard) is separate from Pew Pressure, and `Settings` can turn
-segments on or off; a stage opts in through `StageDef.typing_segments`.
+1. **Pick your options on the title screen.** Choose a Pew Pressure level, the
+   Daily Run, or Type Pew mode, then start.
+2. **Fly a sector.** Waves scroll in from the right over the level's backdrop.
+   Shoot wrecks for capsules and scrap, graze bullets to build power, and spend
+   capsules on the power bar. Losing a life costs your power-ups, as in Gradius,
+   but wrecks drop salvage capsules so you can come back.
+3. **Beat the mid-boss and the end boss.** Each level has both:
 
-- **How to start it.** "Type Pew" is a third run mode next to normal and Daily.
-  Press `T` on the title run options panel, or pass `--typepew` on the command
-  line. The whole level then plays as typing, with every wave becoming a word
-  carrier.
-- **Where it lives.** The engine, directors, approaches and lock-on view are in
-  `src/typing/`. Segment content is in `data/typing/segments/` (alongside
-  `data/typing/difficulty/`, `words/`, `rewards/` and `cards/`). The GUT tests are
-  in `tests/typing/`.
-- **Read more.** [docs/TYPING.md](docs/TYPING.md) is the developer guide.
+   | Level | Name | Art style | Mid-boss | End boss |
+   |---|---|---|---|---|
+   | 1 | Neon Reef | neon synthwave | Gatekeeper | Core Warden |
+   | 2 | Iron Lattice | hard-surface pixel | Gatekeeper | Dreadnought |
+   | 3 | Crimson Vein | blood and flesh | Clot Colossus | Heart of the Vein |
+   | 4 | Cel Shock | toon cel | Windup Giant | Ink Tyrant |
+   | 5 | Hive Forge | biomech | Hive Guardian | Forge Core |
 
-## Test
+4. **Watch the clock on bosses.** Like Big Core, an end boss warps out if it
+   survives 75 seconds. The sector still counts as cleared, but you get no boss
+   loot. If the final boss escapes, the run is lost.
+5. **Type when the game asks.** Typing segments trigger at set times and during
+   boss fights. Settings can turn them off or change their difficulty.
+6. **Build between sectors.** Draft one of three cards (the first draft always
+   offers a weapon-rewiring card), then pick a branch on the sector map. A stop
+   can be a shop, elite salvage (bonus scrap, then a shop), a boon offer, or a
+   rest stop that gives you an extra ship. Relics fill a limited set of
+   slots, and matching tags unlock synergy bonuses.
+7. **Win, then keep going.** Clearing the fifth sector wins the run. A human
+   run then continues into endless waves until the ship is lost. The results
+   screen shows your stats and any achievements you earned.
 
-`tools\run_tests.bat` (Windows) or `tools/run_tests.sh` (Linux/macOS) runs the GUT
-suite headless. CI runs the same suite on Ubuntu and Windows
-(`.github/workflows/tests.yml`).
+## Controls
 
-## Docs
+Bindings are registered in code in [`src/core/input_setup.gd`](src/core/input_setup.gd).
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) covers:
-  - the twist and the module map;
-  - data flow, composition and data formats;
-  - the VFX library, renderer profiles and skins;
-  - "Extending the game";
-  - the cloud-GPU feature plan.
-- [AGENTS.md](AGENTS.md) covers how to run and test, conventions, and rules for
-  parallel AI workers.
-- [BACKLOG.md](BACKLOG.md) lists independent tickets with contracts, disjoint file
-  ownership and model routing.
-- [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md) tells art workers what to render.
-- [docs/SHMUP_RESEARCH.md](docs/SHMUP_RESEARCH.md) and
-  [docs/VFX_RESEARCH.md](docs/VFX_RESEARCH.md) hold the research behind the design.
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | Arrow keys or WASD | Left stick or d-pad |
+| Fire (auto-fire is on by default) | Z, J or Space | A |
+| Buy the highlighted power-up | X, K or Shift | B or RB |
+| Dash | C | LB |
+| Bomb | V | X |
+| Pick a draft card | 1, 2 or 3 | |
+| Confirm or start a new run | Enter | Start |
+| Retry the same seed | R | Y |
+| Pause and settings | Esc or P | Back |
+| Fullscreen | F11 | |
+| Film mode (hide debug text) | F2 | |
+| Next / previous art style | F3 / F4 | |
+| CRT scanlines | F6 | |
 
-Code is MIT (see LICENSE). Fonts are under the SIL OFL (`assets/fonts/`). GUT is MIT
-(`addons/gut/LICENSE.md`).
+On the title screen, Left and Right change the Pew Pressure level, D toggles the
+Daily Run, T toggles Type Pew mode and C opens the Fusion Codex.
+
+## Accessibility
+
+**ACCESS** on the title screen has:
+
+- **Colour assist** for protanopia, deuteranopia or tritanopia
+- **High-contrast bullets**
+- **Game speed** from 50% to 100%
+- **Fire toggles** instead of holding
+- **Reduce flashes**, which cuts screen flashes entirely
+- **Large HUD** and tutorial hints
+- **Captions** for boss, hit, pickup, bomb and sector-clear cues (off by default)
+
+The pause menu's **Settings** has master, SFX and music volume, a screen shake
+slider, **Reduced motion** (no flashes, zoom or chroma), gore intensity (off to
+high), CRT scanlines, auto-fire, and typing difficulty, speed, text size and an
+on/off switch for typing segments.
+
+A photosensitivity flash limiter is always on. It caps how many full-screen
+flashes can land in any rolling window and how sharply brightness can jump
+between them.
+
+## Play or download
+
+Builds will be published on the
+[GitHub Releases page](https://github.com/mojomast/roguelike-slice/releases).
+[docs/RELEASING.md](docs/RELEASING.md) covers how releases are made. A browser
+build is being looked at but isn't promised yet.
+
+Until then, run it from source. On Windows that takes one click.
+
+## Build from source
+
+You need [Godot 4.8-stable](https://godotengine.org/download) (the version is
+pinned in `tools/godot_version.txt`) and Git.
+
+```sh
+git clone https://github.com/mojomast/roguelike-slice.git
+cd roguelike-slice
+```
+
+**Windows:** double-click **`play.bat`**. On first run it downloads a portable
+Godot 4.8 (about 70 MB) into `.godot-bin/` and launches the game. If Godot 4.8
+is already on your PATH or in `%GODOT%`, it uses that.
+
+- `edit.bat` opens the project in the Godot editor (F5 runs it).
+- `film.bat` opens at 1920x1080 in film mode for screen capture. Add
+  `-Autoplay -Seed 7` for a repeatable bot run, `-Movie captures\run.avi` to
+  record a locked-60 fps video, `-Level level_3` to start on a level, or
+  `-Compat` for the OpenGL fallback renderer.
+
+**Linux and macOS:**
+
+```sh
+godot --headless --path . --import    # first time, or after pulling new assets
+godot --path .                        # play
+godot --path . -- --autoplay --seed=7 # watch the bot play
+```
+
+Game options go after `--`:
+
+| Option | Effect |
+|---|---|
+| `--seed=N` | Fixed run seed |
+| `--autoplay` | The bot plays (it stops after the fifth-sector win unless you add `--endless`) |
+| `--level=level_N` | Start at a level from `data/levels/` |
+| `--daily` | Today's Daily Run |
+| `--typepew` | Type Pew mode |
+| `--pressure=N` | Start at Pew Pressure N |
+| `--film` | Hide debug text |
+| `--skin=<style>` | Audition an art style from `assets/skins/` or `assets/auditions/` |
+| `--skip-intro` | Skip the boot cinematic |
+
+The export presets in `export_presets.cfg` are used for release builds; see
+[docs/RELEASING.md](docs/RELEASING.md).
+
+## Run the tests
+
+The game logic is covered by [GUT](https://github.com/bitwes/Gut) tests that
+run headless at a fixed step, with no GPU, audio device or network.
+
+```sh
+tools/run_tests.sh                          # whole suite (Windows: tools\run_tests.bat)
+tools/run_tests.sh -gselect=test_run_sim.gd # one file
+```
+
+GitHub Actions runs the full suite on Ubuntu and Windows for every pull
+request (`.github/workflows/tests.yml`). The tests include content contracts
+(every sprite key is in the asset contract, every VFX id and sound hook exists,
+every upgrade uses known rule keys) and seeded autopilot runs that must clear
+whole sectors.
+
+The art pipeline has its own Python `unittest` checks for sizes,
+transparency and layout. CI doesn't run them:
+
+```sh
+LEVEL1_SKIP_RENDER=1 python3 -m unittest discover -s tests/assets -t . -p 'test_*.py'
+```
+
+`LEVEL1_SKIP_RENDER=1` checks the committed images. Without it the
+determinism checks re-render the art, which needs Blender 4.5.
+[docs/TESTING.md](docs/TESTING.md) has the conventions and helpers.
+
+## Architecture
+
+Everything is data first. Levels, stages, enemies, bosses, bullet patterns,
+weapons, upgrades, fusion recipes, music cues and VFX are `.tres` resources
+under `data/`, so most new content is a new file rather than new code. Systems
+talk through one signal hub (`EventBus`), the simulation runs at a fixed step,
+and all randomness comes from seeded RNGs, so a seed plus the inputs replays
+exactly.
+
+| Folder | What lives there |
+|---|---|
+| `src/core/` | `EventBus`, `GameWorld` (the fixed-step orchestrator), `RunController` (the run state machine), `RunState`, seeded RNG, scoring, settings, accessibility options, profile and meta progress |
+| `src/run/` | Between-sector meta: sector graph, scrap economy and shop, relics glue, events, endless mode, achievements |
+| `src/stage/` | Stage director (waves, warnings, bosses) and the streamed level track |
+| `src/levels/` | `LevelDef`: stage, art set, palette, VFX tint, backgrounds and music for each level |
+| `src/player/` | Player controller, human input, the autopilot, options and shield |
+| `src/weapons/` | Weapon system (shot, beam, rail, chain, missile), the power bar and the Fusion Core |
+| `src/bullets/` | MultiMesh bullet fields with pooled struct-of-arrays storage, and pattern runners |
+| `src/combat/` | Hit queries in a private physics space, combat feel, combos, grazing, bombs, status effects, rumble |
+| `src/enemies/`, `src/boss/` | Enemies composed from data and behaviours; multi-phase bosses with attack scheduling |
+| `src/pickups/`, `src/upgrades/` | Capsules, medals and Essence Orbs; upgrade cards, rule sets, relics and boons |
+| `src/typing/` | The typing engine, directors and lock-on view |
+| `src/vfx/`, `src/gpu_fx/` | The pooled VFX library, post stack and flash limiter; the Neon Storm field |
+| `src/skins/` | Art sets and the key map from art names to game sprite keys |
+| `src/audio/` | SFX director with ducking, and the data-driven music director |
+| `src/ui/` | HUD, kill feed, draft picker, sector map, shop panel, pause menu, title, results and meta screens |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) is the design source of truth: frame and data
+flow, composition, data formats, the VFX library, renderer profiles, levels and
+skins, and the Neon Storm plan.
+[docs/MODULES.md](docs/MODULES.md) lists the standalone modules and where each
+is wired.
+
+## How it was built
+
+Shotty Pew Pew 2 was designed by Kyle Durepos and built by a team of AI coding
+agents in under three days. The first commit landed on Dec 11, 2026. A
+coordinating agent turned the design into small tickets with file-ownership
+contracts and named tests. Parallel worker agents then wrote the code, rendered
+the art from Blender build scripts and composed the music as code, and every
+change landed through a pull request gated by CI on two operating systems.
+
+The whole workflow, from brainstorming the idea and planning the build to
+running worker swarms and the lessons learned, is written up in
+**[gamedevrizz](https://github.com/mojomast/gamedevrizz)**, with this game as
+the worked example. [AGENTS.md](AGENTS.md) holds the rules every worker follows
+in this repo, and [BACKLOG.md](BACKLOG.md) holds the tickets.
+
+**By the numbers** (from git and GitHub on Dec 14, 2026):
+
+| | |
+|---|---|
+| Commits | 1,028 |
+| Merged pull requests | 481 |
+| GDScript | 294 source files and 486 test files, about 92k lines |
+| GUT test functions | about 1,980 |
+| Content | 5 levels, 85 enemy definitions, 16 boss definitions, 110 upgrade cards, 30 fusion recipes |
+| Assets | 806 PNG images, 57 OGG music and sound files |
+
+## Documentation
+
+Start with [docs/README.md](docs/README.md), the index of every guide. The
+most useful ones:
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): the design and module map
+- [docs/LEVELS.md](docs/LEVELS.md): how levels work, and all five levels
+- [docs/ADDING_CONTENT.md](docs/ADDING_CONTENT.md): adding enemies, weapons, cards and more as data
+- [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md): what the art must look like and where it goes
+- [docs/FUSION.md](docs/FUSION.md), [docs/META.md](docs/META.md) and [docs/TYPING.md](docs/TYPING.md): the game's main systems
+- [docs/TESTING.md](docs/TESTING.md): running and writing tests
+
+## Credits and license
+
+- **Design and direction:** Kyle Durepos
+- **Code, art and music:** AI coding agents working from tickets in this
+  repo; see [How it was built](#how-it-was-built)
+- **Engine:** [Godot Engine](https://godotengine.org/) (MIT)
+- **Tests:** [GUT](https://github.com/bitwes/Gut) (MIT, `addons/gut/LICENSE.md`)
+- **Fonts:** Bungee and Chakra Petch (SIL Open Font License 1.1, `assets/fonts/`)
+
+The code is released under the [MIT License](LICENSE), copyright (c) 2026
+Kyle Durepos.

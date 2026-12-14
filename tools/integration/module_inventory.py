@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static module wiring inventory for roguelike-slice (INT-12 seed).
+"""Static module wiring inventory for Shotty Pew Pew 2 (INT-12 seed).
 
 Builds a reference graph over src/ scripts and scenes plus data/ resources,
 walks it from the runtime roots (main scene + autoloads) and from the

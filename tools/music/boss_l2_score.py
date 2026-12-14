@@ -11,7 +11,7 @@ docs/progress/MUS-BOSS-L2.md for the structure.
 
 The MIDI is written through capsule_score.write_midi (same format as the rest of
 the soundtrack). The OGG is synthesised here with the repository's SFX toolkit
-(tools/sfx/dsp.py, numpy + scipy) instead of MorningDAW: chip voices, a two-pass
+(tools/sfx/dsp.py, numpy + scipy) instead of the external chip renderer: chip voices, a two-pass
 render cut to whole bars so tails ring into the loop, a 20 ms seam crossfade,
 and a -15 dBFS RMS / peak-under--1-dBFS master into 44.1 kHz stereo Vorbis q5.
 Renders are deterministic (fixed per-voice seeds, no network, no samples).

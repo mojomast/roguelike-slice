@@ -1,6 +1,6 @@
 class_name ComboMeter
 extends RefCounted
-## Kill-streak combo model for Capsule Drive. Each kill extends the streak and
+## Kill-streak combo model for Shotty Pew Pew 2. Each kill extends the streak and
 ## pays points scaled by a stepwise multiplier; a hit taken or an idle window
 ## with no kill drops the streak back to zero. Pure data: the caller passes the
 ## clock, so the model stays deterministic and frame-rate independent.

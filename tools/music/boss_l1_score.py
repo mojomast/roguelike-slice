@@ -2,7 +2,7 @@
 """Level 1 boss loop: "Neon Reef" boss theme (neon synthwave, original).
 
 The cue is written as data with the same helpers as tools/music/capsule_score.py
-(imported, never modified). MorningDAW is not available here, so the OGG is
+(imported, never modified). The external chip renderer is not available here, so the OGG is
 rendered offline with the repo's own SFX synthesis toolkit tools/sfx/dsp.py:
 chip-style voices (pulse, supersaw, triangle, noise drums), mixed to stereo,
 rendered as two identical passes so tails ring into the loop start, cut to

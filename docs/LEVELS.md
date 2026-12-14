@@ -357,10 +357,11 @@ files (WIRE-L3EX). Only a few defs still share a key:
 - **Stage 3 wave order.** Stage 3's raw wave array is still in authored order
   rather than chronological (the director sorts spawns by time). `DATA-HYG`
   left it alone because read-only tests index the array by position.
-- **Track set pieces.** Level 1's track places set pieces; the level 3-5
-  tracks are still visual only (`set_pieces` empty) even though
-  `assets/level3/setpieces`, `assets/level4/setpieces` and
-  `assets/level5/setpieces` ship art.
+- **Track set pieces.** Level 1's track places set pieces, and since
+  WIRE-SETPIECES levels 3-5 each place their five finished set-piece PNGs on
+  segments s01-s05 (behind the ships, with no gameplay hooks). Level 2 has no
+  track file, and the level 3-5 boss arenas and later segments have no set
+  pieces yet.
 
 ## How to add a level
 

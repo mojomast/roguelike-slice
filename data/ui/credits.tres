@@ -1,8 +1,8 @@
 [gd_resource type="Resource" format=3]
 
 [resource]
-metadata/credits_text = "# Capsule Drive
-A roguelike shooter
+metadata/credits_text = "# Shotty Pew Pew 2
+A Gradius-style roguelite shooter (formerly Capsule Drive)
 # Engine
 Godot Engine
 # Art and code

@@ -1,4 +1,4 @@
-# Asset contract: sprites for Capsule Drive
+# Asset contract: sprites for Shotty Pew Pew 2
 
 This is the contract between the game and the art workers who render art in
 Blender. Art arrives in two ways:
