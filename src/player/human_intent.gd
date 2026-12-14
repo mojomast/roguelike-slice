@@ -31,7 +31,7 @@ func read(world: WorldContext, can_activate: bool) -> PlayerIntent:
 	if follow_settings:
 		auto = Settings.instance().auto_fire
 	var fire_rose := _sync_action(&"fire", now)
-	for action in [&"dash", &"bomb", &"power", &"parry"]:
+	for action in [&"dash", &"bomb", &"power", &"parry", &"weapon_swap"]:
 		_sync_action(action, now)
 	var fire := Input.is_action_pressed("fire") or auto
 	if follow_settings and AccessibilityOptions.fire_is_toggle():
@@ -42,6 +42,7 @@ func read(world: WorldContext, can_activate: bool) -> PlayerIntent:
 	intent.dash = input_buffer.consume(&"dash", now)
 	intent.bomb = input_buffer.consume(&"bomb", now)
 	intent.parry = input_buffer.consume(&"parry", now)
+	intent.swap = input_buffer.consume(&"weapon_swap", now)
 	intent.lock_on = _action_down(&"lock_on")
 	intent.charge = _action_down(&"charge")
 	return intent

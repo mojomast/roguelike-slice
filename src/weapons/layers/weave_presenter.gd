@@ -57,8 +57,16 @@ func note_shot(system: WeaponSystem, weapon: WeaponDef, origin: Vector2) -> void
 	var damage := weapon.damage
 	if _world != null and _world.rules != null:
 		damage *= _world.rules.f("damage_mult")
-	if system.weave_sim.on_shot(origin, layers, damage, scale) <= 0:
+	var boost := 1.0
+	if system.swap_volleys > 0:
+		boost = WeaponRack.ELEMENT_BOOST
+	system.weave_sim.element_boost = boost
+	var spawned := system.weave_sim.on_shot(origin, layers, damage, scale)
+	system.weave_sim.element_boost = 1.0
+	if spawned <= 0:
 		return
+	if boost > 1.0:
+		system.swap_volleys -= 1
 	_gap = LayerBalance.VOLLEY_GAP
 
 

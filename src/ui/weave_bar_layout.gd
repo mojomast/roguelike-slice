@@ -47,6 +47,7 @@ static func obstacles(view: Vector2) -> Array[Rect2]:
 		Hud.feel_readout_rect(layout),
 		Rect2(290, 78, 560, 26),
 		Rect2(900, 78, 330, 26),
+		WeaponRackHud.panel_rect(),
 	]
 	out.append(CaptionLabel.plate_rect(view, CaptionLabel.MAX_PLATE_WIDTH))
 	return out

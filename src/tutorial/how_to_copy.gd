@@ -13,7 +13,7 @@ static func sections(layout: PowerBarDef) -> Array[Dictionary]:
 	}), "move"))
 	out.append(_section("Fire", "Auto-fire is on by default (pause menu can turn it off). %s also fires." % _both("fire"), "shoot"))
 	out.append(_section("Dash", "Press %s. A %.1fx speed burst with a brief invulnerability window." % [_both("dash"), CombatFeel.DASH_SPEED_MULT], "dash"))
-	out.append(_section("Swap", "Press %s to exchange your two guns. Each slot keeps its own weave, mods, essences and cards, and the first volley after a swap hits harder." % _both("weapon_swap"), "swap"))
+	out.append(_section("Swap", "Press %s to exchange your two guns. Each slot keeps its own weave, mods, essences and cards, and the first volley after a swap hits harder. A draft's Tab / L3 picks which slot receives the card." % _both("weapon_swap"), "swap"))
 	out.append(_section("Bomb", "Press %s. Clears enemy shots and chips everything on screen." % _both("bomb"), "bomb"))
 	out.append(_section("Parry", "Press %s as a shot reaches the ship (%.0f ms window, %d px). The shot is cancelled. %s shots are reflected." % [
 		_both("parry"), ParryWindow.WINDOW_S * 1000.0, int(CombatKit.PARRY_REACH), TutorialCatalog.reflect_list(),

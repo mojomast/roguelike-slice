@@ -37,6 +37,8 @@ static func capture(run_state: RunState) -> Dictionary:
 		"current_route_id": String(run_state.current_route.id) if run_state.current_route != null else "",
 		"active_route_id": String(run_state.active_route.id) if run_state.active_route != null else "",
 		"visited_route_ids": _strings(run_state.visited_route_ids),
+		"weapon_slots": run_state.rack.to_snapshot() if run_state.rack != null else [],
+		"active_weapon_slot": run_state.rack.active if run_state.rack != null else 0,
 	}
 
 
@@ -106,13 +108,22 @@ static func restore(snapshot: Dictionary, errors: Array[String] = []) -> RunStat
 	for key: String in stats:
 		run.stats[key] = int(stats[key])
 	var registry := UpgradeRegistry.load_dir()
-	var upgrade_ids: Array = snapshot["upgrade_ids"]
-	for id_text: String in upgrade_ids:
-		var def := registry.get_def(StringName(id_text))
-		if def == null:
-			errors.append("unknown upgrade id '%s'" % id_text)
-		else:
-			run.add_upgrade(def)
+	var slotted := false
+	if snapshot.has("weapon_slots") and typeof(snapshot["weapon_slots"]) == TYPE_ARRAY:
+		var rows: Array = snapshot["weapon_slots"]
+		if not rows.is_empty():
+			run.rack.from_snapshot(rows, registry)
+			run.rack.active = clampi(int(snapshot.get("active_weapon_slot", 0)), 0, WeaponRack.COUNT - 1)
+			WeaponRack.rebind(run)
+			slotted = true
+	if not slotted:
+		var upgrade_ids: Array = snapshot["upgrade_ids"]
+		for id_text: String in upgrade_ids:
+			var def := registry.get_def(StringName(id_text))
+			if def == null:
+				errors.append("unknown upgrade id '%s'" % id_text)
+			else:
+				run.add_upgrade(def)
 	var current_id := StringName(String(snapshot["current_route_id"]))
 	var current := run.route_by_id(current_id)
 	if current == null:

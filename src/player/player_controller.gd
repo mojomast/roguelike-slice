@@ -84,6 +84,8 @@ func tick(dt: float, world: WorldContext) -> void:
 	var intent: PlayerIntent = intent_source.read(world, bar.highlighted() != &"" and not bar.is_maxed(bar.highlighted())) \
 		if intent_source else PlayerIntent.new()
 	last_intent = intent
+	if intent.swap:
+		EventBus.weapon_swap_requested.emit()
 	if feel != null:
 		feel.apply_player_intent(self, intent, world)
 	var before := body.position

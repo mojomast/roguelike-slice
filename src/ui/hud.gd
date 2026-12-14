@@ -109,13 +109,17 @@ func _ready() -> void:
 	var weave := WeaveHud.new()
 	weave.name = "WeaveHud"
 	add_child(weave)
+	var racks := WeaponRackHud.new()
+	racks.name = "WeaponRackHud"
+	add_child(racks)
 	EventBus.typing_segment_started.connect(func(_id: StringName) -> void:
 		_typing = true
 		weave.hide()
 		fusion.hide()
-		kill_feed.hide())
+		kill_feed.hide()
+		racks.hide())
 	EventBus.typing_segment_ended.connect(func(_id: StringName, _stats: Dictionary) -> void:
-		_end_typing(weave, fusion))
+		_end_typing(weave, fusion, racks))
 	_gore = GoreStats.new()
 	_gore.name = "GoreStats"
 	add_child(_gore)
@@ -198,7 +202,7 @@ func _ready() -> void:
 	EventBus.film_mode_changed.connect(_on_film_mode_changed)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
 	EventBus.run_started.connect(func(s: int) -> void:
-		_end_typing(weave, fusion)
+		_end_typing(weave, fusion, racks)
 		_seed = s
 		_score = 0
 		_shown_score = 0.0
@@ -212,12 +216,13 @@ func _ready() -> void:
 	refresh_art()
 
 
-func _end_typing(weave: WeaveHud, fusion: FusionHud) -> void:
+func _end_typing(weave: WeaveHud, fusion: FusionHud, racks: WeaponRackHud) -> void:
 	if _typing:
 		_typing = false
 		weave.show()
 		fusion.show()
 		kill_feed.show()
+		racks.show()
 
 
 ## Re-reads the level's HUD layout and art (level or style change).

@@ -14,6 +14,8 @@ var parry := false
 ## Held actions. Lock-on charges while held; charge completes a HoldAction volley.
 var lock_on := false
 var charge := false
+## Edge-triggered. Exchanges the two weapon builds. The autopilot leaves it false.
+var swap := false
 
 
 static func make(p_move: Vector2, p_fire: bool, p_power: bool) -> PlayerIntent:

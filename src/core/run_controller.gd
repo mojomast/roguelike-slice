@@ -46,6 +46,10 @@ var starting_decks: Dictionary = {}
 var selected_deck_id: StringName = DEFAULT_DECK_ID
 var autoplay := false
 var film_mode := false
+## `--swap-demo`: dress both guns, swap once mid-fight, then quit.
+var swap_demo := false
+var _swap_demo_left := -1.0
+var _swap_demo_fired := false
 ## Route id -> ModifierDef for the current run, rolled once when the run starts.
 var route_modifiers: Dictionary = {}
 ## Options for the next start and every retry (title -> run_options_changed).
@@ -106,6 +110,7 @@ func _ready() -> void:
 	_cli_seed = cli.seed
 	autoplay = cli.autoplay
 	film_mode = cli.film
+	swap_demo = bool(cli.get("swap_demo", false))
 	_start_level = RunFlowHelpers.valid_start_level(cli.level)
 	options = RunOptions.new(maxi(0, int(cli.pressure)), bool(cli.daily), bool(cli.typepew))
 	want_endless = bool(cli.get("endless", false))
@@ -129,6 +134,8 @@ func _ready() -> void:
 	EventBus.run_options_changed.connect(_on_run_options_changed)
 	_ensure_type_pew_signal()
 	EventBus.fusion_ignited.connect(_on_fusion_ignited)
+	EventBus.weapon_swap_requested.connect(_on_weapon_swap_requested)
+	EventBus.weave_changed.connect(_on_weave_changed)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_set_state(State.TITLE, AUTOPLAY_TITLE_DELAY)
@@ -174,6 +181,17 @@ func _apply_loadout_deck() -> Dictionary:
 		return {}
 	_select_loadout_ship(StringName(String(loadout.get("ship", &"standard"))))
 	return loadout
+
+
+## A human who left the title on the blank preset starts on the seed's ship.
+## An explicit L-cycle wins, and the bot stays on the classic deck.
+func _apply_seeded_loadout(run_seed: int, loadout: Dictionary) -> void:
+	if autoplay or not loadout.is_empty():
+		return
+	var group := _live_group()
+	if group == null or group.selected != "":
+		return
+	_select_loadout_ship(RunVariety.starting_loadout(run_seed))
 
 
 func _select_loadout_ship(ship: StringName) -> void:
@@ -257,6 +275,7 @@ func start_run(run_seed: int = -1) -> void:
 	run_typing = options.typing
 	run_typing_difficulty = Settings.instance().typing_difficulty
 	var loadout := _apply_loadout_deck()
+	_apply_seeded_loadout(run_seed, loadout)
 	var campaign_start := StageCampaign.take_pending(_campaign_start)
 	_campaign_start = campaign_start
 	run = RunFlowHelpers.create_run(run_seed, _start_level, selected_deck_id,
@@ -282,9 +301,13 @@ func start_run(run_seed: int = -1) -> void:
 	if group != null and bool(loadout.get("found", false)):
 		group.grant_options(world, loadout)
 	_arm_meta(run.run_seed)
+	run.variety_seed = run.run_seed
 	EventBus.run_started.emit(run_seed)
+	_arm_variety()
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
+	if swap_demo:
+		_arm_swap_demo()
 
 
 func _make_intent() -> Variant:
@@ -334,7 +357,9 @@ func _start_resumed(resumed: RunState) -> void:
 			EventBus.lives_changed.emit(world.lives)
 	for key in ["kills", "grazes", "deaths", "capsules"]:
 		world.stats[key] = int(run.stats.get(key, 0))
+	run.variety_seed = run.run_seed
 	EventBus.run_started.emit(run.run_seed)
+	_arm_variety()
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
 
@@ -488,16 +513,82 @@ func _disarm_tutorial() -> void:
 		done.queue_free()
 
 
+func _arm_variety() -> void:
+	if run == null:
+		return
+	WeaveMods.ladder = RunVariety.capsule_ladder(run.run_seed)
+	WeaveMods.mod_queue = RunVariety.mod_queue(run.run_seed)
+	WeaveMods.mirror = run.rack.current()
+	if world == null:
+		run.rack.announce(0.0)
+		return
+	world.weapon_rack = run.rack
+	if world.controller != null and world.controller.weapons != null:
+		world.controller.weapons.bind_rack(run.rack)
+	run.rack.announce(0.0)
+
+
+func _arm_sector_variety() -> void:
+	if run == null or world == null or run.variety_seed < 0:
+		return
+	world.featured_pickup = RunVariety.featured_pickup(run.variety_seed, run.sector)
+	world.featured_left = 1
+	if world.director != null:
+		world.director.bonus_enemy = RunVariety.variant_def(run.variety_seed, run.sector)
+		world.director.bonus_at = 8.0
+
+
+func _on_weapon_swap_requested() -> void:
+	if state != State.PLAYING or run == null or run.rack == null or world == null or world.controller == null:
+		return
+	var weapons := world.controller.weapons
+	if weapons == null:
+		return
+	var summary := weapons.weave.compact() if weapons.weave != null else ""
+	if not run.rack.commit_swap(weapons.fusion, summary):
+		return
+	WeaponRack.rebind(run)
+	weapons.swap_volleys = run.rack.bonus_volleys
+	weapons.bind_rack(run.rack)
+	var modifier := _current_modifier()
+	if modifier == null and run.variety_seed >= 0 and run.sector >= 1:
+		modifier = RunVariety.mutator_def(run.variety_seed)
+	var rules := rules_with_modifier(run.rules(), modifier)
+	if meta != null:
+		rules = meta.apply_relics(rules)
+	world.apply_swapped_rules(rules)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	var at := world.player.global_position if world.player != null else Vector2.ZERO
+	VFX.play(&"fusion_absorb", at)
+	EventBus.sound_requested.emit("power_up", 1.35)
+	EventBus.post_pulse_requested.emit(0.15, 0.35, 0.18)
+	run.rack.announce(1.0)
+
+
+func _on_weave_changed(summary: String, _ids: PackedStringArray, _combo: StringName) -> void:
+	if run == null or run.rack == null:
+		return
+	run.rack.current().summary = summary
+	var flash := 0.0
+	if run.rack.anim > 0.0:
+		flash = clampf(run.rack.anim / WeaponRack.SWAP_ANIM, 0.0, 1.0)
+	run.rack.announce(flash)
+
+
 func _begin_sector() -> void:
 	if world.backdrop != null:
 		world.backdrop.ambient_seed = run.run_seed
 	_use_level(run.sector)
-	var sector_rules := rules_with_modifier(run.rules(), _current_modifier())
+	var modifier := _current_modifier()
+	if modifier == null and run.variety_seed >= 0 and run.sector >= 1:
+		modifier = RunVariety.mutator_def(run.variety_seed)
+	var sector_rules := rules_with_modifier(run.rules(), modifier)
 	if meta != null:
 		sector_rules = meta.apply_relics(sector_rules)
 	world.hold_victory = false
 	world.step_hook = Callable()
 	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null, run.sector)
+	_arm_sector_variety()
 	if arcade != null:
 		arcade.draw_for_sector(run.run_seed, run.sector)
 	_set_state(State.PLAYING)
@@ -576,6 +667,8 @@ func _open_draft() -> void:
 		return
 	if _draft_picker:
 		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
+		_draft_picker.target_slot = run.rack.active if run.rack != null else 0
+		_draft_picker.legendary_id = RunVariety.legendary_id(draft_registry, run.variety_seed) if run.variety_seed >= 0 else &""
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
 	EventBus.upgrades_offered.emit(_offer)
 
@@ -716,14 +809,27 @@ func _add_score(points: int) -> void:
 
 
 func _on_upgrade_chosen(id: StringName) -> void:
-	if state != State.DRAFT:
+	if state != State.DRAFT or run == null:
 		return
-	var gained := RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
+	var slot := run.rack.active if run.rack != null else 0
+	if _draft_picker != null:
+		slot = _draft_picker.target_slot
+	var gained := 0
+	if run.rack == null or slot == run.rack.active:
+		gained = RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
+	else:
+		for card in _offer:
+			if card.id == id and run.rack.install(slot, card):
+				gained = int(card.effects.get("extra_lives", 0))
+				break
 	_offer = []
 	if gained > 0:
 		world.lives += gained
 		EventBus.lives_changed.emit(world.lives)
-	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	if run.rack == null or slot == run.rack.active:
+		EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	if run.rack != null:
+		run.rack.announce(0.0)
 	_offer_routes()
 
 
@@ -900,6 +1006,7 @@ func _enter_endless() -> void:
 		sector_rules = meta.apply_relics(sector_rules)
 	world.hold_victory = true
 	world.begin_sector(quiet, sector_rules, run.sector_rng(), run.sector_rank(), null, run.sector)
+	_arm_sector_variety()
 	world.step_hook = Callable(self, "_on_endless_tick")
 	_set_state(State.PLAYING)
 	EventBus.sector_started.emit(run.sector, RunState.TOTAL_SECTORS, "Endless")
@@ -1199,6 +1306,37 @@ func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
 	EventBus.fusion_discovered.emit(recipe_id)
 
 
+## Film helper. Slot A is Sun Lance, slot B is Event Horizon, then one swap.
+func _arm_swap_demo() -> void:
+	if run == null or run.rack == null:
+		return
+	var live := run.rack.slots[0]
+	live.summary = "Sun Lance"
+	live.from_capsules = [&"spread", &"pierce", &"burn"]
+	WeaveMods.load_bank(live)
+	var parked := run.rack.slots[1]
+	parked.summary = "Event Horizon"
+	parked.from_capsules = [&"orbit", &"return", &"void"]
+	parked.manual = [&"void_shard"]
+	run.rack.announce(0.0)
+	_swap_demo_left = 2.2
+	_swap_demo_fired = false
+
+
+func _tick_swap_demo(delta: float) -> void:
+	if not swap_demo or _swap_demo_left < 0.0:
+		return
+	_swap_demo_left -= delta
+	if _swap_demo_left > 0.0:
+		return
+	if not _swap_demo_fired:
+		_swap_demo_fired = true
+		_swap_demo_left = 1.5
+		_on_weapon_swap_requested()
+		return
+	get_tree().quit()
+
+
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
@@ -1206,6 +1344,8 @@ func _process(delta: float) -> void:
 		State.TITLE:
 			if autoplay and _tick_timer(delta):
 				start_run(-1)
+		State.PLAYING:
+			_tick_swap_demo(delta)
 		State.DRAFT:
 			if autoplay and _tick_timer(delta) and not _offer.is_empty():
 				EventBus.upgrade_chosen.emit(autoplay_pick(_offer).id)

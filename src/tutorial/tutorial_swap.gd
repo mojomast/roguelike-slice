@@ -51,10 +51,16 @@ func disarm() -> void:
 	_rack = null
 
 
-## The practice path's input. The rack path ignores it: HumanIntent already
-## sends weapon_swap_requested and RunController commits the swap.
+## Practice input. With the dual loadout, this is the same swap the Tab key
+## sends, so the lesson changes the live gun. Without a rack it only retunes
+## the throwaway training rules.
 func press() -> bool:
-	if uses_rack or _world == null or _base_rules == null:
+	if uses_rack:
+		if _world == null:
+			return false
+		EventBus.weapon_swap_requested.emit()
+		return swapped
+	if _world == null or _base_rules == null:
 		return false
 	_on_alt = not _on_alt
 	if _on_alt:

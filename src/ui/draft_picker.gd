@@ -25,6 +25,11 @@ const SHARDS_PER_SHIP := 3
 @onready var banish_button: Button = %BanishButton
 
 var shards := 0
+## Which gun receives the card. 0 is slot A. Tab / L3 toggles it.
+var target_slot := 0
+## When the offer contains this id, the card reads as a legendary roll.
+var legendary_id: StringName = &""
+var _hint: Label
 
 var _offer: Array = []
 var _cards: Array[Button] = []
@@ -39,6 +44,7 @@ var _owned: Array = []
 
 func _ready() -> void:
 	visible = false
+	_hint = get_node_or_null("VBox/Hint") as Label
 	reroll_button.pressed.connect(_on_reroll_pressed)
 	skip_button.pressed.connect(_on_skip_pressed)
 	banish_button.pressed.connect(toggle_banish)
@@ -82,6 +88,7 @@ func _on_offered(options: Array) -> void:
 	title.pivot_offset = title.size * 0.5
 	create_tween().tween_property(title, "scale", Vector2.ONE, 0.4).from(Vector2(0.6, 0.6)) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_refresh_slot()
 	_rebuild_cards()
 	var ui := layout()
 	var back := SkinLibrary.lookup(ui.card_back_key) if ui.card_back_key != "" else {}
@@ -240,6 +247,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var key_event := event as InputEventKey
 		if key_event.pressed and not key_event.echo:
 			key = key_event.physical_keycode
+	var swap_echo := event is InputEventKey and (event as InputEventKey).echo
+	if InputMap.has_action("weapon_swap") and event.is_action_pressed("weapon_swap") and not swap_echo:
+		target_slot = 1 - target_slot
+		_refresh_slot()
+		get_viewport().set_input_as_handled()
+		return
 	if key == KEY_R:
 		reroll()
 		get_viewport().set_input_as_handled()
@@ -415,7 +428,15 @@ func _build_box_card(card: Button, def: UpgradeDef, index: int) -> void:
 	box.add_child(desc)
 
 
+func _refresh_slot() -> void:
+	var name := "A" if target_slot == 0 else "B"
+	if _hint != null:
+		_hint.text = "Into slot %s  ·  1 / 2 / 3 picks  ·  Tab / L3 switches slot  ·  R reroll  ·  S skip  ·  B banish" % name
+
+
 func _tag_text(def: UpgradeDef) -> String:
+	if legendary_id != &"" and def.id == legendary_id:
+		return "LEGENDARY"
 	var tag := def.rarity_name().to_upper()
 	if "weapon" in def.tags:
 		tag += "  ·  WEAPON"
