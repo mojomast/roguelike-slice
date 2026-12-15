@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WordBankDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/word_bank_def.gd" id="1_wbd"]
+
+[resource]
+script = ExtResource("1_wbd")
+id = &"neon_reef_combat"
+theme = "neon reef combat"
+words = PackedStringArray("arc", "bounce", "mirror", "parry", "return", "deflect", "charge", "focus", "hold", "prime", "surge", "tempo", "beat", "lead", "sync", "first", "link", "echo", "relay", "sequence", "core", "pulse", "node", "marker", "fork", "route", "split", "detour", "calm", "ease", "flow", "rest", "soft", "tide")
+phrases = PackedStringArray("Bounce to the bright beat.", "Charge on the next count.", "Mirror then return fire.", "Hold prime and release.", "Link every reef pulse.", "Find the glowing core.", "Take the syncopated fork.", "Rest inside the rhythm.")
+ability_words = PackedStringArray()
+metadata/typing_combat_sets = {
+"REFLECT": PackedStringArray("arc", "bounce", "mirror", "parry", "return", "deflect"),
+"CHARGE": PackedStringArray("charge", "focus", "hold", "prime", "surge", "tempo"),
+"PRIORITY": PackedStringArray("beat", "lead", "sync", "first"),
+"CHAIN": PackedStringArray("link", "echo", "relay", "sequence"),
+"WEAKPOINT": PackedStringArray("core", "pulse", "node", "marker"),
+"BRANCH": PackedStringArray("fork", "route", "split", "detour"),
+"RECOVERY": PackedStringArray("calm", "ease", "flow", "rest", "soft", "tide")
+}

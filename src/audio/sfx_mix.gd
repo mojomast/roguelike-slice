@@ -12,6 +12,8 @@ const BASE_DB := -6.0
 const DEFAULT_VOICES := 3
 ## Minimum seconds between two plays of the same hook (rapid fire).
 const DEFAULT_GAP := 0.045
+const STEAL_FADE_S := 0.015
+const STEAL_SILENCE_DB := -60.0
 
 const GAIN_DB := {
 	"shot": -3.0, "laser": -2.0, "hit": -2.0, "graze": -3.0, "shard": -2.0, "ricochet": -2.0,
@@ -60,6 +62,13 @@ static func min_gap(hook: String) -> float:
 
 static func pitch_jitter(hook: String) -> float:
 	return float(PITCH_JITTER.get(hook, 0.0))
+
+
+static func fade_out(player: AudioStreamPlayer) -> Tween:
+	var tween := player.create_tween()
+	tween.tween_property(player, "volume_db", STEAL_SILENCE_DB, STEAL_FADE_S)
+	tween.tween_callback(player.stop)
+	return tween
 
 
 ## Creates the SFX bus (sent to Master) if the bus layout has none.

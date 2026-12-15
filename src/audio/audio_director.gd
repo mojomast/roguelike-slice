@@ -7,8 +7,8 @@ extends Node
 ## SfxSynth blips in _build_streams() are the fallback when a file is missing.
 ##
 ## Mixing: players sit on the "SFX" bus (created at runtime, volume from
-## Settings). SfxMix holds per-hook gain, voice caps, repeat gaps and pitch
-## jitter; a hook at its cap steals its own oldest voice.
+## Settings). SfxMix holds the legacy per-hook mix while one VoiceBudget
+## admits, coalesces and prioritises every request.
 
 const POOL_SIZE := 24
 const OVERRIDE_DIR := "res://assets/audio"
@@ -48,6 +48,9 @@ var _pool: Array[AudioStreamPlayer] = []
 var _voice_hook: PackedStringArray = PackedStringArray()
 var _voice_order: PackedInt64Array = PackedInt64Array()
 var _voice_end: PackedFloat64Array = PackedFloat64Array()
+var _voice_budget_id: PackedInt64Array = PackedInt64Array()
+var _fade_tweens: Array[Tween] = []
+var _voice_budget := VoiceBudgetProbe.TrackedBudget.new()
 var _last_played: Dictionary = {}
 ## Cosmetic only: audio never feeds gameplay, so it may use its own RNG.
 var _rng := RandomNumberGenerator.new()
@@ -69,6 +72,8 @@ func _ready() -> void:
 	_voice_hook.resize(POOL_SIZE)
 	_voice_order.resize(POOL_SIZE)
 	_voice_end.resize(POOL_SIZE)
+	_voice_budget_id.resize(POOL_SIZE)
+	_fade_tweens.resize(POOL_SIZE)
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		p.bus = SfxMix.BUS
@@ -125,7 +130,7 @@ static func hook_priority(hook: String) -> int:
 
 ## Plays a hook. Unknown hooks are ignored with a warning, never an error.
 func play(hook: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
-	play_at_time(hook, Time.get_ticks_msec() / 1000.0, pitch, volume_db)
+	play_at_time(hook, _duck_now, pitch, volume_db)
 
 
 ## play() with an explicit clock in seconds, so tests can step time.
@@ -143,28 +148,35 @@ func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float
 		_duck_now = now
 		_duck.target_music_db(_duck_now)
 	var length_s := stream.get_length() / maxf(pitch, 0.25)
+	var duck_voices_before: Array[DuckPlanner.Voice] = _duck._voices.duplicate()
 	if not _duck.request(hook_channel(hook), hook_priority(hook), _duck_now, length_s):
 		return false
+	var decision := _voice_budget.request(hook, VoiceBudgetProbe.tier_for(hook), now, hook, length_s)
+	if not bool(decision["play"]):
+		_duck._voices = duck_voices_before
+		return false
 	_last_played[hook] = now
-	var slot := _pick_slot(hook, now)
+	var voice_id := int(decision["voice_id"])
+	var stolen_slot := _slot_for_budget_id(int(decision["steal_voice_id"]))
+	if stolen_slot >= 0:
+		_retire_slot(stolen_slot, now)
+	var slot := _pick_slot(hook, now, stolen_slot)
+	if _voice_end[slot] > now:
+		_retire_slot(slot, now)
 	last_pitch = jittered_pitch(hook, pitch)
-	var p := _pool[slot]
-	p.stream = stream
-	p.pitch_scale = last_pitch
-	p.volume_db = SfxMix.BASE_DB + SfxMix.gain_db(hook) + volume_db
-	p.play()
+	var volume := SfxMix.BASE_DB + SfxMix.gain_db(hook) + volume_db
+	_voice_budget_id[slot] = voice_id
 	_voice_hook[slot] = hook
 	_voice_order[slot] = plays
 	_voice_end[slot] = now + stream.get_length() / last_pitch
+	_start_voice(slot, voice_id, stream, last_pitch, volume)
 	plays += 1
 	return true
 
 
 ## Requested pitch with the hook's cosmetic spread, clamped to what a player accepts.
 func jittered_pitch(hook: String, pitch: float) -> float:
-	var j := SfxMix.pitch_jitter(hook)
-	var scale := 1.0 + (_rng.randf_range(-j, j) if j > 0.0 else 0.0)
-	return clampf(pitch * scale, 0.25, 4.0)
+	return _voice_budget.varied_pitch(_rng, pitch, SfxMix.pitch_jitter(hook))
 
 
 ## Voices of `hook` still sounding at `now` (seconds, same clock as play_at_time).
@@ -177,25 +189,74 @@ func active_voices(hook: String, now: float) -> int:
 
 
 ## A slot for a new voice: the hook's oldest voice once it is at its cap,
-## else a free slot, else the oldest voice of any hook.
-func _pick_slot(hook: String, now: float) -> int:
+## else a free slot, a budget-stolen slot, or the oldest voice of any hook.
+func _pick_slot(hook: String, now: float, stolen_slot: int = -1) -> int:
 	var own := 0
 	var own_oldest := -1
 	var free := -1
+	var fading := -1
 	var oldest := 0
 	for i in POOL_SIZE:
 		var busy := _voice_end[i] > now
+		var fade: Tween = _fade_tweens[i]
+		var is_fading := fade != null and fade.is_running()
 		if busy and _voice_hook[i] == hook:
 			own += 1
 			if own_oldest < 0 or _voice_order[i] < _voice_order[own_oldest]:
 				own_oldest = i
-		elif not busy and free < 0:
-			free = i
+		elif not busy:
+			if is_fading and fading < 0:
+				fading = i
+			elif not is_fading and free < 0:
+				free = i
 		if _voice_order[i] < _voice_order[oldest]:
 			oldest = i
 	if own >= SfxMix.max_voices(hook) and own_oldest >= 0:
 		return own_oldest
-	return free if free >= 0 else oldest
+	if free >= 0:
+		return free
+	if stolen_slot >= 0:
+		return stolen_slot
+	return fading if fading >= 0 else oldest
+
+
+func _slot_for_budget_id(voice_id: int) -> int:
+	for i in POOL_SIZE:
+		if _voice_budget_id[i] == voice_id and voice_id > 0:
+			return i
+	return -1
+
+
+func _retire_slot(slot: int, now: float) -> void:
+	var voice_id := _voice_budget_id[slot]
+	if voice_id > 0:
+		_voice_budget.release(voice_id, now)
+	_voice_budget_id[slot] = 0
+	_voice_hook[slot] = ""
+	_voice_end[slot] = now
+	var previous: Tween = _fade_tweens[slot]
+	if previous != null and previous.is_valid():
+		previous.kill()
+	_fade_tweens[slot] = SfxMix.fade_out(_pool[slot])
+
+
+func _start_voice(slot: int, voice_id: int, stream: AudioStream, pitch: float, volume_db: float) -> void:
+	var fade: Tween = _fade_tweens[slot]
+	if fade != null and fade.is_running():
+		fade.tween_callback(_write_voice.bind(slot, voice_id, stream, pitch, volume_db))
+	else:
+		_write_voice(slot, voice_id, stream, pitch, volume_db)
+
+
+func _write_voice(slot: int, voice_id: int, stream: AudioStream, pitch: float, volume_db: float) -> void:
+	if _voice_budget_id[slot] != voice_id:
+		return
+	_fade_tweens[slot] = null
+	var p := _pool[slot]
+	p.stream = stream
+	p.pitch_scale = pitch
+	p.volume_db = volume_db
+	p.play()
 
 
 func _build_streams() -> void:

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WordBankDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/word_bank_def.gd" id="1_wbd"]
+
+[resource]
+script = ExtResource("1_wbd")
+id = &"iron_lattice_combat"
+theme = "iron lattice combat"
+words = PackedStringArray("angle", "buffer", "deflect", "rebound", "screen", "ward", "charge", "hammer", "press", "ignite", "strike", "windup", "align", "first", "urgent", "patch", "link", "relay", "series", "coupling", "joint", "rivet", "seam", "fault", "fork", "route", "detour", "switch", "mend", "oil", "rest", "tune", "clamp", "brace")
+phrases = PackedStringArray("Brace the upper joint.", "Patch the hot relay.", "Align then strike.", "Buffer the return plate.", "Press and ignite.", "Inspect the split seam.", "Switch to the service route.", "Oil and rest the press.")
+ability_words = PackedStringArray()
+metadata/typing_combat_sets = {
+"REFLECT": PackedStringArray("angle", "buffer", "deflect", "rebound", "screen", "ward"),
+"CHARGE": PackedStringArray("charge", "hammer", "press", "ignite", "strike", "windup"),
+"PRIORITY": PackedStringArray("align", "first", "urgent", "patch"),
+"CHAIN": PackedStringArray("link", "relay", "series", "coupling"),
+"WEAKPOINT": PackedStringArray("joint", "rivet", "seam", "fault"),
+"BRANCH": PackedStringArray("fork", "route", "detour", "switch"),
+"RECOVERY": PackedStringArray("mend", "oil", "rest", "tune", "clamp", "brace")
+}
