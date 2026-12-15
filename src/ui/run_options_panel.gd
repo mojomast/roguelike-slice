@@ -294,9 +294,8 @@ func _draw() -> void:
 
 
 func _draw_box(r: Rect2, accent: Color, pulse: float) -> void:
-	draw_rect(r.grow(3), Color(accent, 0.12 * pulse), false, 6.0)
-	draw_rect(r, Color(0.03, 0.04, 0.1, 0.84))
-	draw_rect(r, Color(accent, 0.45 + 0.35 * pulse), false, 2.0)
+	draw_style_box(get_theme_stylebox("panel", "PanelContainer"), r)
+	draw_rect(Rect2(r.position + Vector2(12, 0), Vector2(60, 2)), Color(accent, 0.75 + 0.2 * pulse))
 
 
 func _draw_pressure(accent: Color) -> void:
@@ -333,7 +332,7 @@ func _draw_pressure(accent: Color) -> void:
 			draw_rect(Rect2(6, y, size.x - 12, ROW_H - 1), Color(def.color, 0.18 if not dim else 0.08))
 		var col := def.color if active else Color(Palette.TEXT_DIM, 0.75)
 		if is_locked(level):
-			col = Color(0.4, 0.4, 0.5, 0.55)
+			col = Color(0.55, 0.6, 0.75, 0.9)
 			_draw_lock(Vector2(size.x - 22, y + 3))
 		draw_string(DISPLAY_FONT, Vector2(12, y + 13), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 		draw_string(DISPLAY_FONT, Vector2(30, y + 13), def.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col)
