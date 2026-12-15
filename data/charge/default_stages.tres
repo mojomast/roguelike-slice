@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ChargeStageDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/charge/charge_stage_def.gd" id="1_charge"]
+
+[resource]
+script = ExtResource("1_charge")
+thresholds_s = PackedFloat32Array(0.25, 0.7, 1.4)
+overload_enabled = true
+perfect_release_window_s = 0.12
+overhold_decay_stage = 2
+overhold_heat_per_s = 0.15
+overhold_heat_cap = 0.45
+damage_mult = PackedFloat32Array(1, 1.6, 2.6, 4.2)
+projectile_mult = PackedInt32Array(1, 1, 3, 4)
+pierce_add = PackedInt32Array(0, 0, 1, 2)
+radius_mult = PackedFloat32Array(1, 1.15, 1.4, 1.8)
+heat_cost = PackedFloat32Array(0, 0.1, 0.3, 0.45)
+ready_signal = true
