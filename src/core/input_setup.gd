@@ -15,7 +15,7 @@ const KEY_BINDINGS := {
 	"parry": [KEY_Q],
 	"lock_on": [KEY_E],
 	"charge": [KEY_F],
-	"focus": [KEY_CTRL],
+	"focus": [KEY_ALT],
 	"overdrive": [KEY_H],
 	"weapon_swap": [KEY_TAB],
 	"confirm": [KEY_ENTER, KEY_KP_ENTER],
@@ -59,15 +59,21 @@ const PAD_AXES := {
 }
 
 
+static func key_event(key: Key) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	if key == KEY_ALT:
+		ev.location = KEY_LOCATION_LEFT
+	return ev
+
+
 static func ensure_actions() -> void:
 	for action: String in KEY_BINDINGS:
 		if InputMap.has_action(action):
 			continue
 		InputMap.add_action(action, 0.4)
 		for key: Key in KEY_BINDINGS[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = key
-			InputMap.action_add_event(action, ev)
+			InputMap.action_add_event(action, key_event(key))
 		for button: JoyButton in PAD_BUTTONS.get(action, []):
 			var jev := InputEventJoypadButton.new()
 			jev.button_index = button

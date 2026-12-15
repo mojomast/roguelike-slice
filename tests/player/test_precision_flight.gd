@@ -18,10 +18,16 @@ func test_controls() -> void:
 		var keys: Dictionary = profile["keys"]
 		var axes: Dictionary = profile["pad_axes"]
 		assert_has(keys["power"], KEY_SHIFT)
-		assert_has(keys["focus"], KEY_CTRL)
+		assert_eq(keys["focus"], [KEY_ALT])
 		assert_has(keys["overdrive"], KEY_H)
 		assert_eq(axes["focus"], [JOY_AXIS_RIGHT_Y, 1.0])
 		assert_eq(axes["overdrive"], [JOY_AXIS_RIGHT_Y, -1.0])
+	var alt := InputEventKey.new()
+	alt.physical_keycode = KEY_ALT
+	alt.location = KEY_LOCATION_LEFT
+	assert_true(InputMap.event_is_action(alt, "focus"))
+	alt.location = KEY_LOCATION_RIGHT
+	assert_false(InputMap.event_is_action(alt, "focus"))
 	var human := HumanIntent.new()
 	Input.action_press("focus")
 	Input.action_press("overdrive")

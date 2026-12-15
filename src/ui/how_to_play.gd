@@ -116,7 +116,7 @@ func _rebuild() -> void:
 	var sections := TutorialCatalog.how_to_sections(_layout)
 	sections.insert(1, {
 		"title": "Focus & Overdrive",
-		"body": "Hold Ctrl or tilt the right stick down for precision flight at 40% speed (max 120 px/s). The bright dot shows your hitbox. The ring drains as invulnerability runs out. Press H or flick the right stick up to activate Overdrive when ready.",
+		"body": "Hold Left Alt or tilt the right stick down for precision flight at 40% speed (max 120 px/s). The bright dot shows your hitbox. The ring drains as invulnerability runs out. Press H or flick the right stick up to activate Overdrive when ready.",
 	})
 	for row: Dictionary in sections:
 		var block := VBoxContainer.new()
