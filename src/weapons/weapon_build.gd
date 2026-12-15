@@ -12,6 +12,8 @@ var manual: Array[StringName] = []
 var from_capsules: Array[StringName] = []
 var seen_combos: Array[StringName] = []
 var capsules := 0
+## Layers this gun walks and stacks. Empty on a classic rack with no recipe.
+var recipe: Array[StringName] = []
 ## Last weave line, kept so the dimmed HUD slot still names the parked gun.
 var summary := ""
 
@@ -36,6 +38,7 @@ func to_dict() -> Dictionary:
 		"capsules": _strings(from_capsules),
 		"seen_combos": _strings(seen_combos),
 		"capsule_count": capsules,
+		"recipe": _strings(recipe),
 		"summary": summary,
 	}
 
@@ -55,6 +58,7 @@ func from_dict(data: Dictionary, registry: UpgradeRegistry) -> void:
 	from_capsules = _names(data.get("capsules", []))
 	seen_combos = _names(data.get("seen_combos", []))
 	capsules = int(data.get("capsule_count", 0))
+	recipe = _names(data.get("recipe", []))
 	summary = String(data.get("summary", ""))
 
 

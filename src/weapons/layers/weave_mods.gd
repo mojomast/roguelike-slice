@@ -125,8 +125,9 @@ static func _on_pickup(pickup_id: StringName, _at: Vector2) -> void:
 	if step < 0 or layers.is_empty():
 		return
 	var id := layers[step % layers.size()]
-	if not from_capsules.has(id):
-		from_capsules.append(id)
+	# A second pass over the same ladder stacks the copy. The default catalog
+	# is unique, so one walk still grants each layer once.
+	from_capsules.append(id)
 	if not mod_queue.is_empty():
 		slot(mod_queue[mod_cursor % mod_queue.size()])
 		mod_cursor += 1
@@ -144,8 +145,19 @@ static func _on_upgrades(active: Array) -> void:
 		if mod != null:
 			from_upgrades.append(mod.id)
 		else:
-			var layer := DRAFT_LAYERS[_index(upgrade.id, DRAFT_LAYERS.size())]
-			if not from_drafts.has(layer):
+			var pool: Array[StringName] = DRAFT_LAYERS
+			if not ladder.is_empty():
+				pool = ladder
+			var layer := pool[_index(upgrade.id, pool.size())]
+			var cap := 1
+			var def := LayerLibrary.layer(layer)
+			if def != null:
+				cap = maxi(1, def.stack_cap)
+			var have := 0
+			for existing in from_drafts:
+				if existing == layer:
+					have += 1
+			if have < cap:
 				from_drafts.append(layer)
 
 

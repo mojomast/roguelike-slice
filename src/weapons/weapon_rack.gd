@@ -53,6 +53,10 @@ func commit_swap(core: FusionCore, weave_summary: String) -> bool:
 	var entering := current()
 	core.adopt(entering.absorbed, entering.infused)
 	WeaveMods.load_bank(entering)
+	if not entering.recipe.is_empty():
+		var next: Array[StringName] = []
+		next.assign(entering.recipe)
+		WeaveMods.ladder = next
 	cooldown = SWAP_COOLDOWN
 	anim = SWAP_ANIM
 	bonus_volleys = 1

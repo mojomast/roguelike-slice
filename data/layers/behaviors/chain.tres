@@ -11,6 +11,6 @@ glyph = "CH"
 color = Color(0.55, 0.75, 1, 1)
 blurb = "A hit hops to a nearby enemy."
 mode = 4
-stack_cap = 2
+stack_cap = 3
 count = 2
 damage_scale = 1.0

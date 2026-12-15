@@ -338,7 +338,8 @@ func step(dt: float) -> void:
 	difficulty.tick(dt)
 	ctx.bullet_speed_scale = difficulty.bullet_speed()
 	ctx.drop_bonus_scale = difficulty.drop_bonus()
-	director.spawn_rate = difficulty.spawn_rate()
+	_refresh_heat()
+	director.spawn_rate = difficulty.spawn_rate() * ctx.spawn_heat
 	ctx.difficulty_id = difficulty.level
 	ctx.enemy_fire_scale = difficulty.fire_rate()
 	ctx.damage_taken_scale = difficulty.damage_taken()
@@ -423,6 +424,38 @@ func _update_rank() -> void:
 	ctx.rank = (sector_number * 1.0 + power * 0.08) * ctx.rules.f("rank_rate")
 
 
+func _refresh_heat() -> void:
+	var damage := 1.0
+	var rate := 1.0
+	if ctx.rules != null:
+		damage = ctx.rules.f("damage_mult")
+		rate = ctx.rules.f("fire_rate_mult")
+	var layers := 0
+	var extra := 0
+	var weapons: WeaponSystem = controller.weapons if controller != null else null
+	if weapons != null and weapons.weave != null:
+		layers = weapons.weave.order.size()
+		for id in weapons.weave.order:
+			extra += maxi(0, weapons.weave.stacks_of(id) - 1)
+	var hot := OverkillHeat.offense(damage, rate, layers, extra)
+	ctx.enemy_hp_scale = OverkillHeat.hp_scale(hot)
+	ctx.spawn_heat = OverkillHeat.spawn_scale(ctx.enemy_hp_scale)
+
+
+func _scale_threat_hp(node: Node) -> void:
+	var scale := ctx.enemy_hp_scale
+	if node == null or scale <= 1.001:
+		return
+	if node is Entity:
+		var health := (node as Entity).health()
+		if health != null and health.max_hp > 0.0:
+			health.max_hp *= scale
+			health.hp = health.max_hp
+	for child in node.get_children():
+		if child is BossPart:
+			_scale_threat_hp(child)
+
+
 # --- Spawning ------------------------------------------------------------
 
 func _spawn_elite(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, drop: bool) -> void:
@@ -453,6 +486,7 @@ func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _
 	if size != null:
 		at.y = size.y
 	var e := EnemyFactory.build(def, at, mirror, elite, size)
+	_scale_threat_hp(e)
 	e.formation_id = formation_id
 	_add_entity(e)
 	if elite:
@@ -520,6 +554,7 @@ func _spawn_mid_boss(def: BossDef) -> void:
 
 func _build_boss(def: BossDef) -> Entity:
 	var e := BossFactory.build(def)
+	_scale_threat_hp(e)
 	_add_entity(e)
 	var brain := e.get_component(BossBrain) as BossBrain
 	brain.beam_hit_player.connect(_player_hit)

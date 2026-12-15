@@ -21,12 +21,13 @@ static func plan(stack: LayerStack) -> Dictionary:
 	var phase := false
 	for id in stack.ids_of(LayerDef.Kind.PATTERN):
 		var def := LayerLibrary.layer(id)
+		var copies := stack.stacks_of(id)
 		motion |= def.motion
-		count = maxi(count, def.count)
+		count = maxi(count, def.count + maxi(0, copies - 1))
 		speed = maxf(speed, def.speed)
 		life = maxf(life, def.duration)
 		radius = maxf(radius, def.radius)
-		spread = maxf(spread, def.spread_deg)
+		spread = maxf(spread, def.spread_deg * (1.0 + 0.12 * float(maxi(0, copies - 1))))
 		if (def.motion & LayerDef.MOTION_HELIX) != 0:
 			helix = maxf(helix, 18.0)
 		if (def.motion & LayerDef.MOTION_RETURN) != 0:

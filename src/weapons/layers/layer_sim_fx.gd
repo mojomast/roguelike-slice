@@ -17,20 +17,21 @@ func apply_elements(shot: WeaveShot, hb: Hitbox, serial: int, amount: float, wor
 		var def := LayerLibrary.layer(id)
 		if def == null or def.mode == LayerDef.AMP:
 			continue
-		var scaled := amount * def.damage_scale * shot.element_scale
+		var scaled := amount * def.damage_scale * shot.element_scale * _copy_scale(id)
 		if def.mode == LayerDef.DOT:
 			var rack := _rack(serial)
 			rack[String(id)] = {"dps": scaled, "left": def.duration, "hb": hb.get_instance_id(), "at": shot.pos}
 		else:
 			hurt(world, hb, scaled * amp, shot.pos)
 			if def.count > 0:
-				chain(shot.pos, serial, amount * def.damage_scale, mini(def.count, LayerBalance.MAX_CHAIN), shot.depth, world)
+				chain(shot.pos, serial, scaled, mini(def.count, LayerBalance.MAX_CHAIN), shot.depth, world)
 	_react(serial, amount * amp, shot.pos, shot.depth, world)
 
 
 func trigger(def: LayerDef, at: Vector2, amount: float, depth: int, world: WorldContext) -> void:
 	if sim._budget <= 0:
 		return
+	amount *= _copy_scale(def.id)
 	match def.mode:
 		LayerDef.EXPLODE:
 			explode(at, maxf(def.radius, 24.0), amount * maxf(def.damage_scale, 0.2), depth, world)
@@ -41,9 +42,15 @@ func trigger(def: LayerDef, at: Vector2, amount: float, depth: int, world: World
 		LayerDef.LEECH:
 			sim.leech += maxf(amount, 0.0) * def.damage_scale
 		LayerDef.MARK:
-			sim._marked[sim._nearest_serial(world, at)] = def.damage_scale
+			sim._marked[sim._nearest_serial(world, at)] = def.damage_scale * _copy_scale(def.id)
 		LayerDef.NOVA:
 			_spawn_fan(at, mini(def.count, LayerBalance.MAX_VOLLEY), amount * def.damage_scale, depth)
+
+
+func _copy_scale(id: StringName) -> float:
+	if sim == null or sim._stack == null:
+		return 1.0
+	return 1.0 + 0.35 * float(maxi(0, sim._stack.stacks_of(id) - 1))
 
 
 func explode(at: Vector2, radius: float, amount: float, depth: int, world: WorldContext) -> void:

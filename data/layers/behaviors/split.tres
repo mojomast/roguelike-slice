@@ -11,6 +11,6 @@ glyph = "SL"
 color = Color(0.7, 0.85, 1, 1)
 blurb = "A hit breaks the shot into two children."
 mode = 3
-stack_cap = 2
+stack_cap = 3
 count = 2
 damage_scale = 1.0

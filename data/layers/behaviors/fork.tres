@@ -11,6 +11,6 @@ glyph = "FK"
 color = Color(1, 0.7, 0.35, 1)
 blurb = "The volley gains an extra shot."
 mode = 7
-stack_cap = 2
+stack_cap = 3
 count = 1
 damage_scale = 1.0
