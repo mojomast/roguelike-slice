@@ -296,17 +296,11 @@ func _ensure_render() -> void:
 	_mmi.multimesh = _mm
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://src/vfx/gore/shaders/gore_decal.gdshader")
-	var atlas := _build_atlas([
-		"res://assets/level3/gore/splat_1.png",
-		"res://assets/level3/gore/splat_2.png",
-		"res://assets/level3/gore/splat_3.png",
-		"res://assets/level3/gore/splat_4.png",
-	], 128)
+	var atlas := _build_atlas(["splat_1", "splat_2", "splat_3", "splat_4"], 128)
 	if atlas != null:
 		_mmi.texture = atlas
 		_mat.set_shader_parameter(&"use_atlas", 1.0)
-	var pool_res: Resource = load("res://assets/level3/gore/blood_pool.png")
-	var pool_tex := pool_res as Texture2D
+	var pool_tex := SkinLibrary.blood_texture("blood_pool")
 	if pool_tex != null:
 		_mat.set_shader_parameter(&"pool_tex", pool_tex)
 	_mmi.material = _mat
@@ -357,13 +351,12 @@ func _write_instance(index: int, xform: Transform2D, color: Color, noise_seed: f
 	_buffer[o + 15] = 0.0
 
 
-static func _build_atlas(paths: Array[String], cell: int) -> Texture2D:
-	var image := Image.create(cell * paths.size(), cell, false, Image.FORMAT_RGBA8)
+static func _build_atlas(keys: Array[String], cell: int) -> Texture2D:
+	var image := Image.create(cell * keys.size(), cell, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var painted := 0
-	for i in paths.size():
-		var res: Resource = load(paths[i])
-		var tex := res as Texture2D
+	for i in keys.size():
+		var tex := SkinLibrary.blood_texture(keys[i])
 		if tex == null:
 			continue
 		var src := tex.get_image()

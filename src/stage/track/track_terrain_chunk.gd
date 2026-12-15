@@ -23,7 +23,7 @@ func setup(p_track: LevelTrackDef, index: int, p_front: bool) -> void:
 	segment = track.segments[index]
 	front = p_front
 	name = "%s_%s" % [segment.id, "front" if front else "terrain"]
-	material = _flesh_material() if track.id == &"level_3_track" else null
+	material = flesh_material() if track.id == &"level_3_track" else null
 	if not front and segment.terrain != null:
 		TrackArt.request(terrain_path())
 	for piece in segment.set_pieces:
@@ -31,11 +31,27 @@ func setup(p_track: LevelTrackDef, index: int, p_front: bool) -> void:
 			TrackArt.request(track.piece_path(index, piece))
 
 
-static func _flesh_material() -> ShaderMaterial:
+## Backdrop and streamed pieces use the same live intensity and pulse settings.
+static func flesh_material() -> ShaderMaterial:
 	if _flesh_mat == null:
 		_flesh_mat = ShaderMaterial.new()
 		_flesh_mat.shader = FLESH_SHADER
+	update_flesh_options()
 	return _flesh_mat
+
+
+static func update_flesh_options() -> void:
+	if _flesh_mat == null:
+		return
+	var calm := GoreSystem.steady_presentation()
+	var amount := GoreSystem.scale()
+	if AccessibilityOptions.clarity_on():
+		amount *= 0.5
+	var motion := 0.0 if calm else 1.0
+	if _flesh_mat.get_shader_parameter(&"amount") != amount:
+		_flesh_mat.set_shader_parameter(&"amount", amount)
+	if _flesh_mat.get_shader_parameter(&"motion") != motion:
+		_flesh_mat.set_shader_parameter(&"motion", motion)
 
 
 func terrain_path() -> String:

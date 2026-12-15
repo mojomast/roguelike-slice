@@ -93,6 +93,7 @@ var _art: Dictionary = {}
 
 
 func _ready() -> void:
+	EventBus.tunnel_camera_changed.connect(_on_tunnel_camera_changed)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	debug_hud = OS.get_cmdline_user_args().has("--debug-hud")
@@ -359,6 +360,14 @@ func refresh_blood_meter() -> void:
 	if blood_meter == null or _gore == null:
 		return
 	blood_meter.set_summary(_gore.summary())
+
+
+func _on_tunnel_camera_changed(blend: float, reduced: bool) -> void:
+	var depth := 0.0 if reduced else blend
+	# The close plane moves past the lens before the flight instruments settle.
+	pivot_offset = size * 0.5
+	scale = Vector2.ONE * (1.0 + 0.32 * sin(PI * depth) - 0.07 * depth)
+	modulate.a = 1.0 - 0.86 * sin(PI * depth)
 
 
 func _process(delta: float) -> void:

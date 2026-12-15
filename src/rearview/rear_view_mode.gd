@@ -48,8 +48,10 @@ var projector: DepthProjector = DepthProjector.new(VIEWPORT_SIZE, FOV_DEGREES, 0
 var rail_space: RailSpace = RailSpace.new(ENTITY_CAPACITY)
 var transition: RearTransition = RearTransition.new()
 var presenter: RearViewPresenter = null
+var flight: CampaignFlight
 var entity_kinds: Dictionary = {}
 var player_position := Vector3(0.0, 0.0, PLAYER_DEPTH)
+var aim := Vector2.ZERO
 var reduced_motion: bool = false
 var elapsed: float = 0.0
 var duration: float = DEFAULT_DURATION_S
@@ -74,6 +76,9 @@ var _finish_called: bool = false
 func _ready() -> void:
 	presenter = get_node_or_null("Presenter") as RearViewPresenter
 	if presenter != null:
+		presenter.flight = flight
+		if flight != null:
+			return # begin() binds once the projection is initialized.
 		presenter.bind(projector)
 		_sync_presenter()
 
@@ -94,6 +99,7 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	transition = RearTransition.new()
 	entity_kinds.clear()
 	player_position = Vector3(0.0, 0.0, PLAYER_DEPTH)
+	aim = Vector2.ZERO
 	_intent = Vector2.ZERO
 	_score_state = snapshot.get_score()
 	_score_total = _read_score_total(_score_state)
@@ -108,8 +114,9 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	_finish_called = false
 	_finished = false
 	_running = true
-	for index in INITIAL_ENTITY_COUNT:
-		_spawn_entity(float(index) * INITIAL_DEPTH_STEP)
+	if flight == null:
+		for index in INITIAL_ENTITY_COUNT:
+			_spawn_entity(float(index) * INITIAL_DEPTH_STEP)
 	transition.start(reduced_motion)
 	if presenter != null:
 		presenter.bind(projector)
@@ -128,7 +135,7 @@ func step(dt: float) -> bool:
 	transition.tick(dt)
 	if transition.phase == RearTransition.Phase.ACTIVE:
 		_tick_session(dt)
-		if elapsed + DT_EPSILON >= duration:
+		if elapsed + DT_EPSILON >= duration or (flight != null and _health_current <= 0.0):
 			transition.request_exit()
 	if transition.phase == RearTransition.Phase.DONE:
 		_running = false
@@ -169,6 +176,8 @@ func current_health() -> float:
 
 func reticle_position() -> Vector3:
 	var depth_ratio: float = RETICLE_DEPTH / PLAYER_DEPTH
+	if flight != null:
+		return Vector3(aim.x * depth_ratio, aim.y * depth_ratio, RETICLE_DEPTH)
 	return Vector3(player_position.x * depth_ratio, player_position.y * depth_ratio, RETICLE_DEPTH)
 
 
@@ -205,9 +214,21 @@ func _tick_session(dt: float) -> void:
 	elapsed = float(_active_ticks) * FIXED_DT
 	distance += FORWARD_SPEED * dt
 	_hit_cooldown = maxf(0.0, _hit_cooldown - dt)
-	player_position.x = clampf(player_position.x + _intent.x * PLAYER_SPEED * dt, -PLAYER_LIMITS.x, PLAYER_LIMITS.x)
-	player_position.y = clampf(player_position.y + _intent.y * PLAYER_SPEED * dt, -PLAYER_LIMITS.y, PLAYER_LIMITS.y)
-	if elapsed + DT_EPSILON >= _next_spawn_time:
+	# Chase last tick's sight, then move the sight immediately. Hull collision
+	# stays with the ship; a tap can line up a shot before the hull follows.
+	var hull := Vector2(player_position.x, player_position.y)
+	aim = (aim + _intent * PLAYER_SPEED * dt).clamp(-PLAYER_LIMITS, PLAYER_LIMITS)
+	if flight == null:
+		hull = aim
+	else:
+		hull = hull.lerp(flight.last_aim, 0.165)
+		if hull.distance_squared_to(flight.last_aim) < 0.000001:
+			hull = flight.last_aim
+		flight.last_aim = aim
+	player_position = Vector3(hull.x, hull.y, PLAYER_DEPTH)
+	if flight != null:
+		flight.step(self, _active_ticks - 1)
+	elif elapsed + DT_EPSILON >= _next_spawn_time:
 		_spawn_entity()
 		_next_spawn_time += SPAWN_INTERVAL_S
 	rail_space.step(dt, elapsed, _rng)
@@ -246,6 +267,12 @@ func _resolve_entities() -> void:
 			continue
 		var at: Vector3 = rail_space.positions[slot]
 		var kind: StringName = entity_kinds.get(entity_id, &"drone")
+		if kind == &"sign":
+			if at.z <= PLAYER_DEPTH:
+				_despawn_entity(entity_id)
+			continue
+		if kind == &"guardian":
+			continue
 		var def: Dictionary = ENTITY_DEFS[kind]
 		if RailCollision.spheres_overlap(player_position, PLAYER_RADIUS, at, rail_space.radii[slot]):
 			if kind == &"pickup":
@@ -264,6 +291,8 @@ func _resolve_entities() -> void:
 func _despawn_entity(entity_id: int) -> void:
 	rail_space.despawn(entity_id)
 	entity_kinds.erase(entity_id)
+	if flight != null:
+		flight.sprites.erase(entity_id)
 
 
 func _add_score(points: int) -> void:
@@ -279,6 +308,10 @@ func _add_score(points: int) -> void:
 func _sync_presenter() -> void:
 	if presenter == null:
 		return
+	presenter.health = int(_health_current)
+	presenter.points = _score_total
+	presenter.seconds = ceili(duration - elapsed)
+	presenter.hit = _hit_cooldown
 	presenter.update_view(distance, player_position, reticle_screen_position(), transition.bank_pose,
 		transition.camera_blend, rail_space, entity_kinds, reduced_motion)
 

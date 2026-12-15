@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_seg"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://data/typing/combat_words/iron_lattice.tres" id="3_bank"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="6_turret"]
+
+[resource]
+script = ExtResource("1_seg")
+id = &"iron_lattice_combat"
+trigger = 0
+at_time = 24.0
+duration = 12.0
+approach = 1
+word_bank = ExtResource("3_bank")
+roster = Array[ExtResource("2_enemy")]([ExtResource("4_dart"), ExtResource("5_weaver"), ExtResource("6_turret")])
+max_live_words = 4
+metadata/typing_combat = true
+metadata/typing_combat_options = {
+"route_option": &"iron_lattice_upper"
+}

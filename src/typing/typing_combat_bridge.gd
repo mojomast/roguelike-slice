@@ -21,6 +21,7 @@ var _segment: TypingSegmentDef
 var _word_kinds: Dictionary = {}
 var _targets: Dictionary = {}
 var _completed := 0
+var _offer_branch := false
 var _recovery_left := 0
 var _recovery_min := TypingCombatRules.RECOVERY_MIN_WORD_LENGTH
 var _recovery_max := TypingCombatRules.RECOVERY_MAX_WORD_LENGTH
@@ -52,6 +53,7 @@ func begin(segment: TypingSegmentDef) -> void:
 	_word_kinds.clear()
 	_targets.clear()
 	_completed = 0
+	_offer_branch = _segment != null and _options().has("route_option")
 	_recovery_left = 0
 	_recovery_min = TypingCombatRules.RECOVERY_MIN_WORD_LENGTH
 	_recovery_max = TypingCombatRules.RECOVERY_MAX_WORD_LENGTH
@@ -98,12 +100,21 @@ func pick_word(
 		low = maxi(low, _recovery_min)
 		high = mini(high, _recovery_max)
 	var candidates := _candidates(low, high, exclude_first)
+	# Offer a route before random draws can fill every carrier slot.
+	if _offer_branch and not recovering:
+		var routes := PackedStringArray()
+		for word in candidates:
+			if _word_kinds.get(word) == "BRANCH":
+				routes.append(word)
+		if not routes.is_empty():
+			candidates = routes
 	if candidates.is_empty() and recovering:
 		_recovery_left = 0
 		return pick_word(min_len, max_len, rng, exclude_first)
 	var picked := TypingCombatRules.pick_words(candidates, 1, rng)
 	if picked.is_empty():
 		return ""
+	_offer_branch = false
 	if recovering:
 		_recovery_left -= 1
 	return picked[0]

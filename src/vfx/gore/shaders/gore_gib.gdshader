@@ -4,9 +4,12 @@ render_mode unshaded, blend_mix;
 // COLOR tints and fades; the atlas keeps the bone and meat readable.
 
 varying vec4 v_custom;
+varying vec4 tint;
 
 void vertex() {
 	v_custom = INSTANCE_CUSTOM;
+	// Fragment COLOR already contains a sample of the entire atlas.
+	tint = COLOR;
 }
 
 void fragment() {
@@ -16,5 +19,5 @@ void fragment() {
 	if (tex.a < 0.03) {
 		discard;
 	}
-	COLOR = vec4(tex.rgb * COLOR.rgb, tex.a * COLOR.a);
+	COLOR = tex * tint;
 }

@@ -82,6 +82,16 @@ func step(dt: float) -> void:
 ## Reflects the nearest matching live, non-reflected shot inside `radius` of
 ## `center`. Returns {"hit", "id", "letter", "owner"}.
 func try_deflect(ch: String, center: Vector2, radius: float = DEFLECT_RADIUS) -> Dictionary:
+	return _deflect(ch, center, radius, false)
+
+
+func reflect_nearest(center: Vector2, redirects: int) -> void:
+	for i in redirects:
+		if not bool(_deflect("", center, INF, true).hit):
+			break
+
+
+func _deflect(ch: String, center: Vector2, radius: float, wildcard: bool) -> Dictionary:
 	var result := {"hit": false, "id": 0, "letter": "", "owner": 0}
 	var key := _normalized(ch)
 	var best_id := 0
@@ -90,7 +100,7 @@ func try_deflect(ch: String, center: Vector2, radius: float = DEFLECT_RADIUS) ->
 		var shot: Dictionary = _shots[id]
 		if bool(shot["reflected"]):
 			continue
-		if _normalized(String(shot["letter"])) != key:
+		if not wildcard and _normalized(String(shot["letter"])) != key:
 			continue
 		var pos: Vector2 = shot["pos"]
 		var dist := pos.distance_to(center)

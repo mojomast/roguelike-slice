@@ -21,9 +21,6 @@ const CROSSFADE := 2.0
 ## (TrackStreamer.LAYER_Z and up) but under the terrain plane
 ## (TrackStreamer.TERRAIN_Z) and the ships.
 const BOSS_OVERLAY_Z := -50
-const FLESH_SHADER := preload("res://src/vfx/gore/shaders/flesh_pulse.gdshader")
-
-var _flesh_mat: ShaderMaterial
 
 @export var ambient_seed: int = 0
 
@@ -79,6 +76,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var level := LevelLibrary.current()
+	if level != null and level.id == &"level_3":
+		TrackTerrainChunk.update_flesh_options()
 	var density := 0.0
 	if _context != null and is_instance_valid(_context.bullets):
 		density = _context.bullets.combat_density()
@@ -334,10 +334,7 @@ func _flesh_material() -> Material:
 	var level := LevelLibrary.current()
 	if level == null or level.id != &"level_3":
 		return null
-	if _flesh_mat == null:
-		_flesh_mat = ShaderMaterial.new()
-		_flesh_mat.shader = FLESH_SHADER
-	return _flesh_mat
+	return TrackTerrainChunk.flesh_material()
 
 
 func visible_layer_count() -> int:

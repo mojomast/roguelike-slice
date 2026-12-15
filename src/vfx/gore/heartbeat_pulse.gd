@@ -91,14 +91,14 @@ func intensity() -> float:
 	if not GoreSystem.active():
 		return 0.0
 	var peak := BASE_STRENGTH * GoreSystem.scale()
-	if Settings.reduced_motion():
+	if GoreSystem.steady_presentation():
 		return peak * REDUCED_TINT_FRACTION
 	return clampf(peak * _envelope(), 0.0, 1.0)
 
 
 ## Normal runs pulse; reduced motion keeps a flat tint.
 func pulse_amplitude() -> float:
-	return 0.0 if Settings.reduced_motion() else PULSE_AMPLITUDE
+	return 0.0 if GoreSystem.steady_presentation() else PULSE_AMPLITUDE
 
 
 ## True while the full-screen rect is drawn.

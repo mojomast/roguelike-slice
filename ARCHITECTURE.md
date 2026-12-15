@@ -106,6 +106,19 @@ read-only.
 
 ## 3. Frame and data flow
 
+**BB-campaign.** RunController opts normal campaign sectors into an additional
+themed TIME insert on a private StageDef copy. CampaignTunnel arms from that
+insert's time, independent of the typing toggle. It consumes the same pilot
+on fixed ticks while GameWorld suspends side movement, damage, cooldowns,
+typing and wave time. RearViewMode owns the temporary rail simulation and
+returns only score and health through the single-use snapshot. The original
+rack, rules and entities stay live. Practice, Type Pew and daily runs retain
+their own schedules. CampaignFlight compiles the Neon Reef sequence and the
+four regional variants; the renderer reads each region through its own SkinDef.
+The campaign transition frames the side ship with CameraRig and broadcasts
+`tunnel_camera_changed` to scale the HUD independently of the projected rings.
+Reduced motion uses the short fade; abort and return release camera ownership.
+
 **Bullet Ballet.** GameWorld owns one PewOverdrive per run. Fixed-step intent,
 kill, graze and manual parry facts charge it. A full-meter activation is a
 recorded player input. Resolution runs after parry and before hostile hits;

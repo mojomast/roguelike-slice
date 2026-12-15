@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="StageDef" format=3]
 
+[ext_resource type="Resource" path="res://data/typing/segments/cel_shock_combat.tres" id="combat_seg"]
 [ext_resource type="Resource" path="res://data/bosses/ink_tyrant.tres" id="1_boss"]
 [ext_resource type="Script" path="res://src/stage/stage_def.gd" id="2_stage"]
 [ext_resource type="Script" path="res://src/stage/wave_def.gd" id="3_wave"]
@@ -499,4 +500,5 @@ scroll_speed = 95.0
 layer_speeds = PackedFloat32Array(8, 24, 62, 160)
 layer_tints = PackedColorArray(0.72, 0.78, 0.88, 1, 0.8, 0.84, 0.92, 1, 0.85, 0.88, 0.94, 1, 1, 1, 1, 1)
 ambient = Color(0.84, 0.86, 0.92, 1)
+metadata/typing_combat_segment = ExtResource("combat_seg")
 typing_segments = Array[ExtResource("33_typseg")]([ExtResource("34_l4time"), ExtResource("35_l4time2"), ExtResource("36_l4mid"), ExtResource("37_l4end")])

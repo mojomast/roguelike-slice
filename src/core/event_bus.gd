@@ -49,6 +49,8 @@ signal overdrive_finished(at: Vector2, converted: int, archetype: StringName)
 signal ballet_cancelled(points: PackedVector2Array, value: int)
 signal death_spotlight(at: Vector2, velocity: Vector2, cause: StringName)
 signal elite_defeated(at: Vector2)
+## CampaignTunnel -> HUD. Normalized perspective, zero on return or abort.
+signal tunnel_camera_changed(blend: float, reduced: bool)
 
 # --- Typing mode (typing -> all) -------------------------------------------
 ## A stage typing segment opened (typing -> ui/audio/vfx).

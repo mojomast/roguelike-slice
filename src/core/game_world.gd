@@ -91,6 +91,7 @@ var boss_fled := false
 var tick_count := 0
 var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "cancels": 0, "shots": 0}
 var overdrive := PewOverdrive.new()
+var tunnel := CampaignTunnel.new()
 
 var _serial := 0
 var _formations: Dictionary = {}
@@ -191,6 +192,7 @@ func camera_rig() -> CameraRig:
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
 		p_typing_run: bool = false, practice: bool = false) -> void:
 	_practice = practice
+	tunnel.abort()
 	overdrive.reset()
 	# Capsule and draft layers are run-scoped. Sim tests build a world without
 	# going through RunController, so clear here as well as on run_started.
@@ -266,7 +268,9 @@ func set_intent_source(source: Variant) -> void:
 
 ## Starts a sector. With a track, the director plays the stage composed with
 ## the track's segment waves (LevelTrackDef.compose_stage).
-func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1) -> void:
+func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1, campaign := false) -> void:
+	tunnel.abort()
+	remove_meta(&"typing_branch")
 	track = null
 	difficulty.begin_sector()
 	if p_track != null and not p_track.segments.is_empty():
@@ -275,6 +279,14 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 		track.set_piece_triggered.connect(_on_set_piece)
 		p_stage = p_track.compose_stage(p_stage)
 	ctx.track = track
+	# Only campaign runs own these inserts. Keep the source stage immutable for
+	# practice, standalone schedules, Type Pew templates and fixed daily runs.
+	if campaign and not typing_run and p_stage.has_meta(&"typing_combat_segment"):
+		var combat := p_stage.get_meta(&"typing_combat_segment") as TypingSegmentDef
+		if TypingCombatBridge.enabled(combat):
+			p_stage = p_stage.duplicate() as StageDef
+			p_stage.typing_segments = p_stage.typing_segments.duplicate()
+			p_stage.typing_segments.append(combat)
 	stage = p_stage
 	sector_number = index
 	sector_index = p_sector if p_sector >= 0 else index
@@ -337,6 +349,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func step(dt: float) -> void:
+	if tunnel.step(self):
+		tick_count += 1
+		return
 	if weapon_rack != null:
 		weapon_rack.tick(dt)
 	if hitstop.consume():
@@ -377,7 +392,10 @@ func step(dt: float) -> void:
 	ctx.telegraph_bias = float(resolved["telegraph_bias"])
 	ctx.telegraph_scale = float(resolved["telegraph_scale"])
 	_update_rank()
+	var was_typing := typing != null and typing.is_active()
 	var typing_active := typing != null and typing.tick(dt)
+	if typing_active and not was_typing:
+		feel.kit.cancel_charge(&"typing")
 	if track != null:
 		if typing_active:
 			# A typing segment holds the level track still, like a boss lock,
@@ -1000,6 +1018,27 @@ func _player_hit(at: Vector2, cause: StringName = &"contact", velocity: Vector2 
 		return
 	for spot: Vector2 in DEATH_SALVAGE:
 		pickups.spawn(&"capsule", spot)
+
+
+func return_from_tunnel(result: Dictionary) -> void:
+	score.score = int(result.score)
+	EventBus.score_changed.emit(score.score, 0, score.multiplier(), score.chain)
+	var remaining := int(result.health.current)
+	while controller.shield_hp > 0 and lives + controller.shield_hp > remaining:
+		controller.hit(player.global_position)
+		EventBus.shield_hit.emit(player.global_position)
+	if remaining < lives:
+		stats.deaths += lives - remaining
+		lives = remaining
+		overdrive.reset()
+		EventBus.lives_changed.emit(lives)
+		EventBus.player_died.emit(player.global_position, lives)
+	if lives == 0:
+		controller.can_respawn = false
+		controller.die()
+		_finish(false, GAME_OVER_DELAY)
+	else:
+		controller.health.invulnerable_time = maxf(controller.health.invulnerable_time, RearTransition.INVULNERABILITY_GRACE_S)
 
 
 func _on_pickup(id: StringName, at: Vector2) -> void:

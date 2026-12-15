@@ -380,6 +380,7 @@ func return_to_title() -> void:
 	training_session = false
 	get_tree().paused = false
 	if world != null:
+		world.tunnel.abort()
 		world.running = false
 	_offer.clear()
 	_route_offer.clear()
@@ -680,7 +681,10 @@ func _begin_sector() -> void:
 		sector_rules = meta.apply_relics(sector_rules)
 	world.hold_victory = false
 	world.step_hook = Callable()
-	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null, run.sector)
+	var campaign := level != null and not run_typing and not training_session and not run.is_daily()
+	world.begin_sector(stage, sector_rules, run.sector_rng(), run.sector_rank(), level.track if level else null, run.sector, campaign)
+	if campaign:
+		world.tunnel.arm(world, level, run.run_seed)
 	_arm_sector_variety()
 	if arcade != null:
 		arcade.draw_for_sector(run.run_seed, run.sector)
@@ -1012,6 +1016,8 @@ func _set_typing_modal(open: bool) -> void:
 	if world == null or world.typing == null:
 		return
 	world.typing.set_modal_open(open)
+	if open and world.controller != null:
+		world.feel.kit.cancel_charge(&"modal")
 
 
 func _open_prompt(kind: StringName) -> void:
@@ -1492,4 +1498,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		EventBus.film_mode_changed.emit(film_mode)
 	elif event.is_action_pressed("pause") and state == State.PLAYING:
 		get_tree().paused = not get_tree().paused
+		if get_tree().paused and world.controller != null:
+			world.feel.kit.cancel_charge(&"pause")
 		EventBus.pause_toggled.emit(get_tree().paused)
