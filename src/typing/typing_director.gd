@@ -7,6 +7,8 @@ extends Node
 
 enum State { IDLE, GRACE, DOCKING, RUNNING }
 
+signal combat_outcome(payload: Dictionary)
+
 const CENTRE := Vector2(640, 360)
 const GRACE_SECONDS := 1.5
 const BOSS_GRACE_SECONDS := 0.6
@@ -198,10 +200,14 @@ var _type_run_intent_captured := false
 var _wave_spawn_queue: Array[Dictionary] = []
 ## target_id -> formation/elite metadata for a carrier converted from a wave.
 var _carrier_formations: Dictionary = {}
+var _combat_bridge := TypingCombatBridge.new()
 
 
 func setup(p_world: GameWorld) -> void:
 	_world = p_world
+	if not _combat_bridge.outcome_resolved.is_connected(combat_outcome.emit):
+		_combat_bridge.outcome_resolved.connect(combat_outcome.emit)
+	_combat_bridge.end()
 	if input == null:
 		input = TypingInput.new()
 		input.name = "TypingInput"
@@ -660,6 +666,7 @@ func _begin_segment(segment: TypingSegmentDef) -> void:
 	if glyph_shots != null:
 		glyph_shots.clear()
 	_segment = segment
+	_combat_bridge.begin(segment)
 	_state = State.GRACE
 	_grace_left = BOSS_GRACE_SECONDS if _is_boss_segment(segment) else GRACE_SECONDS
 	_profile = TypingSettings.profile()
@@ -721,12 +728,16 @@ func _make_autopilot() -> void:
 
 
 func _connect_engine() -> void:
+	_engine.target_locked.connect(func(id: int) -> void:
+		_combat_bridge.note_target_locked(id, _elapsed))
 	_engine.letter_accepted.connect(func(id: int, index: int, ch: String) -> void:
+		_combat_bridge.note_letter(id)
 		var carrier := _carrier_for(id)
 		if carrier != null:
 			flight.fire(carrier.global_position, index + 1 == carrier.word.length())
 		EventBus.typing_letter.emit(id, index, ch))
 	_engine.mistake.connect(func(id: int, expected: String, got: String) -> void:
+		_combat_bridge.note_mistake(id)
 		flight.error_left = 0.32
 		EventBus.typing_mistake.emit(id, expected, got))
 	_engine.phrase_completed.connect(func(phrase_id: int, text: String) -> void:
@@ -1183,6 +1194,10 @@ func _advance_carriers(dt: float) -> void:
 func _pick_word() -> String:
 	if _segment == null or _segment.word_bank == null or _profile == null or _engine == null:
 		return ""
+	if _combat_bridge.active():
+		return _combat_bridge.pick_word(
+			_profile.min_word_len, _profile.max_word_len, _rng, _engine.first_letters_in_use()
+		)
 	var bank := _segment.word_bank
 	var word := bank.pick(_rng, _profile.min_word_len, _profile.max_word_len, _engine.first_letters_in_use())
 	if word.is_empty():
@@ -1412,6 +1427,8 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		_world.score.add_kill(cashout, _world.ctx.rules)
 	_words += 1
 	EventBus.typing_word_completed.emit(target_id, word, chips, at)
+	if _combat_bridge.active():
+		_combat_bridge.complete_word(target_id, word, _combat_build(), _elapsed)
 	if boss_kind == &"damage":
 		_complete_boss_damage_word()
 		# The closing letter can release the dock this same tick. Let a
@@ -1425,6 +1442,20 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		_complete_boss_bonus_word()
 	if ability != &"":
 		_fire_ability(ability)
+
+
+func _combat_build() -> Dictionary:
+	var weapon_id: StringName = &""
+	var element_id: StringName = &""
+	if _world != null and _world.controller != null:
+		var weapons := _world.controller.weapons
+		var receiver := _world.controller.receiver
+		if weapons != null and receiver != null and receiver.bar != null:
+			var weapon := weapons.main_weapon(receiver.bar)
+			if weapon != null:
+				weapon_id = weapon.id
+				element_id = weapon.essence
+	return TypingCombatBridge.build_ids(weapon_id, weapon_id, element_id)
 
 
 func _cashout_chips(chips: int) -> int:
@@ -1615,6 +1646,7 @@ func _finish_segment() -> void:
 	_state = State.IDLE
 	EventBus.typing_segment_ended.emit(finished_segment.id, final_stats)
 	_segment = null
+	_combat_bridge.end()
 	_clear_boss_runtime()
 	_sync_ui_state()
 	if resume_waves:

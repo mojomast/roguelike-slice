@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WordBankDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/word_bank_def.gd" id="1_wbd"]
+
+[resource]
+script = ExtResource("1_wbd")
+id = &"hive_forge_combat"
+theme = "hive forge combat"
+words = PackedStringArray("aegis", "bounce", "mirror", "deflect", "return", "ward", "charge", "forge", "hold", "prime", "stoke", "temper", "command", "first", "override", "urgent", "chain", "link", "network", "sequence", "core", "node", "socket", "seam", "fork", "path", "route", "split", "cool", "mend", "rest", "tune", "calm")
+phrases = PackedStringArray("Link forge to relay.", "Mirror then return.", "Prime and stoke.", "Command the first override.", "Network the command chain.", "Open the core socket.", "Route along the split path.", "Cool mend and rest.")
+ability_words = PackedStringArray()
+metadata/typing_combat_sets = {
+"REFLECT": PackedStringArray("aegis", "bounce", "mirror", "deflect", "return", "ward"),
+"CHARGE": PackedStringArray("charge", "forge", "hold", "prime", "stoke", "temper"),
+"PRIORITY": PackedStringArray("command", "first", "override", "urgent"),
+"CHAIN": PackedStringArray("chain", "link", "network", "sequence"),
+"WEAKPOINT": PackedStringArray("core", "node", "socket", "seam"),
+"BRANCH": PackedStringArray("fork", "path", "route", "split"),
+"RECOVERY": PackedStringArray("cool", "mend", "rest", "tune", "calm")
+}

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WordBankDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/word_bank_def.gd" id="1_wbd"]
+
+[resource]
+script = ExtResource("1_wbd")
+id = &"cel_shock_combat"
+theme = "cel shock combat"
+words = PackedStringArray("aerial", "boing", "deflect", "parry", "rebound", "zing", "charge", "focus", "hold", "powerup", "summon", "windup", "action", "first", "spotlight", "star", "combo", "link", "relay", "sequence", "bullseye", "panel", "weakspot", "target", "fork", "plot", "route", "twist", "calm", "ease", "rest", "reset", "smile")
+phrases = PackedStringArray("Boing back with style.", "Parry then backflip.", "Hold for the powerup.", "Action under the spotlight.", "Combo link and repeat.", "Strike the bullseye panel.", "Take the plot twist.", "Reset with a smile.")
+ability_words = PackedStringArray()
+metadata/typing_combat_sets = {
+"REFLECT": PackedStringArray("aerial", "boing", "deflect", "parry", "rebound", "zing"),
+"CHARGE": PackedStringArray("charge", "focus", "hold", "powerup", "summon", "windup"),
+"PRIORITY": PackedStringArray("action", "first", "spotlight", "star"),
+"CHAIN": PackedStringArray("combo", "link", "relay", "sequence"),
+"WEAKPOINT": PackedStringArray("bullseye", "panel", "weakspot", "target"),
+"BRANCH": PackedStringArray("fork", "plot", "route", "twist"),
+"RECOVERY": PackedStringArray("calm", "ease", "rest", "reset", "smile")
+}
