@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ProjectileClassStyle" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/bullets/projectile_class_style.gd" id="1_style"]
+
+[sub_resource type="Resource" id="Entry_cancellable"]
+script = ExtResource("1_style")
+kind = 0
+shape_key = &"hex"
+outline_px = 1.5
+outline_dash = false
+pulse_hz = 0.0
+spin_deg_per_s = 0.0
+secondary_tint = Color(0.72, 0.95, 1, 1)
+
+[sub_resource type="Resource" id="Entry_reflectable"]
+script = ExtResource("1_style")
+kind = 1
+shape_key = &"ring"
+outline_px = 4.0
+outline_dash = false
+pulse_hz = 2.0
+spin_deg_per_s = 0.0
+secondary_tint = Color(1, 0.97, 0.72, 1)
+
+[sub_resource type="Resource" id="Entry_absorbable"]
+script = ExtResource("1_style")
+kind = 2
+shape_key = &"diamond"
+outline_px = 2.5
+outline_dash = true
+pulse_hz = 0.8
+spin_deg_per_s = 0.0
+secondary_tint = Color(0.7, 1, 0.78, 1)
+
+[sub_resource type="Resource" id="Entry_unreflectable"]
+script = ExtResource("1_style")
+kind = 3
+shape_key = &"spike"
+outline_px = 3.0
+outline_dash = true
+pulse_hz = 0.0
+spin_deg_per_s = 180.0
+secondary_tint = Color(1, 0.55, 0.45, 1)
+
+[sub_resource type="Resource" id="Entry_special"]
+script = ExtResource("1_style")
+kind = 4
+shape_key = &"star"
+outline_px = 2.0
+outline_dash = false
+pulse_hz = 1.5
+spin_deg_per_s = -90.0
+secondary_tint = Color(0.95, 0.65, 1, 1)
+
+[resource]
+script = ExtResource("1_style")
+entries = Array[ExtResource("1_style")]([SubResource("Entry_cancellable"), SubResource("Entry_reflectable"), SubResource("Entry_absorbable"), SubResource("Entry_unreflectable"), SubResource("Entry_special")])
