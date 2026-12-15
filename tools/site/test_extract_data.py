@@ -52,7 +52,7 @@ class ExtractDataTest(unittest.TestCase):
 		self.assertEqual(weapons["laser"]["damage"], 15.0)
 		self.assertEqual(weapons["laser"]["essence"], "beam")
 		enemies = {row["id"]: row for row in table(self.manual, "enemies", "Enemies")}
-		self.assertEqual(len(enemies), 85)
+		self.assertEqual(len(enemies), 87)
 		self.assertIn("splits into 3", enemies["splitter"]["note"])
 		self.assertEqual(enemies["splitter"]["hp"], 3.0)
 		bosses = {row["id"]: row for row in table(self.manual, "bosses", "Bosses")}
