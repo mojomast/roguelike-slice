@@ -4,6 +4,21 @@ extends RefCounted
 const BEAM_PROBE_OFFSETS: Array[float] = [-0.33, 0.0, 0.33]
 
 
+static func fire_staged(system: WeaponSystem, w: WeaponDef, world: WorldContext,
+		origins: Array[Vector2], payload: Dictionary, option_fire_angles: Array[float] = []) -> void:
+	var scaled := w
+	if w.kind == WeaponDef.Kind.PROJECTILE and w.pattern != null and w.pattern.bullet != null:
+		scaled = w.duplicate() as WeaponDef
+		scaled.pattern = w.pattern.duplicate() as PatternDef
+		var bullet := w.pattern.bullet.duplicate() as BulletDef
+		bullet.damage *= float(payload.get("damage_mult", 1.0))
+		bullet.radius *= maxf(0.0, float(payload.get("radius_mult", 1.0)))
+		bullet.pierce = bullet.pierce or int(payload.get("pierce_add", 0)) > 0
+		scaled.pattern.bullet = bullet
+	fire(system, scaled, world, origins, float(payload.get("damage_mult", 1.0)),
+		maxi(1, int(payload.get("projectile_mult", 1))), w.charge_spread_deg, option_fire_angles)
+
+
 static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0,
 		option_fire_angles: Array[float] = []) -> void:
