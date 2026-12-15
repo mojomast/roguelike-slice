@@ -14,7 +14,7 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Archetypes A01, A05-A07, A09, A11, A12 (remaining) | later | PLANNED | — |
 | Modifier families + compatibility | EVO-MOD-1, EVO-MOD-2 | UNIT VERIFIED | test_modifier_catalog.gd 4/4, test_family_composer.gd 3/3; box 2026-12-15: full GUT wave 1+1b+2+3+4 2331/2335 pass, 4 pending, 0 fail; not wired into WeaveVolley yet |
 | Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
-| Charge path unification (D3) | EVO-WIRE-CHG | PLANNED | — |
+| Charge path unification (D3) | EVO-WIRE-CHG | UNIT VERIFIED (wiring; cancel callers pending) | test_charge_wiring.gd 5/5; box 2026-12-15: full GUT waves 1-9 2356/2360 pass, 4 pending, 0 fail; pinned autopilot/tutorial tests unchanged; typing/modal/pause cancel callers and HUD/rumble/audio cues are follow-ups |
 | Weapon audio composer (12 layers) | EVO-AUD-1 | UNIT VERIFIED | tools/sfx/test_weapon_composer.py 4/4; demo set rendered on the box; awaiting a listening review |
 | Weapon audio runtime set | EVO-AUD-3 | UNIT VERIFIED | tools/sfx/test_render_weapon_audio.py 3/3; 70 WAVs in assets/audio/weapons, loudest -1.0002 dBFS, 1.65 MB; not played in game yet (WIRE-AUD); awaiting a listening review |
 | Voice budget + coalescing | EVO-AUD-2, EVO-WIRE-AUD | WIRED; INTEGRATION VERIFIED (headless) | test_voice_budget.gd 3/3, test_voice_budget_wiring.gd 3/3 (real AudioDirector: every request through one budget, critical warnings survive dense combat, sparse traffic unchanged); box 2026-12-15: full GUT waves 1-6 2347/2351 pass, 4 pending, 0 fail; not listening-reviewed |
