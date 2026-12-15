@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"chrono_fracture"
+display_name = "Chrono Fracture"
+mechanic_summary = "Records a bounded, tick-stamped attack sequence and replays it after a fixed delay with the original source attribution and fresh budget generation."
+positioning_incentive = "Fight where the recorded firing lanes will still be useful when the echo arrives, rather than chasing the immediate target."
+weakness = "The replay cannot react to new positions, its history is strictly bounded, and swapping or whiffing can waste the strongest recorded attacks."
+skill_opportunity = "Curate a short burst worth repeating, move the echo's origin deliberately, and line past and present fire on one target."
+element = &"chrono"
+delivery = &"replay"
+silhouette_key = &"archetype_chrono_fracture"
+audio_recipe = &"archetype_chrono_fracture"
+charge_affinity = 2
+reflect_affinity = 1
+compatible_families = Array[StringName]([&"delivery", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"palimpsest_protocol",
+"name": "Palimpsest Protocol",
+"requires": Array[StringName]([&"delivery", &"transformation"]),
+"effect_summary": "One recorded charged attack is stamped over the next replay at reduced damage instead of extending the bounded history.",
+"params": {"history_events": 16, "overwrite_damage_scale": 0.6, "replay_delay_ticks": 45}
+}, {
+"id": &"last_tuesday_paradox",
+"name": "Last Tuesday Paradox",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "A replay kill advances the oldest unplayed echo to the next tick, once per replay, without recursively recording that kill.",
+"params": {"advance_cap": 1, "history_events": 12, "echo_damage_scale": 0.45}
+}])
