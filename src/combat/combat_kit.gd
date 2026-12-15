@@ -19,6 +19,7 @@ var bombs := BombRules.new()
 var hold := HoldAction.new()
 var lock := LockOnModel.new()
 var heat := HeatGauge.new()
+var reflect_chain := ReflectChain.new()
 
 var cancel_vfx := 0
 var charge_shots := 0
@@ -26,11 +27,15 @@ var charge_bullets := 0
 var lock_shots := 0
 var last_cancel: Dictionary = {}
 var last_parry: Dictionary = {}
+var last_reflect: Dictionary = {}
 
 var _lock_held := false
 ## Absolute time the current parry press stays open. Negative means idle, so
 ## the bullet field is not scanned on frames with no press.
 var _parry_until := -1.0
+## Scaled return-shot defs keyed by damage percent, cached so perfect
+## reflects reuse one BulletDef per multiplier instead of duplicating per shot.
+var _scaled_shots: Dictionary = {}
 
 
 func _init() -> void:
@@ -90,6 +95,7 @@ func resolve_parry(origin: Vector2) -> bool:
 	if best < 0:
 		if now > _parry_until:
 			parry.can_press(now)
+			reflect_chain.note_miss()
 			_parry_until = -1.0
 		return false
 	var def := world.bullets.get_def(int(pool.def_index[best]))
@@ -99,12 +105,14 @@ func resolve_parry(origin: Vector2) -> bool:
 	var result := parry.try_parry(now, kind, def.interaction)
 	last_parry = result
 	if not bool(result.get("ok", false)):
+		reflect_chain.note_miss()
 		if now > _parry_until:
 			_parry_until = -1.0
 		return false
 	_parry_until = -1.0
 	pool.remove(best)
-	_reward_parry(kind, pos, vel, bool(result.get("reflected", false)))
+	_reward_parry(kind, pos, vel, bool(result.get("reflected", false)),
+			bool(result.get("perfect", false)))
 	return true
 
 
@@ -199,7 +207,8 @@ func _fire_locks(controller: PlayerController, ctx: WorldContext, living: Dictio
 		lock_shots += 1
 
 
-func _reward_parry(kind: String, pos: Vector2, vel: Vector2, reflected: bool) -> void:
+func _reward_parry(kind: String, pos: Vector2, vel: Vector2, reflected: bool,
+		perfect: bool = false) -> void:
 	var ruled := present_cancel([{"kind": kind, "pos": pos}], "parry", world.score.chain)
 	var points := int(ruled.get("points", 0))
 	if points <= 0:
@@ -211,11 +220,37 @@ func _reward_parry(kind: String, pos: Vector2, vel: Vector2, reflected: bool) ->
 	world.score.score += points
 	EventBus.score_changed.emit(world.score.score, points, world.score.multiplier(), world.score.chain)
 	EventBus.bullets_cancelled.emit(pos, 1)
-	if reflected:
-		var away := vel
-		if away.length_squared() < 1.0:
-			away = Vector2.LEFT
-		world.bullets.spawn(PLAYER_SHOT, pos, -away.normalized() * SHOT_SPEED, BulletField.Team.PLAYER)
+	if not reflected:
+		return
+	var payload := reflect_chain.note_reflect(world.ctx.time, perfect)
+	last_reflect = payload
+	_pay_reflect_bonus(int(payload.get("bonus_score", 0)))
+	var hitstop := int(payload.get("hitstop_frames", 0))
+	if hitstop > 0:
+		EventBus.hitstop_requested.emit(hitstop)
+	var away := vel
+	if away.length_squared() < 1.0:
+		away = Vector2.LEFT
+	var shot_def := _player_shot_for(float(payload.get("damage_mult", 1.0)))
+	world.bullets.spawn(shot_def, pos, -away.normalized() * SHOT_SPEED, BulletField.Team.PLAYER)
+
+
+func _pay_reflect_bonus(points: int) -> void:
+	if points <= 0:
+		return
+	world.score.score += points
+	EventBus.score_changed.emit(world.score.score, points, world.score.multiplier(), world.score.chain)
+
+
+func _player_shot_for(damage_mult: float) -> BulletDef:
+	if is_equal_approx(damage_mult, 1.0):
+		return PLAYER_SHOT
+	var key := int(round(damage_mult * 100.0))
+	if not _scaled_shots.has(key):
+		var def := PLAYER_SHOT.duplicate() as BulletDef
+		def.damage = PLAYER_SHOT.damage * float(key) / 100.0
+		_scaled_shots[key] = def
+	return _scaled_shots[key] as BulletDef
 
 
 func _play_cancel(at: Vector2) -> void:
