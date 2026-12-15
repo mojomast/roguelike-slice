@@ -16,19 +16,19 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
 | Charge path unification (D3) | EVO-WIRE-CHG | PLANNED | — |
 | Weapon audio composer (12 layers) | EVO-AUD-1 | UNIT VERIFIED | tools/sfx/test_weapon_composer.py 4/4; demo set rendered on the box; awaiting a listening review |
-| Voice budget + coalescing | EVO-AUD-2 | PLANNED | — |
+| Voice budget + coalescing | EVO-AUD-2 | UNIT VERIFIED | test_voice_budget.gd 3/3; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Audio audition harness | EVO-AUD-4 | PLANNED | — |
 | Resolved difficulty profile (D5) | EVO-DIFF-1 | UNIT VERIFIED | test_resolved_difficulty.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-DIFF) |
 | Encounter director | EVO-ENC-1 | PLANNED | — |
 | Optional risk escalation | EVO-RISK-1 | PLANNED | — |
-| Route branch resources | EVO-BR-1 | PLANNED | — |
+| Route branch resources | EVO-BR-1 | UNIT VERIFIED | test_route_branch.gd 3/3; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | One complete branching level | EVO-BR-2 | PLANNED | — |
 | Rear-camera projection + collision | EVO-CAM-1 | UNIT VERIFIED | test_depth_projector.gd 2/2, test_rail_collision.gd 2/2; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); spike doc REARVIEW_SPIKE.md recommends hybrid (C) |
 | Rear-view ship art | EVO-ART-1 | UNIT VERIFIED | tests/assets/test_rearview_ship.py 2/2 (REARVIEW_SKIP_RENDER=1); contact sheet reviewed on the box; not in game yet |
 | Neon Reef rear tunnel art | EVO-ART-2 | UNIT VERIFIED | tests/assets/test_rearview_neon_reef.py 2/2 (REARVIEW_SKIP_RENDER=1); tunnel_segment.glb 40 KB; not in game yet |
 | Playable rear-camera sequence | EVO-CAM-2/3 | PLANNED | — |
-| Typing combat rules | EVO-TYP-1 | PLANNED | — |
-| Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | PLANNED | — |
+| Typing combat rules | EVO-TYP-1 | PLANNED | first attempt rejected: docs/TYPING.md module map did not name the new module (test_typing_docs.gd); fix retry queued |
+| Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | UNIT VERIFIED | test_dual_weapon_policy.gd 2/2; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Balance lab reports | EVO-SIM-2/3 | PLANNED | — |
 
 ## Defects
