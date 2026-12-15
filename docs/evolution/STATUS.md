@@ -1,38 +1,38 @@
 # Status
 
-Updated 2026-12-15 (program start, main 570b4b8). States: PLANNED → IMPLEMENTED → UNIT VERIFIED → WIRED →
-INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. Nothing below is verified yet; states change only with evidence.
+Updated 2026-12-15 03:25 ET (wave 1 landed on main bb2542e). States: PLANNED → IMPLEMENTED → UNIT VERIFIED → WIRED →
+INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only with evidence.
 
 | Feature | Ticket | State | Evidence |
 |---|---|---|---|
-| Projectile interaction classes (C) | EVO-REFL-1 | PLANNED | — |
-| Reflection of shipped projectiles (D1 fix) | EVO-REFL-1 | PLANNED | — |
+| Projectile interaction classes (C) | EVO-REFL-1 | UNIT VERIFIED | test_projectile_class.gd 2/2; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); bee att_2fcdf48988f3ad1b |
+| Reflection of shipped projectiles (D1 fix) | EVO-REFL-1 | INTEGRATION VERIFIED (headless) | test_reflect_shipped_bullets.gd: the real enemy_round.tres is parried in a headless GameWorld and returns as a player shot; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1). Not yet graphically verified or playtested |
 | Perfect reflection + chains | EVO-REFL-3 | PLANNED | — |
 | Parry rebinding | EVO-INP-1 | PLANNED | — |
-| Archetype + effect-budget contracts | EVO-ARCH-1 | PLANNED | — |
+| Archetype + effect-budget contracts | EVO-ARCH-1 | UNIT VERIFIED | test_archetype_defs.gd 1/1, test_effect_budget.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired |
 | Mirror Engine / Solar Lance / Graviton Well / Chrono Fracture | EVO-WPN-* | PLANNED | — |
 | Archetypes A01, A05-A07, A09, A11, A12 (remaining) | later | PLANNED | — |
 | Modifier families + compatibility | EVO-MOD-* | PLANNED | — |
-| Staged charge model | EVO-CHG-1 | PLANNED | — |
+| Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
 | Charge path unification (D3) | EVO-WIRE-CHG | PLANNED | — |
-| Weapon audio composer (12 layers) | EVO-AUD-1 | PLANNED | — |
+| Weapon audio composer (12 layers) | EVO-AUD-1 | UNIT VERIFIED | tools/sfx/test_weapon_composer.py 4/4; demo set rendered on the box; awaiting a listening review |
 | Voice budget + coalescing | EVO-AUD-2 | PLANNED | — |
 | Audio audition harness | EVO-AUD-4 | PLANNED | — |
-| Resolved difficulty profile (D5) | EVO-DIFF-1 | PLANNED | — |
+| Resolved difficulty profile (D5) | EVO-DIFF-1 | UNIT VERIFIED | test_resolved_difficulty.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-DIFF) |
 | Encounter director | EVO-ENC-1 | PLANNED | — |
 | Optional risk escalation | EVO-RISK-1 | PLANNED | — |
 | Route branch resources | EVO-BR-1 | PLANNED | — |
 | One complete branching level | EVO-BR-2 | PLANNED | — |
-| Rear-camera projection + collision | EVO-CAM-1 | PLANNED | — |
-| Rear-view ship art | EVO-ART-1 | PLANNED | — |
-| Neon Reef rear tunnel art | EVO-ART-2 | PLANNED | — |
+| Rear-camera projection + collision | EVO-CAM-1 | UNIT VERIFIED | test_depth_projector.gd 2/2, test_rail_collision.gd 2/2; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); spike doc REARVIEW_SPIKE.md recommends hybrid (C) |
+| Rear-view ship art | EVO-ART-1 | UNIT VERIFIED | tests/assets/test_rearview_ship.py 2/2 (REARVIEW_SKIP_RENDER=1); contact sheet reviewed on the box; not in game yet |
+| Neon Reef rear tunnel art | EVO-ART-2 | UNIT VERIFIED | tests/assets/test_rearview_neon_reef.py 2/2 (REARVIEW_SKIP_RENDER=1); tunnel_segment.glb 40 KB; not in game yet |
 | Playable rear-camera sequence | EVO-CAM-2/3 | PLANNED | — |
 | Typing combat rules | EVO-TYP-1 | PLANNED | — |
 | Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | PLANNED | — |
 | Balance lab reports | EVO-SIM-2/3 | PLANNED | — |
 
 ## Defects
-See DEFECTS.md. D1–D6 confirmed on 570b4b8; none fixed yet.
+See DEFECTS.md. D1–D6 confirmed on 570b4b8. D1 is fixed by EVO-REFL-1 (headless integration test). D3 and D5 have their models (CHG-1, DIFF-1) but are not wired yet; D2, D4 and D6 are open.
 
 ## Needs human testing
 Audio quality (listening review), controller ergonomics for parry/charge, rear-camera motion comfort, typing onboarding.
