@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"orbital_foundry"
+display_name = "Orbital Foundry"
+mechanic_summary = "Combat hits assemble orbiting constructs that strike nearby targets automatically."
+positioning_incentive = "Keep foes inside the orbit."
+weakness = "Assembly needs repeated contact."
+skill_opportunity = "Align the orbit before approaching."
+element = &"kinetic"
+delivery = &"construct"
+silhouette_key = &"archetype_orbital_foundry"
+audio_recipe = &"archetype_orbital_foundry"
+charge_affinity = 0
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"bulwark",
+"name": "Bulwark",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Intercept a nearby incoming shot instead of attacking.",
+"params": {"guard_radius": 26}
+}, {
+"id": &"vanguard",
+"name": "Vanguard",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Deploy constructs in a forward rank.",
+"params": {"forward": 96}
+}])

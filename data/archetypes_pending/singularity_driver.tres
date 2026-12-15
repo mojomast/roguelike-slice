@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"singularity_driver"
+display_name = "Singularity Driver"
+mechanic_summary = "Accumulate charge stages and release stored energy along the aim line."
+positioning_incentive = "Hold a lane during compression."
+weakness = "Premature release spends energy inefficiently."
+skill_opportunity = "Reach the last threshold just before a target arrives."
+element = &"gravity"
+delivery = &"charge"
+silhouette_key = &"archetype_singularity_driver"
+audio_recipe = &"archetype_singularity_driver"
+charge_affinity = 2
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"critical_mass",
+"name": "Critical Mass",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Extra damage at half and full compression.",
+"params": {"threshold_bonus": 24}
+}, {
+"id": &"remnant",
+"name": "Remnant",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Keep a quarter of released energy.",
+"params": {"retain": 0.25}
+}])

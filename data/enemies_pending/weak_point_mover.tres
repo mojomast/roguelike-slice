@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FamilyTuning" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/families/family_tuning.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"weak_point_mover"
+hitbox_radius = 30.0
+behavior_params = {"tell_at": 108, "attack_at": 144, "radius": 9}

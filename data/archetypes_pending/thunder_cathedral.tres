@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"thunder_cathedral"
+display_name = "Thunder Cathedral"
+mechanic_summary = "Electrical hits bind a temporary choir. Each nearby conductor amplifies shared arcs."
+positioning_incentive = "Gather targets into a short circuit."
+weakness = "Isolated enemies cannot share arcs."
+skill_opportunity = "Reflect while the choir is dense."
+element = &"electric"
+delivery = &"chain"
+silhouette_key = &"archetype_thunder_cathedral"
+audio_recipe = &"archetype_thunder_cathedral"
+charge_affinity = 0
+reflect_affinity = 2
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"long_hymn",
+"name": "Long Hymn",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Double link duration.",
+"params": {"extra_ticks": 90}
+}, {
+"id": &"reprise",
+"name": "Reprise",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "A reflection discharges all live links.",
+"params": {"reflect_damage": 12}
+}])
