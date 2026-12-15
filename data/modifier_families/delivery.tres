@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ModifierFamilyDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/modifiers/modifier_family_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+family = &"delivery"
+slot_limit = 1
+modifiers = Array[Dictionary]([{
+"id": &"burst",
+"display_name": "Burst",
+"summary": "Fires a short cluster of shots from each trigger pull.",
+"audio_accent": &"split",
+"visual_key": &"vfx_mod_delivery_burst",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"continuous",
+"display_name": "Continuous",
+"summary": "Sustains a beam while the trigger is held.",
+"audio_accent": &"beam",
+"visual_key": &"vfx_mod_delivery_continuous",
+"incompatible_with": Array[StringName]([&"beam_to_pulses"]),
+"conflict_reason": "Continuous beams cannot be converted into pulses."
+}, {
+"id": &"delayed",
+"display_name": "Delayed",
+"summary": "Detonates after a short fuse instead of on release.",
+"audio_accent": &"fuse",
+"visual_key": &"vfx_mod_delivery_delayed",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"orbiting",
+"display_name": "Orbiting",
+"summary": "Shots circle the ship before flying out.",
+"audio_accent": &"orbit",
+"visual_key": &"vfx_mod_delivery_orbiting",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"deployable",
+"display_name": "Deployable",
+"summary": "Places a stationary emplacement that fires on its own.",
+"audio_accent": &"deploy",
+"visual_key": &"vfx_mod_delivery_deployable",
+"incompatible_with": Array[StringName]([&"projectiles_to_orbiters"]),
+"conflict_reason": "Deployed emplacements cannot be converted into orbiters."
+}, {
+"id": &"returning",
+"display_name": "Returning",
+"summary": "Shots curve back toward the ship after reaching their apex.",
+"audio_accent": &"returning",
+"visual_key": &"vfx_mod_delivery_returning",
+"incompatible_with": Array[StringName]([&"teleporting", &"excess_to_delayed"]),
+"conflict_reason": "A returning shot cannot teleport mid-flight or bank excess damage for later."
+}, {
+"id": &"echoed",
+"display_name": "Echoed",
+"summary": "Repeats each shot shortly after it fires.",
+"audio_accent": &"echo",
+"visual_key": &"vfx_mod_delivery_echoed",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}])

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ModifierFamilyDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/modifiers/modifier_family_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+family = &"transformation"
+slot_limit = 1
+modifiers = Array[Dictionary]([{
+"id": &"beam_to_pulses",
+"display_name": "Beam to Pulses",
+"summary": "Turns a sustained beam into rhythmic high-damage pulses.",
+"audio_accent": &"pulse",
+"visual_key": &"vfx_mod_transformation_beam_to_pulses",
+"incompatible_with": Array[StringName]([&"continuous"]),
+"conflict_reason": "Continuous beams cannot be converted into pulses."
+}, {
+"id": &"projectiles_to_orbiters",
+"display_name": "Projectiles to Orbiters",
+"summary": "Converts fired shots into short-lived orbiters around the ship.",
+"audio_accent": &"orbit",
+"visual_key": &"vfx_mod_transformation_projectiles_to_orbiters",
+"incompatible_with": Array[StringName]([&"deployable"]),
+"conflict_reason": "Deployed emplacements cannot be converted into orbiters."
+}, {
+"id": &"explosions_to_fields",
+"display_name": "Explosions to Fields",
+"summary": "Replaces explosion bursts with lingering damage fields.",
+"audio_accent": &"field",
+"visual_key": &"vfx_mod_transformation_explosions_to_fields",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"reflect_to_charge",
+"display_name": "Reflect to Charge",
+"summary": "Perfect reflections refund charge instead of firing back.",
+"audio_accent": &"reflect",
+"visual_key": &"vfx_mod_transformation_reflect_to_charge",
+"incompatible_with": Array[StringName]([&"on_perfect_reflection"]),
+"conflict_reason": "A perfect reflection cannot both bank charge and fire a separate trigger."
+}, {
+"id": &"excess_to_delayed",
+"display_name": "Excess to Delayed",
+"summary": "Banks overkill damage into a delayed secondary blast.",
+"audio_accent": &"bank",
+"visual_key": &"vfx_mod_transformation_excess_to_delayed",
+"incompatible_with": Array[StringName]([&"returning"]),
+"conflict_reason": "A returning shot cannot teleport mid-flight or bank excess damage for later."
+}, {
+"id": &"movement_to_energy",
+"display_name": "Movement to Energy",
+"summary": "Turns shot motion into stored charge for the next volley.",
+"audio_accent": &"charge",
+"visual_key": &"vfx_mod_transformation_movement_to_energy",
+"incompatible_with": Array[StringName]([&"gravity_affected"]),
+"conflict_reason": "Gravity-coupled shots cannot convert their movement into energy."
+}])
