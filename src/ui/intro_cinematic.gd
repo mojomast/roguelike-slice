@@ -1,18 +1,18 @@
 class_name IntroCinematic
 extends Control
-## The boot cinematic, drawn entirely in code (no assets, no scene):
+## The boot cinematic combines drawn effects with the rear-view art kit:
 ##   0.0  hyperspace streaks: "YEAR 20XX. THE BULLET-HELL WARS NEVER ENDED."
 ##   3.2  the armada slides in under WARNING tape: "THEY TOOK OUR POWER BAR."
 ##   6.4  the hero ship arrives; seven essence orbs spiral in and fuse
 ##   9.6  the fused mega-beam carves through the armada: PEW. PEW.
-##  11.6  whiteout, then hand-off to the title's logo slam
+##  11.6  cut through the blast to the rear camera, then hand off to the title
 ## Any key, click or button skips it. Cosmetic only: its RNG never touches
 ## gameplay. Plays once per boot; TitleScreen decides whether to show it.
 
 signal finished
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
-const DURATION := 13.2
+const DURATION := 15.6
 const SCENE_ARMADA := 3.2
 const SCENE_HERO := 6.4
 const SCENE_BEAM := 9.6
@@ -23,7 +23,8 @@ const ESSENCE_GLYPHS: Array[String] = ["KN", "SP", "BM", "PR", "AR", "BL", "WV"]
 ## (time, hook, pitch): sounds fired once as the clock passes them.
 const CUES := [[0.2, "start", 0.7], [3.3, "boss_warning", 1.0], [8.2, "offer", 1.0], [9.2, "power_up", 0.8],
 	[9.6, "rail", 0.7], [10.0, "explode_big", 1.0], [10.4, "explode_big", 0.85], [10.8, "explode_big", 1.15],
-	[11.6, "win", 1.0]]
+	[11.6, "fusion_ignite", 0.8], [12.6, "missile", 0.62], [13.9, "missile", 0.84],
+	[15.1, "rail", 1.25]]
 
 static var played := false
 
@@ -86,6 +87,15 @@ func skip() -> void:
 
 func _draw() -> void:
 	var sz := size
+	if t >= SCENE_FLASH or Settings.reduced_motion():
+		ReefFlyby.draw(self, t - SCENE_FLASH, false)
+		if not Settings.reduced_motion():
+			var flash := 1.0 - smoothstep(0.0, 0.36, t - SCENE_FLASH)
+			draw_rect(Rect2(Vector2.ZERO, sz), Color(0.6, 1, 1, flash * 0.66))
+		else:
+			_draw_story(sz)
+		_draw_bars(sz)
+		return
 	var shake := Vector2.ZERO
 	if t > SCENE_BEAM and t < SCENE_FLASH:
 		var k := 1.0 - (t - SCENE_BEAM) / (SCENE_FLASH - SCENE_BEAM)
@@ -101,9 +111,10 @@ func _draw() -> void:
 		_draw_beam(sz)
 	draw_set_transform(Vector2.ZERO)
 	_draw_story(sz)
-	if t >= SCENE_FLASH:
-		var f := clampf(1.0 - (t - SCENE_FLASH) / (DURATION - SCENE_FLASH), 0.0, 1.0)
-		draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 0.96, 1, f))
+	_draw_bars(sz)
+
+
+func _draw_bars(sz: Vector2) -> void:
 	_draw_letterbox(sz)
 	draw_string(ThemeDB.fallback_font, Vector2(0, sz.y - 14), "PRESS ANY KEY TO SKIP   ", HORIZONTAL_ALIGNMENT_RIGHT,
 		sz.x, 13, Color(1, 1, 1, 0.35))
@@ -113,7 +124,7 @@ func _draw_letterbox(sz: Vector2) -> void:
 	var bar := 54.0
 	draw_rect(Rect2(0, 0, sz.x, bar), Color.BLACK)
 	draw_rect(Rect2(0, sz.y - bar, sz.x, bar), Color.BLACK)
-	if t >= SCENE_ARMADA and t < SCENE_HERO:
+	if t >= SCENE_ARMADA and t < SCENE_HERO and not Settings.reduced_motion():
 		var scroll := fmod(t * 160.0, 240.0)
 		for i in int(sz.x / 240.0) + 2:
 			var x := i * 240.0 - scroll
