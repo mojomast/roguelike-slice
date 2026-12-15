@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EncounterPacingDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/encounter_pacing_def.gd" id="1_pacing"]
+
+[resource]
+script = ExtResource("1_pacing")
+intro_duration_s = 3.0
+build_up_duration_s = 8.0
+pressure_duration_s = 10.0
+peak_duration_s = 5.0
+recovery_duration_s = 6.0
+reward_duration_s = 4.0
+intro_intensity = 0.1
+build_up_intensity = 0.35
+pressure_intensity = 0.7
+peak_intensity = 1.0
+recovery_intensity = 0.12
+reward_intensity = 0.0
+min_spawn_scale = 0.0
+max_spawn_scale = 1.35
+safety_spawn_scale = 0.1
+max_immediate_threats = 36
+min_free_movement_area = 0.16
+dead_period_s = 5.0
+performance_window_s = 4.0
+performance_warmup_s = 1.0
+fast_clear_kills_per_second = 2.5
+min_combat_phase_scale = 0.55
+recent_damage_grace_s = 2.0
