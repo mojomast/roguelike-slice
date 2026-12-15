@@ -170,7 +170,8 @@ class RenderWeaponAudioTest(unittest.TestCase):
             run_renderer(second_out)
             first_names = sorted(os.listdir(self.rendered))
             second_names = sorted(os.listdir(second_out))
-            committed_names = sorted(os.listdir(ASSET_DIR))
+            # Godot writes <file>.import sidecars next to imported WAVs; they are not renderer output.
+            committed_names = sorted(n for n in os.listdir(ASSET_DIR) if not n.endswith('.import'))
             self.assertEqual(first_names, second_names)
             self.assertEqual(first_names, committed_names)
             self.assertIn('manifest.json', first_names)
