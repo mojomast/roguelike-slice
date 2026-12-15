@@ -26,7 +26,7 @@ ASSETS = {
     "arch_solar_lance_beam.png": {"size": (256, 32), "min_coverage": 0.20},
     "arch_solar_lance_charge.png": {"size": (128, 128), "min_coverage": 0.12},
     "arch_graviton_well.png": {"size": (256, 256), "min_coverage": 0.20},
-    "arch_chrono_echo.png": {"size": (96, 48), "min_coverage": 0.07},
+    "arch_chrono_echo.png": {"size": (96, 48), "min_coverage": 0.10},
 }
 CONTACT_SIZE = (1280, 720)
 NORMALIZED_SILHOUETTE = 32
