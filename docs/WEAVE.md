@@ -79,7 +79,7 @@ after a swap deals element damage at `WeaponRack.ELEMENT_BOOST`.
 `OverkillHeat` watches damage, fire rate and extra weave copies. A baseline
 gun leaves enemy HP and the spawn rate at 1, so a new player fights the
 authored sector. A full weave at one copy is that gun, not surplus. Extra
-copies raise HP (capped at 1.45) and spawn rate (capped at 1.15). The cap is
+copies raise HP (capped at 1.35) and spawn rate (capped at 1.08). The cap is
 below the surplus, so a stacked build is still
 ahead of the field.
 

@@ -13,11 +13,11 @@ const QUIET_LAYERS := 12
 const COPY_WEIGHT := 0.12
 ## Share of surplus offense that becomes enemy HP. The rest stays as
 ## the feeling of being ahead.
-const HP_CATCHUP := 0.25
-const HP_CAP := 1.45
+const HP_CATCHUP := 0.08
+const HP_CAP := 1.35
 ## Spawn pressure follows HP, and stops well short of emptying the timeline.
-const SPAWN_CATCHUP := 0.35
-const SPAWN_CAP := 1.15
+const SPAWN_CATCHUP := 0.20
+const SPAWN_CAP := 1.08
 
 
 static func offense(damage_mult: float, fire_rate_mult: float, layer_count: int, extra_copies: int) -> float:
