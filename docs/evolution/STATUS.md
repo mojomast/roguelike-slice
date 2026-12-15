@@ -16,6 +16,7 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
 | Charge path unification (D3) | EVO-WIRE-CHG | PLANNED | — |
 | Weapon audio composer (12 layers) | EVO-AUD-1 | UNIT VERIFIED | tools/sfx/test_weapon_composer.py 4/4; demo set rendered on the box; awaiting a listening review |
+| Weapon audio runtime set | EVO-AUD-3 | UNIT VERIFIED | tools/sfx/test_render_weapon_audio.py 3/3; 70 WAVs in assets/audio/weapons, loudest -1.0002 dBFS, 1.65 MB; not played in game yet (WIRE-AUD); awaiting a listening review |
 | Voice budget + coalescing | EVO-AUD-2 | UNIT VERIFIED | test_voice_budget.gd 3/3; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Audio audition harness | EVO-AUD-4 | PLANNED | — |
 | Resolved difficulty profile (D5) | EVO-DIFF-1, EVO-WIRE-DIFF | WIRED; INTEGRATION VERIFIED (headless) | test_resolved_difficulty.gd 4/4, test_resolved_difficulty_wiring.gd 3/3 (real GameWorld.step, identity within 1e-6 for every level and default daily; daily/fixed ignore performance); box 2026-12-15: full GUT wave 1+1b+2+3+4 2331/2335 pass, 4 pending, 0 fail; no debug overlay yet; not playtested |
@@ -26,7 +27,8 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Rear-camera projection + collision | EVO-CAM-1 | UNIT VERIFIED | test_depth_projector.gd 2/2, test_rail_collision.gd 2/2; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); spike doc REARVIEW_SPIKE.md recommends hybrid (C) |
 | Rear-view ship art | EVO-ART-1 | UNIT VERIFIED | tests/assets/test_rearview_ship.py 2/2 (REARVIEW_SKIP_RENDER=1); contact sheet reviewed on the box; not in game yet |
 | Neon Reef rear tunnel art | EVO-ART-2 | UNIT VERIFIED | tests/assets/test_rearview_neon_reef.py 2/2 (REARVIEW_SKIP_RENDER=1); tunnel_segment.glb 40 KB; not in game yet |
-| Playable rear-camera sequence | EVO-CAM-2/3 | PLANNED | — |
+| Rear-view enemies, miniboss, branch scenery | EVO-ART-3A/3B/3C | UNIT VERIFIED | test_rearview_enemies.py 2/2, test_rearview_miniboss.py 2/2, test_rearview_neon_reef_branch.py 2/2 (REARVIEW_SKIP_RENDER=1); contact sheets reviewed on the box; not in game yet |
+| Playable rear-camera sequence | EVO-CAM-2/3 | UNIT VERIFIED (CAM-2 mode scaffold) | test_run_snapshot.gd 6/6, test_rear_transition.gd 3/3, test_rear_view_mode.gd 2/2 (snapshot returned exactly once, invulnerable transitions, reduced-motion path); dev scene src/rearview/rear_view_dev.tscn; box 2026-12-15: full GUT waves 1-5 2339/2343 pass, 4 pending, 0 fail; not wired into a level, not graphically verified; CAM-3 content pending |
 | Typing combat rules | EVO-TYP-1 | UNIT VERIFIED | test_typing_combat_rules.gd 3/3, test_typing_docs.gd 3/3; full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; not wired (EVO-TYP-2) |
 | Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | UNIT VERIFIED | test_dual_weapon_policy.gd 2/2; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Balance lab reports | EVO-SIM-2/3 | PLANNED | — |
