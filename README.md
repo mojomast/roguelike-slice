@@ -366,7 +366,7 @@ in this repo, and [BACKLOG.md](BACKLOG.md) holds the tickets.
 | Merged pull requests | 486 |
 | GDScript | 297 source files and 490 test files, about 94k lines |
 | GUT test functions | about 2,000 |
-| Content | 5 levels, 85 enemy definitions, 16 boss definitions, 110 upgrade cards, 30 fusion recipes |
+| Content | 5 levels, 87 enemy definitions, 16 boss definitions, 110 upgrade cards, 30 fusion recipes |
 | Assets | 806 PNG images, 57 OGG music and sound files |
 
 ## Documentation
