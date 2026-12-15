@@ -15,6 +15,8 @@ const KEY_BINDINGS := {
 	"parry": [KEY_Q],
 	"lock_on": [KEY_E],
 	"charge": [KEY_F],
+	"focus": [KEY_CTRL],
+	"overdrive": [KEY_H],
 	"weapon_swap": [KEY_TAB],
 	"confirm": [KEY_ENTER, KEY_KP_ENTER],
 	"restart": [KEY_R],
@@ -52,6 +54,8 @@ const PAD_AXES := {
 	"move_right": [JOY_AXIS_LEFT_X, 1.0],
 	"charge": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"lock_on": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+	"focus": [JOY_AXIS_RIGHT_Y, 1.0],
+	"overdrive": [JOY_AXIS_RIGHT_Y, -1.0],
 }
 
 

@@ -45,6 +45,8 @@ func read(world: WorldContext, can_activate: bool) -> PlayerIntent:
 	intent.swap = input_buffer.consume(&"weapon_swap", now)
 	intent.lock_on = _action_down(&"lock_on")
 	intent.charge = _action_down(&"charge")
+	intent.focus = _action_down(&"focus")
+	intent.overdrive = _sync_action(&"overdrive", now)
 	return intent
 
 

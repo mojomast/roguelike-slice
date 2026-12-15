@@ -9,6 +9,8 @@ signal respawned
 
 const BASE_SPEED := 230.0
 const SPEED_PER_LEVEL := 55.0
+const FOCUS_MULT := 0.4
+const FOCUS_CAP := 120.0
 const HITBOX_RADIUS := 3.5
 const GRAZE_RADIUS := 26.0
 const RESPAWN_DELAY := 1.1
@@ -31,6 +33,7 @@ var alive := true
 var can_respawn := true
 var shield_hp := 0
 var last_intent := PlayerIntent.new()
+@onready var precision_view := PrecisionView.new()
 var _respawn_timer := 0.0
 var _regen_timer := 0.0
 var _blink := 0.0
@@ -49,6 +52,8 @@ var _afterimage := 0
 
 
 func _ready() -> void:
+	precision_view.z_index = 10
+	hitbox.add_child(precision_view)
 	options.reset(body.position)
 	var light := PointLight2D.new()
 	light.texture = VfxTextures.get_texture("soft")
@@ -63,6 +68,8 @@ func speed() -> float:
 	var base := BASE_SPEED + SPEED_PER_LEVEL * receiver.bar.level(&"speed")
 	if dash_time > 0.0:
 		return base * CombatFeel.DASH_SPEED_MULT
+	if last_intent.focus:
+		return minf(base * FOCUS_MULT, FOCUS_CAP)
 	return base
 
 
@@ -74,7 +81,6 @@ func apply_rules(rules: RuleSet) -> void:
 
 
 func tick(dt: float, world: WorldContext) -> void:
-	_update_afterimage()
 	if not alive:
 		_respawn_timer -= dt
 		if _respawn_timer <= 0.0 and can_respawn:
@@ -84,6 +90,7 @@ func tick(dt: float, world: WorldContext) -> void:
 	var intent: PlayerIntent = intent_source.read(world, bar.highlighted() != &"" and not bar.is_maxed(bar.highlighted())) \
 		if intent_source else PlayerIntent.new()
 	last_intent = intent
+	_update_afterimage()
 	if intent.swap:
 		EventBus.weapon_swap_requested.emit()
 	if feel != null:
@@ -105,7 +112,7 @@ func tick(dt: float, world: WorldContext) -> void:
 	weapons.update(dt, world, intent.fire, origins, bar, options.option_angles())
 	if dash_time > 0.0:
 		dash_time = maxf(0.0, dash_time - dt)
-	_update_bank(dt, move.y)
+	_update_bank(dt, 0.0 if Settings.reduced_motion() else move.y)
 	_update_blink(dt)
 
 
@@ -165,6 +172,9 @@ func is_vulnerable() -> bool:
 
 func die() -> void:
 	alive = false
+	last_intent = PlayerIntent.new()
+	_update_afterimage()
+	precision_view.refresh(0.0, 0.0)
 	_respawn_timer = RESPAWN_DELAY
 	weapons.stop_beams()
 	shield_hp = 0
@@ -187,6 +197,7 @@ func _respawn(world: WorldContext) -> void:
 	if world.invuln_scale != 1.0:
 		invuln *= world.invuln_scale
 	health.invulnerable_time = invuln
+	_update_blink(0.0)
 	body.visible = true
 	if world.combat:
 		hitbox.attach(world.combat)
@@ -195,7 +206,8 @@ func _respawn(world: WorldContext) -> void:
 
 
 func _update_blink(dt: float) -> void:
-	if health.is_invulnerable():
+	precision_view.refresh(hitbox.radius if last_intent.focus else 0.0, health.invulnerable_time)
+	if health.is_invulnerable() and not Settings.reduced_motion() and not AccessibilityOptions.flashes_reduced():
 		_blink += dt
 		sprite.modulate.a = 0.35 if int(_blink * 16.0) % 2 == 0 else 1.0
 	else:
@@ -204,7 +216,8 @@ func _update_blink(dt: float) -> void:
 
 ## Cosmetic speed trail: ghosts of the ship sprite once Speed is high enough.
 func _update_afterimage() -> void:
-	var fast := alive and receiver.bar.level(&"speed") >= AFTERIMAGE_SPEED_LEVEL
+	var fast := alive and not last_intent.focus and not Settings.reduced_motion() \
+		and receiver.bar.level(&"speed") >= AFTERIMAGE_SPEED_LEVEL
 	if fast and _afterimage == 0:
 		_afterimage = VFX.attach(&"ship_afterimage", body, {"sprite": sprite})
 	elif not fast and _afterimage != 0:

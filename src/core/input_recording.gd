@@ -39,6 +39,8 @@ const BTN := {
 	"bomb": 1 << 5,
 	"pick": 1 << 6,
 	"pause": 1 << 7,
+	"focus": 1 << 8,
+	"overdrive": 1 << 9,
 }
 const BTN_MASK := 0xFFFF
 const AIM_SCALE := 64.0

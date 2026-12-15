@@ -31,7 +31,10 @@ func read(_world: WorldContext, _can_activate: bool) -> PlayerIntent:
 			move.y += 1.0
 	var fire := _down(bits, "fire")
 	var power := _down(bits, "pick") or _down(bits, "bomb")
-	return PlayerIntent.make(move, fire, power)
+	var intent := PlayerIntent.make(move, fire, power)
+	intent.focus = _down(bits, "focus")
+	intent.overdrive = _down(bits, "overdrive")
+	return intent
 
 
 func _down(bits: int, name: String) -> bool:
