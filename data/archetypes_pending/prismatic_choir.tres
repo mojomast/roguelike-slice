@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"prismatic_choir"
+display_name = "Prismatic Choir"
+mechanic_summary = "Deploy a temporary prism and fire through it to split a beam."
+positioning_incentive = "Keep prisms on the firing axis."
+weakness = "Off-axis shots miss the optics."
+skill_opportunity = "Stack aligned prisms for several beam pairs."
+element = &"light"
+delivery = &"prism"
+silhouette_key = &"archetype_prismatic_choir"
+audio_recipe = &"archetype_prismatic_choir"
+charge_affinity = 0
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"drifting_glass",
+"name": "Drifting Glass",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Prisms travel along the deployment axis.",
+"params": {"drift": 1}
+}, {
+"id": &"spectrum",
+"name": "Spectrum",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Convert split rays into solar damage.",
+"params": {"convert": 1}
+}])
