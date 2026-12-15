@@ -7,8 +7,8 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 |---|---|---|---|
 | Projectile interaction classes (C) | EVO-REFL-1 | UNIT VERIFIED | test_projectile_class.gd 2/2; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); bee att_2fcdf48988f3ad1b |
 | Reflection of shipped projectiles (D1 fix) | EVO-REFL-1 | INTEGRATION VERIFIED (headless) | test_reflect_shipped_bullets.gd: the real enemy_round.tres is parried in a headless GameWorld and returns as a player shot; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1). Not yet graphically verified or playtested |
-| Perfect reflection + chains | EVO-REFL-3 | PLANNED | — |
-| Parry rebinding | EVO-INP-1 | PLANNED | — |
+| Perfect reflection + chains | EVO-REFL-3 | INTEGRATION VERIFIED (headless) | test_reflect_chain.gd 2/2, test_perfect_reflect_feedback.gd 2/2 (real enemy_round, real CombatKit); full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; not graphically verified or playtested |
+| Parry rebinding | EVO-INP-1 | UNIT VERIFIED | test_input_profiles.gd 2/2, test_input_rebind.gd 2/2; full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; no options UI yet, default unchanged |
 | Archetype + effect-budget contracts | EVO-ARCH-1 | UNIT VERIFIED | test_archetype_defs.gd 1/1, test_effect_budget.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired |
 | Mirror Engine / Solar Lance / Graviton Well / Chrono Fracture | EVO-WPN-* | PLANNED | — |
 | Archetypes A01, A05-A07, A09, A11, A12 (remaining) | later | PLANNED | — |
@@ -27,7 +27,7 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Rear-view ship art | EVO-ART-1 | UNIT VERIFIED | tests/assets/test_rearview_ship.py 2/2 (REARVIEW_SKIP_RENDER=1); contact sheet reviewed on the box; not in game yet |
 | Neon Reef rear tunnel art | EVO-ART-2 | UNIT VERIFIED | tests/assets/test_rearview_neon_reef.py 2/2 (REARVIEW_SKIP_RENDER=1); tunnel_segment.glb 40 KB; not in game yet |
 | Playable rear-camera sequence | EVO-CAM-2/3 | PLANNED | — |
-| Typing combat rules | EVO-TYP-1 | PLANNED | first attempt rejected: docs/TYPING.md module map did not name the new module (test_typing_docs.gd); fix retry queued |
+| Typing combat rules | EVO-TYP-1 | UNIT VERIFIED | test_typing_combat_rules.gd 3/3, test_typing_docs.gd 3/3; full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; not wired (EVO-TYP-2) |
 | Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | UNIT VERIFIED | test_dual_weapon_policy.gd 2/2; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Balance lab reports | EVO-SIM-2/3 | PLANNED | — |
 
