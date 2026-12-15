@@ -1,0 +1,25 @@
+# Research notes
+
+Sources were chosen for transferable principles only. Everything we ship (names, art, sounds, layouts) is original.
+
+| Topic | Source | What we take |
+|---|---|---|
+| Hades weapon aspects / hammer upgrades | PC Gamer, "A journey through Early Access helped make Hades a masterpiece" (https://www.pcgamer.com/a-journey-through-early-access-helped-make-hades-a-masterpiece/); GameRant interview with Greg Kasavin (https://gamerant.com/hades-interview-early-access-release-dlc-covid/) | Upgrades that *transform* how a weapon is used beat flat stat bumps; few, legible transformations per run; iterate in public with metrics. → Archetype evolutions (C2) change behaviour, not numbers. |
+| Slay the Spire balancing | GDC 2019, "Slay the Spire: Metrics Driven Design and Balance" (https://www.gdcvault.com/play/1025731) | Pick/win-rate telemetry per card, flag never-picked and always-picked items, rebalance from data. → Program J reports dominant and unused modifiers. |
+| Balatro combinatorics | Rogueliker interview with LocalThunk (https://rogueliker.com/balatro-interview/); Game Informer interview (https://gameinformer.com/interview/2024/03/21/balatro-was-almost-called-joker-poker-and-other-details-from-its-creator) | Simple base rules + multiplicative modifiers give huge build space; a run gets an identity from a few key pieces. → Limited family slots (C4) so builds have character instead of "everything". |
+| Risk of Rain proc chains | Game Design Lab, "Proc coefficients, chains and luck" (https://teemo.dev/game-design/risk-of-rain-2/systems/procs-and-luck/); RoR2 wiki "Proc Coefficient" (https://riskofrain2.wiki.gg/wiki/Proc_Coefficient) | Per-source proc coefficients and chain masks stop recursive triggers. → EffectBudget depth cap and ancestry cycle refusal (C3). |
+| Dead Cells weapon identity | Game Developer, "Designing each of the 50 weapons in Dead Cells to feel distinctive" (https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive) | Each weapon needs a unique verb, timing and risk; affixes modify, never replace, identity. → Archetype weakness + skill opportunity fields. |
+| Shmup reflection / absorption / grazing | Shmups wiki, Ikaruga (http://shmups.wiki/library/Ikaruga) | Readable projectile classes that the player can absorb create a positive risk loop. → Explicit projectile classes (C1), graze-fed Storm Harvester. |
+| Pacing directors | Mike Booth, "The AI Systems of Left 4 Dead" (https://cdn.akamai.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | Build-up / peak / relax cycles driven by measured stress, with hard limits. → Encounter director phases; relax windows instead of HP inflation. |
+| Accessible design | GDC, "Accessible Player Experiences" (https://gdcvault.com/play/1025719/Accessible-Player-Experiences-A-New); Can I Play That, Typing of the Dead hands-free (https://caniplaythat.com/2019/01/19/how-i-play-the-typing-of-the-dead-overkill-hands-free/) | Rebindable timing inputs, grace windows, non-colour cues, reduced motion. → Parry rebinding (D4), typo grace, shape-coded projectile classes. |
+| Rail shooters / camera transitions | Polygon, Dylan Cuthbert on making Star Fox (https://www.polygon.com/2013/3/26/4150574/starfox-dylan-cuthbert-q-games-gdc/); Game AI Pro ch. 47, robust third-person camera (http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter47_Tips_and_Tricks_for_a_Robust_Third-Person_Camera_System.pdf) | Depth must be readable (scale, shadows, lanes); camera transitions need eased blends and no control ambiguity. → Invulnerable transition, single control handover (C9). |
+| Godot 4.8 rendering and web | Godot docs: renderers (https://docs.godotengine.org/en/latest/tutorials/rendering/renderers.html), viewports (https://docs.godotengine.org/en/stable/tutorials/rendering/viewports.html), web export (https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_the_web.html) | Web uses the Compatibility renderer; avoid Forward+-only features in the rear-camera mode; SubViewport works on web. |
+| Godot audio | AudioStreamPlayer (https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html), AudioStreamRandomizer (https://docs.godotengine.org/en/stable/classes/class_audiostreamrandomizer.html) | Built-in polyphony and randomized pitch/variation; we still cap voices ourselves (C6). |
+| Multiplayer factories | Patrick Debois, "Multiplayer Software Factories" (talk, 2026) | Test open PRs merged together before landing; agents claim files up front. → File leases per ticket (TICKETS.md). |
+
+## Baseline (before balance changes)
+Recorded on main `b137996` (2026-12-14, docs/BALANCE.md): random-policy campaign 7/8 seeds won; per-level
+clear 5/6–6/6; long empty stretches on L1/L3/L4/L5 (60–90 s per run); end bosses die in 11–17 s except the
+Dreadnought (48–53 s); unspent scrap piles up. Main has since added dual weapons, weapon heat and difficulty
+modes, so EVO-SIM-1/EVO-SIM-2 re-measure on `570b4b8` before any balance revision. Frame-time and audio voice
+baselines need a graphical worker and are not yet measured.
