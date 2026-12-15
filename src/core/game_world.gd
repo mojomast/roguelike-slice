@@ -35,7 +35,7 @@ const VFX_OVERLAY_PATH := "../VfxOverlay"
 const ELITE_TELEGRAPH_MIN_X := 40.0
 const ELITE_TELEGRAPH_MAX_X := 1240.0
 
-var ctx := WorldContext.new()
+var ctx := DifficultyProfileProbe.ProfileContext.new()
 var combat: CombatSpace
 var bullets: BulletField
 var pickups: PickupField
@@ -47,6 +47,8 @@ var controller: PlayerController
 var director := StageDirector.new()
 ## Dynamic difficulty for this run. Identity until accessibility enables it.
 var difficulty := DifficultyBridge.new()
+var _steady_difficulty := AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY
+var _daily_run := false
 ## TIME typing segments owned by this world; null until setup_run().
 var typing: TypingDirector
 ## The level track being played this sector, or null.
@@ -148,6 +150,8 @@ func _init() -> void:
 	ctx.drive_behaviors = true
 	difficulty.configure(AccessibilityOptions.DEFAULT_DYNAMIC_DIFFICULTY,
 		AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY)
+	_daily_run = bool(CliArgs.from_os().daily)
+	EventBus.run_options_changed.connect(_on_run_options_changed)
 	ctx.damage_handler = _on_damage
 	ctx.devour_handler = _devour
 	ctx.pickup_handler = _accept_pickup
@@ -224,6 +228,11 @@ func _apply_accessibility() -> void:
 		opts = AccessibilityOptions.new()
 		opts.load()
 	difficulty.configure(opts.dynamic_difficulty, opts.steady_difficulty)
+	_steady_difficulty = opts.steady_difficulty
+
+
+func _on_run_options_changed(_pressure: int, daily: bool) -> void:
+	_daily_run = daily
 
 
 ## Overflow capsules bank points through the same multiplier as grazes.
@@ -336,16 +345,33 @@ func step(dt: float) -> void:
 	ctx.player_alive = controller.alive
 	ctx.set_meta(&"bot_pilot", controller.intent_source is Autopilot)
 	difficulty.tick(dt)
-	ctx.bullet_speed_scale = difficulty.bullet_speed()
-	ctx.drop_bonus_scale = difficulty.drop_bonus()
-	_refresh_heat()
-	director.spawn_rate = difficulty.spawn_rate() * ctx.spawn_heat
+	var build_power := _refresh_heat()
+	var legacy_values: Dictionary = {
+		"spawn_rate": difficulty.spawn_rate() * ctx.spawn_heat,
+		"enemy_hp": ctx.enemy_hp_scale,
+		"bullet_speed": difficulty.bullet_speed(),
+		"fire_rate": difficulty.fire_rate(),
+		"damage_taken": difficulty.damage_taken(),
+		"invulnerability": difficulty.invuln_scale(),
+		"telegraph_scale": difficulty.telegraph_scale(),
+		"telegraph_bias": difficulty.telegraph_bias(),
+		"drops": difficulty.drop_bonus(),
+	}
+	var resolved := ResolvedDifficulty.resolve(DifficultyProfileProbe.build_inputs(
+		difficulty.level, difficulty.director.enabled, _steady_difficulty,
+		difficulty.director.intensity(), build_power, _daily_run))
+	DifficultyProfileProbe.preserve_legacy_caps(resolved, legacy_values)
+	ctx.resolved_difficulty = resolved
+	ctx.bullet_speed_scale = float(resolved["bullet_speed"])
+	ctx.drop_bonus_scale = float(resolved["drops"])
+	ctx.enemy_hp_scale = float(resolved["enemy_hp"])
+	director.spawn_rate = float(resolved["spawn_rate"])
 	ctx.difficulty_id = difficulty.level
-	ctx.enemy_fire_scale = difficulty.fire_rate()
-	ctx.damage_taken_scale = difficulty.damage_taken()
-	ctx.invuln_scale = difficulty.invuln_scale()
-	ctx.telegraph_bias = difficulty.telegraph_bias()
-	ctx.telegraph_scale = difficulty.telegraph_scale()
+	ctx.enemy_fire_scale = float(resolved["fire_rate"])
+	ctx.damage_taken_scale = float(resolved["damage_taken"])
+	ctx.invuln_scale = float(resolved["invulnerability"])
+	ctx.telegraph_bias = float(resolved["telegraph_bias"])
+	ctx.telegraph_scale = float(resolved["telegraph_scale"])
 	_update_rank()
 	var typing_active := typing != null and typing.tick(dt)
 	if track != null:
@@ -424,7 +450,7 @@ func _update_rank() -> void:
 	ctx.rank = (sector_number * 1.0 + power * 0.08) * ctx.rules.f("rank_rate")
 
 
-func _refresh_heat() -> void:
+func _refresh_heat() -> float:
 	var damage := 1.0
 	var rate := 1.0
 	if ctx.rules != null:
@@ -440,6 +466,7 @@ func _refresh_heat() -> void:
 	var hot := OverkillHeat.offense(damage, rate, layers, extra)
 	ctx.enemy_hp_scale = OverkillHeat.hp_scale(hot)
 	ctx.spawn_heat = OverkillHeat.spawn_scale(ctx.enemy_hp_scale)
+	return hot
 
 
 func _scale_threat_hp(node: Node) -> void:
