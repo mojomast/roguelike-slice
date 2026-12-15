@@ -32,6 +32,7 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Side-view archetype projectile art | EVO-ART-3G | UNIT VERIFIED | tests/assets/test_archetype_projectiles.py 2/2 (REARVIEW_SKIP_RENDER=1); mirror shard, solar lance beam/charge, graviton well, chrono echo sprites; box 2026-12-15: full GUT waves 1-7 green; not in game yet |
 | Playable rear-camera sequence | EVO-CAM-2/3 | UNIT VERIFIED (CAM-2 mode scaffold) | test_run_snapshot.gd 6/6, test_rear_transition.gd 3/3, test_rear_view_mode.gd 2/2 (snapshot returned exactly once, invulnerable transitions, reduced-motion path); dev scene src/rearview/rear_view_dev.tscn; box 2026-12-15: full GUT waves 1-5 2339/2343 pass, 4 pending, 0 fail; not wired into a level, not graphically verified; CAM-3 content pending |
 | Typing combat rules | EVO-TYP-1 | UNIT VERIFIED | test_typing_combat_rules.gd 3/3, test_typing_docs.gd 3/3; full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; not wired (EVO-TYP-2) |
+| Typing combat wiring | EVO-TYP-2 | UNIT VERIFIED | test_typing_combat_wiring.gd 4/4, tests/typing 259/259; box 2026-12-15: full GUT waves 1-8 2351/2355 pass, 4 pending, 0 fail |
 | Sim policies incl. dual-weapon swapper (D2) | EVO-SIM-1 | UNIT VERIFIED | test_dual_weapon_policy.gd 2/2; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Balance lab reports | EVO-SIM-2/3 | PLANNED | — |
 
