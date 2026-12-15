@@ -6,17 +6,18 @@ extends RefCounted
 ## gently, the spawn rate. Both are capped, so a stacked build is still
 ## clearly stronger than the sector it is fighting.
 
-## Layers at one copy are the run's identity, not extra power.
-const QUIET_LAYERS := 4
+## A full weave at one copy is the gun. Kind caps keep that around a dozen
+## layers, so only copies past the first, or a stack past this, count as surplus.
+const QUIET_LAYERS := 12
 ## Each extra copy, or each layer past QUIET_LAYERS, multiplies offense.
 const COPY_WEIGHT := 0.12
 ## Share of surplus offense that becomes enemy HP. The rest stays as
 ## the feeling of being ahead.
-const HP_CATCHUP := 0.45
-const HP_CAP := 1.85
+const HP_CATCHUP := 0.25
+const HP_CAP := 1.45
 ## Spawn pressure follows HP, and stops well short of emptying the timeline.
-const SPAWN_CATCHUP := 0.50
-const SPAWN_CAP := 1.30
+const SPAWN_CATCHUP := 0.35
+const SPAWN_CAP := 1.15
 
 
 static func offense(damage_mult: float, fire_rate_mult: float, layer_count: int, extra_copies: int) -> float:
