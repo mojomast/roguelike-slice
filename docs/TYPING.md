@@ -59,6 +59,7 @@ One row per script under `src/typing/`.
 | `typing_director.gd` | `TypingDirector`: owned by `GameWorld`; starts TIME segments from `StageDef.typing_segments`, pauses the wave director, docks the ship, turns keystrokes into engine input and flies word carriers at the ship. |
 | `typing_carrier.gd` | `TypingCarrier`: one word-carrying enemy with a swappable approach Callable and a placeholder word tag. |
 | `typing_mechanic_rules.gd` | `TypingMechanicRules`: pure table turning a boss `TypingPhaseDef.Mechanic` into rule modifiers (sequential, simultaneous words, speed, bonus words, timer bonus and beat, redaction, passes). |
+| `typing_combat_rules.gd` | `TypingCombatRules`: pure Program I typing combat rules (unique-opening word picks, reflect/charge/chain/priority/weakpoint/branch/recovery outcomes, typo grace and build modifier table). |
 | `typing_boss_phase.gd` | `TypingBossPhase`: pure state of one boss typing phase (timer, damage per word, phrase cycling, done). |
 | `glyph_shot_field.gd` | `GlyphShotField`: pure logic for the letter capsules enemies fire at the ship; typing the letter inside the deflect ring reflects the nearest matching shot back at its shooter. |
 | `approach/` | `TypingApproach` and its five path styles (`approach_lanes.gd`, `approach_lattice.gd`, `approach_veins.gd`, `approach_panels.gd`, `approach_hex.gd`): pure position-over-time math for enemies converging on the ship, one style per level theme. |
