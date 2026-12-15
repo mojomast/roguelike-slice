@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReflectFormationDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/reflect_formation_def.gd" id="1_rf_script"]
+[ext_resource type="Resource" path="res://data/enemies/mirror_tutor.tres" id="2_rf_tutor"]
+
+[resource]
+script = ExtResource("1_rf_script")
+id = &"reflect_lesson_a"
+enemy = ExtResource("2_rf_tutor")
+count = 3
+slot_layout = "line"
+entry_delay_s = 0.5
+spacing_s = 2.4
+teaching_text_key = &"encounter_reflect_lesson_a"
