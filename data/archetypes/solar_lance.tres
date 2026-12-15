@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"solar_lance"
+display_name = "Solar Lance"
+mechanic_summary = "Projects a continuous beam; charging commits the ship to a telegraphed lance whose release locks the chosen firing line for its sustained burn."
+positioning_incentive = "Set up at long range before a wave arrives and hold a clear horizontal lane through priority targets."
+weakness = "Charge commitment reduces evasive freedom, releasing early sacrifices the top beam stage, and close flankers punish a locked line."
+skill_opportunity = "Pre-charge on telegraphs, commit at the last safe moment, and track a boss core without breaking the beam."
+element = &"solar"
+delivery = &"beam"
+silhouette_key = &"archetype_solar_lance"
+audio_recipe = &"archetype_solar_lance"
+charge_affinity = 2
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"heliocentric_oath",
+"name": "Heliocentric Oath",
+"requires": Array[StringName]([&"element", &"transformation"]),
+"effect_summary": "A fully committed beam leaves a short-lived sunline that repeats a fraction of its damage without starting another trigger chain.",
+"params": {"sunline_seconds": 1.5, "repeat_damage_scale": 0.25, "repeat_depth": 1}
+}, {
+"id": &"corona_requiem",
+"name": "Corona Requiem",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Kills during full commitment widen the corona once, trading precise single-target output for a bounded crowd-clearing burn.",
+"params": {"width_per_kill": 4.0, "width_bonus_cap": 24.0, "commit_seconds": 1.2}
+}])

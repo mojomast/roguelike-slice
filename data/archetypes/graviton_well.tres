@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"graviton_well"
+display_name = "Graviton Well"
+mechanic_summary = "Deploys temporary, bounded gravity anomalies that pull compatible enemies and projectiles toward a fixed core before collapsing into an attributed pulse."
+positioning_incentive = "Lead formations and place wells along future approach lines rather than directly on the ship."
+weakness = "Wells expire quickly, heavy targets resist displacement, and a poorly placed anomaly gathers threats without finishing them."
+skill_opportunity = "Stack arrivals into one collapse, bend hostile lanes away from the ship, and combine the pulse with a committed follow-up shot."
+element = &"gravity"
+delivery = &"anomaly"
+silhouette_key = &"archetype_graviton_well"
+audio_recipe = &"archetype_graviton_well"
+charge_affinity = 1
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"delivery", &"movement", &"element", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"perihelion_engine",
+"name": "Perihelion Engine",
+"requires": Array[StringName]([&"movement", &"element"]),
+"effect_summary": "Captured light projectiles orbit the anomaly once before release, extending control without exceeding the secondary cap.",
+"params": {"orbit_cap": 6, "orbit_seconds": 0.8, "release_damage_scale": 0.5}
+}, {
+"id": &"tidal_cathedral",
+"name": "Tidal Cathedral",
+"requires": Array[StringName]([&"delivery", &"transformation"]),
+"effect_summary": "Two nearby wells link into one temporary tidal corridor with a shared lifetime and one collapse event.",
+"params": {"link_range": 240.0, "corridor_seconds": 2.0, "collapse_damage_scale": 1.25}
+}])

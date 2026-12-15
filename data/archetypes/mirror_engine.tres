@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"mirror_engine"
+display_name = "Mirror Engine"
+mechanic_summary = "Captures a bounded store of compatible incoming projectiles marked ProjectileClass ABSORBABLE/REFLECTABLE by EVO-REFL-1, then releases them as an attributed counter-volley."
+positioning_incentive = "Hold a deliberate firing lane and face incoming volleys instead of retiring behind cover."
+weakness = "Empty mirrors have no counter-volley, capture capacity is bounded, and incompatible projectiles remain dangerous."
+skill_opportunity = "Read projectile classes, time the capture window, choose what to keep, and aim the release through a packed formation."
+element = &"mirror"
+delivery = &"capture"
+silhouette_key = &"archetype_mirror_engine"
+audio_recipe = &"archetype_mirror_engine"
+charge_affinity = 1
+reflect_affinity = 2
+compatible_families = Array[StringName]([&"delivery", &"movement", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"parallax_choir",
+"name": "Parallax Choir",
+"requires": Array[StringName]([&"movement", &"trigger"]),
+"effect_summary": "A released volley leaves one offset echo for each distinct captured projectile family.",
+"params": {"capture_cap": 8, "echo_cap": 3, "echo_damage_scale": 0.35}
+}, {
+"id": &"silver_eventide",
+"name": "Silver Eventide",
+"requires": Array[StringName]([&"delivery", &"transformation"]),
+"effect_summary": "A full capture store transforms into one piercing mirror lance with damage attributed to the original capturer.",
+"params": {"capture_cap": 6, "lance_width": 28.0, "damage_scale": 1.4}
+}])
