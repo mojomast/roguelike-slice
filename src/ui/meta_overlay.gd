@@ -23,6 +23,7 @@ var access_box: VBoxContainer
 var color_option: OptionButton
 var speed_slider: HSlider
 var contrast_toggle: CheckButton
+var clarity_toggle: CheckButton
 var fire_toggle: CheckButton
 var flash_toggle: CheckButton
 var captions_toggle: CheckButton
@@ -100,6 +101,9 @@ func _build() -> void:
 
 func _build_access() -> void:
 	CaptionLabel.install_strings()
+	MetaShell.strings().add_locale(StringTable.DEFAULT_LOCALE, {
+		"meta.clarity": "Combat clarity: dim scenery and friendly shots",
+	})
 	var color_row := HBoxContainer.new()
 	var color_label := Label.new()
 	color_label.text = MetaShell.loc_key("meta.colorblind")
@@ -126,6 +130,7 @@ func _build_access() -> void:
 	speed_row.add_child(speed_slider)
 	access_box.add_child(speed_row)
 	contrast_toggle = _check("meta.contrast", _on_contrast)
+	clarity_toggle = _check("meta.clarity", _on_clarity)
 	fire_toggle = _check("meta.fire_toggle", _on_fire)
 	flash_toggle = _check("meta.flash", _on_flash)
 	captions_toggle = _check("meta.captions", _on_captions)
@@ -338,6 +343,7 @@ func _sync_access() -> void:
 	color_option.select(shell.access.colorblind_mode)
 	speed_slider.value = shell.access.game_speed
 	contrast_toggle.button_pressed = shell.access.high_contrast_bullets
+	clarity_toggle.button_pressed = shell.access.combat_clarity
 	fire_toggle.button_pressed = shell.access.hold_to_fire_toggle
 	flash_toggle.button_pressed = shell.access.flash_reduction
 	captions_toggle.button_pressed = shell.access.captions
@@ -363,6 +369,11 @@ func _on_contrast(on: bool) -> void:
 	if _syncing or shell == null:
 		return
 	shell.access.high_contrast_bullets = on
+
+
+func _on_clarity(on: bool) -> void:
+	if not _syncing and shell != null:
+		shell.access.combat_clarity = on
 
 
 func _on_fire(on: bool) -> void:

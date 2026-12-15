@@ -2,7 +2,7 @@ class_name BulletField
 extends Node2D
 ## Every bullet in the game. Simulation is plain packed arrays (BulletPool),
 ## hits resolve through PhysicsServer2D (CombatSpace), and drawing is one
-## MultiMeshInstance2D per BulletDef. No node per bullet, ever.
+## MultiMeshInstance2D per active BulletDef/team pair. No node per bullet, ever.
 
 enum Team { PLAYER = 0, ENEMY = 1 }
 
@@ -35,7 +35,7 @@ var _buffers: Array[PackedFloat32Array] = []
 var _counts := PackedInt32Array()
 var _cursor := PackedInt32Array()
 var _tints := PackedColorArray()
-var _player_tints := PackedColorArray()
+var _clarity := BulletClarity.new()
 
 
 func setup(p_combat: CombatSpace) -> void:
@@ -87,6 +87,8 @@ func def_index_of(def: BulletDef) -> int:
 	var shape := PhysicsServer2D.circle_shape_create()
 	PhysicsServer2D.shape_set_data(shape, def.radius)
 	_shapes.append(shape)
+	# Two lazy batch slots: a reflected enemy def may fly for both teams.
+	_layers.append(null)
 	_layers.append(null)
 	return idx
 
@@ -232,7 +234,7 @@ func take_hits(team: int, center: Vector2, radius: float, target_id: int) -> Arr
 			pool.last_hit[s] = target_id
 		else:
 			consumed.append(s)
-		hits.append({"position": pool.pos[s], "damage": d.damage, "def": d})
+		hits.append({"position": pool.pos[s], "velocity": pool.vel[s], "damage": d.damage, "def": d})
 	_remove_slots(pool, consumed)
 	return hits
 
@@ -298,21 +300,32 @@ func _process(delta: float) -> void:
 	sync_render()
 
 
+func combat_density() -> float:
+	if pools.is_empty():
+		return 0.0
+	return smoothstep(16.0, 120.0, float(count(Team.ENEMY)))
+
+
 func sync_render() -> void:
-	var n := _defs.size()
+	if _clarity.refresh():
+		_refresh_looks()
+	var density := combat_density()
+	var opacity := lerpf(0.68, 0.30, density) if AccessibilityOptions.clarity_on() else lerpf(1.0, 0.46, density)
+	var n := _layers.size()
 	if _counts.size() != n:
 		_counts.resize(n)
 		_cursor.resize(n)
 		_tints.resize(n)
-		_player_tints.resize(n)
 		_buffers.resize(n)
 	_counts.fill(0)
 	_cursor.fill(0)
 	for pool in pools:
 		for i in pool.count:
-			_counts[pool.def_index[i]] += 1
+			_counts[pool.def_index[i] * 2 + pool.team] += 1
 	var fused := player_tint.is_active()
 	for d in n:
+		if _counts[d] == 0:
+			continue
 		var layer := _layer_for(d, _counts[d])
 		var floats := layer.multimesh.instance_count * 12
 		if _buffers[d].size() != floats:
@@ -320,14 +333,17 @@ func sync_render() -> void:
 			grown.resize(floats)
 			_buffers[d] = grown
 		var textured := layer.material == null
-		_tints[d] = Color.WHITE if textured else _defs[d].color
-		_player_tints[d] = player_tint.apply(_tints[d], textured) if fused else _tints[d]
+		var color := Color.WHITE if textured else _defs[d >> 1].color
+		if d % 2 == Team.PLAYER:
+			if fused:
+				color = player_tint.apply(color, textured)
+			color.a *= opacity
+		_tints[d] = color
 	for pool in pools:
-		var team_tints := _player_tints if pool.team == Team.PLAYER else _tints
 		for i in pool.count:
-			var d := pool.def_index[i]
-			var def := _defs[d]
-			var tint := team_tints[d]
+			var d := pool.def_index[i] * 2 + pool.team
+			var def := _defs[pool.def_index[i]]
+			var tint := _tints[d]
 			var v := pool.vel[i]
 			var t := Transform2D(v.angle(), def.visual_size, 0.0, pool.pos[i])
 			var o := _cursor[d] * 12
@@ -344,6 +360,8 @@ func sync_render() -> void:
 			buf[o + 10] = tint.b
 			buf[o + 11] = tint.a
 	for d in n:
+		if _layers[d] == null:
+			continue
 		var mm: MultiMesh = _layers[d].multimesh
 		if _counts[d] > 0:
 			mm.buffer = _buffers[d]
@@ -355,8 +373,13 @@ func sync_render() -> void:
 func instance_color(def: BulletDef, n: int = 0) -> Color:
 	if not _def_lookup.has(def):
 		return Color(0, 0, 0, 0)
-	var d: int = _def_lookup[def]
-	if d >= _buffers.size() or (n + 1) * 12 > _buffers[d].size():
+	var d: int = int(_def_lookup[def]) * 2
+	if d >= _buffers.size() or n < 0:
+		return Color(0, 0, 0, 0)
+	if n >= _counts[d]:
+		n -= _counts[d]
+		d += 1
+	if n >= _counts[d]:
 		return Color(0, 0, 0, 0)
 	var buf := _buffers[d]
 	var o := n * 12
@@ -367,7 +390,8 @@ func _layer_for(d: int, needed: int) -> MultiMeshInstance2D:
 	var layer: MultiMeshInstance2D = _layers[d]
 	if layer == null:
 		layer = MultiMeshInstance2D.new()
-		layer.name = "Bullets_%s" % _defs[d].id
+		layer.name = "Bullets_%s_%d" % [_defs[d >> 1].id, d % 2]
+		layer.z_index = 10 if d % 2 == Team.ENEMY else 0
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_2D
 		mm.use_colors = true
@@ -394,9 +418,12 @@ func _apply_look(d: int) -> void:
 	var layer: MultiMeshInstance2D = _layers[d]
 	if layer == null:
 		return
-	var def := _defs[d]
+	var def := _defs[d >> 1]
 	var entry := SkinLibrary.lookup(def.sprite_key)
-	if not entry.is_empty():
+	if d % 2 == Team.ENEMY:
+		layer.texture = null if entry.is_empty() else entry.texture
+		_clarity.configure(layer, def)
+	elif not entry.is_empty():
 		layer.texture = entry.texture
 		layer.material = null
 		layer.modulate = Color(1.3, 1.3, 1.3)

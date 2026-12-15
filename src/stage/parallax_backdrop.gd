@@ -38,10 +38,14 @@ var boss_set := false
 var streamer: TrackStreamer
 var _sprites: Array[Sprite2D] = []
 var _boss_sprites: Array[Sprite2D] = []
+var _track_scenery: Array[Node2D] = []
+var _brightness := 1.0
+var _context: WorldContext
 
 
 func setup(p_stage: StageDef, track: TrackRuntime = null) -> void:
 	stage = p_stage
+	_track_scenery.clear()
 	if streamer != null:
 		streamer.visible = false
 		streamer.set_process(false)
@@ -52,6 +56,13 @@ func setup(p_stage: StageDef, track: TrackRuntime = null) -> void:
 		streamer.name = "Track"
 		add_child(streamer)
 		streamer.setup(track)
+		# Layer roots persist while chunks stream. Never shade the terrain
+		# plane or foreground set pieces that carry collision information.
+		for child: Node in streamer.get_children():
+			var root := child as Node2D
+			if root != null and root.z_index < TrackStreamer.TERRAIN_Z:
+				_track_scenery.append(root)
+				root.modulate = Color(_brightness, _brightness, _brightness)
 	_apply()
 
 
@@ -60,10 +71,35 @@ func is_tracked() -> bool:
 
 
 func _ready() -> void:
+	_context = get_parent().get("ctx") as WorldContext
 	EventBus.skin_changed.connect(func(_id: String, _n: String) -> void: _apply())
 	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: _on_level_changed())
 	EventBus.boss_warning.connect(func(_n: String) -> void: show_boss_set(true))
 	EventBus.sector_started.connect(func(_i: int, _n: int, _s: String) -> void: show_boss_set(false, false))
+
+
+func _process(delta: float) -> void:
+	var density := 0.0
+	if _context != null and is_instance_valid(_context.bullets):
+		density = _context.bullets.combat_density()
+	var calm := Settings.reduced_motion() or AccessibilityOptions.flashes_reduced()
+	# Hold a stable exposure instead of pumping after a mass cancel.
+	var target := 0.74 if calm else lerpf(1.0, 0.52, density)
+	if AccessibilityOptions.clarity_on():
+		target *= 0.68
+	var next := move_toward(_brightness, target, delta * (1.2 if target < _brightness else 0.42))
+	if next == _brightness:
+		return
+	_brightness = next
+	var shade := Color(next, next, next)
+	for root in _track_scenery:
+		root.modulate = shade
+	for px in layers:
+		px.modulate = Color(shade, px.modulate.a)
+	for px in boss_layers:
+		px.modulate = Color(shade, px.modulate.a)
+	if ambient != null:
+		ambient.modulate = shade
 
 
 ## A new level means the boss is gone: a tracked level drops its overlay,
@@ -143,6 +179,7 @@ func _ensure_layers(count: int) -> void:
 	while layers.size() < count:
 		var px := Parallax2D.new()
 		px.name = "Layer%d" % layers.size()
+		px.modulate = Color(_brightness, _brightness, _brightness)
 		px.repeat_times = 3
 		px.ignore_camera_scroll = false
 		px.scroll_scale = Vector2.ONE
@@ -160,6 +197,7 @@ func _ensure_boss_layers(count: int) -> void:
 	while boss_layers.size() < count:
 		var px := Parallax2D.new()
 		px.name = "BossLayer%d" % boss_layers.size()
+		px.modulate = Color(_brightness, _brightness, _brightness)
 		px.repeat_times = 3
 		px.ignore_camera_scroll = false
 		px.scroll_scale = Vector2.ONE
@@ -231,6 +269,7 @@ func _apply() -> void:
 func _apply_ambient() -> void:
 	if ambient == null:
 		ambient = AmbientDrift.new()
+		ambient.modulate = Color(_brightness, _brightness, _brightness)
 		ambient.name = "AmbientDrift"
 		add_child(ambient)
 	var level := LevelLibrary.current()
