@@ -77,6 +77,8 @@ func _go(opts: Dictionary) -> void:
 		return
 	for shot in shots:
 		var spec: String = str(shot["weave"])
+		var parked: String = str(shot.get("parked", ""))
+		var do_swap := bool(shot.get("swap", false))
 		var level_id: String = str(shot["level"])
 		var seed := int(shot["seed"])
 		var rel: String = str(shot["out"])
@@ -93,6 +95,7 @@ func _go(opts: Dictionary) -> void:
 			quit(1)
 			return
 		var locked := false
+		var weapons: Node
 		var ctx: Object = world.get("ctx")
 		var start_ticks := int(world.get("tick_count"))
 		var guard := 0
@@ -105,9 +108,11 @@ func _go(opts: Dictionary) -> void:
 			await physics_frame
 			guard += 1
 			if not locked:
-				var weapons := _find_weapons(main)
+				weapons = _find_weapons(main)
 				if weapons != null:
 					_lock_weave(weapons, spec)
+					if parked != "":
+						_arm_rack(rc, spec, parked, 0, 0.0)
 					locked = true
 			elapsed = int(world.get("tick_count")) - start_ticks
 			ctx = world.get("ctx")
@@ -131,6 +136,21 @@ func _go(opts: Dictionary) -> void:
 		var image := best_image
 		enemy_count = best_enemies
 		elapsed = best_elapsed
+		if do_swap and parked != "" and weapons != null:
+			# The parked gun comes up. Gold flash marks that row while its weave fires.
+			_lock_weave(weapons, parked)
+			_arm_rack(rc, parked, spec, 1, 1.0)
+			var run: Object = rc.get("run")
+			if run != null and run.get("rack") != null:
+				run.get("rack").set("anim", 0.28)
+			for _i in 8:
+				await physics_frame
+			_arm_rack(rc, parked, spec, 1, 1.0)
+			await process_frame
+			image = root.get_viewport().get_texture().get_image()
+			if image != null:
+				image = image.duplicate()
+			elapsed = int(world.get("tick_count")) - start_ticks
 		if image == null or image.is_empty():
 			push_error("empty capture for %s" % spec)
 			quit(1)
@@ -174,25 +194,56 @@ func _read_shots(rel: String) -> Array:
 	return []
 
 
-func _lock_weave(system: Node, spec: String) -> void:
-	var view: Object = system.get("weave_view")
-	if view == null:
-		return
+func _ids_for(spec: String) -> PackedStringArray:
 	var demo := PackedStringArray()
 	var lib: Script = load("res://src/weapons/layers/layer_library.gd")
 	var named: Object = lib.call("combo", StringName(spec))
 	if named != null:
 		var requires: Variant = named.get("requires")
 		if requires is PackedStringArray:
-			demo = requires
-		elif requires is Array:
+			return requires
+		if requires is Array:
 			for entry in requires:
 				demo.append(str(entry))
-	else:
-		for piece in spec.split(","):
-			var id := piece.strip_edges()
-			if id != "":
-				demo.append(id)
+			return demo
+	for piece in spec.split(","):
+		var id := piece.strip_edges()
+		if id != "":
+			demo.append(id)
+	return demo
+
+
+func _summary_for(spec: String) -> String:
+	var stack: Object = load("res://src/weapons/layers/layer_stack.gd").new()
+	for id in _ids_for(spec):
+		stack.call("add_layer", StringName(id))
+	return str(stack.call("compact"))
+
+
+func _arm_rack(rc: Node, live_spec: String, parked_spec: String, active: int, flash: float) -> void:
+	var run: Object = rc.get("run")
+	if run == null:
+		return
+	var rack: Object = run.get("rack")
+	if rack == null:
+		return
+	var slots: Variant = rack.get("slots")
+	if not (slots is Array) or (slots as Array).size() < 2:
+		return
+	var rows: Array = slots
+	rows[active].set("summary", _summary_for(live_spec))
+	rows[1 - active].set("summary", _summary_for(parked_spec))
+	rack.set("active", active)
+	if flash > 0.0:
+		rack.set("anim", 0.28)
+	rack.call("announce", flash)
+
+
+func _lock_weave(system: Node, spec: String) -> void:
+	var view: Object = system.get("weave_view")
+	if view == null:
+		return
+	var demo := _ids_for(spec)
 	view.set("_locked", true)
 	view.set("_demo", demo)
 	view.set("_cli_read", true)

@@ -1,0 +1,1 @@
+# The manual is a static site. Godot must not import its HTML, scripts, or gallery stills.
