@@ -11,3 +11,4 @@ sprite_key = "bullet_enemy_curve"
 color = Color(0.85, 0.45, 1, 1)
 material = ExtResource("1_4rydu")
 turn_rate = 32.0
+interaction = 1

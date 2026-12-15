@@ -96,7 +96,7 @@ func resolve_parry(origin: Vector2) -> bool:
 	var kind := String(def.id)
 	var pos := pool.pos[best]
 	var vel := pool.vel[best]
-	var result := parry.try_parry(now, kind)
+	var result := parry.try_parry(now, kind, def.interaction)
 	last_parry = result
 	if not bool(result.get("ok", false)):
 		if now > _parry_until:
@@ -126,7 +126,7 @@ func enemy_bullets() -> Array:
 	var pool := world.bullets.pools[BulletField.Team.ENEMY]
 	for i in pool.count:
 		var def := world.bullets.get_def(int(pool.def_index[i]))
-		out.append({"kind": String(def.id), "pos": pool.pos[i]})
+		out.append({"kind": String(def.id), "pos": pool.pos[i], "interaction": def.interaction})
 	return out
 
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## Time or an RNG, so behaviour is deterministic under a fixed step.
 ##
 ## A press arms the parry for WINDOW_S. A bullet resolved inside that window is
-## parried (cancelled, and reflected when its kind is in REFLECTABLE). If no
+## parried (cancelled, and reflected when its ProjectileClass allows it). If no
 ## bullet arrives before the window closes, the press is a whiff and presses
 ## stay locked for WHIFF_COOLDOWN_S.
 
@@ -38,10 +38,12 @@ func press(now_s: float) -> bool:
 
 ## Resolves `bullet_kind` against the pending press.
 ## ok: a press was pending and the bullet landed inside WINDOW_S.
-## reflected: only for kinds listed in REFLECTABLE; other kinds are cancelled.
+## reflected: when interaction names a reflectable ProjectileClass.Kind, else
+## for legacy kinds listed in REFLECTABLE (interaction < 0); other kinds are
+## only cancelled.
 ## perfect: landed inside PERFECT_S of the press.
 ## A resolve after the window is a whiff and arms the cooldown.
-func try_parry(now_s: float, bullet_kind: String) -> Dictionary:
+func try_parry(now_s: float, bullet_kind: String, interaction: int = -1) -> Dictionary:
 	_expire_if_due(now_s)
 	if not _armed:
 		return _result(false, false, false)
@@ -52,10 +54,11 @@ func try_parry(now_s: float, bullet_kind: String) -> Dictionary:
 	_armed = false
 	var perfect := elapsed <= PERFECT_S
 	var kind := bullet_kind.to_lower().strip_edges()
+	var reflected := ProjectileClass.can_reflect(interaction) if interaction >= 0 else REFLECTABLE.has(kind)
 	_parries += 1
 	if perfect:
 		_perfects += 1
-	return _result(true, REFLECTABLE.has(kind), perfect)
+	return _result(true, reflected, perfect)
 
 
 ## True when a fresh press would arm the parry at `now_s`. A pending press that
