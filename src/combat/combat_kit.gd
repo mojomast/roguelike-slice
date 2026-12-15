@@ -124,7 +124,7 @@ func resolve_parry(origin: Vector2) -> bool:
 	var best_d := PARRY_REACH * PARRY_REACH
 	for i in pool.count:
 		var dist := pool.pos[i].distance_squared_to(origin)
-		if dist <= best_d:
+		if dist <= best_d and ProjectileClass.can_cancel(world.bullets.get_def(pool.def_index[i]).interaction):
 			best_d = dist
 			best = i
 	if best < 0:

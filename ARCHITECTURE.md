@@ -106,6 +106,14 @@ read-only.
 
 ## 3. Frame and data flow
 
+**Bullet Ballet.** GameWorld owns one PewOverdrive per run. Fixed-step intent,
+kill, graze and manual parry facts charge it. A full-meter activation is a
+recorded player input. Resolution runs after parry and before hostile hits;
+the effect grants no blanket invulnerability. `overdrive_changed` and
+`overdrive_finished` send meter/finisher facts to presentation. `ballet_cancelled`
+reports a bounded sample plus the actual score delta, and `death_spotlight`
+reports the fatal contact. Presentation never feeds scoring or simulation.
+
 ```
 Input / Autopilot --intent--> PlayerController
                                    |
