@@ -11,3 +11,4 @@ visual_size = Vector2(34, 34)
 sprite_key = "bullet_enemy_big"
 color = Color(1, 0.25, 0.4, 1)
 material = ExtResource("1_n1qfu")
+interaction = 2

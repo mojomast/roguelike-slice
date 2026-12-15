@@ -12,3 +12,4 @@ sprite_key = "bullet_enemy_needle"
 color = Color(1, 0.3, 0.45, 1)
 material = ExtResource("1_qdx83")
 accel = 140.0
+interaction = 0

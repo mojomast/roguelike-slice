@@ -36,3 +36,5 @@ extends Resource
 ## Phase advanced per shot fired from this def, so paired shots can weave in
 ## opposite phase (pi).
 @export var wave_phase_step: float = 0.0
+## How parry, cancel and absorb effects treat this bullet (ProjectileClass.Kind).
+@export var interaction: int = ProjectileClass.Kind.CANCELLABLE
