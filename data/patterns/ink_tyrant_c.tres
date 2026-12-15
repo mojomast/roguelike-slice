@@ -11,4 +11,5 @@ shape = 2
 count = 18
 speed = 185.0
 spin_deg = 20.0
+petals = 3
 rank_count = 2.0

@@ -12,6 +12,7 @@ count = 3
 spread_deg = 14.0
 speed = 350.0
 aimed = true
+lock_aim = true
 bursts = 2
 burst_gap = 0.08
 rank_count = 0.5

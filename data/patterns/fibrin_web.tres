@@ -12,3 +12,6 @@ count = 8
 spread_deg = 150.0
 speed = 90.0
 angle_deg = 180.0
+opening_deg = 36.0
+sweep_deg = 22.0
+spin_deg = 60.0

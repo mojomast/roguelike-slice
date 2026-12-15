@@ -11,4 +11,6 @@ shape = 2
 count = 4
 speed = 140.0
 spin_deg = 14.0
-rank_speed = 15.0
+rank_speed = 0.15
+bursts = 3
+burst_gap = 0.16

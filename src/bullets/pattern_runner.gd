@@ -12,6 +12,8 @@ static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vec
 	if pattern == null or pattern.bullet == null or field == null:
 		return 0
 	if pattern.uses_generator():
+		if pattern.aimed and pattern.lock_aim:
+			spin = 0.0
 		return _fire_generated(pattern, field, team, origin, target, spin, rank, speed_mult)
 	var headings := headings_for(pattern, origin, target, spin, rank, rng)
 	var speed := pattern.speed_at_rank(rank) * speed_mult
@@ -19,11 +21,18 @@ static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vec
 	var spawned := 0
 	for i in headings.size():
 		var dir := Vector2.from_angle(deg_to_rad(headings[i]))
-		var v := dir * (speed + pattern.speed_step * i * speed_mult)
+		var shot_speed := speed + pattern.speed_step * i * speed_mult
+		if pattern.shape == PatternDef.Shape.RING and pattern.petals > 0:
+			# Sample in local space so spin turns the entire flower, tips included.
+			shot_speed *= 0.8 + 0.2 * cos(TAU * pattern.petals * i / headings.size())
+		var bullet := pattern.bullet
+		if pattern.accent != null and i % maxi(1, pattern.accent_stride) == 0:
+			bullet = pattern.accent
+			shot_speed *= pattern.accent_speed
 		var bullet_origin := spawn_origin
 		if pattern.shape == PatternDef.Shape.WALL:
 			bullet_origin += _wall_offset(pattern, i, headings[i], rank)
-		if field.spawn(pattern.bullet, bullet_origin, v, team):
+		if field.spawn(bullet, bullet_origin, dir * shot_speed, team):
 			spawned += 1
 	return spawned
 
@@ -34,7 +43,13 @@ static func headings_for(pattern: PatternDef, origin: Vector2, target: Vector2, 
 	var base := pattern.angle_deg
 	if pattern.aimed:
 		base = rad_to_deg((target - origin - pattern.offset).angle())
-	base += spin
+		if pattern.lock_aim:
+			spin = 0.0
+	var swing := 0.0
+	if pattern.shape == PatternDef.Shape.FAN and pattern.sweep_deg > 0.0:
+		swing = pattern.sweep_deg * sin(deg_to_rad(spin))
+	else:
+		base += spin
 	var n := pattern.bullets_at_rank(rank)
 	var out := PackedFloat32Array()
 	match pattern.shape:
@@ -42,11 +57,14 @@ static func headings_for(pattern: PatternDef, origin: Vector2, target: Vector2, 
 			for i in n:
 				out.append(base)
 		PatternDef.Shape.FAN:
+			if pattern.opening_deg > 0.0 and n >= 2:
+				return _split_fan(pattern, base, swing, n)
 			if n == 1:
-				out.append(base)
+				out.append(base + swing)
 			else:
 				for i in n:
-					out.append(base - pattern.spread_deg * 0.5 + pattern.spread_deg * i / (n - 1))
+					var lane := base - pattern.spread_deg * 0.5 + pattern.spread_deg * i / (n - 1)
+					out.append(lane - swing if pattern.braid and i % 2 == 1 else lane + swing)
 		PatternDef.Shape.RING:
 			for i in n:
 				out.append(base + 360.0 * i / n)
@@ -66,6 +84,22 @@ static func headings_for(pattern: PatternDef, origin: Vector2, target: Vector2, 
 			for shot in _generated_shots(pattern, deg_to_rad(spin)):
 				var entry: Dictionary = shot
 				out.append(rad_to_deg(float(entry["angle"])))
+	return out
+
+
+## A single-shot bank hugs the opening. Odd counts put the spare on the far bank.
+static func _split_fan(pattern: PatternDef, base: float, swing: float, n: int) -> PackedFloat32Array:
+	var edge := pattern.spread_deg * 0.5
+	var gap := minf(edge, pattern.opening_deg * 0.5)
+	var center := base + clampf(swing, gap - edge, edge - gap)
+	var split := floori(n * 0.5)
+	var out := PackedFloat32Array()
+	for i in split:
+		var t := float(split - 1 - i) / maxi(1, split - 1)
+		out.append(lerpf(center - gap, base - edge, t))
+	for i in n - split:
+		var t := float(i) / maxi(1, n - split - 1)
+		out.append(lerpf(center + gap, base + edge, t))
 	return out
 
 

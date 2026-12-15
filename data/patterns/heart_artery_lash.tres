@@ -12,5 +12,6 @@ count = 3
 spread_deg = 14.0
 speed = 360.0
 aimed = true
+lock_aim = true
 rank_count = 0.5
 rank_speed = 0.0

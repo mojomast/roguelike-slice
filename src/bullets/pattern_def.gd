@@ -21,8 +21,23 @@ enum Shape { SINGLE, FAN, RING, RANDOM_SPREAD, WALL, ARMS, GENERATED }
 @export var angle_deg: float = 180.0
 ## Aim at the target (the player for enemies) instead of angle_deg.
 @export var aimed: bool = false
+## Lock to target even when the previous pattern on this emitter built up spin.
+@export var lock_aim: bool = false
 ## Added to the heading after every volley (spirals).
 @export var spin_deg: float = 0.0
+## FAN: leave this much space between the two banks, even as rank adds shots.
+@export var opening_deg: float = 0.0
+## FAN: interpret accumulated spin as phase instead of unbounded rotation.
+## Moves the opening between fixed outer edges, or swings the whole fan.
+@export var sweep_deg: float = 0.0
+## Sweep even and odd strands in opposite directions (without an opening).
+@export var braid: bool = false
+## RING: number of radial speed peaks around the rim. Zero keeps a flat ring.
+@export var petals: int = 0
+## Non-generated volleys: replace every Nth shot starting at slot zero.
+@export var accent: BulletDef
+@export var accent_stride: int = 2
+@export var accent_speed: float = 1.0
 ## Volleys per trigger and the gap between them.
 @export var bursts: int = 1
 @export var burst_gap: float = 0.08
