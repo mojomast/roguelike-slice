@@ -12,14 +12,14 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Archetype + effect-budget contracts | EVO-ARCH-1 | UNIT VERIFIED | test_archetype_defs.gd 1/1, test_effect_budget.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired |
 | Mirror Engine / Solar Lance / Graviton Well / Chrono Fracture | EVO-WPN-* | UNIT VERIFIED | test_mirror_engine_behaviour.gd 4/4, test_solar_lance_behaviour.gd 4/4, test_graviton_well_behaviour.gd 4/4, test_chrono_fracture_behaviour.gd 4/4; box 2026-12-15: full GUT wave 1+1b+2+3 2317/2321 pass, 4 pending, 0 fail; behaviour scripts only, not wired (EVO-WIRE-ARCH) |
 | Archetypes A01, A05-A07, A09, A11, A12 (remaining) | later | PLANNED | — |
-| Modifier families + compatibility | EVO-MOD-* | PLANNED | — |
+| Modifier families + compatibility | EVO-MOD-1, EVO-MOD-2 | UNIT VERIFIED | test_modifier_catalog.gd 4/4, test_family_composer.gd 3/3; box 2026-12-15: full GUT wave 1+1b+2+3+4 2331/2335 pass, 4 pending, 0 fail; not wired into WeaveVolley yet |
 | Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
 | Charge path unification (D3) | EVO-WIRE-CHG | PLANNED | — |
 | Weapon audio composer (12 layers) | EVO-AUD-1 | UNIT VERIFIED | tools/sfx/test_weapon_composer.py 4/4; demo set rendered on the box; awaiting a listening review |
 | Voice budget + coalescing | EVO-AUD-2 | UNIT VERIFIED | test_voice_budget.gd 3/3; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | Audio audition harness | EVO-AUD-4 | PLANNED | — |
-| Resolved difficulty profile (D5) | EVO-DIFF-1 | UNIT VERIFIED | test_resolved_difficulty.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-DIFF) |
-| Encounter director | EVO-ENC-1 | PLANNED | — |
+| Resolved difficulty profile (D5) | EVO-DIFF-1, EVO-WIRE-DIFF | WIRED; INTEGRATION VERIFIED (headless) | test_resolved_difficulty.gd 4/4, test_resolved_difficulty_wiring.gd 3/3 (real GameWorld.step, identity within 1e-6 for every level and default daily; daily/fixed ignore performance); box 2026-12-15: full GUT wave 1+1b+2+3+4 2331/2335 pass, 4 pending, 0 fail; no debug overlay yet; not playtested |
+| Encounter director | EVO-ENC-1 | UNIT VERIFIED | test_encounter_director.gd 4/4; box 2026-12-15: full GUT wave 1+1b+2+3+4 2331/2335 pass, 4 pending, 0 fail; not wired into StageDirector |
 | Optional risk escalation | EVO-RISK-1 | PLANNED | — |
 | Route branch resources | EVO-BR-1 | UNIT VERIFIED | test_route_branch.gd 3/3; full GUT on wave 1 + 1b: 2286/2291 pass, 4 pending, 1 fail owned by EVO-TYP-1 (not landed); not wired |
 | One complete branching level | EVO-BR-2 | PLANNED | — |
