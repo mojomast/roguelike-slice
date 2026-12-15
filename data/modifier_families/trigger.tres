@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ModifierFamilyDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/modifiers/modifier_family_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+family = &"trigger"
+slot_limit = 2
+modifiers = Array[Dictionary]([{
+"id": &"on_hit",
+"display_name": "On Hit",
+"summary": "Fires the attached effect when a shot lands.",
+"audio_accent": &"impact",
+"visual_key": &"vfx_mod_trigger_on_hit",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_destruction",
+"display_name": "On Destruction",
+"summary": "Fires the attached effect when the target dies.",
+"audio_accent": &"shatter",
+"visual_key": &"vfx_mod_trigger_on_destruction",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_graze",
+"display_name": "On Graze",
+"summary": "Charges the effect each time a shot grazes an enemy.",
+"audio_accent": &"graze",
+"visual_key": &"vfx_mod_trigger_on_graze",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_perfect_reflection",
+"display_name": "On Perfect Reflection",
+"summary": "Fires the attached effect after a perfect parry.",
+"audio_accent": &"reflect",
+"visual_key": &"vfx_mod_trigger_on_perfect_reflection",
+"incompatible_with": Array[StringName]([&"reflect_to_charge"]),
+"conflict_reason": "A perfect reflection cannot both bank charge and fire a separate trigger."
+}, {
+"id": &"on_charge_threshold",
+"display_name": "On Charge Threshold",
+"summary": "Fires the attached effect whenever a charge stage completes.",
+"audio_accent": &"charge",
+"visual_key": &"vfx_mod_trigger_on_charge_threshold",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_weapon_swap",
+"display_name": "On Weapon Swap",
+"summary": "Fires the attached effect when switching guns.",
+"audio_accent": &"swap",
+"visual_key": &"vfx_mod_trigger_on_weapon_swap",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_shield_break",
+"display_name": "On Shield Break",
+"summary": "Fires the attached effect when the shield breaks.",
+"audio_accent": &"shield_break",
+"visual_key": &"vfx_mod_trigger_on_shield_break",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"on_combo_milestone",
+"display_name": "On Combo Milestone",
+"summary": "Fires the attached effect at each combo tier.",
+"audio_accent": &"combo",
+"visual_key": &"vfx_mod_trigger_on_combo_milestone",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}])
