@@ -108,9 +108,16 @@ func _on_run_ended(won: bool, stats: Dictionary) -> void:
 	var lines := summary_lines(summary_view, detail_keys)
 	if not _read_only_run():
 		lines.append("GRADE: " + grade_letter(stats))
+		var previous := int(stats.get("previous_best", 0))
+		if previous > 0 and not bool(stats.get("unranked", false)):
+			lines.append("Previous mode best  %s  (%+d)" % [RunStatsModel.format_score(previous), int(stats.get("score", 0)) - previous])
+	if stats.has("volleys"):
+		lines.append("Volleys  %d   ·   Cancels  %d" % [stats["volleys"], stats.get("cancels", 0)])
 	stats_label.text = "\n".join(lines)
 	var ups: Array = stats.get("upgrades", [])
 	mods_label.text = "Upgrades: " + (", ".join(ups) if not ups.is_empty() else "none")
+	if stats.has("build_lines"):
+		mods_label.text = "FINAL BUILD\n" + "\n".join(stats["build_lines"])
 	mode_label.text = str(stats.get("mode_label", "Normal")).to_upper()
 	new_best_label.visible = false
 	if bool(stats.get("new_best", false)):

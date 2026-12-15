@@ -74,6 +74,9 @@ var tutorial: TutorialRange
 ## True from a training start until the next real run or the title. The
 ## sandbox never writes the real run's snapshot, history or profile score.
 var training_session := false
+var practice: BossPractice
+var _volleys := 0
+var _cancels := 0
 ## `--training-demo`: a scripted pilot plays every lesson, then the app quits.
 var training_demo := false
 var _training_seed := -1
@@ -128,6 +131,9 @@ func _ready() -> void:
 	_ensure_arcade_panel()
 	_ensure_arcade_hooks()
 	EventBus.start_requested.connect(start_run)
+	EventBus.boss_spawned.connect(_remember_boss)
+	EventBus.player_fired.connect(_count_volley)
+	EventBus.bullets_cancelled.connect(_count_cancels)
 	EventBus.upgrade_chosen.connect(_on_upgrade_chosen)
 	EventBus.route_chosen.connect(_on_route_chosen)
 	EventBus.restart_requested.connect(_on_restart_requested)
@@ -252,6 +258,9 @@ static func _initial_history_path() -> String:
 
 
 func start_run(run_seed: int = -1) -> void:
+	_leave_practice()
+	_volleys = 0
+	_cancels = 0
 	var training := tutorial_pending and not autoplay and resume_state == null
 	tutorial_pending = false
 	_disarm_tutorial()
@@ -366,6 +375,7 @@ func _start_resumed(resumed: RunState) -> void:
 
 ## Pause → Quit. The snapshot, if the shell saved one, is what Continue loads.
 func return_to_title() -> void:
+	_leave_practice()
 	_disarm_tutorial()
 	training_session = false
 	get_tree().paused = false
@@ -497,7 +507,83 @@ func _after_training() -> void:
 		return_to_title()
 
 
+func _count_volley(_weapon: StringName, _at: Vector2) -> void:
+	if not training_session and state in [State.PLAYING, State.BONUS]:
+		_volleys += 1
+
+
+func _count_cancels(_at: Vector2, count: int) -> void:
+	if not training_session and state in [State.PLAYING, State.BONUS]:
+		_cancels += count
+
+
+func _remember_boss(boss_name: String) -> void:
+	if training_session or autoplay or state != State.PLAYING or world.controller.intent_source is ReplayIntent:
+		return
+	for entity: Entity in [world.boss, world.mid_boss]:
+		if is_instance_valid(entity) and entity.def is BossDef and entity.def.display_name == boss_name:
+			BossPractice.remember(profile, entity.def as BossDef)
+
+
+func start_practice(id: StringName, phase: int, speed: float, unlimited: bool) -> bool:
+	if state != State.TITLE or autoplay or resume_state != null or replay_recording != null:
+		return false
+	for drill in BossPractice.roster(profile):
+		if drill.target.id != id or phase < 0 or phase >= drill.target.phases.size() or speed not in BossPractice.SPEEDS:
+			continue
+		practice = drill
+		practice.phase = phase
+		practice.speed = speed
+		practice.unlimited = unlimited
+		practice.isolate(world)
+		training_session = true
+		_retry_practice()
+		return true
+	return false
+
+
+func _retry_practice() -> void:
+	if practice == null:
+		return
+	get_tree().paused = false
+	meta = null
+	arcade = null
+	run_typing = false
+	_meta_open = false
+	if _meta_panel != null:
+		_meta_panel.hide_wallet()
+	if _arcade_panel != null:
+		_arcade_panel.hide_all()
+	level = practice.arena
+	stage = level.stage
+	LevelLibrary.activate(level)
+	run = RunFlowHelpers.create_run(TrainingSession.SEED, level.id, selected_deck_id, 0, false, "", registry)
+	practice.reset(world)
+	_capture_difficulty()
+	world.setup_run(power_layout, run.rules(), 3, _make_intent(), false, true)
+	world.weapon_rack = run.rack
+	world.controller.weapons.bind_rack(run.rack)
+	_set_typing_modal(false)
+	EventBus.run_started.emit(run.run_seed)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	world.begin_sector(TrainingSession.sandbox_stage(stage), run.rules(), run.sector_rng(), 0, null, 0)
+	_set_state(State.PLAYING)
+	EventBus.sector_started.emit(0, 1, "PRACTICE · P%d · %d%% · R retry" % [practice.phase + 1, roundi(practice.speed * 100)])
+	practice.spawn(world)
+
+
+func _leave_practice() -> void:
+	if practice != null:
+		practice.restore(world)
+		practice = null
+		run = null
+		training_session = false
+
+
 func _on_restart_requested() -> void:
+	if practice != null:
+		_retry_practice()
+		return
 	if training_session and tutorial != null:
 		tutorial.replay_lesson()
 		return
@@ -608,6 +694,9 @@ func _begin_sector() -> void:
 
 
 func _on_sector_finished(won: bool) -> void:
+	if practice != null:
+		_retry_practice.call_deferred()
+		return
 	if state == State.ENDED or state == State.CONTINUE or training_session:
 		return
 	var from_bonus := state == State.BONUS
@@ -674,6 +763,7 @@ func _open_draft() -> void:
 		return
 	if _draft_picker:
 		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
+		_draft_picker.preview_rack = run.rack
 		_draft_picker.target_slot = run.rack.active if run.rack != null else 0
 		_draft_picker.legendary_id = RunVariety.legendary_id(draft_registry, run.variety_seed) if run.variety_seed >= 0 else &""
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
@@ -1164,7 +1254,7 @@ static func autoplay_pick_route(offer: Array[RunState.RouteNode]) -> RunState.Ro
 
 
 func _end_run(won: bool) -> void:
-	if state == State.ENDED:
+	if state == State.ENDED or practice != null:
 		return
 	world.step_hook = Callable()
 	world.hold_victory = false
@@ -1177,10 +1267,15 @@ func _end_run(won: bool) -> void:
 	if _arcade_panel != null:
 		_arcade_panel.hide_all()
 	var mode := _run_mode()
+	var previous_best := profile.best(mode) if profile != null else 0
 	var is_best := _record_run(won)
 	if meta != null and not autoplay:
 		meta.finish_unlocks(profile)
 	var stats := RunFlowHelpers.end_run_stats(run, mode, is_best, _run_discoveries)
+	stats["previous_best"] = previous_best
+	stats["build_lines"] = BuildShowcase.lines(run.rack, meta.relics if meta != null else null)
+	stats["volleys"] = _volleys
+	stats["cancels"] = _cancels
 	if meta != null:
 		meta.stamp_stats(stats)
 	if arcade != null:
@@ -1229,6 +1324,8 @@ func _apply_difficulty_extras() -> void:
 
 ## Region 1 keeps the old board rule. A later start is ranked only on a full clear.
 func _score_is_ranked(won: bool) -> bool:
+	if practice != null:
+		return false
 	var continued := arcade != null and arcade.continues.disqualifies_leaderboard()
 	var start := run.campaign_start if run != null else 1
 	return StageCampaign.score_is_ranked(start, won, run_difficulty, continued)
@@ -1250,7 +1347,7 @@ func _draft_registry() -> UpgradeRegistry:
 
 ## Folds the run into the profile. Bot runs leave it untouched.
 func _record_run(won: bool) -> bool:
-	if autoplay or profile == null:
+	if autoplay or profile == null or practice != null:
 		return false
 	# A continue keeps the clear and the play, but the score stays off the
 	# board and off the profile best. Posting 0 cannot raise a best.
@@ -1265,7 +1362,7 @@ func _record_run(won: bool) -> bool:
 ## runs and test runs) never write. `at_unix` comes from the caller so tests
 ## can pin the clock.
 func _append_history(won: bool, stats: Dictionary, at_unix: int) -> void:
-	if profile == null or profile.read_only or run == null:
+	if profile == null or profile.read_only or run == null or practice != null:
 		return
 	var history := RunHistory.new()
 	history.load(history_path)
@@ -1304,7 +1401,7 @@ func _on_type_pew_options_changed(enabled: bool) -> void:
 
 
 func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
-	if autoplay or state != State.PLAYING:
+	if autoplay or state != State.PLAYING or practice != null:
 		return
 	var discovery := RunFlowHelpers.record_fusion_discovery(profile, recipe_id)
 	if not discovery.discovered:
@@ -1383,6 +1480,10 @@ func _tick_timer(delta: float) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if practice != null and not get_tree().paused and event.is_action_pressed("restart"):
+		_retry_practice()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("toggle_fullscreen"):
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)

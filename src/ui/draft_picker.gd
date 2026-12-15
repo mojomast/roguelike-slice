@@ -27,6 +27,7 @@ const SHARDS_PER_SHIP := 3
 var shards := 0
 ## Which gun receives the card. 0 is slot A. Tab / L3 toggles it.
 var target_slot := 0
+var preview_rack: WeaponRack
 ## When the offer contains this id, the card reads as a legendary roll.
 var legendary_id: StringName = &""
 var _hint: Label
@@ -251,6 +252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if InputMap.has_action("weapon_swap") and event.is_action_pressed("weapon_swap") and not swap_echo:
 		target_slot = 1 - target_slot
 		_refresh_slot()
+		_update_previews()
 		get_viewport().set_input_as_handled()
 		return
 	if key == KEY_R:
@@ -295,6 +297,22 @@ func _rebuild_cards() -> void:
 		var card := _make_card(_offer[i], i)
 		cards_box.add_child(card)
 		_cards.append(card)
+	_update_previews()
+
+
+func _update_previews() -> void:
+	if preview_rack == null:
+		return
+	for i in _cards.size():
+		var text := BuildShowcase.comparison(preview_rack.slots[target_slot], _offer[i])
+		var desc := _cards[i].get_meta("description") as Label
+		var def := _offer[i] as UpgradeDef
+		var full := def.description + ("\n" + text if not text.is_empty() else "")
+		_cards[i].tooltip_text = full
+		desc.text = full
+		if _cards[i].has_meta("frame"):
+			desc.max_lines_visible = 4
+			desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _update_buttons() -> void:
@@ -383,6 +401,7 @@ func _build_art_card(card: Button, def: UpgradeDef, index: int, frame: Dictionar
 		_place(icon_rect, ui.card_icon_area)
 		content.add_child(icon_rect)
 	var desc := _label(def.description, 14, Palette.TEXT_DIM)
+	card.set_meta("description", desc)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_place(desc, ui.card_desc_area)
@@ -423,6 +442,7 @@ func _build_box_card(card: Button, def: UpgradeDef, index: int) -> void:
 	box.add_child(_label(def.display_name, 27, Palette.TEXT))
 	box.add_child(_label(_tag_text(def), 15, def.color))
 	var desc := _label(def.description, 19, Palette.TEXT_DIM)
+	card.set_meta("description", desc)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(desc)
