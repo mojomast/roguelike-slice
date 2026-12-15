@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="RouteBranchDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/track/route_branch_def.gd" id="1_branch"]
+[ext_resource type="Script" path="res://src/stage/track/route_option_def.gd" id="2_option"]
+[ext_resource type="Script" path="res://src/stage/wave_def.gd" id="3_wave"]
+[ext_resource type="Script" path="res://src/stage/track/segment_layer_def.gd" id="4_layer"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="5_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="6_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="7_turret"]
+[ext_resource type="Resource" path="res://data/enemies/spinner.tres" id="8_spinner"]
+[ext_resource type="Resource" path="res://data/enemies/sniper.tres" id="9_sniper"]
+[ext_resource type="Resource" path="res://data/enemies/lancer.tres" id="10_lancer"]
+
+[sub_resource type="Resource" id="Layer_high_clouds"]
+script = ExtResource("4_layer")
+name = &"high_clouds"
+factor = 0.35
+
+[sub_resource type="Resource" id="Layer_tunnel_ribs"]
+script = ExtResource("4_layer")
+name = &"tunnel_ribs"
+factor = 0.85
+
+[sub_resource type="Resource" id="Layer_storm_mirror"]
+script = ExtResource("4_layer")
+name = &"storm_mirror"
+factor = 0.65
+
+[sub_resource type="Resource" id="Wave_upper_1"]
+script = ExtResource("3_wave")
+time = 4.0
+enemy = ExtResource("5_dart")
+count = 5
+interval = 0.25
+formation = 2
+y = 0.25
+spacing = 48.0
+formation_drop = true
+
+[sub_resource type="Resource" id="Wave_upper_2"]
+script = ExtResource("3_wave")
+time = 9.0
+enemy = ExtResource("6_weaver")
+count = 3
+interval = 0.5
+formation = 3
+y = 0.35
+spacing = 56.0
+
+[sub_resource type="Resource" id="Wave_tunnel_1"]
+script = ExtResource("3_wave")
+time = 4.5
+enemy = ExtResource("7_turret")
+count = 2
+interval = 1.6
+y = 0.85
+mirrorable = false
+
+[sub_resource type="Resource" id="Wave_tunnel_2"]
+script = ExtResource("3_wave")
+time = 10.0
+enemy = ExtResource("8_spinner")
+count = 1
+y = 0.55
+
+[sub_resource type="Resource" id="Wave_storm_1"]
+script = ExtResource("3_wave")
+time = 4.0
+enemy = ExtResource("9_sniper")
+count = 2
+interval = 1.8
+y = 0.3
+mirrorable = false
+
+[sub_resource type="Resource" id="Wave_storm_2"]
+script = ExtResource("3_wave")
+time = 10.5
+enemy = ExtResource("10_lancer")
+count = 3
+interval = 0.8
+formation = 4
+y = 0.65
+spacing = 52.0
+
+[sub_resource type="Resource" id="Option_upper_atmospheric"]
+script = ExtResource("2_option")
+id = &"upper_atmospheric"
+label_key = "route.neon_reef.upper_atmospheric"
+weight = 1.0
+waves = Array[ExtResource("3_wave")]([SubResource("Wave_upper_1"), SubResource("Wave_upper_2")])
+hazard_tag = &"thin_air_gusts"
+reward_tag = &"shield_core"
+camera_preset_tag = &"high_open_sky"
+audio_atmosphere_tag = &"airy_synth"
+movement_tag = &"vertical_glide"
+weapon_tag = &"spread_focus"
+objective_tag = &"survive_gauntlet"
+extra_layers = Array[ExtResource("4_layer")]([SubResource("Layer_high_clouds")])
+
+[sub_resource type="Resource" id="Option_maintenance_tunnel"]
+script = ExtResource("2_option")
+id = &"maintenance_tunnel"
+label_key = "route.neon_reef.maintenance_tunnel"
+weight = 1.0
+waves = Array[ExtResource("3_wave")]([SubResource("Wave_tunnel_1"), SubResource("Wave_tunnel_2")])
+hazard_tag = &"steam_vents"
+reward_tag = &"credit_cache"
+camera_preset_tag = &"low_tunnel_track"
+audio_atmosphere_tag = &"industrial_loop"
+movement_tag = &"narrow_corridor"
+weapon_tag = &"piercing_lances"
+objective_tag = &"sabotage_valves"
+extra_layers = Array[ExtResource("4_layer")]([SubResource("Layer_tunnel_ribs")])
+
+[sub_resource type="Resource" id="Option_storm_conduit"]
+script = ExtResource("2_option")
+id = &"storm_conduit_reflection"
+label_key = "route.neon_reef.storm_conduit_reflection"
+weight = 1.0
+waves = Array[ExtResource("3_wave")]([SubResource("Wave_storm_1"), SubResource("Wave_storm_2")])
+hazard_tag = &"reflection_laser"
+reward_tag = &"score_multiplier"
+camera_preset_tag = &"mirrored_conduit"
+audio_atmosphere_tag = &"storm_echo"
+movement_tag = &"reflect_dash"
+weapon_tag = &"charged_beam"
+objective_tag = &"deflect_conduit"
+extra_layers = Array[ExtResource("4_layer")]([SubResource("Layer_storm_mirror")])
+
+[resource]
+script = ExtResource("1_branch")
+id = &"neon_reef_fork_a"
+entry_segment_index = 2
+trigger_distance = 1024.0
+options = Array[ExtResource("2_option")]([SubResource("Option_upper_atmospheric"), SubResource("Option_maintenance_tunnel"), SubResource("Option_storm_conduit")])
+rejoin_segment = 4
+checkpoint_id = &"neon_reef_fork_a_checkpoint"
+signage_lead_distance = 384.0
