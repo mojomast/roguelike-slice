@@ -73,7 +73,18 @@ static func format(text: String) -> String:
 	return out
 
 
+## The active device's labels only, for keycaps and short footers.
+static func short(action: String) -> String:
+	return _join(pad_labels(action) if device == DEVICE_PAD else key_labels(action))
+
+
 ## Active glyph first, the other device after it.
+## One key cap for the active device: the first binding, for a control chip.
+static func chip(action: String) -> String:
+	var labels := pad_labels(action) if device == DEVICE_PAD else key_labels(action)
+	return labels[0] if not labels.is_empty() else action.to_upper()
+
+
 static func line(action: String) -> String:
 	var key := _join(key_labels(action))
 	var pad := _join(pad_labels(action))

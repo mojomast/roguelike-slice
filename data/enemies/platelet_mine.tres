@@ -23,3 +23,4 @@ points = 100
 move = SubResource("Resource_platelet_move")
 death_pattern = ExtResource("3_platelet_burst")
 death_vfx = &"explode_small"
+size_cap = 0

@@ -13,10 +13,10 @@
 [sub_resource type="Resource" id="Resource_j53md"]
 script = ExtResource("2_pi2u5")
 kind = 5
-velocity = Vector2(-140, 0)
-amplitude = 120.0
+velocity = Vector2(-520, 0)
+amplitude = 76.0
 frequency = 0.18
-stop_x = 1040.0
+stop_x = 906.0
 
 [sub_resource type="Resource" id="Resource_nyv3c"]
 script = ExtResource("1_os7ys")
@@ -24,15 +24,15 @@ display_name = "Sentinel"
 move = SubResource("Resource_j53md")
 patterns = Array[ExtResource("3_0ivgd")]([ExtResource("4_5qady"), ExtResource("5_mu055")])
 fire_interval = 1.5
-telegraph = 0.35
+telegraph = 0.53
 
 [sub_resource type="Resource" id="Resource_63lcj"]
 script = ExtResource("2_pi2u5")
 kind = 5
 velocity = Vector2(-140, 0)
-amplitude = 170.0
+amplitude = 90.0
 frequency = 0.22
-stop_x = 1040.0
+stop_x = 895.0
 
 [sub_resource type="Resource" id="Resource_nvgki"]
 script = ExtResource("1_os7ys")
@@ -41,15 +41,18 @@ starts_below = 0.6
 move = SubResource("Resource_63lcj")
 patterns = Array[ExtResource("3_0ivgd")]([ExtResource("6_pmonh")])
 fire_interval = 0.17
-beam_interval = 4.6
-
+beam_interval = 5.29
+telegraph = 0.47
+beam_warning = 1.08
+beam_width = 30.6
+beam_spacing = 165.2
 [sub_resource type="Resource" id="Resource_83yea"]
 script = ExtResource("2_pi2u5")
 kind = 5
 velocity = Vector2(-140, 0)
-amplitude = 190.0
+amplitude = 105.0
 frequency = 0.27
-stop_x = 1000.0
+stop_x = 888.0
 
 [sub_resource type="Resource" id="Resource_fjvgd"]
 script = ExtResource("1_os7ys")
@@ -58,13 +61,13 @@ starts_below = 0.25
 move = SubResource("Resource_83yea")
 patterns = Array[ExtResource("3_0ivgd")]([ExtResource("7_xyart"), ExtResource("8_vhrnv"), ExtResource("4_5qady")])
 fire_interval = 0.85
-telegraph = 0.25
-beam_interval = 3.4
-beam_warning = 0.8
+telegraph = 0.4
+beam_interval = 3.91
+beam_warning = 0.98
 beam_duration = 0.9
-beam_width = 30.0
+beam_width = 28.0
 beam_count = 2
-beam_spacing = 170.0
+beam_spacing = 200.6
 
 [resource]
 script = ExtResource("9_hy123")
@@ -76,6 +79,9 @@ points = 25000
 core_offset = Vector2(44, 0)
 core_radius = 24.0
 hull_circles = Array[Vector3]([Vector3(40, -78, 42), Vector3(40, 78, 42), Vector3(128, 0, 32)])
-enter_from = Vector2(1520, 360)
+enter_from = Vector2(1520.0, 360.0)
 phases = Array[ExtResource("1_os7ys")]([SubResource("Resource_nyv3c"), SubResource("Resource_nvgki"), SubResource("Resource_fjvgd")])
 gun_offsets = Array[Vector2]([Vector2(-96, 0)])
+body_scale = 2.5
+arena_front_x = 520.0
+muzzle_safe_radius = 125.0

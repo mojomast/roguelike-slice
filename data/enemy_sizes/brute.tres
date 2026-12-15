@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemySizeDef" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_size_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"brute"
+display_name = "Brute"
+tier_rank = 1
+scale_min = 1.3
+scale_max = 1.6
+hp_mult = 2.0
+tempo_mult = 0.9
+points_mult = 2.0
+scrap = 2
+max_total_hp = 14.0
+tint = Color(1, 0.93, 0.86, 1)
+min_time = 12.0
+force_after = 18.0
+chance_base = 0.08
+chance_per_rank = 0.03
+chance_cap = 0.3
+max_alive = 2
+min_gap = 4.0
+spawn_scale = 0.6
+grow_time = 0.4
+pulse_amp = 0.03
+pulse_hz = 1.1
+death_vfx = &"explode_medium"
+gib_mult = 1.4
+death_shake = 0.15
+eats = true
+eat_max = 1
+eat_tier_gap = 1
+eat_max_prey_hp = 3.0
+eat_cooldown = 2.5

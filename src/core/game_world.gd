@@ -52,6 +52,14 @@ var typing: TypingDirector
 ## The level track being played this sector, or null.
 var track: TrackRuntime
 var hitstop := HitStop.new()
+## Rolls brutes, elites and giants for every spawn (docs/progress/LIVE-ENEMIES.md).
+var size_roller := EnemySizeRoller.new()
+## Practice spawns its own targets and capsules. Neither the lesson nor
+## player waiting time should change the next drone's toughness or bar slot.
+var _practice := false
+## scrap_handler(amount: int, reason: String) -> void. RunController banks
+## the scrap a sized kill pays into the run's wallet.
+var scrap_handler: Callable = Callable()
 ## Player-feel glue: combo, abilities, status, juice. Created with the world.
 var feel: CombatFeel
 var score := ScoreKeeper.new()
@@ -141,6 +149,7 @@ func _init() -> void:
 	difficulty.configure(AccessibilityOptions.DEFAULT_DYNAMIC_DIFFICULTY,
 		AccessibilityOptions.DEFAULT_STEADY_DIFFICULTY)
 	ctx.damage_handler = _on_damage
+	ctx.devour_handler = _devour
 	ctx.pickup_handler = _accept_pickup
 	director.spawn_requested.connect(_spawn_enemy)
 	director.elite_spawn_requested.connect(_spawn_elite)
@@ -175,7 +184,8 @@ func camera_rig() -> CameraRig:
 
 ## Creates the player once per run; power and lives persist across sectors.
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
-		p_typing_run: bool = false) -> void:
+		p_typing_run: bool = false, practice: bool = false) -> void:
+	_practice = practice
 	# Capsule and draft layers are run-scoped. Sim tests build a world without
 	# going through RunController, so clear here as well as on run_started.
 	WeaveMods.clear_all()
@@ -263,6 +273,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	_typing_drop_rng = rng.child("typing_drops")
 	_supply_rng = rng.child("supply_capsules")
 	_supply_timer = SUPPLY_FIRST
+	size_roller.begin(rng)
 	_safety_rng.seed = rng.child("spawn-safety").seed_value
 	_filler_groups = 0
 	_light_enemy = null
@@ -393,7 +404,7 @@ func step(dt: float) -> void:
 ## Drops a capsule from the right edge on a fixed beat so every region
 ## stays stocked even when the wave roster drops nothing.
 func _tick_supply(dt: float) -> void:
-	if finished or _supply_rng == null or player == null:
+	if _practice or finished or _supply_rng == null or player == null:
 		return
 	_supply_timer -= dt
 	if _supply_timer > 0.0:
@@ -438,7 +449,10 @@ func _spawn_enemy(def: EnemyDef, at: Vector2, mirror: bool, formation_id: int, _
 	at = _fair_spawn(at)
 	if _is_light_filler(def):
 		_light_enemy = def
-	var e := EnemyFactory.build(def, at, mirror, elite)
+	var size: EnemySizePick = null if _practice else size_roller.pick(def, at, elite, ctx)
+	if size != null:
+		at.y = size.y
+	var e := EnemyFactory.build(def, at, mirror, elite, size)
 	e.formation_id = formation_id
 	_add_entity(e)
 	if elite:
@@ -581,8 +595,13 @@ func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 		_hit_vfx_tick[e.serial] = tick_count
 		var sprite := e.get_component(SkinnedSprite) as SkinnedSprite
 		var flash_strength := float(e.def.get("hit_flash")) if e.def else 1.0
+		var flash_time := 0.08
+		var size_tier := EnemyFactory.size_tier(e)
+		if size_tier != null:
+			flash_strength = maxf(flash_strength * size_tier.flash_strength, size_tier.flash_floor)
+			flash_time = size_tier.flash_time
 		if sprite:
-			feel.flash_sprite(sprite, 0.08, flash_strength)
+			feel.flash_sprite(sprite, flash_time, flash_strength)
 		feel.juice_for_damage(amount, false)
 		var hit_vfx: StringName = e.def.get("hit_vfx") if e.def else &"hit_spark"
 		VFX.play(hit_vfx, at, {"rotation": PI})
@@ -635,8 +654,12 @@ func _kill(e: Entity, at: Vector2) -> void:
 	difficulty.note_kill()
 	var pts := score.add_kill(e.points, ctx.rules)
 	var death_vfx: StringName = e.def.get("death_vfx") if e.def else &"explode_small"
-	VFX.play(death_vfx, e.global_position)
-	EventBus.enemy_destroyed.emit(e.entity_id, e.global_position, pts)
+	var size_comp := e.get_component(EnemySize) as EnemySize
+	if size_comp != null:
+		_sized_death(e, size_comp, death_vfx, pts)
+	else:
+		VFX.play(death_vfx, e.global_position)
+		EventBus.enemy_destroyed.emit(e.entity_id, e.global_position, pts)
 	feel.note_kill(pts)
 	EventBus.field_impulse.emit(e.global_position, 1.0 if e != boss else 4.0, 160.0 if e != boss else 520.0)
 	var cancel_r := ctx.rules.f("cancel_on_kill_radius")
@@ -662,8 +685,41 @@ func _kill(e: Entity, at: Vector2) -> void:
 			_finish(true, BOSS_CLEAR_DELAY)
 		else:
 			mid_boss = null
+			director.resume_after_mid_boss()
 	ctx.enemies.erase(e)
 	e.despawn()
+
+
+## Death of a brute, elite or giant: tier effects, scaled gore, and scrap.
+func _sized_death(e: Entity, comp: EnemySize, def_vfx: StringName, pts: int) -> void:
+	var t := comp.tier
+	var vfx := t.death_vfx if t.death_vfx != &"" else def_vfx
+	VFX.play(vfx, e.global_position)
+	for i in t.death_vfx_extra:
+		VFX.play(vfx, e.global_position + Vector2(0.0, float(i * 2 - 1) * 18.0 * comp.body_scale))
+	if t.death_shake > 0.0:
+		VFX.shake(t.death_shake)
+	if t.death_hitstop > 0:
+		VFX.hitstop(t.death_hitstop)
+	EnemySizeFx.death_scale = comp.body_scale * t.gib_mult
+	EventBus.enemy_destroyed.emit(e.entity_id, e.global_position, pts)
+	EnemySizeFx.death_scale = 1.0
+	var scrap := int(e.get_meta(EnemyFactory.SCRAP_META, 0))
+	if scrap > 0 and scrap_handler.is_valid():
+		scrap_handler.call(scrap, "size")
+
+
+## An eater swallowing a smaller ally: no kill, score, drop or gore. The
+## prey's formation can no longer be cleared for its capsule.
+func _devour(eater: Entity, prey: Entity) -> void:
+	if prey.dead:
+		return
+	if prey.formation_id >= 0 and _formations.has(prey.formation_id):
+		_formations[prey.formation_id].broken = true
+	prey.dead = true
+	ctx.enemies.erase(prey)
+	VFX.play(&"enemy_dissolve", prey.global_position)
+	prey.despawn()
 
 
 ## Every elite drops an Essence Orb carrying an essence the core lacks.
@@ -902,7 +958,8 @@ func _first_hitbox(e: Entity) -> Hitbox:
 func _cull() -> void:
 	for e: Entity in ctx.enemies.duplicate():
 		var pos: Vector2 = e.global_position
-		if pos.x < -140.0 or pos.y < -200.0 or pos.y > 920.0 or pos.x > 1700.0:
+		var pad := float(e.get_meta(EnemyFactory.CULL_PAD_META, 0.0))
+		if pos.x < -140.0 - pad or pos.y < -200.0 - pad or pos.y > 920.0 + pad or pos.x > 1700.0 + pad:
 			if e.formation_id >= 0 and _formations.has(e.formation_id):
 				_formations[e.formation_id].broken = true
 			ctx.enemies.erase(e)

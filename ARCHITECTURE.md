@@ -72,7 +72,7 @@ One system per folder. Every folder has its own tests under `tests/<folder>/`.
 | `src/skins/` | Art sets: `SkinDef` (ordered recursive folder search), `ArtKeyMap` (art workers' names to game keys), `SkinLibrary` (protagonist, then level art or audition override), `SkinManager`, `SkinnedSprite`, placeholder art and backdrops | EventBus `skin_changed` |
 | `src/audio/` | `AudioDirector` (named hooks on a runtime SFX bus; voice caps, pitch jitter, throttling; loads the offline-rendered `assets/audio/<hook>.ogg` from `tools/sfx/`, see docs/AUDIO_SFX.md), `SfxMix` (per-hook mix tables), `SfxSynth` (fallbacks), `MusicDirector` (data-driven music: `MusicDef` cues in `data/music/`, `SoundtrackDef`, per-level `LevelDef.music`; see docs/MUSIC.md) | EventBus `sound_requested`, run/boss/draft events |
 | `src/ui/` | `Hud` (+`FusionHud`, `WeaveHud`, `FeverOverlay`, `DangerOverlay`, `EdgeGlow`, `KillFeed`, `HudLayoutDef` per-level HUD frames), `PauseMenu` (settings), `MetaShell`/`MetaOverlay` (scores, bestiary, seed codes, accessibility and credits screens), `DraftPicker`, `TitleScreen` (animated title sequence, + `RunOptionsPanel` and `CodexPanel`), `IntroCinematic` (boot cinematic, built in code), `EndScreen`, `RunMetaPanel` (scrap shop and boon prompt), `RunArcadePanel` (continue and bonus prompts), `HowToPlay`, `TutorialBanner`, theme | EventBus only |
-| `src/tutorial/` | `TutorialFlow` (step checks), `TutorialCatalog` (prompts and How to Play copy, weapon mods read from the power bar and `LayerLibrary.describe`), `InputGlyphs` (keyboard and pad labels from `InputSetup`), `TutorialRange` (training run on sector 1 via `GameWorld.step_hook`) | EventBus, `GameWorld.step_hook` |
+| `src/tutorial/` | `TutorialFlow` (step checks), `TutorialCatalog` (prompts and How to Play copy), `InputGlyphs` (keyboard and pad labels from `InputSetup`), `TutorialRange` and `TutorialDrills` (isolated live practice) | EventBus, `GameWorld.step_hook` |
 | `src/run/` | Between-sector meta: `SectorGraph`, `ScrapEconomy`, `ShopInventory`, `EndlessDirector`, `ModifierDef` (sector modifiers), `AchievementTracker`, `RunMeta` (the glue RunController calls), and `RunArcade` (continues, score extends, the bonus medal rush, side objectives) | called by RunController |
 | `src/gpu_fx/` | `GpuField` "Neon Storm" (CPU MultiMesh backend, plus the `GpuFieldCompute` RenderingDevice compute backend), `FrameStats` | EventBus `field_impulse` |
 | `data/` | All content as `.tres`: levels, art sets, bullets, patterns, weapons, power bar, enemies, stages, bosses, upgrades, VFX defs, profiles, tints, event map | loaded by id |
@@ -149,6 +149,28 @@ HUD, audio and VFX react to EventBus only. They never call gameplay.
 - `tests/sim/test_run_sim.gd` replays a sector twice and compares score, kills and
   ticks.
 
+### Encounter timing and live practice
+
+`LevelTrackDef.compose_stage` can extend a stage to the end of its track.
+Authored waves use the difficulty-adjusted spawn clock. For stages opting in
+with `max_live_wave_gap`, a separate `live-cadence` stream schedules light
+reinforcements against director time from the first mid-boss to the final
+warning. `GameWorld` notifies the director on a mid-boss kill. This does not
+advance the track, shorten the level or pay out a new formation bonus.
+Director time excludes pauses and time owned by a typing interlude.
+
+`TypingDirector` converts Type Pew formations to word carriers, spreading
+overlapping starts onto open spokes. `TypingFlight` projects distant
+approaches, steers the presentation and leads the camera without moving the
+damage dock. The last glyph-deflection radius is drawn at actual world
+distances. Tags use the viewport transform; the ticker follows the lock or
+the next actionable target. Reduced motion suppresses pan, bank and recoil.
+
+Training uses a temporary run, a safe practice stage and the same fixed-step
+systems as play. `TutorialRange` holds normal spawns while drills check real
+outcomes. Lesson completion belongs to the profile, not to the run's seed,
+score or inventory. Normal runs use contextual hints, not this stage.
+
 ## 4. Composition
 
 An `Entity` (Node2D) ticks every child that has `tick(dt, world: WorldContext)`.
@@ -171,6 +193,18 @@ Behaviour is the sum of its children:
 - Components read the world only through `WorldContext`: bullets, combat, rules,
   rng, rank, player position, hazards, and damage/pickup handlers. They never use
   node paths.
+
+**Size and collision.** `GameWorld` draws `EnemySizePick` from a sector-local
+`enemy-size` stream. The tier resources in `data/enemy_sizes/` control
+growth, tempo, caps and rewards. `Entity.tempo` scales component time together;
+`EnemySize` updates the body and collision radii on fixed ticks. The world
+owns removing consumed allies via `WorldContext.devour_handler`, so they do
+not also count as player kills. `RunController` banks size scrap.
+
+Boss definitions retain local 1× geometry. Use `BossDef`'s scaled helpers
+for the hull, core and emitters; parts use the same `body_scale`. Tune
+`arena_front_x`, the phase sweep and `muzzle_safe_radius` together. The
+arena contract checks all phases and the HUD reads phase markers from data.
 
 ## 5. Data-driven content
 
@@ -318,6 +352,11 @@ the HUD. It has one fixed order:
   room to upgrade later (ticket VFX-10).
 
 ## 7. Renderer profiles (Forward+ vs Compatibility)
+
+WebGL takes a private copy of the Compatibility profile. It skips persistent
+glow, refraction, typing desaturation and idle grading copies. Hit pulses
+still go through the flash limiter. No browser-specific simulation rate,
+spawn or collision changes are made.
 
 The profile is picked at start from `RenderingServer.get_current_rendering_method()`.
 Machines without Vulkan or D3D12 fall back to OpenGL automatically

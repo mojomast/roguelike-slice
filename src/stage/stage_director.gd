@@ -27,6 +27,10 @@ const PINCER_TELEGRAPH_VFX := &"pincer_telegraph"
 const PINCER_MIN_RIGHT_SPEED := 160.0
 const MIN_SNAKE_PERIOD := 0.05
 const V_DEPTH_RATIO := 0.8
+const MAX_BOSS_ARRIVAL_GAP := 4.0
+const LIVE_FILLER_MAX_HP := 2.0
+const LIVE_TEMPLATE_WINDOW := 16.0
+const LIVE_TEMPLATE_VARIANTS := 3
 ## Elite chance is ELITE_BASE_CHANCE * rank, capped so high-rank sectors
 ## never turn into an all-elite slog. Rank 0 spawns none.
 const ELITE_BASE_CHANCE := 0.04
@@ -43,8 +47,13 @@ var spawn_rate := 1.0
 var phase := Phase.WAVES
 var _spawn_time := 0.0
 var _schedule: Array[Dictionary] = []
+## Deterministic fallback pool for composed post-mid-boss regions. Runtime
+## dispatch is wall-clock gap-driven, independent of the authored spawn clock.
+var _live_pool: Array[Dictionary] = []
 var _telegraphs: Array[Dictionary] = []
 var _cursor := 0
+var _live_cursor := 0
+var _last_spawn_wall := 0.0
 var _telegraph_cursor := 0
 var _warning_left := 0.0
 var _formation_seq := 0
@@ -72,6 +81,8 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	phase = Phase.WAVES
 	_bonus_fired = false
 	_cursor = 0
+	_live_cursor = 0
+	_last_spawn_wall = 0.0
 	_telegraph_cursor = 0
 	_mid_boss_fired = false
 	_extra_mid_boss_cursor = 0
@@ -95,6 +106,7 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 	pace_rng.seed = rng.child("pacing").seed_value
 	pacing.begin(stage.duration, clampf(rank, 0.0, 1.0), pace_rng)
 	_schedule = build_schedule(stage, rng, rank)
+	_live_pool = build_live_pool(stage, rng.child("live-cadence"), rank)
 	for s in _schedule:
 		if bool(s.get("telegraph", false)):
 			_telegraphs.append({
@@ -108,6 +120,102 @@ func start(p_stage: StageDef, rng: SeededRng, rank: float) -> void:
 ## Per-spawn elite probability for a rank. Never negative, never above the cap.
 static func elite_chance_for_rank(rank: float) -> float:
 	return clampf(ELITE_BASE_CHANCE * rank, 0.0, ELITE_CHANCE_CAP)
+
+
+static func is_live_enemy_candidate(enemy: EnemyDef) -> bool:
+	return enemy != null \
+		and enemy.hp <= LIVE_FILLER_MAX_HP \
+		and enemy.death_pattern == null \
+		and enemy.death_spawn == null \
+		and enemy.death_spawn_count == 0 \
+		and enemy.spawn_id == &"" \
+		and enemy.scene == null
+
+
+static func is_live_wave_candidate(wave: WaveDef) -> bool:
+	return wave != null \
+		and is_live_enemy_candidate(wave.enemy) \
+		and wave.formation != WaveDef.Formation.SNAKE \
+		and wave.formation != WaveDef.Formation.PINCER
+
+
+static func _append_unique_live_templates(
+		out: Array[WaveDef], seen: Dictionary, candidates: Array[WaveDef]) -> void:
+	for wave in candidates:
+		if out.size() >= LIVE_TEMPLATE_VARIANTS:
+			return
+		var id := String(wave.enemy.id)
+		if seen.has(id):
+			continue
+		seen[id] = true
+		out.append(wave)
+
+
+## Track composition can make a stage much longer without adding waves. Build
+## a deterministic pool from early post-mid-boss squads; tick() dispatches one
+## only when the combined authored/fallback stream develops a real wall-clock
+## gap. DDA and player difficulty may still move authored waves independently.
+static func build_live_pool(p_stage: StageDef, rng: SeededRng, rank: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var gap := p_stage.max_live_wave_gap
+	if gap <= 0.0:
+		return out
+	var markers: Array[float] = []
+	if p_stage.mid_boss != null:
+		markers.append(p_stage.mid_boss_time)
+	var extra_count := mini(p_stage.extra_mid_bosses.size(), p_stage.extra_mid_boss_times.size())
+	for i in extra_count:
+		if p_stage.extra_mid_bosses[i] != null:
+			markers.append(p_stage.extra_mid_boss_times[i])
+	if markers.is_empty():
+		return out
+	markers.sort()
+	var start := markers[0]
+	if p_stage.duration <= start:
+		return out
+	var post_mid: Array[WaveDef] = []
+	var pre_mid: Array[WaveDef] = []
+	for wave in p_stage.waves:
+		if not is_live_wave_candidate(wave):
+			continue
+		if wave.time > start and wave.time <= minf(p_stage.duration, start + LIVE_TEMPLATE_WINDOW):
+			post_mid.append(wave)
+		elif wave.time <= start:
+			pre_mid.append(wave)
+	post_mid.sort_custom(func(a: WaveDef, b: WaveDef) -> bool: return a.time < b.time)
+	pre_mid.sort_custom(func(a: WaveDef, b: WaveDef) -> bool: return a.time > b.time)
+	var templates: Array[WaveDef] = []
+	var seen: Dictionary = {}
+	_append_unique_live_templates(templates, seen, post_mid)
+	_append_unique_live_templates(templates, seen, pre_mid)
+	if templates.is_empty():
+		## Synthetic/unshipped stages may intentionally contain only compound
+		## enemies. Leave their authored schedule untouched rather than crashing
+		## or turning a dangerous enemy into a fallback.
+		return out
+	var filler_waves: Array[WaveDef] = []
+	var count := ceili((p_stage.duration - start) / gap) + 2
+	for index in count:
+		filler_waves.append(_live_fill_wave(templates, index, float(index) * 0.001))
+	var filler_stage := StageDef.new()
+	filler_stage.waves = filler_waves
+	out = build_schedule(filler_stage, rng, rank)
+	for entry in out:
+		entry["time"] = 0.0
+		entry["formation"] = -1
+		entry["formation_drop"] = false
+		entry["squad"] = -1
+	return out
+
+
+static func _live_fill_wave(templates: Array[WaveDef], index: int, at: float) -> WaveDef:
+	var pool_size := mini(templates.size(), LIVE_TEMPLATE_VARIANTS)
+	var wave := templates[index % pool_size].duplicate() as WaveDef
+	wave.time = at
+	wave.count = 1
+	wave.formation = WaveDef.Formation.LINE
+	wave.formation_drop = false
+	return wave
 
 
 ## Expands waves into individual timed spawns. Pure, so tests can check
@@ -232,6 +340,59 @@ func next_spawn_time() -> float:
 	return float(_schedule[_cursor].time)
 
 
+## A mid-boss may die at any point between two ordinary encounters. Pull only
+## the next authored and wall-clock squads close enough to make the return
+## immediate; the authored-clock lead is repaid after that squad.
+func resume_after_mid_boss(max_delay: float = 3.0) -> void:
+	if phase != Phase.WAVES:
+		return
+	var delay := maxf(max_delay, 0.0)
+	if _cursor >= _schedule.size():
+		return
+	var advance := next_spawn_time() - _spawn_time - delay
+	if advance <= 0.0:
+		return
+	_spawn_time += advance
+	_borrowed += advance
+
+
+func _repay_pacing_lead() -> void:
+	if _borrowed <= 0.0:
+		return
+	_spawn_time = maxf(0.0, _spawn_time - _borrowed)
+	_borrowed = 0.0
+
+
+func _dispatch_spawn(entry: Dictionary) -> void:
+	var elite := bool(entry.get("elite", false))
+	var consumed := false
+	if spawn_interceptor.is_valid():
+		consumed = bool(spawn_interceptor.call(entry.enemy, entry.pos, entry.mirror,
+			entry.formation, entry.formation_drop, elite))
+	if not consumed:
+		if elite:
+			elite_spawn_requested.emit(entry.enemy, entry.pos, entry.mirror,
+				entry.formation, entry.formation_drop)
+		else:
+			spawn_requested.emit(entry.enemy, entry.pos, entry.mirror,
+				entry.formation, entry.formation_drop)
+	_last_spawn_wall = time
+
+
+func _live_fallback_due() -> bool:
+	if stage.max_live_wave_gap <= 0.0 or _live_cursor >= _live_pool.size():
+		return false
+	if not _mid_boss_fired and _extra_mid_boss_cursor == 0:
+		return false
+	if time - _last_spawn_wall >= stage.max_live_wave_gap:
+		return true
+	## At the boundary, account for the warning before boss_requested. This
+	## final check happens after authored dispatch, so a dense tail wins and
+	## no fallback double-populates it.
+	return time >= stage.duration \
+		and stage.duration + stage.boss_warning_time - _last_spawn_wall > MAX_BOSS_ARRIVAL_GAP
+
+
 func progress() -> float:
 	if phase != Phase.WAVES:
 		return 1.0
@@ -246,17 +407,25 @@ func tick(dt: float, enemies_alive: int) -> void:
 			if bonus_enemy != null and not _bonus_fired and time >= bonus_at:
 				_bonus_fired = true
 				spawn_requested.emit(bonus_enemy, Vector2(RIGHT_SPAWN_X, 360.0), false, -1, false)
-			if compress_gaps:
+			## Repaying a pulled wave can create a larger visible hole after it.
+			## Once a mid-boss has introduced the live cadence, keep its authored
+			## spacing instead of borrowing from the next encounter.
+			var post_mid_boss := _mid_boss_fired or _extra_mid_boss_cursor > 0
+			if compress_gaps and not post_mid_boss:
 				var extra := pacing.catch_up(time, _spawn_time, next_spawn_time(), enemies_alive)
 				_spawn_time += extra
 				_borrowed += extra
 			if not _mid_boss_fired and stage.mid_boss != null and time >= stage.mid_boss_time:
 				_mid_boss_fired = true
+				_repay_pacing_lead()
+				_last_spawn_wall = time
 				mid_boss_requested.emit(stage.mid_boss)
 			while _extra_mid_boss_cursor < _extra_mid_boss_schedule.size():
 				var extra: Dictionary = _extra_mid_boss_schedule[_extra_mid_boss_cursor]
 				if time < float(extra.time):
 					break
+				if not _mid_boss_fired and _extra_mid_boss_cursor == 0:
+					_repay_pacing_lead()
 				_extra_mid_boss_cursor += 1
 				mid_boss_requested.emit(extra.boss as BossDef)
 			while _telegraph_cursor < _telegraphs.size() and _telegraphs[_telegraph_cursor].time <= time:
@@ -266,15 +435,7 @@ func tick(dt: float, enemies_alive: int) -> void:
 			var spawned_squad := -2
 			while _cursor < _schedule.size() and _schedule[_cursor].time <= _spawn_time:
 				var s: Dictionary = _schedule[_cursor]
-				var elite := bool(s.get("elite", false))
-				var consumed := false
-				if spawn_interceptor.is_valid():
-					consumed = bool(spawn_interceptor.call(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop, elite))
-				if not consumed:
-					if elite:
-						elite_spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
-					else:
-						spawn_requested.emit(s.enemy, s.pos, s.mirror, s.formation, s.formation_drop)
+				_dispatch_spawn(s)
 				spawned_squad = int(s.get("squad", -1))
 				_cursor += 1
 			if compress_gaps and _borrowed > 0.0 and spawned_squad != -2:
@@ -284,8 +445,17 @@ func tick(dt: float, enemies_alive: int) -> void:
 				if next_squad != spawned_squad:
 					_spawn_time = maxf(0.0, _spawn_time - _borrowed)
 					_borrowed = 0.0
-			var done := _cursor >= _schedule.size()
-			if (time >= stage.duration and done and enemies_alive == 0) or time >= stage.duration + 6.0:
+			if _live_fallback_due():
+				_dispatch_spawn(_live_pool[_live_cursor])
+				_live_cursor += 1
+			var live_tail := stage.max_live_wave_gap > 0.0
+			var done := true if live_tail else _cursor >= _schedule.size()
+			## A live tail intentionally reaches the warning boundary, so it must
+			## not invoke the legacy six-second field drain. The warning can
+			## overlap its last light enemy; stages without a live cadence retain
+			## the original clear-or-timeout behavior.
+			if (time >= stage.duration and done and (enemies_alive == 0 or live_tail)) \
+					or time >= stage.duration + 6.0:
 				phase = Phase.WARNING
 				_warning_left = stage.boss_warning_time
 				if stage.boss:

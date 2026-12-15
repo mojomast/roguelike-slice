@@ -35,6 +35,10 @@ func _ready() -> void:
 	_objectives.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objectives.visible = false
 	add_child(_objectives)
+	# Leave modal prompts and the objectives' own visibility rules intact.
+	EventBus.typing_segment_started.connect(func(_id: StringName) -> void: _objectives.modulate.a = 0)
+	EventBus.typing_segment_ended.connect(func(_id: StringName, _stats: Dictionary) -> void: _objectives.modulate.a = 1)
+	EventBus.run_started.connect(func(_seed: int) -> void: _objectives.modulate.a = 1)
 	_dim = ColorRect.new()
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.color = Color(0.02, 0.03, 0.07, 0.82)

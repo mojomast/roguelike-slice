@@ -111,9 +111,12 @@ class GlyphShotView extends Node2D:
 		var texture := _glyph_texture()
 		for item in shots:
 			var shot: Dictionary = item
-			var pos: Vector2 = shot["pos"]
+			var pos := TypingFlight.project(shot["pos"])
 			var letter := String(shot["letter"])
 			var colour := REFLECTED_COLOUR if bool(shot["reflected"]) else NORMAL_COLOUR
+			if not bool(shot["reflected"]) and pos.distance_to(CENTRE) <= GlyphShotField.DEFLECT_RADIUS:
+				colour = Palette.DANGER
+				draw_arc(pos, SHOT_RADIUS + 5, 0, TAU, 24, colour, 2.5, true)
 			if texture != null:
 				var size := texture.get_size()
 				var scale := SHOT_RADIUS * 2.4 / maxf(size.x, size.y)
@@ -177,6 +180,7 @@ var _words := 0
 var _best_combo := 0
 var _shot_timers: Dictionary = {}
 var _shot_view: GlyphShotView
+var flight: TypingFlight
 var _ability_queue: Array[StringName] = []
 var _armed_abilities: Dictionary = {}
 var _slow_left := 0.0
@@ -359,6 +363,17 @@ func tick(dt: float) -> bool:
 					_spawn_boss_phrase_words()
 		State.RUNNING:
 			_run_tick(dt)
+	if _state == State.RUNNING:
+		var focus := _engine.locked()
+		if focus == 0:
+			focus = _most_urgent_target()
+		flight.follow(dt, _world.controller.sprite, _carrier_for(focus), _engine.locked() != 0,
+			glyph_shots.count() > 0, view.reduced_motion)
+		view.lead = flight.pan
+		ticker.focus_id = focus
+		tags.focus_id = focus
+	elif flight != null:
+		flight.linger(dt)
 	if view != null:
 		view.tick(dt)
 	_sync_ui_state()
@@ -389,7 +404,15 @@ func _build_ui() -> void:
 	if _shot_view == null or not is_instance_valid(_shot_view):
 		_shot_view = GlyphShotView.new()
 		_shot_view.name = "GlyphShots"
+		_shot_view.z_index = 23
 		add_child(_shot_view)
+	if flight == null:
+		flight = TypingFlight.new()
+		flight.name = "TypingFlight"
+		flight.z_index = 21
+		add_child(flight)
+	flight.reset()
+	view.lead = Vector2.ZERO
 	_apply_accessibility()
 	ui_layer.visible = false
 	ticker.visible = false
@@ -404,6 +427,7 @@ func _apply_accessibility() -> void:
 	if ticker != null:
 		ticker.text_scale = settings.typing_text_scale
 		ticker.reduced_motion = reduced
+		tags.text_scale = settings.typing_text_scale
 	if view != null:
 		view.reduced_motion = reduced
 
@@ -413,6 +437,7 @@ func _make_glyph_field() -> void:
 	glyph_shots.case_sensitive = _profile != null and _profile.case_sensitive
 	glyph_shots.arrived.connect(_on_glyph_shot_arrived)
 	glyph_shots.returned.connect(_on_glyph_shot_returned)
+	glyph_shots.deflected.connect(flight.deflect)
 	if _shot_view != null:
 		_shot_view.set_shots([])
 
@@ -428,11 +453,17 @@ func _sync_ui_state() -> void:
 		tags.visible = ui_visible
 	if _shot_view != null:
 		_shot_view.visible = ui_visible and glyph_shots != null and glyph_shots.count() > 0
+	if flight != null:
+		# The typing chrome hides when the segment ends. The closing shot is
+		# world-space feedback, so it keeps drawing until the burst expires.
+		var blocked := modal_open or _tree_paused()
+		flight.visible = (ui_visible and _state == State.RUNNING) \
+			or (flight.showing_discharge() and not blocked)
 	if not ui_visible:
 		return
 	_apply_accessibility()
 	_update_word_tags()
-	_update_ticker_queue()
+	_update_readout()
 
 
 func _update_word_tags() -> void:
@@ -440,19 +471,29 @@ func _update_word_tags() -> void:
 		return
 	tags.view_camera = _world.camera_rig() if _world != null else null
 	for carrier in carriers:
-		tags.set_tag(carrier.target_id, carrier.word, _engine.progress(carrier.target_id), carrier.global_position)
+		tags.set_tag(carrier.target_id, carrier.word, _engine.progress(carrier.target_id),
+			carrier.global_position, carrier.locked, _boss_target_kind.get(carrier.target_id, carrier.ability))
 	tags.set_locked(_engine.locked())
 
 
-func _update_ticker_queue() -> void:
+func _update_readout() -> void:
 	if ticker == null or _engine == null:
 		return
-	var words := PackedStringArray()
-	var locked := _engine.locked()
-	for id in _engine.targets():
-		if id != locked:
-			words.append(_engine.text(id))
-	ticker.set_queue(words)
+	ticker.boss = _boss_runtime_active()
+	ticker.lives = _world.lives
+	ticker.any_key = _profile.any_key_counts
+	ticker.seconds = _boss_phase.remaining_time() if ticker.boss else (
+		-1.0 if _typing_run else _segment.duration - _elapsed)
+	ticker.reflected = flight.deflect_left > 0.0
+	ticker.deflect_key = ""
+	var nearest := GlyphShotField.DEFLECT_RADIUS
+	for shot: Dictionary in _shot_view.shots:
+		if shot["reflected"]:
+			continue
+		var distance := CENTRE.distance_to(shot["pos"])
+		if distance <= nearest and not _would_engine_accept(shot["letter"]):
+			nearest = distance
+			ticker.deflect_key = shot["letter"]
 
 
 func _configure_stage_if_needed() -> void:
@@ -612,6 +653,10 @@ func _take_due_segment() -> TypingSegmentDef:
 
 func _begin_segment(segment: TypingSegmentDef) -> void:
 	_clear_carriers()
+	flight.reset()
+	_world.controller.options.visible = false
+	view.lead = Vector2.ZERO
+	_elapsed = 0.0
 	if glyph_shots != null:
 		glyph_shots.clear()
 	_segment = segment
@@ -677,8 +722,12 @@ func _make_autopilot() -> void:
 
 func _connect_engine() -> void:
 	_engine.letter_accepted.connect(func(id: int, index: int, ch: String) -> void:
+		var carrier := _carrier_for(id)
+		if carrier != null:
+			flight.fire(carrier.global_position, index + 1 == carrier.word.length())
 		EventBus.typing_letter.emit(id, index, ch))
 	_engine.mistake.connect(func(id: int, expected: String, got: String) -> void:
+		flight.error_left = 0.32
 		EventBus.typing_mistake.emit(id, expected, got))
 	_engine.phrase_completed.connect(func(phrase_id: int, text: String) -> void:
 		EventBus.typing_phrase_completed.emit(phrase_id, text))
@@ -1182,12 +1231,30 @@ func _spawn_wave_carrier(item: Dictionary) -> bool:
 	return true
 
 
-## Wave x authorship becomes the side of the iris the carrier enters from;
-## wave y authorship is preserved proportionally inside the typing ring.
+## A whole formation often snaps to a single approach lane. Keep the
+## authored heading when clear, then fan out by the smallest free spoke.
+## Rotating the spawn preserves travel distance and consumes no RNG.
 func _wave_spawn_position(at: Vector2) -> Vector2:
 	var side := -1.0 if at.x < CENTRE.x else 1.0
 	var y := clampf((at.y - CENTRE.y) / WAVE_Y_REFERENCE, -1.0, 1.0)
-	return CENTRE + Vector2(side * SPAWN_RADIUS_X, y * SPAWN_RADIUS_Y)
+	var offset := Vector2(side * SPAWN_RADIUS_X, y * SPAWN_RADIUS_Y)
+	var step := TAU / ApproachLanes.SPOKES
+	var heading := snappedf(offset.angle(), step) if _segment.approach == TypingSegmentDef.Approach.LANES else offset.angle()
+	var best := heading
+	var widest := -1.0
+	for i in ApproachLanes.SPOKES:
+		var spoke := ceili(i * 0.5) * (1 if i % 2 else -1)
+		var angle := heading + step * spoke
+		var clearance := PI
+		for other in carriers:
+			var bearing := (other.position - CENTRE).angle()
+			clearance = minf(clearance, absf(angle_difference(bearing, angle)))
+		if clearance > widest:
+			widest = clearance
+			best = angle
+		if clearance > step * 0.7:
+			break
+	return CENTRE + Vector2.from_angle(best) * offset.length()
 
 
 func _spawn_carriers(dt: float) -> void:
@@ -1321,7 +1388,7 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 	var boss_kind := StringName(_boss_target_kind.get(target_id, &""))
 	var wave_kill := false
 	if carrier != null:
-		at = carrier.global_position
+		at = TypingFlight.project(carrier.global_position)
 		enemy = carrier.enemy
 		ability = carrier.ability
 		var meta: Dictionary = _carrier_formations.get(target_id, {})
@@ -1333,6 +1400,8 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		VFX.play(&"explode_small", at)
 	if enemy != null:
 		if wave_kill:
+			# The logical start of a pincer may be beyond the pickup cull
+			# plane. Release loot at the visible kill, not behind that plane.
 			_world.score_typing_kill(enemy, at, formation_id, elite)
 		else:
 			var pts := _world.score.add_kill(enemy.points, _world.ctx.rules)
@@ -1345,6 +1414,13 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 	EventBus.typing_word_completed.emit(target_id, word, chips, at)
 	if boss_kind == &"damage":
 		_complete_boss_damage_word()
+		# The closing letter can release the dock this same tick. Let a
+		# pooled discharge outlive the HUD and carry the hit to the core.
+		if _boss_runtime_active() and _boss_phase.done() and is_instance_valid(_boss_entity) \
+				and not view.reduced_motion:
+			var def := _boss_entity.def as BossDef
+			var core := _boss_entity.global_position + def.scaled_core_offset()
+			VFX.play(&"chain_arc", at, {"points": PackedVector2Array([CENTRE, at, core])})
 	elif boss_kind == &"bonus":
 		_complete_boss_bonus_word()
 	if ability != &"":
@@ -1511,6 +1587,9 @@ func _abort_for_new_sector() -> void:
 func _finish_segment() -> void:
 	if _segment == null:
 		return
+	flight.release()
+	_world.controller.options.visible = true
+	view.lead = Vector2.ZERO
 	_release_boss()
 	var finished_segment := _segment
 	var final_stats := stats()
@@ -1542,3 +1621,19 @@ func _finish_segment() -> void:
 		var wave_segment := _make_type_run_segment()
 		if wave_segment != null:
 			_begin_segment(wave_segment)
+
+
+## Training hook: starts `segment` now, outside the stage clock. False when a
+## segment is already running or the world is not set up.
+func begin_practice(segment: TypingSegmentDef) -> bool:
+	if _world == null or _world.controller == null or segment == null or is_active():
+		return false
+	_configure_stage_if_needed()
+	_begin_segment(segment)
+	return true
+
+
+## Training hook: ends the running segment early, as if its clock ran out.
+func end_practice() -> void:
+	if is_active():
+		_finish_segment()

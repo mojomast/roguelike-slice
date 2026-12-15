@@ -14,7 +14,7 @@
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-120, 0)
-amplitude = 130.0
+amplitude = 60.0
 frequency = 0.18
 stop_x = 1020.0
 
@@ -24,7 +24,7 @@ display_name = "Spores"
 move = SubResource("Move_spores")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("4_spores")])
 fire_interval = 1.6
-telegraph = 0.35
+telegraph = 0.53
 entrance_time = 1.2
 retreat_time = 1.2
 death_time = 1.5
@@ -35,7 +35,7 @@ death_vfx_ids = Array[StringName]([&"explode_small", &"explode_medium"])
 script = ExtResource("2_move")
 kind = 5
 velocity = Vector2(-130, 0)
-amplitude = 160.0
+amplitude = 60.0
 frequency = 0.24
 stop_x = 1000.0
 
@@ -46,7 +46,7 @@ starts_below = 0.5
 move = SubResource("Move_lash")
 patterns = Array[ExtResource("3_pattern")]([ExtResource("5_lash"), ExtResource("6_spiral")])
 fire_interval = 0.5
-telegraph = 0.2
+telegraph = 0.34
 
 [sub_resource type="Resource" id="Part_sac_top"]
 script = ExtResource("9_part")
@@ -60,7 +60,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(52, 52)
 fire_interval = 1.8
-telegraph = 0.3
+telegraph = 0.47
 
 [sub_resource type="Resource" id="Part_sac_bottom"]
 script = ExtResource("9_part")
@@ -74,7 +74,7 @@ death_vfx = &"explode_medium"
 art_key = "enemy_spinner"
 art_size = Vector2(52, 52)
 fire_interval = 1.8
-telegraph = 0.3
+telegraph = 0.47
 
 [resource]
 script = ExtResource("8_boss")
@@ -88,7 +88,10 @@ points = 17000
 core_offset = Vector2(42, 0)
 core_radius = 20.0
 hull_circles = Array[Vector3]([Vector3(96, -54, 30), Vector3(96, 54, 30)])
-enter_from = Vector2(1520, 360)
+enter_from = Vector2(1520.0, 360.0)
 phases = Array[ExtResource("1_phase")]([SubResource("Phase_spores"), SubResource("Phase_lash")])
 gun_offsets = Array[Vector2]([Vector2(-48, 0)])
 parts = Array[ExtResource("9_part")]([SubResource("Part_sac_top"), SubResource("Part_sac_bottom")])
+body_scale = 2.5
+arena_front_x = 520.0
+muzzle_safe_radius = 125.0

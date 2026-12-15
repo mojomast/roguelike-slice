@@ -28,13 +28,23 @@ const DIR := "res://data/vfx/profiles"
 @export var post_crt: bool = true
 ## Compatibility glow is weaker; beams get wider to compensate.
 @export var beam_width_mult: float = 1.0
+## WebGL shares a single thread with simulation. Avoid steady-state screen
+## copies and bloom pyramids; keep local sprites and telegraphs at full size.
+var web_budget := false
 
 
-static func for_method(method: String) -> VfxProfile:
+static func for_method(method: String, web: bool = OS.has_feature("web")) -> VfxProfile:
 	var fallback: VfxProfile = null
 	for res in ResourceDirectory.load_all(DIR):
 		if res is VfxProfile:
-			if method in res.rendering_methods:
+			if web and res.compat:
+				# Resources are cached: don't mutate the desktop fallback.
+				var budget := res.duplicate() as VfxProfile
+				budget.web_budget = true
+				budget.post_distortion = false
+				budget.max_lights = 1
+				return budget
+			if not web and method in res.rendering_methods:
 				return res
 			if res.compat:
 				fallback = res
