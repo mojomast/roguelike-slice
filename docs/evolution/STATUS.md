@@ -10,7 +10,7 @@ INTEGRATION VERIFIED → GRAPHICALLY VERIFIED → PLAYTESTED. States change only
 | Perfect reflection + chains | EVO-REFL-3 | INTEGRATION VERIFIED (headless) | test_reflect_chain.gd 2/2, test_perfect_reflect_feedback.gd 2/2 (real enemy_round, real CombatKit); full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; not graphically verified or playtested |
 | Parry rebinding | EVO-INP-1 | UNIT VERIFIED | test_input_profiles.gd 2/2, test_input_rebind.gd 2/2; full GUT wave 1+1b+2: 2301/2305 pass, 4 pending, 0 fail; no options UI yet, default unchanged |
 | Archetype + effect-budget contracts | EVO-ARCH-1 | UNIT VERIFIED | test_archetype_defs.gd 1/1, test_effect_budget.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired |
-| Mirror Engine / Solar Lance / Graviton Well / Chrono Fracture | EVO-WPN-* | PLANNED | — |
+| Mirror Engine / Solar Lance / Graviton Well / Chrono Fracture | EVO-WPN-* | UNIT VERIFIED | test_mirror_engine_behaviour.gd 4/4, test_solar_lance_behaviour.gd 4/4, test_graviton_well_behaviour.gd 4/4, test_chrono_fracture_behaviour.gd 4/4; box 2026-12-15: full GUT wave 1+1b+2+3 2317/2321 pass, 4 pending, 0 fail; behaviour scripts only, not wired (EVO-WIRE-ARCH) |
 | Archetypes A01, A05-A07, A09, A11, A12 (remaining) | later | PLANNED | — |
 | Modifier families + compatibility | EVO-MOD-* | PLANNED | — |
 | Staged charge model | EVO-CHG-1 | UNIT VERIFIED | test_charge_stage_model.gd 4/4; box 2026-12-15: named tests pass; full GUT 2276/2280 pass, 4 pending, 0 fail (main bb2542e + wave 1); not wired (EVO-WIRE-CHG) |
