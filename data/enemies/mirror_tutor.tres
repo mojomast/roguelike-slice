@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/components/move_def.gd" id="1_mt_move"]
+[ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_mt_pattern"]
+[ext_resource type="Resource" path="res://data/patterns/mirror_tutor_lob.tres" id="3_mt_lob"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="4_mt_def"]
+
+[sub_resource type="Resource" id="Resource_mt_move"]
+script = ExtResource("1_mt_move")
+kind = 3
+velocity = Vector2(-90, 0)
+stop_x = 940.0
+hold_time = 8.0
+exit_velocity = Vector2(-90, 0)
+
+[resource]
+script = ExtResource("4_mt_def")
+id = &"mirror_tutor"
+display_name = "Mirror Tutor"
+sprite_key = "enemy_sentinel"
+size = Vector2(56, 48)
+tint = Color(0.72, 0.9, 1, 1)
+hp = 1.5
+hitbox_radius = 20.0
+points = 200
+move = SubResource("Resource_mt_move")
+patterns = Array[ExtResource("2_mt_pattern")]([ExtResource("3_mt_lob")])
+fire_interval = 3.2
+fire_delay = 1.0
+telegraph = 0.7
+size_cap = 0

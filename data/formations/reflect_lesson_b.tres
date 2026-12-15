@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ReflectFormationDef" format=3]
+
+[ext_resource type="Script" path="res://src/stage/reflect_formation_def.gd" id="1_rfb_script"]
+[ext_resource type="Resource" path="res://data/enemies/mirror_tutor_elite.tres" id="2_rfb_elite"]
+[ext_resource type="Resource" path="res://data/enemies/mirror_tutor.tres" id="3_rfb_tutor"]
+
+[resource]
+script = ExtResource("1_rfb_script")
+id = &"reflect_lesson_b"
+enemy = ExtResource("2_rfb_elite")
+count = 1
+slot_layout = "v"
+entry_delay_s = 0.6
+spacing_s = 1.6
+teaching_text_key = &"encounter_reflect_lesson_b"
+escort_enemy = ExtResource("3_rfb_tutor")
+escort_count = 2
