@@ -62,4 +62,25 @@ Site review found the existing extractor test pins version 2.0.0. This ticket
 explicitly owns that assertion's update to 2.1.0 alongside the root version bump;
 the test's data and behavior checks remain applicable. The new UI contract will
 run in Static site CI. Review also found a classified-region image on the home
-page and a search/filter recovery trap; REL-SITE's author is correcting both.
+page and a search/filter recovery trap; REL-SITE's author corrected both.
+
+## Website integration evidence
+
+The redesigned site passed independent review after both issues were corrected.
+Parent Chromium checks covered 1440/768/390px layouts, five region tabs with
+mouse/keyboard, mobile menu and Escape, explicit hero/video playback, reduced
+motion, manual search and empty-state recovery, modal Escape, and no-JavaScript
+navigation. All 18 manual sections and 26 builds remain available without JS.
+
+A final HTTP check exposed a CSS URL-base regression missed by the first static
+contract: all 83 unique manual sprite backgrounds requested nonexistent files
+under `css/sprites/`. The author changed these to concrete inline background
+URLs, retaining project-subpath compatibility, and added a regression. Actual
+computed-style URL requests now return **83/83 HTTP 200**. Final site suites are
+15 UI contracts plus eight extractor tests, with the version expectation updated
+to 2.1.0. Both suites passed in the integrated release tree. CI invokes both.
+Independent review also approved the URL correction; the static build is about
+23.5 MB and passes the Pages file/total-size guard.
+
+Release/site work is consolidated on `release/v2.1.0`; final PR CI, deployment
+and artifact provenance will be recorded in the PR/release handoff.

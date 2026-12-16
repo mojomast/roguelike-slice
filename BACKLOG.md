@@ -30,7 +30,7 @@ Kimi and SWE-2.1 bees never review each other's work.
 (landed in the slice with the remaining scope listed). Progress notes go in
 `docs/progress/<ID>.md`.
 
-### REL-INTEGRATION · in-progress · DeepSeek Flash
+### REL-INTEGRATION · review · DeepSeek Flash
 
 Merge the four outstanding PRs, preserve existing evolution implementations,
 prepare 2.1.0 release metadata/artifacts, and deploy the redesigned site from the
