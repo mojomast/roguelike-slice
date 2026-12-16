@@ -86,7 +86,8 @@ alongside the newly integrated folder checks.
 Final live-seam hooks are integrated as `cdcd01e5`/`a7bc33fa`; six real-input
 demos as `e476a5df`; P3/P4 acquisition/evolution as `237dd44f`. Worker evidence
 is in WI-LIVE-SEAMS (811/811), WI-DEMOS (6/6 and 106/106 integration), and
-WI-ACQUISITION-FINAL (first broad check 1,077/1,077; final safeguard rerun pending).
+WI-ACQUISITION-FINAL (final safeguard check **1,079/1,079**, 50,293 assertions;
+evidence integrated as `2b7ea4f5`).
 Parent integrated checks and frozen-observer comparisons run at `237dd44f`.
 The combined weapons/rearview/integration/run/freeplay/audio check passed
 **762/762 tests, 44,904 assertions across 158 scripts**, fresh profile,
@@ -131,6 +132,14 @@ separate confirmation. The corrected smoke driver uses Digit1 and Enter, and
 parent inspected actual flying/firing/score progress in its decoded screenshot:
 `docs/integration/weapon_identity/evidence/browser-flight.webp`. The production
 smoke script now follows this same path. No browser game-code change was needed.
+
+The seed-40 uninterrupted campaign is integrated as `c5a3ae6a`/`e9c8cc7f`:
+two acquired evolutions, five real tunnel returns, all ten bosses killed,
+zero Continues, and JSON resume. Its complete-family restore diagnostic remains
+with WI-FAMILY-RESTORE; the existing acceptance assertions remain intact while
+that worker adds full-family equality. Three unique stock-autoplay comparisons
+and the matching seed-7 repeat are committed in `finish_measurements.md` and
+its four raw reports. No balance data was retuned from this small batch.
 
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:

@@ -32,7 +32,7 @@ campaign report tools disable typing and do not instantiate the real
 RunController campaign path; they cannot alone establish a post-Ballet baseline.
 Detailed subsystem audits and measured rows will replace U as evidence arrives.
 
-## WI-FINISH continuation
+## WI-FINISH continuation (supersedes the earlier table)
 
 The table above records the earlier reconciliation, before WI-FINISH. At
 `58aa3a03` all twelve definitions and identity cards are live. The shared
@@ -47,7 +47,31 @@ verification passes 240/240 (11,328 assertions). Python audio checks pass 20/20;
 site checks pass 23/23 and the build/size guard passes. Listening and human
 playtesting remain U. Current lease/evidence index:
 `docs/progress/WI-FINISH.md`; final producer, acquisition and gameplay-demonstration
-workers are still active. Worker-local evidence is labeled separately there.
+acceptance is now integrated. Worker-local evidence is labeled separately there.
+
+Current common status for **all twelve**: validated live definitions, real
+identity cards and seeded A/B draft/lab installation; operational side/rail
+adapters; all 24 real evolution cards with selected-family eligibility and
+single/set runtime configuration; shared transformations and launch-owned lethal
+effects; authored audio bank plus bounded live layered audio. These have
+integration checks, not merely catalog/source existence. Parent combined
+verification: **762/762, 44,904 assertions**. Classic autopilot seeds 0–7 and
+determinism also pass unchanged after the classic-shop regression correction.
+
+| Acceptance area | Current evidence | Remaining boundary |
+|---|---|---|
+| Six live demonstrations | I, 6/6 with 92 assertions; repeated JSON identical | Human experimentation remains U |
+| Distinct accepted effects | V, inspected before/after compression, wells, guards, prisms, rays and discharge | Not a visual audit of every possible build |
+| Uninterrupted seed-40 campaign | I: two real evolved identities, reflection/charge, physical fork, five tunnel returns, all ten bosses killed, zero Continues | Incidental trigger-family restore discrepancy is being corrected |
+| Save/resume | I for identities, cards, required families and active slot | Complete-family equality awaits that correction |
+| Production comparison | I: seeds 7/11/23 all clear; seed-7 repeat matches; seed 11 has one earlier boss escape | Three unique seeds are not statistical balance certification |
+| Linux export | Export plus headless autoplay smoke passed | Final platform CI pending |
+| Web export | V: Chromium at /play/, real opening equip, flight, firing and score progress; zero fatal console errors | Final platform CI pending |
+| Audio | Production/tool tests and live bounded mixer checked; movie decoded audio measured | Human listening remains U |
+| Independent review | All-Astra authorship/testing explicitly recorded | Different-model or human review pending |
+
+Artifacts and methods: `finish_measurements.md`, `docs/progress/WI-CAMPAIGN.md`,
+`WI-DEMOS.md`, `WI-IDENTITY-VISUAL.md`, and the committed `evidence/` images.
 
 ## Verified additions in the earlier integration branch
 
