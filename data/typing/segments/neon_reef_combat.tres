@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_seg"]
+[ext_resource type="Resource" path="res://data/typing/combat_words/neon_reef.tres" id="2_bank"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/dart.tres" id="4_dart"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_weaver"]
+
+[resource]
+script = ExtResource("1_seg")
+id = &"neon_reef_combat"
+trigger = 0
+at_time = 72.0
+duration = 12.0
+approach = 0
+word_bank = ExtResource("2_bank")
+roster = Array[ExtResource("3_enemy")]([ExtResource("4_dart"), ExtResource("5_weaver")])
+max_live_words = 4
+glyph_shot_rate = 1.25
+metadata/typing_combat = true
+metadata/typing_combat_options = {
+"grace_typos": 1,
+"recovery_words": 1,
+"route_option": &"reef_downbeat",
+"chain_length": 2
+}

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"storm_harvester"
+display_name = "Storm Harvester"
+mechanic_summary = "Near misses build energy for automatic lightning."
+positioning_incentive = "Skim hostile projectiles without touching them."
+weakness = "Quiet waves starve the capacitor."
+skill_opportunity = "Stay just outside collision range."
+element = &"electric"
+delivery = &"graze"
+silhouette_key = &"archetype_storm_harvester"
+audio_recipe = &"archetype_storm_harvester"
+charge_affinity = 0
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"razor_air",
+"name": "Razor Air",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "A perfect graze earns extra energy.",
+"params": {"perfect_bonus": 2}
+}, {
+"id": &"thunderclap",
+"name": "Thunderclap",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Emit a shockwave on discharge.",
+"params": {"shock_radius": 80}
+}])

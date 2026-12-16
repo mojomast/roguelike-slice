@@ -1,0 +1,78 @@
+{
+  "id": "neon_reef",
+  "beats": [
+    {
+      "id": "coral_chevron", "kind": "formation", "ticks": 300, "mirror": true,
+      "spawns": [
+        {"offset": 60, "unit": "drone_a", "x": 0, "y": 0},
+        {"offset": 84, "unit": "drone_a", "x": -0.35, "y": 0.2},
+        {"offset": 84, "unit": "drone_a", "x": 0.35, "y": 0.2},
+        {"offset": 108, "unit": "drone_b", "x": -0.7, "y": 0.4},
+        {"offset": 108, "unit": "drone_a", "x": 0.7, "y": 0.4}
+      ]
+    },
+    {
+      "id": "current_weave", "kind": "formation", "ticks": 300, "mirror": true,
+      "spawns": [
+        {"offset": 0, "unit": "interceptor", "x": -0.7, "y": 0.45},
+        {"offset": 42, "unit": "drone_b", "x": -0.25, "y": -0.45},
+        {"offset": 84, "unit": "drone_b", "x": 0.25, "y": 0.45},
+        {"offset": 126, "unit": "interceptor", "x": 0.7, "y": -0.45}
+      ]
+    },
+    {
+      "id": "reef_slalom", "kind": "obstacle_run", "ticks": 420,
+      "spawns": [
+        {"offset": 0, "unit": "obstacle_pylon", "x": -0.45, "y": 0},
+        {"offset": 90, "unit": "obstacle_pylon", "x": 0.45, "y": 0},
+        {"offset": 180, "unit": "obstacle_pylon", "x": -0.45, "y": 0},
+        {"offset": 270, "unit": "obstacle_gate", "x": 0, "y": 0}
+      ]
+    },
+    {
+      "id": "return_current", "kind": "opportunity", "ticks": 360,
+      "windows": [
+        {"action": "reflect", "offset": 78, "ticks": 42},
+        {"action": "charge", "offset": 120, "ticks": 180}
+      ],
+      "spawns": [
+        {"offset": 0, "unit": "turret_pod", "x": 0, "y": 0},
+        {"offset": 60, "unit": "shot_reflectable", "x": 0, "y": 0, "impact_offset": 96}
+      ]
+    },
+    {
+      "id": "split_tide", "kind": "route_choice", "ticks": 240,
+      "options": [
+        {"id": "storm_conduit", "side": "left", "terrain": "enclosed"},
+        {"id": "upper_reef", "side": "right", "terrain": "open"}
+      ],
+      "spawns": [
+        {"offset": 0, "unit": "route_sign_left", "x": -0.6, "y": 0},
+        {"offset": 0, "unit": "route_sign_right", "x": 0.6, "y": 0},
+        {"offset": 90, "unit": "fork_gate", "x": 0, "y": 0}
+      ]
+    },
+    {
+      "id": "twin_passages", "kind": "branch", "ticks": 300,
+      "spawns": [
+        {"offset": 0, "route": "storm_conduit", "unit": "obstacle_gate", "x": 0, "y": 0.2},
+        {"offset": 0, "route": "upper_reef", "unit": "interceptor", "x": -0.7, "y": 0.6},
+        {"offset": 120, "route": "storm_conduit", "unit": "obstacle_gate", "x": 0, "y": -0.2},
+        {"offset": 120, "route": "upper_reef", "unit": "interceptor", "x": 0.7, "y": -0.6}
+      ]
+    },
+    {
+      "id": "crown_guard", "kind": "formation", "ticks": 300, "mirror": true,
+      "spawns": [
+        {"offset": 0, "unit": "turret_pod", "x": 0, "y": 0.3},
+        {"offset": 30, "unit": "drone_b", "x": -0.55, "y": 0},
+        {"offset": 30, "unit": "drone_b", "x": 0.55, "y": 0},
+        {"offset": 90, "unit": "interceptor", "x": 0.3, "y": -0.6}
+      ]
+    },
+    {
+      "id": "reef_guardian", "kind": "miniboss", "ticks": 660,
+      "spawns": [{"offset": 0, "unit": "reef_guardian", "x": 0, "y": 0}]
+    }
+  ]
+}
