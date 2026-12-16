@@ -37,6 +37,12 @@ prepare 2.1.0 release metadata/artifacts, and deploy the redesigned site from th
 merged build. File ownership and named checks: `docs/progress/REL-INTEGRATION.md`.
 REL-SITE owns the website under its separate contract and progress note.
 
+### REL-CEL-TYPING · review · DeepSeek Flash
+
+Investigate the player's Cel Shock report: typing damage continues while its
+interface is absent. Release blocker; exact lease and acceptance checks are in
+`docs/progress/REL-CEL-TYPING.md`. Preserve current Weapon Identity work.
+
 ### WI-PROGRAM · in-progress · Kimi 3.1 Pro
 
 Operation Weapon Identity continues the deferred EVO-WIRE-ARCH, family
