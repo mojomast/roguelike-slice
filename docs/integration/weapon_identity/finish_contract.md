@@ -134,6 +134,22 @@ the picker locks/closes, with new `tests/ui/test_evolution_draft_slots.gd` (+UID
 The evolution offer may be eligible for B while A is selected; Tab must allow
 the valid install rather than consuming an invalid choice.
 
+### WI-MODIFIER-WIRING — upstream accepted-fact integration
+
+After WI-MODIFIER-COMPLETE, the same Astra author owns
+`src/weapons/weapon_system_fire.gd`, `src/core/game_world.gd`,
+`src/combat/combat_kit.gd`, `src/rearview/rail_weapon_fire.gd`,
+`src/rearview/rail_weapon_motion.gd`, new
+`tests/integration/test_live_modifier_facts.gd` (+UID), and
+`docs/progress/WI-MODIFIER-WIRING.md`. Parent pauses edits to these files until
+handoff. Implement the narrow lethal/beam/perfect-reflection hooks in the prior
+handoff using real authority edges and launch-time frozen plans. Do not edit
+the lifecycle worker's WeaponContactFacts or the rail worker's RailWeapons:
+publish exact remaining integration requests in the progress note. Named checks
+exercise real input/parry, actual beam pulses and root lethality through
+GameWorld and native rail helpers, then touched folders. Existing tests stay
+read-only. No unattributed global death subscription and no doubled trigger.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
