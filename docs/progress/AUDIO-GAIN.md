@@ -49,4 +49,18 @@ not claimed by a headless bus-gain regression.
 
 ## Progress
 
-Investigation found competing gain writers; reproduction and fix pending.
+The parent implementation now uses `MusicGain` (a small RefCounted helper, not
+an autoload) as the common bus writer. The configured base and director-owned
+offsets are composed absolutely. Repeated death ducks replace their existing
+contribution; ending a cue or freeing either director releases only its own
+offset. Settings reapplication and slider changes update the base while keeping
+all current attenuation. The Music mute flag remains owned by Settings.
+
+Parent audio/core/typing and pause-menu/typing-settings checks passed:
+**591/591 tests, 44,478 assertions across 109 scripts**, 57.484 s, Godot 4.8
+headless using an isolated profile. No script/parse/compile/load, ignored-script
+or failing-test diagnostics. The existing shutdown ObjectDB/resource warnings
+remain. Log: `/tmp/opencode/music-gain-folders.log`.
+
+The Astra regression worker is reproducing the old code's failure separately;
+the new regression suite still needs to be integrated and run on this fix.

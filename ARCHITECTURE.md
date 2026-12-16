@@ -90,6 +90,14 @@ Some standalone modules (for example `EventLibrary` and
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
 pure `RefCounted`.
 
+Music bus gain is composed by the autoload-free `MusicGain`: Settings supplies
+the slider's base level, AudioDirector supplies its DuckPlanner attenuation and
+MusicDirector supplies its timed death attenuation. Each director replaces and
+releases only its own contribution, including on teardown. Settings retains
+mute control. Neither director snapshots or adds deltas to the mixed bus, so
+overlapping cues, typing transitions and settings reapplication cannot accumulate
+gain or restore a stale volume.
+
 WI-FINISH adds `EventBus.weapon_audio_requested(cue)` as the shared side/rail
 weapon semantic fact boundary into AudioDirector. The bounded cue carries an
 archetype/phase and optional slot/build revision, selected element/modifier ids

@@ -53,7 +53,6 @@ var _layer_deck_b: Array[AudioStreamPlayer] = []
 var _active := 0
 var _sting_player: AudioStreamPlayer
 var _tweens: Dictionary = {}
-var _pre_duck_db := 0.0
 
 
 func _ready() -> void:
@@ -82,6 +81,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	MusicGain.release(self)
+	duck_left = 0.0
 	# Nothing may outlive the director: an active Ogg playback chain (player ->
 	# stream -> OggPacketSequence) leaked on a cold boot+quit because the scene
 	# left the tree while the loop was still playing. Kill fades, stop every
@@ -98,7 +99,7 @@ func _process(delta: float) -> void:
 		duck_left -= delta
 		if duck_left <= 0.0:
 			duck_left = 0.0
-			AudioServer.set_bus_volume_db(ensure_bus(), _pre_duck_db)
+			MusicGain.release(self)
 
 
 ## Every AudioStreamPlayer this director has created (loops, both layer decks,
@@ -114,13 +115,7 @@ func _owned_players() -> Array[AudioStreamPlayer]:
 
 
 static func ensure_bus() -> int:
-	var idx := AudioServer.get_bus_index(BUS)
-	if idx < 0:
-		AudioServer.add_bus()
-		idx = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(idx, BUS)
-		AudioServer.set_bus_send(idx, &"Master")
-	return idx
+	return MusicGain.ensure_bus()
 
 
 ## Stage loop for the active level (LevelDef.music, else the soundtrack's).
@@ -220,11 +215,8 @@ func active_layer_players() -> Array[AudioStreamPlayer]:
 
 
 func duck() -> void:
-	var idx := ensure_bus()
-	if duck_left <= 0.0:
-		_pre_duck_db = AudioServer.get_bus_volume_db(idx)
 	duck_left = DUCK_TIME
-	AudioServer.set_bus_volume_db(idx, _pre_duck_db + DUCK_DB)
+	MusicGain.set_offset(self, DUCK_DB)
 
 
 func _deck(slot: int) -> Array[AudioStreamPlayer]:
