@@ -80,7 +80,8 @@ Detailed subsystem audits and measured rows will replace U as evidence arrives.
   classic-draft and dead-turret targeting regressions. Its complete run passed
   2,640 tests with two Neon Reef failures from timed typing docking under a live
   boss. The final transition correction passes 265 typing tests and the isolated
-  failing seed; final whole-suite CI remains pending. Exact evidence and
+  failing seed, followed by the unchanged eight-seed Neon Reef check; final
+  whole-suite CI remains pending. Exact evidence and
   independent-review-pending status: `docs/progress/WI-CONSOLIDATE.md` and
   `docs/progress/WI-EFFECT-AUTHORITY.md`.
 

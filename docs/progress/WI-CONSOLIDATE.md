@@ -114,6 +114,22 @@ Deferral verification: **265/265 typing tests, 33,157 assertions**, 31.729 s,
 with no script/parse/compile/load diagnostics (`wi-typing-deferral.log`). The
 isolated previously failing real-level seed now defeats Gatekeeper and Core
 Warden with **3 lives, 0 deaths, 184 kills**, ending at tick 11,290
-(`wi-level1-deferred.log`). The eight-seed Neon Reef rerun is in progress.
+(`wi-level1-deferred.log`). The unchanged eight-seed Neon Reef rerun now passes
+**2/2 tests / 2 aggregate assertions** in **165.403 s**: every seed survives and
+defeats both bosses (`wi-level1-deferral.log`).
 The final whole-suite result for this last transition fix remains a CI gate;
 the earlier complete run is not represented as green.
+
+## Branch delivery
+
+Committed and pushed to `origin/gameplay/weapon-identity`:
+- `13bcd1e5`: weapon audio bank and deterministic audition tooling.
+- `e976ff59`: Weapon Lab, live equipment/runtime integration and regressions.
+
+Remote SHA was verified as `e976ff5909f8cd5f1e68ff50181d6ff187dd079c`.
+Full Ubuntu/Windows and static-site CI was explicitly dispatched on that code
+revision: https://github.com/mojomast/roguelike-slice/actions/runs/49801555427
+Status at this handoff: running. Independent review and remaining expansion
+acceptance remain pending. Temporary import sidecars generated for unrelated
+art by the local verification run were removed; program audio imports and all
+new script UIDs are committed.
