@@ -233,6 +233,9 @@ func test_snapshot_restores_two_archetypes_without_duplicating_output() -> void:
 	assert_not_null(restored, str(RunSnapshot.last_errors))
 	fixture.rc._start_resumed(restored)
 	fixture.world = fixture.rc.world
+	# Resume creates live human input; keep this fixture independent of saved auto-fire.
+	fixture.pilot = Pilot.new()
+	fixture.world.set_intent_source(fixture.pilot)
 	fixture.world.step_hook = Callable(self, "_hold_waves")
 	assert_eq(restored.rack.slots[0].archetype_id, &"mirror_engine")
 	assert_eq(restored.rack.slots[1].archetype_id, &"solar_lance")
@@ -242,6 +245,13 @@ func test_snapshot_restores_two_archetypes_without_duplicating_output() -> void:
 	assert_true(_mirror_causes(fixture.world).is_empty())
 	fixture.world.step(GameWorld.DT)
 	assert_true(_mirror_causes(fixture.world).is_empty(), "restore emits no phantom counter")
+	assert_eq(int(mirror.counters()["stored"]), 1, "idle preserves the restored capture")
+	fixture.pilot.intent.fire = true
+	fixture.world.step(GameWorld.DT)
+	assert_eq(_mirror_causes(fixture.world).size(), 1, "explicit fire releases the saved capture once")
+	assert_eq(int(mirror.counters()["stored"]), 0)
+	fixture.world.step(GameWorld.DT)
+	assert_eq(_mirror_causes(fixture.world).size(), 1, "held fire cannot duplicate the spent capture")
 
 
 func test_normal_campaign_tunnel_round_trip_keeps_executor_store_and_clock() -> void:

@@ -81,7 +81,11 @@ Detailed subsystem audits and measured rows will replace U as evidence arrives.
   2,640 tests with two Neon Reef failures from timed typing docking under a live
   boss. The final transition correction passes 265 typing tests and the isolated
   failing seed, followed by the unchanged eight-seed Neon Reef check; final
-  whole-suite CI remains pending. Exact evidence and
+  whole-suite CI then passed 2,642 tests on both platforms with one fixture
+  failure and four pending. Resume replaced the controlled test pilot with live
+  auto-fire input; the isolated fixture correction preserves all assertions and
+  adds explicit idle/fire/duplicate checks. All 86 integration tests now pass
+  with a fresh profile; full CI rerun remains pending. Exact evidence and
   independent-review-pending status: `docs/progress/WI-CONSOLIDATE.md` and
   `docs/progress/WI-EFFECT-AUTHORITY.md`.
 

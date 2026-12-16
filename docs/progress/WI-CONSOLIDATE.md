@@ -129,7 +129,35 @@ Committed and pushed to `origin/gameplay/weapon-identity`:
 Remote SHA was verified as `e976ff5909f8cd5f1e68ff50181d6ff187dd079c`.
 Full Ubuntu/Windows and static-site CI was explicitly dispatched on that code
 revision: https://github.com/mojomast/roguelike-slice/actions/runs/49801555427
-Status at this handoff: running. Independent review and remaining expansion
+Initial status at this handoff: running; completed result and correction below.
+Independent review and remaining expansion
 acceptance remain pending. Temporary import sidecars generated for unrelated
 art by the local verification run were removed; program audio imports and all
 new script UIDs are committed.
+
+## CI restore-fixture amendment
+
+Run 49801555427 completed on both Ubuntu and Windows with **2,642 passing,
+one failing, four pending / 2,647 tests**, 144,750/144,751 assertions. Static-site
+CI passed. The only failure is the snapshot no-phantom-counter assertion in
+`tests/integration/test_weapon_identity_campaign.gd`.
+
+Reproduced locally with a fresh `XDG_DATA_HOME`: **6/7 tests, 61/62 assertions**
+(`wi-ci-restore-before.log`). `_start_resumed` deliberately creates a new live
+HumanIntent, following the default auto-fire setting. The fixture replaced the
+original intent with a controlled Pilot before capture, but omitted that step
+after resume. Its first resumed tick therefore fires legitimately in CI; local
+saved auto-fire settings masked the test isolation bug.
+
+This amendment owns only that existing test's
+`test_snapshot_restores_two_archetypes_without_duplicating_output` fixture and
+assertions. Restore controlled input after resume, retain every existing
+assertion, and additionally prove the stored capture survives idle and produces
+exactly one counter on explicit fire, with no repeat from an empty store.
+Named checks: this file and all `tests/integration/` under a fresh user-data
+directory, then the full Ubuntu/Windows CI suite on the pushed correction.
+
+Fresh-profile verification after the fixture correction: **86/86 integration
+tests / 733 assertions** across 15 scripts in 16.973 s, with no script/parse/
+compile/load or assertion diagnostics (`wi-ci-integration-final.log`). The
+baseline shutdown resource diagnostic remains. Full CI rerun follows the push.
