@@ -53,3 +53,14 @@ Godot 4.8 stable, tools/run_tests.sh, isolated `XDG_DATA_HOME` under
   and plan identity, real beam primary and named combo producer cues, rail bank
   spend/refusal with +100, delayed native contacts and pool teardown. Production
   admission and controllers throughout; no behaviour injection.
+
+### Fresh-profile folder check
+
+`ce3b46a9`, `XDG_DATA_HOME=/tmp/opencode/wi-live-seams-final-user`,
+`tools/run_tests.sh -gdir=res://tests/weapons,res://tests/rearview,res://tests/core,res://tests/integration,res://tests/audio,res://tests/combat`:
+**811/811 passed**, 173 scripts, 30,746 assertions, 148.756 s, exit 0.
+`/tmp/opencode/wi-seams-folders.log` includes both named scripts; no script,
+parse, compile, failed-load or skipped diagnostics. Godot still reports the
+known two ObjectDB instances and one resource in use at shutdown. Scoped
+`git diff --check` passed. Parent owns the architecture edit, independent
+review, campaign, human listening and platform CI evidence.
