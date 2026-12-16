@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "sample_rate": 44100,
-  "default_variations": 4,
+  "default_variations": 2,
   "layer_names": [
     "attack",
     "body",
@@ -14,7 +14,33 @@
     "impact",
     "tail",
     "reflect",
-    "overload"
+    "overload",
+    "evolution",
+    "synergy"
+  ],
+  "loop_layer": "charge_sustain",
+  "archetypes": [
+    "mirror_engine",
+    "solar_lance",
+    "graviton_well",
+    "chrono_fracture",
+    "blood_bloom",
+    "orbital_foundry",
+    "phase_guillotine",
+    "prismatic_choir",
+    "singularity_driver",
+    "storm_harvester",
+    "thunder_cathedral",
+    "void_anchors"
+  ],
+  "legacy_modifier_recipes": [
+    "split",
+    "ricochet",
+    "pierce",
+    "chain",
+    "homing",
+    "returning",
+    "perfect_reflect"
   ],
   "fade_ms": 2.0,
   "sustain_crossfade_ms": 30.0,
@@ -24,6 +50,474 @@
     "attack_jitter": 0.12,
     "decay_jitter": 0.08,
     "gain_jitter_db": 0.8
+  },
+  "loudness": {
+    "metric": "loudest_30ms_rms_dbfs",
+    "tolerance_db": 1.5,
+    "sustain_balance_tolerance_db": 1.5,
+    "peak_dbfs": -1.0,
+    "limiter_release_ms": 40.0,
+    "targets": {
+      "attack": -17.0,
+      "body": -17.5,
+      "element": -19.5,
+      "accent": -20.5,
+      "charge_start": -18.0,
+      "charge_sustain": -17.5,
+      "charge_threshold": -18.0,
+      "release": -15.5,
+      "impact": -17.0,
+      "tail": -23.0,
+      "reflect": -17.5,
+      "overload": -14.5,
+      "evolution": -16.0,
+      "synergy": -17.5
+    },
+    "window_s": 0.03
+  },
+  "variation_contract": {
+    "label_start": 1,
+    "archetype_v1_layers": [
+      "attack",
+      "body",
+      "element",
+      "accent",
+      "charge_start",
+      "charge_sustain",
+      "charge_threshold",
+      "release",
+      "impact",
+      "tail",
+      "reflect",
+      "overload",
+      "evolution",
+      "synergy"
+    ],
+    "archetype_v2_layers": [
+      "attack",
+      "impact",
+      "accent",
+      "charge_start",
+      "charge_threshold",
+      "release",
+      "reflect",
+      "overload",
+      "evolution",
+      "synergy"
+    ],
+    "modifier_variations": [
+      1,
+      2
+    ],
+    "element_layers": [
+      "element",
+      "accent"
+    ],
+    "element_variations": [
+      1,
+      2
+    ]
+  },
+  "aliases": {
+    "archetype_mirror_engine": "mirror_engine",
+    "archetype_solar_lance": "solar_lance",
+    "archetype_graviton_well": "graviton_well",
+    "archetype_chrono_fracture": "chrono_fracture",
+    "archetype_blood_bloom": "blood_bloom",
+    "archetype_orbital_foundry": "orbital_foundry",
+    "archetype_phase_guillotine": "phase_guillotine",
+    "archetype_prismatic_choir": "prismatic_choir",
+    "archetype_singularity_driver": "singularity_driver",
+    "archetype_storm_harvester": "storm_harvester",
+    "archetype_thunder_cathedral": "thunder_cathedral",
+    "archetype_void_anchors": "void_anchors"
+  },
+  "element_recipes": {
+    "bleed": {
+      "recipe": "element_bleed",
+      "layer": "element"
+    },
+    "burn": {
+      "recipe": "element_burn",
+      "layer": "element"
+    },
+    "freeze": {
+      "recipe": "element_freeze",
+      "layer": "element"
+    },
+    "poison": {
+      "recipe": "element_poison",
+      "layer": "element"
+    },
+    "shock": {
+      "recipe": "element_shock",
+      "layer": "element"
+    },
+    "void": {
+      "recipe": "element_void",
+      "layer": "element"
+    }
+  },
+  "accent_recipes": {
+    "split": {
+      "recipe": "split",
+      "layer": "accent"
+    },
+    "chain": {
+      "recipe": "chain",
+      "layer": "accent"
+    },
+    "homing": {
+      "recipe": "homing",
+      "layer": "accent"
+    },
+    "returning": {
+      "recipe": "returning",
+      "layer": "accent"
+    },
+    "burn": {
+      "recipe": "element_burn",
+      "layer": "accent"
+    },
+    "freeze": {
+      "recipe": "element_freeze",
+      "layer": "accent"
+    },
+    "poison": {
+      "recipe": "element_poison",
+      "layer": "accent"
+    },
+    "void": {
+      "recipe": "element_void",
+      "layer": "accent"
+    },
+    "bank": {
+      "recipe": "bank",
+      "layer": "accent"
+    },
+    "beam": {
+      "recipe": "beam",
+      "layer": "accent"
+    },
+    "boomerang": {
+      "recipe": "boomerang",
+      "layer": "accent"
+    },
+    "charge": {
+      "recipe": "charge",
+      "layer": "accent"
+    },
+    "combo": {
+      "recipe": "combo",
+      "layer": "accent"
+    },
+    "corkscrew": {
+      "recipe": "corkscrew",
+      "layer": "accent"
+    },
+    "curved": {
+      "recipe": "curved",
+      "layer": "accent"
+    },
+    "deploy": {
+      "recipe": "deploy",
+      "layer": "accent"
+    },
+    "echo": {
+      "recipe": "echo",
+      "layer": "accent"
+    },
+    "field": {
+      "recipe": "field",
+      "layer": "accent"
+    },
+    "fuse": {
+      "recipe": "fuse",
+      "layer": "accent"
+    },
+    "gravity": {
+      "recipe": "gravity",
+      "layer": "accent"
+    },
+    "graze": {
+      "recipe": "graze",
+      "layer": "accent"
+    },
+    "impact": {
+      "recipe": "impact",
+      "layer": "accent"
+    },
+    "orbit": {
+      "recipe": "orbit",
+      "layer": "accent"
+    },
+    "plasma": {
+      "recipe": "plasma",
+      "layer": "accent"
+    },
+    "pulse": {
+      "recipe": "pulse",
+      "layer": "accent"
+    },
+    "reflect": {
+      "recipe": "reflect",
+      "layer": "accent"
+    },
+    "shatter": {
+      "recipe": "shatter",
+      "layer": "accent"
+    },
+    "shield_break": {
+      "recipe": "shield_break",
+      "layer": "accent"
+    },
+    "swap": {
+      "recipe": "swap",
+      "layer": "accent"
+    },
+    "teleport": {
+      "recipe": "teleport",
+      "layer": "accent"
+    },
+    "temporal": {
+      "recipe": "temporal",
+      "layer": "accent"
+    },
+    "wave": {
+      "recipe": "wave",
+      "layer": "accent"
+    }
+  },
+  "overdrive_finales": {
+    "solar_lance": {
+      "recipe": "solar_lance",
+      "layer": "release",
+      "variation": 1
+    },
+    "phase_guillotine": {
+      "recipe": "phase_guillotine",
+      "layer": "release",
+      "variation": 1
+    },
+    "prismatic_choir": {
+      "recipe": "prismatic_choir",
+      "layer": "release",
+      "variation": 1
+    },
+    "thunder_cathedral": {
+      "recipe": "thunder_cathedral",
+      "layer": "release",
+      "variation": 1
+    },
+    "graviton_well": {
+      "recipe": "graviton_well",
+      "layer": "release",
+      "variation": 1
+    },
+    "singularity_driver": {
+      "recipe": "singularity_driver",
+      "layer": "release",
+      "variation": 1
+    },
+    "mirror_engine": {
+      "recipe": "mirror_engine",
+      "layer": "release",
+      "variation": 1
+    }
+  },
+  "evolution_cues": {
+    "parallax_choir": {
+      "recipe": "mirror_engine",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "silver_eventide": {
+      "recipe": "mirror_engine",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "heliocentric_oath": {
+      "recipe": "solar_lance",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "corona_requiem": {
+      "recipe": "solar_lance",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "perihelion_engine": {
+      "recipe": "graviton_well",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "tidal_cathedral": {
+      "recipe": "graviton_well",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "palimpsest_protocol": {
+      "recipe": "chrono_fracture",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "last_tuesday_paradox": {
+      "recipe": "chrono_fracture",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "pollen_front": {
+      "recipe": "blood_bloom",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "nectar": {
+      "recipe": "blood_bloom",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "bulwark": {
+      "recipe": "orbital_foundry",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "vanguard": {
+      "recipe": "orbital_foundry",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "aftercut": {
+      "recipe": "phase_guillotine",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "dash_edge": {
+      "recipe": "phase_guillotine",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "drifting_glass": {
+      "recipe": "prismatic_choir",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "spectrum": {
+      "recipe": "prismatic_choir",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "critical_mass": {
+      "recipe": "singularity_driver",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "remnant": {
+      "recipe": "singularity_driver",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "razor_air": {
+      "recipe": "storm_harvester",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "thunderclap": {
+      "recipe": "storm_harvester",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "long_hymn": {
+      "recipe": "thunder_cathedral",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "reprise": {
+      "recipe": "thunder_cathedral",
+      "layer": "evolution",
+      "variation": 2
+    },
+    "triangulation": {
+      "recipe": "void_anchors",
+      "layer": "evolution",
+      "variation": 1
+    },
+    "implosion": {
+      "recipe": "void_anchors",
+      "layer": "evolution",
+      "variation": 2
+    }
+  },
+  "synergy_cues": {
+    "combustor": {
+      "recipe": "blood_bloom",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "entropy_wheel": {
+      "recipe": "phase_guillotine",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "event_horizon": {
+      "recipe": "void_anchors",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "glacier_needle": {
+      "recipe": "prismatic_choir",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "leech_mine": {
+      "recipe": "blood_bloom",
+      "layer": "synergy",
+      "variation": 2
+    },
+    "plague_garden": {
+      "recipe": "blood_bloom",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "plasma_fan": {
+      "recipe": "storm_harvester",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "red_carnival": {
+      "recipe": "blood_bloom",
+      "layer": "synergy",
+      "variation": 2
+    },
+    "sepsis_burst": {
+      "recipe": "blood_bloom",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "shatterglass": {
+      "recipe": "prismatic_choir",
+      "layer": "synergy",
+      "variation": 2
+    },
+    "storm_mine": {
+      "recipe": "thunder_cathedral",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "sun_lance": {
+      "recipe": "solar_lance",
+      "layer": "synergy",
+      "variation": 1
+    },
+    "thunderang": {
+      "recipe": "thunder_cathedral",
+      "layer": "synergy",
+      "variation": 2
+    },
+    "void_bloom": {
+      "recipe": "void_anchors",
+      "layer": "synergy",
+      "variation": 2
+    }
   },
   "defaults": {
     "voice": "osc",
@@ -317,6 +811,60 @@
           "echo_mix": 0.2,
           "echo_tail": 0.22,
           "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 587.33,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            3.0
+          ],
+          "step_s": 0.055,
+          "note_len": 0.15,
+          "note_decay": 0.09,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.76,
+              0.4
+            ],
+            [
+              4.0,
+              0.2
+            ]
+          ],
+          "dur": 0.34,
+          "decay": 0.32,
+          "hp": 300.0,
+          "lp": 9000.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.18,
+          "echo_tail": 0.15,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "stack",
+          "wave": "tri",
+          "freq": 587.33,
+          "freq_end": 783.99,
+          "unison": 4,
+          "detune_cents": 11.0,
+          "dur": 0.32,
+          "decay": 0.26,
+          "lp": 7500.0,
+          "hp": 250.0,
+          "echo_delay": 0.055,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.2,
+          "echo_tail": 0.15,
+          "gain": 0.8
         }
       }
     },
@@ -478,6 +1026,48 @@
           "lp": 2200.0,
           "hp": 40.0,
           "gain": 0.9
+        },
+        "evolution": {
+          "voice": "stack",
+          "wave": "saw",
+          "freq": 329.63,
+          "freq_end": 659.25,
+          "unison": 3,
+          "detune_cents": 14.0,
+          "dur": 0.34,
+          "decay": 0.27,
+          "lp": 5200.0,
+          "drive": 1.6,
+          "hp": 120.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.16,
+          "echo_mix": 0.12,
+          "echo_tail": 0.1,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "arp",
+          "freq": 523.25,
+          "note_ratios": [
+            1.0,
+            1.25,
+            1.5,
+            2.0
+          ],
+          "step_s": 0.045,
+          "note_len": 0.12,
+          "note_decay": 0.07,
+          "note_wave": "saw",
+          "dur": 0.3,
+          "decay": 0.25,
+          "drive": 1.8,
+          "lp": 6000.0,
+          "hp": 180.0,
+          "echo_delay": 0.055,
+          "echo_feedback": 0.18,
+          "echo_mix": 0.15,
+          "echo_tail": 0.12,
+          "gain": 0.8
         }
       }
     },
@@ -627,6 +1217,47 @@
           "drive": 3.0,
           "lp": 1100.0,
           "gain": 0.95
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 73.42,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            1.5
+          ],
+          "step_s": 0.11,
+          "note_len": 0.34,
+          "note_decay": 0.24,
+          "note_wave": "sine",
+          "dur": 0.6,
+          "decay": 0.5,
+          "hp": 25.0,
+          "lp": 900.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.18,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "sweep_noise",
+          "noise_color": "brown",
+          "freq": 700.0,
+          "freq_end": 90.0,
+          "pitch_curve": 2.0,
+          "sweep_mode": "low",
+          "resonance": 4.0,
+          "dur": 0.46,
+          "env": "adsr",
+          "a": 0.06,
+          "d": 0.1,
+          "s": 0.5,
+          "r": 0.18,
+          "hp": 20.0,
+          "lp": 2000.0,
+          "gain": 0.8
         }
       }
     },
@@ -815,6 +1446,2363 @@
           "echo_mix": 0.3,
           "echo_tail": 0.24,
           "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 660.0,
+          "note_ratios": [
+            1.0,
+            1.5,
+            1.25,
+            2.0,
+            1.5,
+            2.25
+          ],
+          "step_s": 0.045,
+          "note_len": 0.12,
+          "note_decay": 0.07,
+          "note_wave": "sine",
+          "dur": 0.34,
+          "decay": 0.3,
+          "hp": 120.0,
+          "lp": 7000.0,
+          "echo_delay": 0.055,
+          "echo_feedback": 0.35,
+          "echo_mix": 0.3,
+          "echo_tail": 0.2,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "bell",
+          "freq": 440.0,
+          "dur": 0.38,
+          "decay": 0.32,
+          "attack": 0.002,
+          "shimmer": 1.5,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.3
+            ],
+            [
+              3.01,
+              0.24
+            ],
+            [
+              4.02,
+              0.12
+            ]
+          ],
+          "reverse": true,
+          "hp": 100.0,
+          "lp": 7500.0,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.38,
+          "echo_mix": 0.34,
+          "echo_tail": 0.25,
+          "gain": 0.85
+        }
+      }
+    },
+    "blood_bloom": {
+      "kind": "weapon",
+      "seed": 55011,
+      "description": "Wet organic plucks, vowel formants and spreading bubbly pulses.",
+      "defaults": {
+        "hp": 35.0,
+        "lp": 5200.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "pluck",
+          "freq": 196.0,
+          "damping": 0.992,
+          "pluck_brightness": 0.5,
+          "dur": 0.14,
+          "decay": 0.12,
+          "lp": 3500.0,
+          "hp": 80.0,
+          "drive": 1.2,
+          "gain": 0.8
+        },
+        "body": {
+          "voice": "formant",
+          "freq": 146.83,
+          "freq_end": 130.81,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              380.0,
+              4.0,
+              1.0
+            ],
+            [
+              900.0,
+              3.0,
+              0.65
+            ],
+            [
+              2100.0,
+              2.2,
+              0.25
+            ]
+          ],
+          "dur": 0.3,
+          "decay": 0.24,
+          "lp": 4800.0,
+          "drive": 1.2,
+          "gain": 0.85
+        },
+        "element": {
+          "voice": "formant",
+          "freq": 220.0,
+          "freq_end": 293.66,
+          "formant_wave": "pulse",
+          "pw": 0.35,
+          "formants": [
+            [
+              500.0,
+              4.5,
+              1.0
+            ],
+            [
+              1300.0,
+              3.0,
+              0.5
+            ],
+            [
+              2600.0,
+              2.2,
+              0.2
+            ]
+          ],
+          "dur": 0.34,
+          "decay": 0.28,
+          "lfo_rate": 11.0,
+          "lfo_depth": 0.12,
+          "hp": 60.0,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "pluck",
+          "freq": 440.0,
+          "damping": 0.985,
+          "pluck_brightness": 0.6,
+          "dur": 0.1,
+          "decay": 0.08,
+          "lp": 4800.0,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "formant",
+          "freq": 110.0,
+          "freq_end": 220.0,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              350.0,
+              4.0,
+              1.0
+            ],
+            [
+              850.0,
+              3.0,
+              0.6
+            ],
+            [
+              1900.0,
+              2.4,
+              0.25
+            ]
+          ],
+          "dur": 0.32,
+          "env": "swell",
+          "swell_power": 2.0,
+          "lp": 4200.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "formant",
+          "freq": 196.0,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              350.0,
+              4.0,
+              1.0
+            ],
+            [
+              850.0,
+              3.0,
+              0.6
+            ],
+            [
+              1900.0,
+              2.5,
+              0.25
+            ]
+          ],
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 7.5,
+          "lfo_depth": 0.1,
+          "lp": 4200.0,
+          "hp": 35.0,
+          "gain": 0.75
+        },
+        "charge_threshold": {
+          "voice": "pluck",
+          "freq": 659.25,
+          "damping": 0.986,
+          "pluck_brightness": 0.7,
+          "dur": 0.16,
+          "decay": 0.13,
+          "lp": 5500.0,
+          "echo_delay": 0.045,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.1,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "fm",
+          "freq": 329.63,
+          "freq_end": 98.0,
+          "ratio": 1.33,
+          "index": 2.2,
+          "index_end": 0.4,
+          "dur": 0.28,
+          "decay": 0.22,
+          "drive": 1.5,
+          "lp": 4200.0,
+          "lfo_rate": 16.0,
+          "lfo_depth": 0.16,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.14,
+          "gain": 0.85
+        },
+        "impact": {
+          "voice": "pluck",
+          "freq": 130.81,
+          "damping": 0.978,
+          "pluck_brightness": 0.35,
+          "dur": 0.18,
+          "decay": 0.15,
+          "lp": 3000.0,
+          "drive": 1.3,
+          "hp": 60.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "formant",
+          "freq": 98.0,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              250.0,
+              3.2,
+              1.0
+            ],
+            [
+              600.0,
+              2.5,
+              0.5
+            ]
+          ],
+          "dur": 0.46,
+          "decay": 0.36,
+          "lfo_rate": 6.0,
+          "lfo_depth": 0.18,
+          "lp": 3200.0,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "fm",
+          "freq": 293.66,
+          "freq_end": 392.0,
+          "ratio": 0.5,
+          "index": 1.2,
+          "index_end": 0.2,
+          "dur": 0.24,
+          "decay": 0.2,
+          "lp": 4000.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.14,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "formant",
+          "freq": 98.0,
+          "freq_end": 65.41,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              220.0,
+              4.0,
+              1.0
+            ],
+            [
+              520.0,
+              3.0,
+              0.55
+            ],
+            [
+              1200.0,
+              2.4,
+              0.25
+            ]
+          ],
+          "dur": 0.62,
+          "decay": 0.5,
+          "drive": 2.4,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.18,
+          "hp": 30.0,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 293.66,
+          "note_ratios": [
+            1.0,
+            1.5,
+            1.25,
+            1.5,
+            2.0
+          ],
+          "step_s": 0.06,
+          "note_len": 0.15,
+          "note_decay": 0.09,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.45
+            ],
+            [
+              2.25,
+              0.2
+            ]
+          ],
+          "dur": 0.36,
+          "decay": 0.3,
+          "lp": 4500.0,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "formant",
+          "freq": 246.94,
+          "freq_end": 329.63,
+          "formant_wave": "pulse",
+          "pw": 0.3,
+          "formants": [
+            [
+              400.0,
+              4.5,
+              1.0
+            ],
+            [
+              1100.0,
+              3.0,
+              0.55
+            ],
+            [
+              2400.0,
+              2.2,
+              0.25
+            ]
+          ],
+          "dur": 0.34,
+          "decay": 0.26,
+          "lfo_rate": 14.0,
+          "lfo_depth": 0.18,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        }
+      }
+    },
+    "orbital_foundry": {
+      "kind": "weapon",
+      "seed": 55012,
+      "description": "Inharmonic anvil clanks, ratcheting pulses and mechanical steam.",
+      "defaults": {
+        "hp": 50.0,
+        "lp": 6500.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "bell",
+          "freq": 220.0,
+          "dur": 0.11,
+          "decay": 0.085,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.41,
+              0.65
+            ],
+            [
+              2.09,
+              0.5
+            ],
+            [
+              3.17,
+              0.3
+            ],
+            [
+              4.07,
+              0.18
+            ]
+          ],
+          "hp": 180.0,
+          "lp": 7200.0,
+          "drive": 1.2,
+          "gain": 0.8
+        },
+        "body": {
+          "voice": "osc",
+          "wave": "square",
+          "freq": 73.42,
+          "freq_end": 65.41,
+          "dur": 0.24,
+          "decay": 0.18,
+          "lp": 1400.0,
+          "drive": 1.6,
+          "hp": 35.0,
+          "gain": 0.85
+        },
+        "element": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.18,
+          "freq": 146.83,
+          "dur": 0.36,
+          "decay": 0.32,
+          "env": "adsr",
+          "a": 0.005,
+          "d": 0.05,
+          "s": 0.75,
+          "r": 0.08,
+          "lfo_rate": 14.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.32,
+          "lfo_depth": 0.85,
+          "hp": 300.0,
+          "lp": 2600.0,
+          "gain": 0.75
+        },
+        "accent": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.07,
+          "decay": 0.055,
+          "hp": 3200.0,
+          "lp": 9000.0,
+          "echo_delay": 0.035,
+          "echo_feedback": 0.18,
+          "echo_mix": 0.15,
+          "echo_tail": 0.07,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "arp",
+          "freq": 146.83,
+          "note_ratios": [
+            1.0,
+            1.122,
+            1.26,
+            1.498,
+            1.682,
+            2.0
+          ],
+          "step_s": 0.045,
+          "note_len": 0.1,
+          "note_decay": 0.04,
+          "note_wave": "square",
+          "dur": 0.3,
+          "decay": 0.28,
+          "hp": 250.0,
+          "lp": 3500.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "osc",
+          "wave": "square",
+          "freq": 110.0,
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 20.0,
+          "lfo_wave": "sine",
+          "lfo_depth": 0.65,
+          "hp": 180.0,
+          "lp": 2200.0,
+          "gain": 0.75
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 622.25,
+          "dur": 0.14,
+          "decay": 0.11,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.41,
+              0.55
+            ],
+            [
+              2.09,
+              0.4
+            ],
+            [
+              3.17,
+              0.25
+            ]
+          ],
+          "drive": 1.1,
+          "lp": 7500.0,
+          "hp": 300.0,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "fm",
+          "freq": 246.94,
+          "freq_end": 55.0,
+          "ratio": 1.414,
+          "index": 2.4,
+          "index_end": 0.4,
+          "dur": 0.26,
+          "decay": 0.21,
+          "drive": 1.8,
+          "lp": 2800.0,
+          "ring_hz": 173.0,
+          "ring_mix": 0.35,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "bell",
+          "freq": 164.81,
+          "dur": 0.16,
+          "decay": 0.13,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.41,
+              0.7
+            ],
+            [
+              2.09,
+              0.55
+            ],
+            [
+              3.17,
+              0.35
+            ],
+            [
+              4.07,
+              0.2
+            ]
+          ],
+          "drive": 1.4,
+          "lp": 6000.0,
+          "hp": 120.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.22,
+          "freq": 110.0,
+          "dur": 0.4,
+          "decay": 0.34,
+          "lfo_rate": 16.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.25,
+          "lfo_depth": 0.9,
+          "lp": 1800.0,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "bell",
+          "freq": 493.88,
+          "dur": 0.2,
+          "decay": 0.16,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.41,
+              0.5
+            ],
+            [
+              2.09,
+              0.35
+            ]
+          ],
+          "lp": 7000.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.1,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 3200.0,
+          "freq_end": 320.0,
+          "pitch_curve": 1.2,
+          "sweep_mode": "low",
+          "resonance": 2.5,
+          "dur": 0.58,
+          "decay": 0.48,
+          "drive": 1.8,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.18,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 220.0,
+          "note_ratios": [
+            1.0,
+            1.498,
+            1.26,
+            2.0,
+            1.682,
+            2.52
+          ],
+          "step_s": 0.05,
+          "note_len": 0.12,
+          "note_decay": 0.08,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.41,
+              0.6
+            ],
+            [
+              2.09,
+              0.4
+            ]
+          ],
+          "dur": 0.36,
+          "decay": 0.32,
+          "hp": 150.0,
+          "lp": 6500.0,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.25,
+          "freq": 196.0,
+          "freq_end": 293.66,
+          "dur": 0.32,
+          "decay": 0.26,
+          "lfo_rate": 18.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.28,
+          "lfo_depth": 0.8,
+          "lp": 3200.0,
+          "drive": 1.2,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.14,
+          "echo_tail": 0.1,
+          "gain": 0.8
+        }
+      }
+    },
+    "phase_guillotine": {
+      "kind": "weapon",
+      "seed": 55013,
+      "description": "Razor band-swept air slices, whips and dry metallic cuts.",
+      "defaults": {
+        "hp": 60.0,
+        "lp": 9500.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 6800.0,
+          "freq_end": 900.0,
+          "pitch_curve": 1.4,
+          "sweep_mode": "band",
+          "resonance": 5.0,
+          "dur": 0.11,
+          "decay": 0.085,
+          "gain": 0.85
+        },
+        "body": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.16,
+          "freq": 740.0,
+          "freq_end": 659.25,
+          "dur": 0.2,
+          "decay": 0.16,
+          "lp": 3600.0,
+          "hp": 120.0,
+          "drive": 1.1,
+          "gain": 0.8
+        },
+        "element": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 900.0,
+          "freq_end": 7200.0,
+          "pitch_curve": 1.0,
+          "sweep_mode": "band",
+          "resonance": 6.0,
+          "dur": 0.26,
+          "decay": 0.2,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 5200.0,
+          "freq_end": 1400.0,
+          "dur": 0.07,
+          "decay": 0.055,
+          "hp": 400.0,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 600.0,
+          "freq_end": 5200.0,
+          "pitch_curve": 1.6,
+          "sweep_mode": "band",
+          "resonance": 7.0,
+          "dur": 0.28,
+          "env": "swell",
+          "swell_power": 2.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "osc",
+          "wave": "saw",
+          "freq": 659.25,
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 20.0,
+          "lfo_wave": "sine",
+          "lfo_depth": 0.6,
+          "hp": 300.0,
+          "lp": 4200.0,
+          "gain": 0.75
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 2959.96,
+          "dur": 0.13,
+          "decay": 0.1,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.01,
+              0.35
+            ],
+            [
+              3.02,
+              0.18
+            ]
+          ],
+          "hp": 800.0,
+          "lp": 10000.0,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 8200.0,
+          "freq_end": 280.0,
+          "pitch_curve": 0.9,
+          "sweep_mode": "band",
+          "resonance": 4.0,
+          "dur": 0.22,
+          "decay": 0.18,
+          "drive": 1.3,
+          "echo_delay": 0.045,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.14,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.09,
+          "decay": 0.065,
+          "bp": [
+            2600.0,
+            9500.0
+          ],
+          "echo_delay": 0.035,
+          "echo_feedback": 0.16,
+          "echo_mix": 0.12,
+          "echo_tail": 0.06,
+          "gain": 0.8
+        },
+        "tail": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 5200.0,
+          "freq_end": 600.0,
+          "pitch_curve": 1.3,
+          "sweep_mode": "band",
+          "resonance": 5.0,
+          "dur": 0.34,
+          "decay": 0.28,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "sweep_noise",
+          "noise_color": "white",
+          "freq": 800.0,
+          "freq_end": 6500.0,
+          "pitch_curve": 1.5,
+          "sweep_mode": "band",
+          "resonance": 6.0,
+          "dur": 0.22,
+          "decay": 0.18,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.14,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "fm",
+          "freq": 1318.51,
+          "freq_end": 82.41,
+          "ratio": 2.0,
+          "index": 2.6,
+          "index_end": 0.3,
+          "dur": 0.5,
+          "decay": 0.42,
+          "drive": 2.0,
+          "lp": 6500.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.2,
+          "echo_tail": 0.18,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 659.25,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0
+          ],
+          "step_s": 0.04,
+          "note_len": 0.12,
+          "note_decay": 0.06,
+          "note_wave": "tri",
+          "dur": 0.3,
+          "decay": 0.26,
+          "hp": 250.0,
+          "lp": 8500.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.13,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "arp",
+          "freq": 987.77,
+          "note_ratios": [
+            1.0,
+            1.333,
+            1.5,
+            2.0,
+            1.5
+          ],
+          "step_s": 0.035,
+          "note_len": 0.1,
+          "note_decay": 0.05,
+          "note_wave": "sine",
+          "dur": 0.24,
+          "decay": 0.2,
+          "echo_delay": 0.035,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.14,
+          "echo_tail": 0.1,
+          "gain": 0.8
+        }
+      }
+    },
+    "prismatic_choir": {
+      "kind": "weapon",
+      "seed": 55014,
+      "description": "Glassy detuned choir stacks, bright prisms and vowel shimmer.",
+      "defaults": {
+        "hp": 60.0,
+        "lp": 10500.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "stack",
+          "wave": "sine",
+          "freq": 783.99,
+          "freq_end": 880.0,
+          "unison": 4,
+          "detune_cents": 8.0,
+          "dur": 0.16,
+          "decay": 0.12,
+          "lp": 9500.0,
+          "hp": 350.0,
+          "gain": 0.8
+        },
+        "body": {
+          "voice": "stack",
+          "wave": "tri",
+          "freq": 261.63,
+          "freq_end": 329.63,
+          "unison": 5,
+          "detune_cents": 14.0,
+          "dur": 0.34,
+          "decay": 0.27,
+          "attack": 0.015,
+          "lp": 5200.0,
+          "hp": 120.0,
+          "gain": 0.8
+        },
+        "element": {
+          "voice": "bell",
+          "freq": 1046.5,
+          "dur": 0.42,
+          "decay": 0.34,
+          "attack": 0.006,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.45
+            ],
+            [
+              3.01,
+              0.3
+            ],
+            [
+              4.02,
+              0.2
+            ],
+            [
+              5.03,
+              0.12
+            ]
+          ],
+          "shimmer": 1.2,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.2,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "bell",
+          "freq": 2093.0,
+          "dur": 0.11,
+          "decay": 0.09,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.35
+            ],
+            [
+              2.01,
+              0.28
+            ]
+          ],
+          "hp": 700.0,
+          "gain": 0.75
+        },
+        "charge_start": {
+          "voice": "stack",
+          "wave": "sine",
+          "freq": 392.0,
+          "freq_end": 783.99,
+          "unison": 4,
+          "detune_cents": 10.0,
+          "dur": 0.32,
+          "env": "swell",
+          "swell_power": 1.8,
+          "lp": 9500.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "formant",
+          "freq": 329.63,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              700.0,
+              5.0,
+              1.0
+            ],
+            [
+              1300.0,
+              4.0,
+              0.55
+            ],
+            [
+              2600.0,
+              3.0,
+              0.25
+            ]
+          ],
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 5.0,
+          "lfo_depth": 0.06,
+          "lp": 9000.0,
+          "hp": 180.0,
+          "gain": 0.75
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 3135.96,
+          "dur": 0.17,
+          "decay": 0.14,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.4
+            ],
+            [
+              3.01,
+              0.2
+            ]
+          ],
+          "hp": 700.0,
+          "lp": 11000.0,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "bell",
+          "freq": 1046.5,
+          "dur": 0.28,
+          "decay": 0.22,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.5
+            ],
+            [
+              2.0,
+              0.4
+            ],
+            [
+              3.01,
+              0.25
+            ],
+            [
+              4.02,
+              0.15
+            ]
+          ],
+          "shimmer": 1.4,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.24,
+          "echo_tail": 0.2,
+          "drive": 1.2,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "bell",
+          "freq": 1318.51,
+          "dur": 0.17,
+          "decay": 0.13,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.01,
+              0.35
+            ],
+            [
+              3.02,
+              0.2
+            ]
+          ],
+          "hp": 400.0,
+          "lp": 10000.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "formant",
+          "freq": 523.25,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              800.0,
+              5.0,
+              1.0
+            ],
+            [
+              1200.0,
+              4.0,
+              0.5
+            ],
+            [
+              2800.0,
+              2.8,
+              0.2
+            ]
+          ],
+          "dur": 0.5,
+          "decay": 0.4,
+          "lp": 8000.0,
+          "hp": 200.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.28,
+          "echo_mix": 0.2,
+          "echo_tail": 0.2,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "bell",
+          "freq": 1567.98,
+          "dur": 0.24,
+          "decay": 0.2,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.4
+            ],
+            [
+              2.0,
+              0.25
+            ]
+          ],
+          "shimmer": 1.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.2,
+          "echo_tail": 0.16,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "stack",
+          "wave": "saw",
+          "freq": 523.25,
+          "freq_end": 1046.5,
+          "unison": 5,
+          "detune_cents": 16.0,
+          "dur": 0.58,
+          "decay": 0.48,
+          "lp": 8500.0,
+          "drive": 1.4,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.2,
+          "hp": 150.0,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 523.25,
+          "note_ratios": [
+            1.0,
+            1.25,
+            1.5,
+            2.0,
+            2.5,
+            3.0
+          ],
+          "step_s": 0.05,
+          "note_len": 0.15,
+          "note_decay": 0.12,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.35
+            ],
+            [
+              3.01,
+              0.2
+            ]
+          ],
+          "dur": 0.38,
+          "decay": 0.32,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.28,
+          "echo_mix": 0.22,
+          "echo_tail": 0.18,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "arp",
+          "freq": 392.0,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            1.5,
+            2.5,
+            2.0
+          ],
+          "step_s": 0.055,
+          "note_len": 0.16,
+          "note_decay": 0.13,
+          "note_wave": "sine",
+          "dur": 0.38,
+          "decay": 0.32,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.18,
+          "gain": 0.8
+        }
+      }
+    },
+    "singularity_driver": {
+      "kind": "weapon",
+      "seed": 55015,
+      "description": "Compressed sub-FM charge pitch rising into a dense low collapse blast.",
+      "defaults": {
+        "hp": 25.0,
+        "lp": 4500.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "fm",
+          "freq": 82.41,
+          "freq_end": 55.0,
+          "ratio": 1.0,
+          "index": 2.2,
+          "index_end": 0.8,
+          "dur": 0.13,
+          "decay": 0.1,
+          "drive": 1.4,
+          "lp": 2000.0,
+          "gain": 0.85
+        },
+        "body": {
+          "voice": "fm",
+          "freq": 55.0,
+          "freq_end": 41.2,
+          "ratio": 0.5,
+          "index": 2.4,
+          "index_end": 0.6,
+          "dur": 0.28,
+          "decay": 0.22,
+          "drive": 1.6,
+          "lp": 1400.0,
+          "gain": 0.85
+        },
+        "element": {
+          "voice": "sweep_noise",
+          "noise_color": "pink",
+          "freq": 180.0,
+          "freq_end": 1600.0,
+          "pitch_curve": 2.0,
+          "sweep_mode": "band",
+          "resonance": 4.0,
+          "dur": 0.32,
+          "env": "swell",
+          "swell_power": 2.2,
+          "lp": 5000.0,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.28,
+          "freq": 880.0,
+          "freq_end": 440.0,
+          "dur": 0.08,
+          "decay": 0.065,
+          "hp": 200.0,
+          "lp": 4500.0,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "fm",
+          "freq": 55.0,
+          "freq_end": 587.33,
+          "ratio": 1.5,
+          "index": 1.6,
+          "index_end": 3.2,
+          "dur": 0.34,
+          "env": "swell",
+          "swell_power": 2.4,
+          "lp": 4200.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "fm",
+          "freq": 110.0,
+          "ratio": 1.5,
+          "index": 1.8,
+          "index_end": 1.8,
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 10.0,
+          "lfo_depth": 0.16,
+          "hp": 35.0,
+          "lp": 2800.0,
+          "gain": 0.75,
+          "lfo_wave": "sine"
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 1318.51,
+          "dur": 0.16,
+          "decay": 0.13,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.45
+            ],
+            [
+              2.76,
+              0.3
+            ]
+          ],
+          "hp": 400.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.18,
+          "echo_mix": 0.12,
+          "echo_tail": 0.08,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "fm",
+          "freq": 440.0,
+          "freq_end": 29.14,
+          "ratio": 1.5,
+          "index": 3.2,
+          "index_end": 0.4,
+          "dur": 0.32,
+          "decay": 0.26,
+          "drive": 2.2,
+          "lp": 2600.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.14,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 110.0,
+          "freq_end": 36.71,
+          "dur": 0.2,
+          "decay": 0.16,
+          "drive": 2.0,
+          "lp": 900.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "noise",
+          "noise_color": "brown",
+          "dur": 0.54,
+          "decay": 0.46,
+          "lp": 240.0,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "fm",
+          "freq": 220.0,
+          "freq_end": 110.0,
+          "ratio": 1.0,
+          "index": 1.5,
+          "index_end": 0.4,
+          "dur": 0.24,
+          "decay": 0.2,
+          "lp": 2600.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "fm",
+          "freq": 220.0,
+          "freq_end": 24.5,
+          "ratio": 1.5,
+          "index": 3.4,
+          "index_end": 0.6,
+          "dur": 0.7,
+          "decay": 0.6,
+          "drive": 3.0,
+          "lp": 2200.0,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.2,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 55.0,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            3.0,
+            2.0,
+            4.0
+          ],
+          "step_s": 0.075,
+          "note_len": 0.22,
+          "note_decay": 0.16,
+          "note_wave": "fm",
+          "note_ratio": 1.5,
+          "note_index": 2.6,
+          "dur": 0.52,
+          "decay": 0.44,
+          "drive": 1.8,
+          "lp": 2400.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.15,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "fm",
+          "freq": 73.42,
+          "freq_end": 146.83,
+          "ratio": 2.0,
+          "index": 2.8,
+          "index_end": 1.2,
+          "dur": 0.36,
+          "decay": 0.3,
+          "lfo_rate": 15.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.35,
+          "lfo_depth": 0.65,
+          "drive": 1.6,
+          "lp": 2400.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        }
+      }
+    },
+    "storm_harvester": {
+      "kind": "weapon",
+      "seed": 55016,
+      "description": "Dry graze crackles, gated static ticks and a buzzing capacitor arc.",
+      "defaults": {
+        "hp": 120.0,
+        "lp": 10000.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "spark",
+          "freq": 3200.0,
+          "resonance": 3.5,
+          "density": 140.0,
+          "sizzle": 0.25,
+          "dur": 0.1,
+          "decay": 0.075,
+          "hp": 600.0,
+          "drive": 1.2,
+          "gain": 0.85
+        },
+        "body": {
+          "voice": "osc",
+          "wave": "square",
+          "freq": 82.41,
+          "freq_end": 98.0,
+          "dur": 0.22,
+          "decay": 0.17,
+          "lp": 1800.0,
+          "hp": 60.0,
+          "drive": 1.3,
+          "gain": 0.8
+        },
+        "element": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.34,
+          "decay": 0.28,
+          "hp": 2600.0,
+          "lfo_rate": 32.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.4,
+          "lfo_depth": 0.8,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "spark",
+          "freq": 4800.0,
+          "resonance": 5.0,
+          "density": 220.0,
+          "sizzle": 0.15,
+          "dur": 0.07,
+          "decay": 0.05,
+          "hp": 1200.0,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "osc",
+          "wave": "square",
+          "freq": 110.0,
+          "freq_end": 659.25,
+          "dur": 0.3,
+          "env": "swell",
+          "swell_power": 1.9,
+          "lfo_rate": 26.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.45,
+          "lfo_depth": 0.55,
+          "lp": 5000.0,
+          "hp": 100.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "osc",
+          "wave": "tri",
+          "freq": 440.0,
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 20.0,
+          "lfo_wave": "sine",
+          "lfo_depth": 0.55,
+          "hp": 120.0,
+          "lp": 7000.0,
+          "gain": 0.75
+        },
+        "charge_threshold": {
+          "voice": "fm",
+          "freq": 1760.0,
+          "freq_end": 2637.0,
+          "ratio": 2.3,
+          "index": 2.2,
+          "index_end": 0.5,
+          "dur": 0.15,
+          "decay": 0.12,
+          "hp": 600.0,
+          "lp": 10000.0,
+          "echo_delay": 0.035,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.14,
+          "echo_tail": 0.08,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "fm",
+          "freq": 1396.9,
+          "freq_end": 164.81,
+          "ratio": 2.5,
+          "index": 2.8,
+          "index_end": 0.3,
+          "dur": 0.25,
+          "decay": 0.2,
+          "drive": 1.8,
+          "lp": 6500.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.14,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "spark",
+          "freq": 3600.0,
+          "resonance": 4.0,
+          "density": 180.0,
+          "sizzle": 0.2,
+          "dur": 0.11,
+          "decay": 0.08,
+          "hp": 900.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.4,
+          "decay": 0.32,
+          "hp": 3000.0,
+          "lfo_rate": 38.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.3,
+          "lfo_depth": 0.85,
+          "echo_delay": 0.045,
+          "echo_feedback": 0.28,
+          "echo_mix": 0.2,
+          "echo_tail": 0.18,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 880.0,
+          "freq_end": 2200.0,
+          "dur": 0.18,
+          "decay": 0.15,
+          "lfo_rate": 40.0,
+          "lfo_depth": 0.15,
+          "lp": 8500.0,
+          "hp": 250.0,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "fm",
+          "freq": 987.77,
+          "freq_end": 98.0,
+          "ratio": 2.0,
+          "index": 3.0,
+          "index_end": 0.4,
+          "dur": 0.56,
+          "decay": 0.46,
+          "drive": 2.4,
+          "lfo_rate": 24.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.5,
+          "lfo_depth": 0.45,
+          "lp": 6000.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.18,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 659.25,
+          "note_ratios": [
+            1.0,
+            1.498,
+            2.0,
+            2.997,
+            2.0,
+            1.498
+          ],
+          "step_s": 0.042,
+          "note_len": 0.1,
+          "note_decay": 0.06,
+          "note_wave": "square",
+          "dur": 0.32,
+          "decay": 0.27,
+          "lfo_rate": 28.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.5,
+          "lfo_depth": 0.4,
+          "hp": 250.0,
+          "lp": 7500.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.12,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "arp",
+          "freq": 440.0,
+          "note_ratios": [
+            1.0,
+            1.5,
+            1.25,
+            2.0,
+            2.5
+          ],
+          "step_s": 0.038,
+          "note_len": 0.09,
+          "note_decay": 0.05,
+          "note_wave": "fm",
+          "note_ratio": 2.0,
+          "note_index": 2.4,
+          "dur": 0.28,
+          "decay": 0.24,
+          "drive": 1.3,
+          "echo_delay": 0.035,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.16,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        }
+      }
+    },
+    "thunder_cathedral": {
+      "kind": "weapon",
+      "seed": 55017,
+      "description": "Deep organ stacks, inharmonic church bells and rolling brown-noise thunder.",
+      "defaults": {
+        "hp": 35.0,
+        "lp": 8500.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "fm",
+          "freq": 130.81,
+          "freq_end": 65.41,
+          "ratio": 2.0,
+          "index": 2.2,
+          "index_end": 0.8,
+          "dur": 0.16,
+          "decay": 0.12,
+          "drive": 1.4,
+          "lp": 3000.0,
+          "hp": 80.0,
+          "gain": 0.85
+        },
+        "body": {
+          "voice": "stack",
+          "wave": "saw",
+          "freq": 65.41,
+          "freq_end": 73.42,
+          "unison": 4,
+          "detune_cents": 6.0,
+          "dur": 0.34,
+          "decay": 0.27,
+          "lp": 2400.0,
+          "drive": 1.2,
+          "hp": 40.0,
+          "gain": 0.85
+        },
+        "element": {
+          "voice": "spark",
+          "freq": 1800.0,
+          "resonance": 2.5,
+          "density": 90.0,
+          "sizzle": 0.25,
+          "dur": 0.38,
+          "decay": 0.3,
+          "hp": 300.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.35,
+          "echo_mix": 0.25,
+          "echo_tail": 0.2,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "bell",
+          "freq": 196.0,
+          "dur": 0.14,
+          "decay": 0.11,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.5
+            ],
+            [
+              2.4,
+              0.35
+            ],
+            [
+              3.0,
+              0.25
+            ],
+            [
+              4.2,
+              0.15
+            ]
+          ],
+          "drive": 1.2,
+          "lp": 6000.0,
+          "hp": 80.0,
+          "gain": 0.75
+        },
+        "charge_start": {
+          "voice": "stack",
+          "wave": "saw",
+          "freq": 98.0,
+          "freq_end": 196.0,
+          "unison": 4,
+          "detune_cents": 8.0,
+          "dur": 0.34,
+          "env": "swell",
+          "swell_power": 1.9,
+          "lp": 4000.0,
+          "drive": 1.1,
+          "hp": 45.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "stack",
+          "wave": "tri",
+          "freq": 98.0,
+          "unison": 4,
+          "detune_cents": 0.0,
+          "dur": 0.5,
+          "env": "flat",
+          "lfo_rate": 4.0,
+          "lfo_depth": 0.12,
+          "hp": 45.0,
+          "lp": 3200.0,
+          "gain": 0.75,
+          "lfo_wave": "sine"
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 523.25,
+          "dur": 0.18,
+          "decay": 0.145,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.55
+            ],
+            [
+              2.4,
+              0.4
+            ],
+            [
+              3.0,
+              0.3
+            ],
+            [
+              4.2,
+              0.18
+            ],
+            [
+              5.4,
+              0.1
+            ]
+          ],
+          "hp": 150.0,
+          "lp": 7500.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.16,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "sweep_noise",
+          "noise_color": "brown",
+          "freq": 2600.0,
+          "freq_end": 120.0,
+          "pitch_curve": 1.4,
+          "sweep_mode": "low",
+          "resonance": 2.2,
+          "dur": 0.42,
+          "decay": 0.34,
+          "drive": 1.6,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.32,
+          "echo_mix": 0.24,
+          "echo_tail": 0.22,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "bell",
+          "freq": 164.81,
+          "dur": 0.2,
+          "decay": 0.16,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.5
+            ],
+            [
+              2.4,
+              0.35
+            ],
+            [
+              3.0,
+              0.25
+            ]
+          ],
+          "drive": 1.4,
+          "lp": 5000.0,
+          "hp": 60.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "bell",
+          "freq": 98.0,
+          "dur": 0.55,
+          "decay": 0.45,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.5
+            ],
+            [
+              3.0,
+              0.3
+            ],
+            [
+              4.2,
+              0.2
+            ]
+          ],
+          "echo_delay": 0.09,
+          "echo_feedback": 0.38,
+          "echo_mix": 0.28,
+          "echo_tail": 0.25,
+          "lp": 5000.0,
+          "hp": 40.0,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "bell",
+          "freq": 392.0,
+          "dur": 0.28,
+          "decay": 0.22,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.4
+            ],
+            [
+              2.0,
+              0.35
+            ],
+            [
+              3.0,
+              0.2
+            ]
+          ],
+          "echo_delay": 0.07,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.18,
+          "hp": 150.0,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "fm",
+          "freq": 73.42,
+          "freq_end": 32.7,
+          "ratio": 2.0,
+          "index": 3.2,
+          "index_end": 0.6,
+          "dur": 0.72,
+          "decay": 0.6,
+          "drive": 2.2,
+          "lp": 2800.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.38,
+          "echo_mix": 0.28,
+          "echo_tail": 0.28,
+          "hp": 30.0,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 130.81,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            3.0,
+            2.0,
+            1.5
+          ],
+          "step_s": 0.065,
+          "note_len": 0.18,
+          "note_decay": 0.16,
+          "note_wave": "fm",
+          "note_ratio": 2.0,
+          "note_index": 2.4,
+          "dur": 0.48,
+          "decay": 0.4,
+          "drive": 1.3,
+          "lp": 4200.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.34,
+          "echo_mix": 0.25,
+          "echo_tail": 0.22,
+          "hp": 50.0,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "arp",
+          "freq": 98.0,
+          "note_ratios": [
+            1.0,
+            2.0,
+            1.5,
+            3.0,
+            2.0
+          ],
+          "step_s": 0.075,
+          "note_len": 0.22,
+          "note_decay": 0.2,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.5
+            ],
+            [
+              2.4,
+              0.35
+            ],
+            [
+              3.0,
+              0.25
+            ]
+          ],
+          "dur": 0.5,
+          "decay": 0.42,
+          "echo_delay": 0.09,
+          "echo_feedback": 0.36,
+          "echo_mix": 0.26,
+          "echo_tail": 0.22,
+          "lp": 6500.0,
+          "hp": 80.0,
+          "gain": 0.8
+        }
+      }
+    },
+    "void_anchors": {
+      "kind": "weapon",
+      "seed": 55018,
+      "description": "Hollow sub thumps, dark brown-noise fields and long anchored echoes.",
+      "defaults": {
+        "hp": 25.0,
+        "lp": 3800.0
+      },
+      "layers": {
+        "attack": {
+          "voice": "fm",
+          "freq": 110.0,
+          "freq_end": 55.0,
+          "ratio": 0.5,
+          "index": 1.4,
+          "index_end": 0.4,
+          "dur": 0.16,
+          "decay": 0.13,
+          "drive": 1.1,
+          "lp": 1500.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.1,
+          "gain": 0.85
+        },
+        "body": {
+          "voice": "osc",
+          "wave": "tri",
+          "freq": 146.83,
+          "freq_end": 110.0,
+          "dur": 0.28,
+          "decay": 0.22,
+          "hp": 30.0,
+          "lp": 1600.0,
+          "gain": 0.8
+        },
+        "element": {
+          "voice": "noise",
+          "noise_color": "brown",
+          "dur": 0.44,
+          "env": "adsr",
+          "a": 0.08,
+          "d": 0.1,
+          "s": 0.55,
+          "r": 0.2,
+          "lp": 420.0,
+          "hp": 20.0,
+          "gain": 0.7
+        },
+        "accent": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 440.0,
+          "freq_end": 220.0,
+          "dur": 0.11,
+          "decay": 0.09,
+          "hp": 100.0,
+          "lp": 2800.0,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.15,
+          "gain": 0.7
+        },
+        "charge_start": {
+          "voice": "sweep_noise",
+          "noise_color": "pink",
+          "freq": 200.0,
+          "freq_end": 900.0,
+          "pitch_curve": 2.0,
+          "sweep_mode": "low",
+          "resonance": 2.8,
+          "dur": 0.34,
+          "env": "swell",
+          "swell_power": 2.1,
+          "hp": 30.0,
+          "lp": 3000.0,
+          "gain": 0.75
+        },
+        "charge_sustain": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 87.31,
+          "dur": 0.4,
+          "env": "flat",
+          "lfo_rate": 5.0,
+          "lfo_depth": 0.14,
+          "hp": 25.0,
+          "lp": 900.0,
+          "gain": 0.75,
+          "lfo_wave": "sine"
+        },
+        "charge_threshold": {
+          "voice": "bell",
+          "freq": 587.33,
+          "dur": 0.18,
+          "decay": 0.145,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.4
+            ],
+            [
+              2.0,
+              0.35
+            ]
+          ],
+          "hp": 180.0,
+          "lp": 3500.0,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.15,
+          "gain": 0.8
+        },
+        "release": {
+          "voice": "fm",
+          "freq": 293.66,
+          "freq_end": 73.42,
+          "ratio": 1.5,
+          "index": 2.4,
+          "index_end": 0.5,
+          "dur": 0.34,
+          "decay": 0.27,
+          "drive": 1.5,
+          "lp": 1800.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.36,
+          "echo_mix": 0.28,
+          "echo_tail": 0.24,
+          "gain": 0.9
+        },
+        "impact": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 130.81,
+          "freq_end": 49.0,
+          "dur": 0.24,
+          "decay": 0.19,
+          "drive": 1.8,
+          "lp": 700.0,
+          "gain": 0.85
+        },
+        "tail": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 73.42,
+          "freq_end": 55.0,
+          "dur": 0.58,
+          "decay": 0.48,
+          "lp": 600.0,
+          "echo_delay": 0.09,
+          "echo_feedback": 0.4,
+          "echo_mix": 0.3,
+          "echo_tail": 0.28,
+          "hp": 20.0,
+          "gain": 0.7
+        },
+        "reflect": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 220.0,
+          "freq_end": 440.0,
+          "dur": 0.24,
+          "decay": 0.2,
+          "reverse": true,
+          "lp": 2600.0,
+          "echo_delay": 0.07,
+          "echo_feedback": 0.34,
+          "echo_mix": 0.26,
+          "echo_tail": 0.2,
+          "gain": 0.8
+        },
+        "overload": {
+          "voice": "fm",
+          "freq": 146.83,
+          "freq_end": 24.5,
+          "ratio": 1.5,
+          "index": 3.0,
+          "index_end": 0.6,
+          "dur": 0.74,
+          "decay": 0.62,
+          "drive": 2.4,
+          "lp": 1400.0,
+          "echo_delay": 0.09,
+          "echo_feedback": 0.42,
+          "echo_mix": 0.32,
+          "echo_tail": 0.3,
+          "gain": 0.9
+        },
+        "evolution": {
+          "voice": "arp",
+          "freq": 73.42,
+          "note_ratios": [
+            1.0,
+            1.5,
+            2.0,
+            1.5,
+            3.0
+          ],
+          "step_s": 0.085,
+          "note_len": 0.24,
+          "note_decay": 0.22,
+          "note_wave": "sine",
+          "dur": 0.56,
+          "decay": 0.46,
+          "lp": 1400.0,
+          "echo_delay": 0.09,
+          "echo_feedback": 0.4,
+          "echo_mix": 0.3,
+          "echo_tail": 0.26,
+          "gain": 0.85
+        },
+        "synergy": {
+          "voice": "fm",
+          "freq": 110.0,
+          "freq_end": 82.41,
+          "ratio": 1.5,
+          "index": 1.8,
+          "index_end": 0.6,
+          "dur": 0.42,
+          "decay": 0.35,
+          "lfo_rate": 6.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.4,
+          "lfo_depth": 0.5,
+          "lp": 1300.0,
+          "echo_delay": 0.08,
+          "echo_feedback": 0.38,
+          "echo_mix": 0.26,
+          "echo_tail": 0.22,
+          "gain": 0.8
         }
       }
     },
@@ -1979,6 +4967,825 @@
           "echo_mix": 0.2,
           "echo_tail": 0.2,
           "gain": 0.9
+        }
+      }
+    },
+    "bank": {
+      "kind": "modifier",
+      "seed": 56170,
+      "description": "Stored-energy double drop.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 220.0,
+          "freq_end": 110.0,
+          "ratio": 2.0,
+          "index": 2.2,
+          "index_end": 0.5,
+          "dur": 0.16,
+          "decay": 0.13,
+          "drive": 1.4,
+          "lp": 2400.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.08,
+          "gain": 0.78
+        }
+      }
+    },
+    "beam": {
+      "kind": "modifier",
+      "seed": 56001,
+      "description": "Focused beam blip with a steady mid-body.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "saw",
+          "freq": 740.0,
+          "freq_end": 660.0,
+          "dur": 0.14,
+          "env": "adsr",
+          "a": 0.008,
+          "d": 0.03,
+          "s": 0.75,
+          "r": 0.05,
+          "hp": 200.0,
+          "lp": 5000.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "boomerang": {
+      "kind": "modifier",
+      "seed": 56118,
+      "description": "Reversed returning triangle.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "tri",
+          "freq": 900.0,
+          "freq_end": 450.0,
+          "dur": 0.16,
+          "decay": 0.13,
+          "reverse": true,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.1,
+          "gain": 0.75
+        }
+      }
+    },
+    "charge": {
+      "kind": "modifier",
+      "seed": 56287,
+      "description": "Tiny charge-up swell.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 220.0,
+          "freq_end": 880.0,
+          "ratio": 1.5,
+          "index": 1.2,
+          "index_end": 2.2,
+          "dur": 0.14,
+          "env": "swell",
+          "swell_power": 2.0,
+          "hp": 80.0,
+          "lp": 5000.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "combo": {
+      "kind": "modifier",
+      "seed": 56300,
+      "description": "Four-note rising combo bell.",
+      "layers": {
+        "accent": {
+          "voice": "arp",
+          "freq": 783.99,
+          "note_ratios": [
+            1.0,
+            1.25,
+            1.5,
+            2.0
+          ],
+          "step_s": 0.032,
+          "note_len": 0.08,
+          "note_decay": 0.06,
+          "note_wave": "bell",
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.35
+            ]
+          ],
+          "dur": 0.16,
+          "decay": 0.14,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.1,
+          "hp": 250.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "corkscrew": {
+      "kind": "modifier",
+      "seed": 56105,
+      "description": "Spiralling ring-modulated pulse.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.3,
+          "freq": 700.0,
+          "freq_end": 1400.0,
+          "dur": 0.14,
+          "decay": 0.11,
+          "ring_hz": 73.0,
+          "ring_mix": 0.4,
+          "hp": 200.0,
+          "lp": 6000.0,
+          "gain": 0.72
+        }
+      }
+    },
+    "curved": {
+      "kind": "modifier",
+      "seed": 56079,
+      "description": "Bent FM glissando.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 440.0,
+          "freq_end": 660.0,
+          "ratio": 1.5,
+          "index": 1.6,
+          "index_end": 0.3,
+          "dur": 0.16,
+          "decay": 0.12,
+          "lfo_rate": 10.0,
+          "lfo_depth": 0.1,
+          "hp": 120.0,
+          "lp": 5500.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "deploy": {
+      "kind": "modifier",
+      "seed": 56040,
+      "description": "Mechanical emplacement clunk.",
+      "layers": {
+        "accent": {
+          "voice": "bell",
+          "freq": 220.0,
+          "dur": 0.14,
+          "decay": 0.11,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.76,
+              0.4
+            ],
+            [
+              4.1,
+              0.2
+            ]
+          ],
+          "drive": 1.2,
+          "hp": 90.0,
+          "lp": 4200.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "echo": {
+      "kind": "modifier",
+      "seed": 56053,
+      "description": "Tail-forward echoed ping.",
+      "layers": {
+        "accent": {
+          "voice": "bell",
+          "freq": 880.0,
+          "dur": 0.12,
+          "decay": 0.09,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.0,
+              0.35
+            ]
+          ],
+          "echo_delay": 0.07,
+          "echo_feedback": 0.4,
+          "echo_mix": 0.35,
+          "echo_tail": 0.16,
+          "gain": 0.75
+        }
+      }
+    },
+    "field": {
+      "kind": "modifier",
+      "seed": 56157,
+      "description": "Dark lingering field swell.",
+      "layers": {
+        "accent": {
+          "voice": "sweep_noise",
+          "noise_color": "brown",
+          "freq": 600.0,
+          "freq_end": 120.0,
+          "sweep_mode": "low",
+          "resonance": 2.5,
+          "dur": 0.2,
+          "env": "adsr",
+          "a": 0.02,
+          "d": 0.04,
+          "s": 0.55,
+          "r": 0.08,
+          "hp": 25.0,
+          "lp": 1200.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "fuse": {
+      "kind": "modifier",
+      "seed": 56014,
+      "description": "Short delayed-fuse tick.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.28,
+          "freq": 880.0,
+          "freq_end": 440.0,
+          "dur": 0.12,
+          "decay": 0.1,
+          "hp": 180.0,
+          "lp": 4200.0,
+          "gain": 0.72
+        }
+      }
+    },
+    "gravity": {
+      "kind": "modifier",
+      "seed": 56131,
+      "description": "Low inward FM pull.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 180.0,
+          "freq_end": 55.0,
+          "ratio": 1.5,
+          "index": 2.0,
+          "index_end": 0.4,
+          "dur": 0.18,
+          "decay": 0.15,
+          "drive": 1.3,
+          "hp": 30.0,
+          "lp": 1400.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "graze": {
+      "kind": "modifier",
+      "seed": 56261,
+      "description": "Tiny high graze tick (short FM chirp).",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 4200.0,
+          "freq_end": 5600.0,
+          "ratio": 3.1,
+          "index": 1.4,
+          "index_end": 0.3,
+          "dur": 0.07,
+          "decay": 0.05,
+          "hp": 900.0,
+          "lp": 10000.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "impact": {
+      "kind": "modifier",
+      "seed": 56274,
+      "description": "Soft-focus low impact tick.",
+      "layers": {
+        "accent": {
+          "voice": "noise",
+          "noise_color": "pink",
+          "dur": 0.12,
+          "decay": 0.09,
+          "bp": [
+            400.0,
+            3200.0
+          ],
+          "drive": 1.2,
+          "gain": 0.75
+        }
+      }
+    },
+    "orbit": {
+      "kind": "modifier",
+      "seed": 56027,
+      "description": "Wobbling orbital FM ping.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 523.25,
+          "ratio": 2.0,
+          "index": 1.2,
+          "index_end": 0.4,
+          "dur": 0.15,
+          "decay": 0.12,
+          "lfo_rate": 14.0,
+          "lfo_depth": 0.25,
+          "hp": 150.0,
+          "lp": 5200.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "plasma": {
+      "kind": "modifier",
+      "seed": 56209,
+      "description": "Hot ring-modulated FM spark.",
+      "layers": {
+        "accent": {
+          "voice": "fm",
+          "freq": 660.0,
+          "freq_end": 330.0,
+          "ratio": 2.3,
+          "index": 2.8,
+          "index_end": 0.3,
+          "dur": 0.13,
+          "decay": 0.1,
+          "drive": 1.6,
+          "ring_hz": 110.0,
+          "ring_mix": 0.2,
+          "hp": 180.0,
+          "lp": 6000.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "pulse": {
+      "kind": "modifier",
+      "seed": 56144,
+      "description": "Fast gated square pulse.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "square",
+          "freq": 440.0,
+          "dur": 0.12,
+          "decay": 0.09,
+          "lfo_rate": 22.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.35,
+          "lfo_depth": 0.8,
+          "lp": 4000.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "reflect": {
+      "kind": "modifier",
+      "seed": 56183,
+      "description": "Bright parry ping (non-perfect).",
+      "layers": {
+        "accent": {
+          "voice": "bell",
+          "freq": 1318.51,
+          "dur": 0.14,
+          "decay": 0.11,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.5,
+              0.4
+            ],
+            [
+              2.0,
+              0.3
+            ]
+          ],
+          "echo_delay": 0.05,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.2,
+          "echo_tail": 0.12,
+          "hp": 350.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "shatter": {
+      "kind": "modifier",
+      "seed": 56222,
+      "description": "Dense inharmonic glass shatter.",
+      "layers": {
+        "accent": {
+          "voice": "bell",
+          "freq": 1760.0,
+          "dur": 0.12,
+          "decay": 0.09,
+          "attack": 0.001,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.76,
+              0.8
+            ],
+            [
+              5.4,
+              0.5
+            ],
+            [
+              8.2,
+              0.25
+            ]
+          ],
+          "shimmer": 2.0,
+          "hp": 600.0,
+          "lp": 10000.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "shield_break": {
+      "kind": "modifier",
+      "seed": 56248,
+      "description": "Sharp driving crack.",
+      "layers": {
+        "accent": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.16,
+          "decay": 0.12,
+          "hp": 1800.0,
+          "drive": 1.6,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.22,
+          "echo_mix": 0.16,
+          "echo_tail": 0.1,
+          "gain": 0.78
+        }
+      }
+    },
+    "swap": {
+      "kind": "modifier",
+      "seed": 56235,
+      "description": "Dry weapon-swap clack.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "pulse",
+          "pw": 0.25,
+          "freq": 660.0,
+          "freq_end": 440.0,
+          "dur": 0.12,
+          "decay": 0.09,
+          "hp": 150.0,
+          "lp": 4500.0,
+          "echo_delay": 0.035,
+          "echo_feedback": 0.18,
+          "echo_mix": 0.12,
+          "echo_tail": 0.07,
+          "gain": 0.75
+        }
+      }
+    },
+    "teleport": {
+      "kind": "modifier",
+      "seed": 56066,
+      "description": "Quick four-step blink arpeggio.",
+      "layers": {
+        "accent": {
+          "voice": "arp",
+          "freq": 880.0,
+          "note_ratios": [
+            1.0,
+            2.0,
+            1.5,
+            3.0
+          ],
+          "step_s": 0.02,
+          "note_len": 0.05,
+          "note_decay": 0.03,
+          "note_wave": "sine",
+          "dur": 0.1,
+          "decay": 0.08,
+          "hp": 500.0,
+          "echo_delay": 0.03,
+          "echo_feedback": 0.2,
+          "echo_mix": 0.15,
+          "echo_tail": 0.06,
+          "gain": 0.75
+        }
+      }
+    },
+    "temporal": {
+      "kind": "modifier",
+      "seed": 56196,
+      "description": "Reversed clock-tick arpeggio.",
+      "layers": {
+        "accent": {
+          "voice": "arp",
+          "freq": 660.0,
+          "note_ratios": [
+            1.0,
+            1.498,
+            1.0,
+            2.0
+          ],
+          "step_s": 0.028,
+          "note_len": 0.06,
+          "note_decay": 0.04,
+          "note_wave": "sine",
+          "dur": 0.14,
+          "decay": 0.12,
+          "reverse": true,
+          "hp": 200.0,
+          "lp": 7000.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "wave": {
+      "kind": "modifier",
+      "seed": 56092,
+      "description": "Snaking undulating triangle.",
+      "layers": {
+        "accent": {
+          "voice": "osc",
+          "wave": "tri",
+          "freq": 330.0,
+          "dur": 0.18,
+          "decay": 0.14,
+          "lfo_rate": 18.0,
+          "lfo_depth": 0.45,
+          "lp": 3500.0,
+          "gain": 0.75
+        }
+      }
+    },
+    "element_bleed": {
+      "kind": "element",
+      "seed": 57001,
+      "description": "Wet, pulsing low-mid bleed with a plucked accent.",
+      "layers": {
+        "element": {
+          "voice": "fm",
+          "freq": 146.83,
+          "freq_end": 98.0,
+          "ratio": 1.33,
+          "index": 1.8,
+          "index_end": 0.4,
+          "dur": 0.34,
+          "decay": 0.27,
+          "drive": 1.4,
+          "lfo_rate": 7.0,
+          "lfo_depth": 0.2,
+          "hp": 40.0,
+          "lp": 3200.0,
+          "gain": 0.8
+        },
+        "accent": {
+          "voice": "pluck",
+          "freq": 261.63,
+          "damping": 0.987,
+          "pluck_brightness": 0.5,
+          "dur": 0.12,
+          "decay": 0.095,
+          "lp": 3800.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "element_burn": {
+      "kind": "element",
+      "seed": 57018,
+      "description": "Gated high sizzle and crackling embers.",
+      "layers": {
+        "element": {
+          "voice": "noise",
+          "noise_color": "white",
+          "dur": 0.38,
+          "decay": 0.3,
+          "hp": 900.0,
+          "lp": 6500.0,
+          "drive": 1.3,
+          "lfo_rate": 18.0,
+          "lfo_wave": "gate",
+          "lfo_duty": 0.5,
+          "lfo_depth": 0.5,
+          "gain": 0.8
+        },
+        "accent": {
+          "voice": "spark",
+          "freq": 2400.0,
+          "resonance": 3.0,
+          "density": 120.0,
+          "sizzle": 0.2,
+          "dur": 0.14,
+          "decay": 0.11,
+          "hp": 800.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "element_freeze": {
+      "kind": "element",
+      "seed": 57035,
+      "description": "High inharmonic ice tinkle and a brittle chip.",
+      "layers": {
+        "element": {
+          "voice": "bell",
+          "freq": 2093.0,
+          "dur": 0.36,
+          "decay": 0.28,
+          "attack": 0.002,
+          "partials": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              2.76,
+              0.5
+            ],
+            [
+              5.4,
+              0.25
+            ],
+            [
+              8.1,
+              0.12
+            ]
+          ],
+          "shimmer": 1.6,
+          "hp": 500.0,
+          "lp": 10500.0,
+          "echo_delay": 0.05,
+          "echo_feedback": 0.28,
+          "echo_mix": 0.2,
+          "echo_tail": 0.16,
+          "gain": 0.78
+        },
+        "accent": {
+          "voice": "osc",
+          "wave": "tri",
+          "freq": 2637.0,
+          "freq_end": 1760.0,
+          "dur": 0.12,
+          "decay": 0.095,
+          "hp": 900.0,
+          "lp": 10000.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "element_poison": {
+      "kind": "element",
+      "seed": 57052,
+      "description": "Slow bubbling vowel formant with a low wet accent.",
+      "layers": {
+        "element": {
+          "voice": "formant",
+          "freq": 110.0,
+          "freq_end": 98.0,
+          "formant_wave": "saw",
+          "formants": [
+            [
+              280.0,
+              4.0,
+              1.0
+            ],
+            [
+              700.0,
+              2.9,
+              0.55
+            ],
+            [
+              1800.0,
+              2.3,
+              0.25
+            ]
+          ],
+          "dur": 0.4,
+          "decay": 0.32,
+          "lfo_rate": 9.0,
+          "lfo_depth": 0.16,
+          "lp": 3500.0,
+          "hp": 30.0,
+          "gain": 0.8
+        },
+        "accent": {
+          "voice": "pluck",
+          "freq": 196.0,
+          "damping": 0.982,
+          "pluck_brightness": 0.35,
+          "dur": 0.15,
+          "decay": 0.12,
+          "lp": 2600.0,
+          "drive": 1.2,
+          "gain": 0.78
+        }
+      }
+    },
+    "element_shock": {
+      "kind": "element",
+      "seed": 57069,
+      "description": "Buzzing arc crackle with a short FM zap.",
+      "layers": {
+        "element": {
+          "voice": "spark",
+          "freq": 1800.0,
+          "resonance": 3.0,
+          "density": 160.0,
+          "sizzle": 0.3,
+          "dur": 0.28,
+          "decay": 0.22,
+          "hp": 500.0,
+          "echo_delay": 0.04,
+          "echo_feedback": 0.25,
+          "echo_mix": 0.18,
+          "echo_tail": 0.12,
+          "gain": 0.8
+        },
+        "accent": {
+          "voice": "fm",
+          "freq": 1568.0,
+          "freq_end": 2349.0,
+          "ratio": 2.5,
+          "index": 2.4,
+          "index_end": 0.4,
+          "dur": 0.11,
+          "decay": 0.085,
+          "hp": 500.0,
+          "lp": 9000.0,
+          "gain": 0.78
+        }
+      }
+    },
+    "element_void": {
+      "kind": "element",
+      "seed": 57086,
+      "description": "Dark brown-noise suction and a reversed hollow ping.",
+      "layers": {
+        "element": {
+          "voice": "sweep_noise",
+          "noise_color": "brown",
+          "freq": 700.0,
+          "freq_end": 90.0,
+          "pitch_curve": 2.0,
+          "sweep_mode": "low",
+          "resonance": 2.2,
+          "dur": 0.42,
+          "decay": 0.34,
+          "hp": 20.0,
+          "lp": 1600.0,
+          "gain": 0.8
+        },
+        "accent": {
+          "voice": "osc",
+          "wave": "sine",
+          "freq": 330.0,
+          "freq_end": 165.0,
+          "dur": 0.14,
+          "decay": 0.11,
+          "reverse": true,
+          "echo_delay": 0.06,
+          "echo_feedback": 0.3,
+          "echo_mix": 0.22,
+          "echo_tail": 0.14,
+          "gain": 0.78
         }
       }
     }
