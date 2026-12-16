@@ -289,6 +289,28 @@ Respect Palette, reduced motion and flash reduction. Named checks cover bounded
 records, accepted geometry, retirement and accessibility; rerun the six demos
 and compare metrics byte-for-byte, then render representative frames.
 
+### WI-FAMILY-RESTORE — preserve the complete selected build
+
+Acquisition author owns `src/core/{run_snapshot,run_state,run_controller}.gd`,
+`src/run/build_family_selection.gd`, `src/weapons/{weapon_build,weapon_system}.gd`,
+`src/weapons/layers/{weave_mods,weave_presenter}.gd`, new
+`tests/integration/test_identity_family_restore.gd` (+UID), and
+`docs/progress/WI-FAMILY-RESTORE.md`. The completed seed-40 campaign preserved
+required evolution families but lost an incidental trigger family on slot B
+immediately after restore. Reproduce and correct the inventory/cache/snapshot
+boundary without changing live acquired composition. Validate complete selected
+families and resolved per-id counts for active and parked builds, old snapshots,
+post-tunnel save, and no mutation of the other slot. The existing authored
+`test_uninterrupted_evolved_campaign.gd` may be strengthened to assert complete
+family equality; its helper may add bounded observation fields. All original
+victory/acquisition/input assertions stay. Rerun targeted/touched tests and
+the actual campaign before handoff; no gameplay or balance tuning.
+
+Parent owns `.github/workflows/tests.yml` solely to increase the full-suite
+timeout from 40 to 60 minutes: the old Windows suite took 33 minutes and the
+new uninterrupted campaign adds more than seven minutes on the measured host.
+Coverage remains intact on both platforms.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
