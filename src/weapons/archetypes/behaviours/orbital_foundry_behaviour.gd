@@ -10,6 +10,11 @@ func _init(p_def: ArchetypeDef = null) -> void:
 	_setup(&"orbital_foundry", p_def, MAX_CONSTRUCTS)
 
 
+func on_park(_reason: StringName) -> void:
+	# Local orbit slots follow the player across perspectives.
+	clear_outputs()
+
+
 func on_hit(event: EffectEvent) -> void:
 	if event.damage <= 0 or event.archetype_id == archetype_id():
 		return

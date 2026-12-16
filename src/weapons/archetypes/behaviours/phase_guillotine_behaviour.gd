@@ -18,12 +18,6 @@ func constructs(_ctx: Dictionary) -> Array[Dictionary]:
 	return rows
 
 
-func on_park(reason: StringName) -> void:
-	if reason != &"swap":
-		_records.clear()
-		_outputs.clear()
-
-
 func on_tick(_dt: float, ctx: Dictionary) -> void:
 	for row in _records.duplicate():
 		if ctx.tick < row.due:

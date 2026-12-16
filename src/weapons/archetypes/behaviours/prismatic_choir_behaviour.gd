@@ -24,12 +24,6 @@ func constructs(ctx: Dictionary) -> Array[Dictionary]:
 	return rows
 
 
-func on_park(reason: StringName) -> void:
-	if reason != &"swap":
-		_records.clear()
-		_outputs.clear()
-
-
 func on_fire(ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 	var pos: Vector2 = ctx.position

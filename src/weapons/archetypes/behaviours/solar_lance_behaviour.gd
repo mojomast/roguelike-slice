@@ -199,6 +199,22 @@ func on_park(_reason: StringName) -> void:
 	_charge_aim = Vector2.RIGHT
 
 
+func on_resume(budget: EffectBudget) -> void:
+	_budget = budget
+	_outputs.clear()
+	_charging = false
+	_charge_stage = 0
+	# Recreate views only. The next damage deadlines remain authoritative.
+	if not _beam.is_empty():
+		var beam := _request(BEAM_EFFECT, _beam)
+		beam["restored_view"] = true
+		_queue_output(beam)
+	for line in _sunlines:
+		var view := _request(SUNLINE_EFFECT, line)
+		view["restored_view"] = true
+		_queue_output(view)
+
+
 func on_swap(in_or_out: bool) -> void:
 	_reset_runtime()
 	if in_or_out:

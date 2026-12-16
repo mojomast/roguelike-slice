@@ -244,6 +244,21 @@ func on_charge_stage(stage: int, _ctx: Dictionary) -> void:
 	_trim_history()
 
 
+func on_park(reason: StringName) -> void:
+	_outputs.clear()
+	_charge_stage = 0
+	if reason != &"swap":
+		# Recorded lanes cannot be fired in another coordinate system.
+		_history.clear()
+		_stamp.clear()
+		_has_stamp = false
+		_advances_this_replay = 0
+
+
+func on_resume(_budget: EffectBudget) -> void:
+	on_park(&"swap")
+
+
 func on_swap(in_or_out: bool) -> void:
 	_clear_runtime()
 	if in_or_out:

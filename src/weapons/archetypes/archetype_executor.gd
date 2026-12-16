@@ -22,6 +22,13 @@ var _needs_restore: Array[bool] = [false, false]
 var _rngs: Array[RandomNumberGenerator] = []
 var _contexts: Array[Dictionary] = [{}, {}]
 var _charge_stages: Array[int] = [0, 0]
+var _charging := false
+var _release_tick := -1
+# Elapsed active portions of the single rack clock. Budget timestamps and
+# launch ownership always use the unpaused rack tick.
+var _ages: Array[int] = [0, 0]
+var _seconds: Array[float] = [0.0, 0.0]
+var _audio := ArchetypeAudioFacts.new()
 var _tick_slots: Dictionary = {}
 var _causes: Dictionary = {}
 var _next_cause := 1
@@ -56,11 +63,16 @@ func bind_rack(next: WeaponRack, run_seed: int) -> void:
 	if rack == null:
 		return
 	rack.executor_snapshot_handler = Callable(self, "snapshot")
+	_active_slot = rack.active
 	for slot in WeaponRack.COUNT:
 		_rngs[slot].seed = SeededRng.derive(run_seed, "archetype:%d" % slot)
 		_needs_restore[slot] = true
-		_configure(slot)
-	restore(rack.executor_state)
+	if int(rack.executor_state.get("v", 0)) == SNAPSHOT_VERSION:
+		restore(rack.executor_state)
+	else:
+		for slot in WeaponRack.COUNT:
+			_configure(slot)
+		_reconcile_secondaries()
 
 
 func _reset_for_rack_bind() -> void:
@@ -70,6 +82,11 @@ func _reset_for_rack_bind() -> void:
 	_needs_restore = [false, false]
 	_contexts = [{}, {}]
 	_charge_stages = [0, 0]
+	_charging = false
+	_release_tick = -1
+	_ages = [0, 0]
+	_seconds = [0.0, 0.0]
+	_audio = ArchetypeAudioFacts.new()
 	_tick_slots.clear()
 	_causes.clear()
 	_next_cause = 1
@@ -91,6 +108,7 @@ func bind_space(next: ArchetypeSpace) -> void:
 	if space == next:
 		return
 	if space != null:
+		park_active(&"transition")
 		space.close(&"bind")
 	space = next
 	if space != null:
@@ -100,9 +118,21 @@ func bind_space(next: ArchetypeSpace) -> void:
 func replace_build(slot: int, previous: WeaponBuild, next: WeaponBuild) -> void:
 	if rack == null or slot < 0 or slot >= WeaponRack.COUNT or previous == next:
 		return
-	var behaviour := _behaviours[slot]
-	if behaviour != null:
-		behaviour.on_park(&"replace")
+	_retire_owner(slot)
+	_configured_ids[slot] = &""
+	_configured_revisions[slot] = -1
+	_needs_restore[slot] = true
+	_configure(slot)
+	_reconcile_secondaries()
+
+
+func _retire_owner(slot: int) -> void:
+	if slot == _active_slot:
+		_stop_hold(&"replace")
+	if _behaviours[slot] != null:
+		_behaviours[slot].on_park(&"replace")
+	_behaviours[slot] = null
+	_audio.reset_slot(slot)
 	budget.retire_events(Callable(self, "_event_belongs_to_slot").bind(slot))
 	for cause_id in _causes.keys():
 		var cause := _causes[cause_id] as Dictionary
@@ -114,12 +144,7 @@ func replace_build(slot: int, previous: WeaponBuild, next: WeaponBuild) -> void:
 		owners[slot] = _owner_serials[slot]
 	_contexts[slot].clear()
 	_configured_builds[slot] = null
-	_configured_ids[slot] = &""
-	_configured_revisions[slot] = -1
-	_needs_restore[slot] = true
 	_charge_stages[slot] = 0
-	_configure(slot)
-	_reserve_restored_secondaries(slot)
 
 
 func begin_tick(dt: float, active_slot: int) -> void:
@@ -127,6 +152,8 @@ func begin_tick(dt: float, active_slot: int) -> void:
 		return
 	_active_slot = clampi(active_slot, 0, WeaponRack.COUNT - 1)
 	rack.advance_mechanics(dt)
+	_ages[_active_slot] += 1
+	_seconds[_active_slot] += dt
 	_tick_slots[rack.mechanic_tick] = _active_slot
 	_owner_ticks[rack.mechanic_tick] = {_active_slot: _owner_serials[_active_slot]}
 	budget.owner_slot = _active_slot
@@ -144,19 +171,41 @@ func begin_tick(dt: float, active_slot: int) -> void:
 	var context := _context(_active_slot, true)
 	var behaviour := _behaviours[_active_slot]
 	if behaviour != null:
+		_audio.begin_tick(rack, _active_slot)
 		behaviour.on_tick(dt, context)
 		for fact in context["incoming"] as Array:
 			_note_reflection(fact as Dictionary, behaviour)
 
 
+func set_audio_metadata(slot: int, metadata: Dictionary) -> void:
+	_audio.set_metadata(slot, metadata)
+
+
+func note_audio_phase(phase: StringName) -> void:
+	if phase in [&"overdrive", &"synergy"] and behaviour_for(_active_slot) != null:
+		_audio.cue(rack, _active_slot, phase)
+
+
+func note_charge_started() -> void:
+	if _charging or rack == null or space == null or behaviour_for(_active_slot) == null:
+		return
+	_charging = true
+	_audio.cue(rack, _active_slot, &"charge_start")
+	_audio.cue(rack, _active_slot, &"charge_sustain")
+
+
 func note_charge_stage(stage: int) -> void:
-	_charge_stages[_active_slot] = clampi(stage, 0, 3)
 	if rack == null or space == null:
 		return
 	_configure(_active_slot)
 	var behaviour := _behaviours[_active_slot]
-	if behaviour == null:
+	stage = clampi(stage, 0, 3)
+	if behaviour == null or _charge_stages[_active_slot] == stage:
 		return
+	_charge_stages[_active_slot] = stage
+	if stage > 0:
+		note_charge_started()
+		_audio.cue(rack, _active_slot, &"charge_threshold", {"stage": stage})
 	behaviour.on_charge_stage(_charge_stages[_active_slot], _context(_active_slot))
 	var id := rack.current().archetype_id
 	var view := StringName(ArchetypeRuntimeCatalog.spec(id).get("charge_view", &""))
@@ -169,20 +218,42 @@ func note_charge_stage(stage: int) -> void:
 func release_charge(payload: Dictionary, allowed: bool = true) -> bool:
 	if rack == null or space == null:
 		return false
-	if not consumes_charge():
-		note_charge_stage(0)
-		return false
-	if allowed:
-		note_charge_stage(int(payload.get("stage", 0)))
-		fire_main(true)
-	else:
+	var consumes := consumes_charge()
+	# ChargeWiring releases belong to an accepted hold. Stage-only callers are
+	# the original public executor API and have no wiring lifecycle to consume.
+	if payload.has("released") and not _charging:
+		return consumes
+	if not allowed or not payload.get("released", true) or not payload.get("fire", true):
 		cancel_charge(&"release_refused")
+		return consumes
+	if behaviour_for(_active_slot) == null or _release_tick == rack.mechanic_tick:
+		return consumes
+	_release_tick = rack.mechanic_tick
+	var stage := int(payload.get("stage", 0))
+	note_charge_stage(stage)
+	if consumes:
+		fire_main(true)
+	_audio.cue(rack, _active_slot, &"release", {"stage": stage, "perfect": bool(payload.get("perfect", false))})
+	_charging = false
 	note_charge_stage(0)
-	return true
+	return consumes
 
 
 func consumes_charge() -> bool:
-	return rack != null and bool(ArchetypeRuntimeCatalog.spec(rack.current().archetype_id).get("charge", false))
+	return rack != null and behaviour_for(_active_slot) != null \
+		and bool(ArchetypeRuntimeCatalog.spec(_configured_ids[_active_slot]).get("charge", false))
+
+
+func note_primary_fire(damage: float, energy: bool = true) -> void:
+	if rack == null or space == null or damage <= 0.0 or behaviour_for(_active_slot) == null:
+		return
+	var policy := ArchetypeRuntimeCatalog.spec(_configured_ids[_active_slot])
+	if not policy.get("augment", false):
+		return
+	_audio.cue(rack, _active_slot, &"attack")
+	if energy and policy.get("primary", false):
+		set_fire_damage(damage)
+		fire_main()
 
 
 func fire_main(force: bool = false) -> bool:
@@ -192,9 +263,18 @@ func fire_main(force: bool = false) -> bool:
 	var behaviour := _behaviours[_active_slot]
 	if behaviour == null:
 		return false
-	if consumes_charge() and _charge_stages[_active_slot] > 0 and not force:
+	var policy := ArchetypeRuntimeCatalog.spec(_configured_ids[_active_slot])
+	if not force and policy.get("release_only", false):
+		return false
+	if not force and consumes_charge() and _charging and not policy.get("primary", false):
 		return true
-	behaviour.on_fire(_context(_active_slot))
+	var context := _context(_active_slot)
+	var action := String(policy.get("context_action", "")) if force else ""
+	if not action.is_empty():
+		context[action] = true
+	behaviour.on_fire(context)
+	if not action.is_empty():
+		context.erase(action)
 	return true
 
 
@@ -218,24 +298,45 @@ func end_tick() -> void:
 func park_active(reason: StringName) -> void:
 	if rack == null:
 		return
-	_configure(_active_slot)
-	var behaviour := _behaviours[_active_slot]
-	if behaviour != null:
-		behaviour.on_park(reason)
-	note_charge_stage(0)
+	_stop_hold(reason)
+	var swapping := reason == &"swap"
+	var hard := reason in [&"death", &"sector", &"exit", &"rack_bind"]
+	for slot in WeaponRack.COUNT:
+		if swapping and slot != _active_slot:
+			continue
+		if _behaviours[slot] != null:
+			_behaviours[slot].on_park(reason)
+			if reason == &"death":
+				_behaviours[slot].on_swap(false)
+		_charge_stages[slot] = 0
+		_contexts[slot].clear()
+		if not swapping:
+			budget.retire_events(Callable(self, "_event_belongs_to_slot").bind(slot))
+	if not swapping:
+		_perfect_ids.clear()
+		_reflection_ids.clear()
 	if space != null:
 		space.reset_context()
 	for cause_id in _causes.keys():
 		var cause := _causes[cause_id] as Dictionary
-		if int(cause["slot"]) == _active_slot and int(cause["release"]) == 0 \
-				and not bool(cause.get("persistent", false)):
+		if swapping and int(cause["slot"]) != _active_slot:
+			continue
+		if hard or (int(cause["release"]) == 0 and not bool(cause.get("persistent", false))):
 			retire_cause(int(cause_id), reason)
+	_reconcile_secondaries()
+
+
+func _stop_hold(reason: StringName) -> void:
+	if _charging:
+		_audio.cue(rack, _active_slot, &"cancel", {"reason": reason})
+	_charging = false
 
 
 func cancel_charge(reason: StringName) -> void:
-	if reason in [&"swap", &"transition", &"tunnel", &"close", &"sector"]:
+	if reason in [&"swap", &"transition", &"tunnel", &"close", &"sector", &"death", &"exit"]:
 		park_active(reason)
 	elif rack != null:
+		_stop_hold(reason)
 		var behaviour := behaviour_for(_active_slot)
 		if behaviour != null and space != null:
 			behaviour.on_cancel_charge(reason, _context(_active_slot))
@@ -271,37 +372,57 @@ func note_projectile_contact(cause: Dictionary, hitbox: Hitbox, at: Vector2,
 
 
 func close(reason: StringName) -> void:
-	for slot in WeaponRack.COUNT:
-		if _behaviours[slot] != null:
-			_behaviours[slot].on_park(reason)
+	park_active(reason)
 	for cause_id in _causes.keys():
 		retire_cause(int(cause_id), reason)
 	if space != null:
 		space.close(reason)
+	budget.secondary_count = 0
 
 
 func snapshot() -> Dictionary:
 	var states: Array[Dictionary] = []
 	var rng_states: Array = []
 	for slot in WeaponRack.COUNT:
+		_configure(slot)
 		if _behaviours[slot] != null:
-			rack.slots[slot].mechanic_state = _behaviours[slot].snapshot()
+			var state := _behaviours[slot].snapshot()
+			state.erase("outputs")
+			state.erase("outbox")
+			rack.slots[slot].mechanic_state = state
 		states.append(rack.slots[slot].mechanic_state.duplicate(true))
 		# JSON numbers are doubles; decimal text preserves the full int64 state.
 		rng_states.append(str(_rngs[slot].state))
+	var saved := budget.snapshot()
+	saved.erase("ready")
+	saved.erase("deferred")
 	return {"v": SNAPSHOT_VERSION, "tick": rack.mechanic_tick,
-		"time": rack.mechanic_time, "budget": budget.snapshot(),
+		"ages": _ages.duplicate(), "seconds": _seconds.duplicate(),
+		"time": rack.mechanic_time, "budget": saved,
 		"tick_slots": _tick_slots.duplicate(true), "states": states,
 		"rng_states": rng_states, "next_cause": _next_cause,
 		"owner_serials": _owner_serials.duplicate(), "owner_ticks": _owner_ticks.duplicate(true)}
 
 
 func restore(data: Dictionary) -> void:
-	if data.is_empty() or int(data.get("v", 0)) != SNAPSHOT_VERSION:
+	if rack == null or data.is_empty() or int(data.get("v", 0)) != SNAPSHOT_VERSION:
 		return
+	if space != null:
+		park_active(&"sector")
+	_release_tick = -1
+	_active_slot = rack.active
+	rack.restore_executor(data)
+	var ages: Array = data.get("ages", [])
+	var seconds: Array = data.get("seconds", [])
+	for slot in WeaponRack.COUNT:
+		_ages[slot] = int(ages[slot]) if ages.size() > slot else rack.mechanic_tick
+		_seconds[slot] = float(seconds[slot]) if seconds.size() > slot else rack.mechanic_time
+		_needs_restore[slot] = true
+		_configured_revisions[slot] = -1
 	var saved_budget: Variant = data.get("budget", {})
 	if saved_budget is Dictionary:
 		budget.restore(saved_budget as Dictionary)
+		budget.retire_events(func(_event: EffectEvent) -> bool: return true)
 	_tick_slots.clear()
 	var saved_ticks: Variant = data.get("tick_slots", {})
 	if saved_ticks is Dictionary:
@@ -344,13 +465,12 @@ func _reconcile_secondaries() -> void:
 	var reserved := 0
 	for slot in WeaponRack.COUNT:
 		reserved += ArchetypeRuntimeCatalog.reserved(_configured_ids[slot], _behaviours[slot])
+	for cause: Dictionary in _causes.values():
+		reserved += int(cause.get("release", 0))
+	for event in budget._ready:
+		if ArchetypeRuntimeCatalog.route(event.archetype_id, event.effect_id).get("op") == &"echo_projectile":
+			reserved += event.secondary_count
 	budget.secondary_count = clampi(reserved, 0, budget.max_secondaries)
-	budget.peak_secondaries = maxi(budget.peak_secondaries, budget.secondary_count)
-
-
-func _reserve_restored_secondaries(slot: int) -> void:
-	var restored := ArchetypeRuntimeCatalog.reserved(_configured_ids[slot], _behaviours[slot])
-	budget.secondary_count = mini(budget.max_secondaries, budget.secondary_count + restored)
 	budget.peak_secondaries = maxi(budget.peak_secondaries, budget.secondary_count)
 
 
@@ -373,7 +493,8 @@ func _configure(slot: int) -> void:
 	var previous := _configured_ids[slot]
 	if previous != build.archetype_id:
 		if _behaviours[slot] != null:
-			_behaviours[slot].on_park(&"identity")
+			_retire_owner(slot)
+			_reconcile_secondaries()
 		_behaviours[slot] = _make_behaviour(build.archetype_id)
 		_configured_ids[slot] = build.archetype_id
 	var behaviour := _behaviours[slot]
@@ -386,6 +507,7 @@ func _configure(slot: int) -> void:
 			and ArchetypeRuntimeCatalog.snapshot_evolutions_match(build.archetype_id,
 				build.mechanic_state, build.evolution_ids):
 		behaviour.restore(build.mechanic_state)
+		behaviour.on_resume(budget)
 	_needs_restore[slot] = false
 	_configured_revisions[slot] = build.identity_revision
 
@@ -400,8 +522,9 @@ func _context(slot: int, refresh: bool = false) -> Dictionary:
 	var context := _contexts[slot]
 	context["position"] = space.origin()
 	context["aim"] = space.aim()
-	context["time"] = rack.mechanic_time
-	context["tick"] = rack.mechanic_tick
+	context["time"] = _seconds[slot]
+	context["tick"] = _ages[slot]
+	context["rack_tick"] = rack.mechanic_tick
 	context["rng"] = _rngs[slot]
 	context["budget"] = budget
 	context["source_id"] = space.source_id()
@@ -435,15 +558,17 @@ func _note_reflection(fact: Dictionary, behaviour: ArchetypeBehaviour) -> void:
 		if _perfect_ids.size() > MAX_REFLECTION_IDS:
 			_perfect_ids.pop_front()
 	var event := _semantic_event(id, StringName(policy.get("reflect_event", &"reflect")))
+	event.tick = _ages[_active_slot]
 	event.target_id = projectile_id
 	event.payload["perfect"] = bool(fact.get("perfect", false))
 	behaviour.on_reflect(event)
+	_audio.cue(rack, _active_slot, &"reflect", {"perfect": event.payload.perfect})
 
 
 func _drain_work() -> void:
 	for slot in WeaponRack.COUNT:
 		var behaviour := _behaviours[slot]
-		if behaviour == null:
+		if behaviour == null or slot != _active_slot:
 			continue
 		var value: Variant = behaviour.call("outputs")
 		if behaviour.has_method("clear_outputs"):
@@ -488,6 +613,9 @@ func _spawn(slot: int, output: Dictionary, original: EffectEvent = null) -> void
 	if not space.spawn_output(output, event, cause_id):
 		retire_cause(cause_id, &"spawn_refused")
 		return
+	if output.get("restored_view", false):
+		return
+	_audio.cue(rack, slot, &"attack")
 	var hook := String(route.get("overload_sound", route.get("sound", ""))) \
 		if bool(output.get("overload", false)) else String(route.get("sound", ""))
 	if not hook.is_empty():
@@ -577,7 +705,7 @@ func _note_contact(slot: int, event: EffectEvent, result: Dictionary) -> void:
 		return
 	event = EffectEvent.from_dict(event.to_dict())
 	event.payload["submitted_damage"] = event.damage
-	event.tick = rack.mechanic_tick
+	event.tick = _ages[slot]
 	event.damage = maxf(0.0, float(result.get("damage", 0.0)))
 	if event.damage <= 0.0:
 		return
@@ -586,6 +714,10 @@ func _note_contact(slot: int, event: EffectEvent, result: Dictionary) -> void:
 	event.payload["overkill"] = maxf(0.0, float(result.get("overkill", 0.0)))
 	var behaviour := behaviour_for(slot)
 	if behaviour != null:
+		if event.archetype_id == _configured_ids[slot] and not event.payload.get("echo", false) \
+				and ArchetypeRuntimeCatalog.route(event.archetype_id, event.effect_id).get("op") in [&"damage", &"region"]:
+			_audio.cue(rack, slot, &"attack")
+		_audio.cue(rack, slot, &"impact")
 		behaviour.on_hit(event)
 		if bool(result.get("killed", false)):
 			behaviour.on_kill(event)

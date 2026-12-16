@@ -73,6 +73,7 @@ const DEFINITIONS := {
 		"events": {&"plane": {"op": &"region", "shape": &"segment"}},
 	},
 	&"singularity_driver": {
+		"augment": true, "release_only": true,
 		"evolutions": &"set", "outputs": &"events", "charge": true,
 		"events": {&"compression": {"op": &"region", "shape": &"ray"}},
 	},
@@ -82,10 +83,12 @@ const DEFINITIONS := {
 		"events": {&"lightning": {"op": &"damage"}, &"shockwave": {"op": &"region", "shape": &"circle"}},
 	},
 	&"prismatic_choir": {
+		"primary": true, "context_action": &"deploy",
 		"evolutions": &"set", "outputs": &"events", "augment": true, "charge": true,
 		"events": {&"split_ray": {"op": &"region", "shape": &"ray"}},
 	},
 	&"void_anchors": {
+		"augment": true, "release_only": true, "context_action": &"network",
 		"evolutions": &"set", "outputs": &"events", "charge": true,
 		"events": {&"void_field": {"op": &"damage"}, &"collapse": {"op": &"region", "shape": &"circle"}},
 	},

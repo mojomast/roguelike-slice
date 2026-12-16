@@ -58,6 +58,8 @@ static func route(executor: ArchetypeExecutor, slot: int, output: Dictionary,
 			executor._refuse_route(executor._configured_ids[slot],
 				StringName(output.get("kind", &"")))
 	var behaviour := executor.behaviour_for(slot)
+	if accepted and op in [&"construct", &"release"] and not output.get("restored_view", false):
+		executor._audio.cue(executor.rack, slot, &"attack")
 	if behaviour != null:
 		behaviour.on_operation_result(output, accepted)
 

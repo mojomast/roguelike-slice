@@ -123,6 +123,7 @@ func context_facts() -> Dictionary:
 func reset_context() -> void:
 	_has_previous = false
 	operations.grazes.clear()
+	_incoming.clear()
 
 
 func apply_region_damage(event: EffectEvent, shape: StringName) -> Array[Dictionary]:
@@ -224,6 +225,7 @@ func close(_reason: StringName) -> void:
 	reset_context()
 	operations.clear()
 	_incoming.clear()
+	_incoming_ids.clear()
 	_capture_positions.clear()
 	if _view != null:
 		_view.clear()

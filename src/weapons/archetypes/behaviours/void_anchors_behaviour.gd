@@ -19,15 +19,10 @@ func constructs(_ctx: Dictionary) -> Array[Dictionary]:
 	return rows
 
 
-func on_park(reason: StringName) -> void:
-	if reason != &"swap":
-		_records.clear()
-		_outputs.clear()
-
-
 func on_fire(ctx: Dictionary) -> void:
 	_expire(ctx.tick)
-	if ctx.get("collapse", false):
+	var network: bool = ctx.get("network", false)
+	if ctx.get("collapse", false) or (network and int(ctx.charge_stage) >= 2 and _bonus("collapse_radius") > 0):
 		if _bonus("collapse_radius") > 0:
 			for row in _records:
 				_submit(ctx, &"collapse", 0, 18, {"pos": row.pos, "radius": _bonus("collapse_radius")}, row)
