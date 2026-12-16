@@ -66,3 +66,9 @@ use live parry/fire intent and score, two successive volleys, side and native
 rail ordinary projectile lethals after slot replacement, and direct archetype
 authority rejection, child and root damage. Executor launch capture and rail
 parry callback are not claimed as live until owners connect them above.
+
+`tools/run_tests.sh -gdir=res://tests/weapons,res://tests/rearview,res://tests/combat,res://tests/core,res://tests/integration`:
+**666/666 passed** across 146 scripts, 24,442 assertions, exit 0. No script,
+parse or skipped-test diagnostics in `/tmp/opencode/wi-wiring-folders.log`.
+The existing Godot shutdown resource-in-use diagnostic remains. No existing
+test conflicts or amendments. Implementation commit `a497a94b`.
