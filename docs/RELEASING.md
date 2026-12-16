@@ -66,7 +66,16 @@ git tag v2.0.0 && git push origin v2.0.0     # builds all three and attaches the
 ```
 
 A tag with a hyphen (`v2.0.0-rc.1`) is published as a pre-release. Keep `config/version` in `project.godot`
-(currently `2.0.0`) in step with the tag. There is no code signing: Windows SmartScreen will warn on first run.
+(currently `2.1.0`) in step with the tag. There is no code signing: Windows SmartScreen will warn on first run.
+
+### Prepared release: 2.1.0 — Bullet Ballet
+
+Player-facing notes are in [releases/v2.1.0.md](releases/v2.1.0.md).
+Integration and verification evidence is in
+[progress/REL-INTEGRATION.md](progress/REL-INTEGRATION.md). The version bump
+prepares the next release; it does not create a public tag. Build all three
+platforms from the merged release commit and deploy the same commit to Pages
+so the browser game and manifest-backed desktop downloads agree.
 
 ### Publishing the Web build
 
