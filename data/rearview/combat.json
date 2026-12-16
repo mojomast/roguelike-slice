@@ -1,0 +1,7 @@
+{
+  "targets": {"drone_a": 3.0, "drone_b": 4.0, "interceptor": 5.0, "turret_pod": 8.0, "miniboss_idle": 60.0},
+  "gate_radius": 1.12,
+  "gate_opening": 0.84,
+  "pylon_half_size": [0.31, 0.95, 0.28],
+  "effect_capacity": 24
+}

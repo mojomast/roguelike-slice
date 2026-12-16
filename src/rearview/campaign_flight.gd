@@ -5,29 +5,33 @@ extends RefCounted
 
 const LEVELS := preload("res://data/rearview/campaign.json")
 const FORK := preload("res://data/routes/neon_reef_fork_a.tres")
-const GUARDIAN_HP := 12
+const GUARDIAN_HP := 60.0
 const SIGN_UNITS := ["route_sign_left", "route_sign_right", "fork_gate"]
 const OBSTACLES := ["obstacle_pylon", "obstacle_gate", "hazard_a", "hazard_b"]
 
 var plan: Dictionary
 var theme: Dictionary
 var sprites: Dictionary = {}
+var target_hp: Dictionary = {}
+var hit_ticks: Dictionary = {}
+var effects: Array[Dictionary] = []
+var kills := 0
+var damage_total := 0.0
 var route := ""
 var preferred := ""
 var prompt := ""
-var beam_ticks := 0
-var beam_end := Vector2.ZERO
 var last_aim := Vector2.ZERO
-var impact := Vector2.ZERO
-var burst_ticks := 0
 var _attack_id := -1
 var _target := Vector2.ZERO
 var _firing_at := -1
+var _shot_kind := "shot_unreflectable"
+var _parry_ticks := 0
+var _parry_cooldown := 0
+var _parry_down := false
 var guardian_hp := GUARDIAN_HP
 var guardian_id := -1
 var _next := 0
 var _beat := 0
-var _reload := 0
 var _intent := PlayerIntent.new()
 var _charge := 0
 var _reflected := false
@@ -66,12 +70,33 @@ func _init(level_id: StringName, seed: int) -> void:
 
 
 func steer(mode: RearViewMode, intent: PlayerIntent) -> void:
+	if intent.parry and not _parry_down and _parry_cooldown == 0:
+		_parry_ticks = int(ParryWindow.WINDOW_S * 60)
+		_parry_cooldown = int(ParryWindow.WHIFF_COOLDOWN_S * 60)
+	_parry_down = intent.parry
 	_intent = intent
 	mode.set_intent(Vector2(intent.move.x, -intent.move.y) * (0.4 if intent.focus else 1.0))
 
 
 func step(mode: RearViewMode, tick: int) -> void:
-	burst_ticks = maxi(0, burst_ticks - 1)
+	_parry_cooldown = maxi(0, _parry_cooldown - 1)
+	if _parry_ticks > 0:
+		_parry_ticks -= 1
+		for slot in mode.rail_space.count:
+			var id := mode.rail_space.ids[slot]
+			if sprites.get(id) == "shot_reflectable" and mode.rail_space.positions[slot].distance_to(mode.player_position) < 2.6:
+				contact_effect(mode.rail_space.positions[slot], Palette.GOLD, false)
+				mode._despawn_entity(id)
+				mode._add_score(100)
+				_reflected = true
+				_parry_ticks = 0
+				break
+	for id: int in hit_ticks:
+		hit_ticks[id] = maxi(0, int(hit_ticks[id]) - 1)
+	for i in range(effects.size() - 1, -1, -1):
+		effects[i].age += mode.FIXED_DT
+		if effects[i].age >= 0.55:
+			effects.remove_at(i)
 	_attack_run(mode, tick)
 	if tick >= plan.beats[_beat].end_tick and _beat + 1 < plan.beats.size():
 		_beat += 1
@@ -101,10 +126,6 @@ func step(mode: RearViewMode, tick: int) -> void:
 					_opportunity(mode, window.action)
 		"miniboss":
 			_guardian(mode, local)
-	_reload = maxi(0, _reload - 1)
-	beam_ticks = maxi(0, beam_ticks - 1)
-	if _intent.fire and _reload == 0:
-		_fire(mode)
 
 
 func _lane(x: float) -> String:
@@ -119,6 +140,7 @@ func _lane(x: float) -> String:
 ## half-second tell. Destroying it during windup prevents that shot.
 func _attack_run(mode: RearViewMode, tick: int) -> void:
 	if tick in [0, 360, 720, 1140, 1680, 2010]:
+		_shot_kind = "shot_reflectable" if tick % 720 > 0 else "shot_unreflectable"
 		for side: int in [-1, 1]:
 			var id := mode._next_entity_id
 			mode._next_entity_id += 1
@@ -127,6 +149,7 @@ func _attack_run(mode: RearViewMode, tick: int) -> void:
 			if mode.rail_space.spawn(id, p, velocity, 0.45) >= 0:
 				mode.entity_kinds[id] = &"drone"
 				sprites[id] = "interceptor" if side == 1 else "drone_a"
+				target_hp[id] = float(RailActorRules.DATA.data.targets[sprites[id]])
 				if side == 1:
 					_attack_id = id
 					_firing_at = tick + 106
@@ -143,7 +166,7 @@ func _attack_run(mode: RearViewMode, tick: int) -> void:
 	mode._next_entity_id += 1
 	if mode.rail_space.spawn(shot, start, (end - start) / 1.25, 0.15) >= 0:
 		mode.entity_kinds[shot] = &"obstacle"
-		sprites[shot] = "shot_unreflectable"
+		sprites[shot] = _shot_kind
 
 
 func winding_up(id: int, tick: int) -> bool:
@@ -181,6 +204,8 @@ func _spawn(mode: RearViewMode, item: Dictionary) -> void:
 	if mode.rail_space.spawn(id, p, velocity, radius) >= 0:
 		mode.entity_kinds[id] = kind
 		sprites[id] = unit
+		if kind in [&"drone", &"guardian"]:
+			target_hp[id] = float(RailActorRules.DATA.data.targets.get(unit, 3.0))
 		if kind == &"guardian":
 			guardian_id = id
 
@@ -211,44 +236,32 @@ func _opportunity(mode: RearViewMode, action: String) -> void:
 			_charge += 1
 			if _charge == 60:
 				mode._add_score(250)
-	elif not _reflected and _intent.parry:
-		for id: int in sprites:
-			if sprites[id] == "shot_reflectable":
-				mode._despawn_entity(id)
-				mode._add_score(100)
-				_reflected = true
-				break
 	if _reflected and action == "reflect":
 		prompt = "REFLECT  +100"
 
 
-func _fire(mode: RearViewMode) -> void:
-	_reload = 9
-	beam_ticks = 4
-	beam_end = mode.reticle_screen_position()
-	var rail := mode.rail_space
-	var target := -1
-	var depth := INF
-	for slot in rail.count:
-		var id := rail.ids[slot]
-		if mode.entity_kinds[id] not in [&"drone", &"guardian"]:
-			continue
-		var at := rail.positions[slot]
-		var ray := mode.reticle_position() * (at.z / mode.RETICLE_DEPTH)
-		if at.z < depth and at.distance_to(ray) <= rail.radii[slot] + 0.15:
-			target = id
-			depth = at.z
-	if target < 0:
-		return
-	beam_ticks = 5
-	beam_end = mode.projector.project(rail.positions[rail.find_id(target)]).screen
-	if target == guardian_id:
-		if sprites[target] != "miniboss_weakpoint":
-			return
-		guardian_hp -= 1
-		if guardian_hp > 0:
-			return
-	burst_ticks = 15
-	impact = beam_end
-	mode._despawn_entity(target)
-	mode._add_score(100)
+func damage_target(mode: RearViewMode, id: int, amount: float) -> bool:
+	var slot := mode.rail_space.find_id(id)
+	if slot < 0 or not target_hp.has(id) or amount <= 0.0:
+		return false
+	if id == guardian_id and sprites[id] != "miniboss_weakpoint":
+		return false
+	var at := mode.rail_space.positions[slot]
+	target_hp[id] = maxf(0.0, float(target_hp[id]) - amount)
+	damage_total += amount
+	hit_ticks[id] = 6
+	if id == guardian_id:
+		guardian_hp = float(target_hp[id])
+	if target_hp[id] <= 0.0:
+		kills += 1
+		contact_effect(at, Palette.GOLD, true)
+		mode._despawn_entity(id)
+		mode._add_score(100)
+		EventBus.sound_requested.emit("explode_small", 1.0)
+	return true
+
+
+func contact_effect(at: Vector3, tint: Color, destroyed: bool) -> void:
+	if effects.size() >= int(RailActorRules.DATA.data.effect_capacity):
+		effects.pop_front()
+	effects.append({"at": at, "color": tint, "age": 0.0, "destroyed": destroyed})

@@ -38,6 +38,15 @@ post-mid-boss waves, interactive training, and Type Pew readability. The
 shared world/controller hooks and names the verification runs. Each
 subsystem's `LIVE-*` note lists owned files and GUT contracts.
 
+### BB-rail-weapons · review · Kimi 3.1 Pro
+
+Consolidated into the existing Bullet Ballet draft PR. Native tunnel weapon
+continuity, perspective scenery and actor/collision presentation. The
+[contract and verification](docs/progress/BB-rail-weapons.md) name ownership,
+tests and delegated runtime/scenery handoffs. All six weapon kinds use the live
+loadout, authored patterns and bounded rail-space pools. Final CI is required
+before this ticket moves to done.
+
 **Shared contracts.** These are owned by exactly one ticket below. Anyone else who
 needs a change writes a progress note asking that ticket's owner.
 

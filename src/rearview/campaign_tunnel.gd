@@ -35,6 +35,8 @@ func arm(world: GameWorld, level: LevelDef, seed: int) -> void:
 
 
 func abort() -> void:
+	if is_instance_valid(mode) and mode.weapons != null:
+		mode.weapons.close()
 	if _last_blend >= 0.0:
 		if is_instance_valid(_camera):
 			_camera.base_zoom = _zoom
@@ -97,7 +99,12 @@ func step(world: GameWorld) -> bool:
 		intent.move = Vector2(delta.x, -delta.y).limit_length(GameWorld.DT * mode.PLAYER_SPEED) / (GameWorld.DT * mode.PLAYER_SPEED)
 		intent.fire = true
 		intent.charge = true
-		intent.parry = true
+		if mode.flight._parry_cooldown == 0:
+			for slot in mode.rail_space.count:
+				var id := mode.rail_space.ids[slot]
+				if mode.flight.sprites.get(id) == "shot_reflectable" and mode.rail_space.positions[slot].distance_to(mode.player_position) < 2.6:
+					intent.parry = true
+					break
 	elif pilot.intent_source != null:
 		intent = pilot.intent_source.read(world.ctx, false)
 	pilot.last_intent = intent
@@ -182,3 +189,5 @@ func _enter(world: GameWorld) -> void:
 	mode.reduced_motion = Settings.reduced_motion()
 	_layer.add_child(mode)
 	mode.begin(state, _seed, mode.flight.plan.duration_seconds)
+	mode.weapons = RailWeapons.new()
+	mode.weapons.bind(world, mode)
