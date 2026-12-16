@@ -39,7 +39,7 @@ class ExtractDataTest(unittest.TestCase):
 	def test_identity_comes_from_project_and_readme(self) -> None:
 		game = self.manual["game"]
 		self.assertEqual(game["name"], "Shotty Pew Pew 2")
-		self.assertEqual(game["version"], "2.0.0")
+		self.assertEqual(game["version"], "2.1.0")
 		self.assertEqual(game["engine_pin"], "4.8-stable")
 		self.assertEqual(game["engine"], "Godot " + game["engine_pin"].split("-", 1)[0])
 		self.assertIn("power bar is a deck", game["pitch"])

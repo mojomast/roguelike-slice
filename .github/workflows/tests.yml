@@ -54,5 +54,6 @@ jobs:
       - name: Extractor tests and site build
         run: |
           python3 tools/site/test_extract_data.py
+          python3 tools/site/test_site_ui.py
           python3 tools/site/build_site.py
           python3 tools/site/check_pages_size.py build/site

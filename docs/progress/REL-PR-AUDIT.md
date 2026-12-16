@@ -212,3 +212,102 @@ Remaining: parent performs fresh-head merges, records actual merge hashes,
 executes the required contract/CI/export checks, and handles #573 and release/site
 integration. The dedicated glob/grep tools failed during setup, so read-only
 Git/Python searches were used. No engine/test result is claimed by this audit.
+
+## Follow-up — 2.1.0 release metadata review (2026-12-16)
+
+Reviewed prepared release commit
+`62be66a6dfd6001dce23a845aff7ed87d9ac0e78`, its metadata changes since
+`11715172`, the relevant shipped source, existing BB progress notes, release
+workflows, and the parent's supplied targeted-test log. This follow-up owns an
+append to this report only. The active REL-SITE implementation is outside this
+review; no site code, rendering or deployment approval is given here.
+
+### Integration follow-up
+
+The earlier open-PR/conflict observations above are historical. The parent's
+reported merges are present locally: #556 `86f76a64`, #557 `187645b6`, and
+#558 `817a0e12`. Independent tree inspection confirms all three have exactly the
+same tree as pre-integration main `27145b85`:
+`575ff194167346123b42161466b1b71527769e5c`. The stale-head resolutions therefore
+preserved current content as recommended. This closes that portion of the
+earlier handoff.
+
+### Verdict and required factual corrections
+
+**The new version and gameplay release notes are consistent with the prepared
+release branch.** `project.godot:11`, the release-note heading, and the new
+prepared-release section all say `2.1.0`. The project diff changes only
+`config/version`; the application identity/save-directory configuration is
+unchanged. No conflicting hard-coded application version was found in the
+release workflows or export presets.
+
+Two existing instructions in `docs/RELEASING.md` should be corrected as part of
+the metadata handoff:
+
+1. **Line 65 still gives the executable command `git tag v2.0.0 && git push
+   origin v2.0.0` directly below the release instructions.** It now conflicts
+   with the stated current version `2.1.0`. Replace the example and its comment
+   with `v2.1.0`, or an explicit version placeholder. Keep it clearly identified
+   as the later publication step; the prepared metadata does not authorize
+   running it.
+2. **Line 62 says nothing is built for a release unless a `v*` tag is pushed.**
+   The workflow table immediately above and the actual workflows also support
+   PR and manual builds. Suggested factual wording: “PR and manual runs build
+   verification artifacts. Pushing a `v*` tag publishes/attaches the release
+   archives; creating the final tag is a separate publication step.” The new
+   prepared-release section correctly distinguishes preparation from tagging.
+
+No required gameplay-claim correction was found. For extra precision,
+`docs/releases/v2.1.0.md:25` can call the practice setting **bullet speed**,
+matching the actual menu, rather than the broader “speed.” This is a wording
+refinement, not a missing feature.
+
+### Claims checked against implementation
+
+| Release claim | Evidence checked |
+|---|---|
+| Left Alt focus, H Overdrive, Shift/X/K power, Tab swap | `src/core/input_setup.gd:12–20,62–67`; Left Alt is explicitly left-sided. `PlayerController.speed()` applies focused movement and its precision view exposes the hitbox. Both input profiles derive from the same binding table. |
+| Four-second forward Overdrive and essence-specific finale | `src/combat/pew_overdrive.gd`: 240 fixed ticks; forward-radius filtering; REFLECTABLE returns and ABSORBABLE removal; unreflectable/rear threats remain; essence selects bounded finale geometry. The wording does not promise blanket invulnerability. |
+| All five normal campaign regions have typing/tunnels and retain health/score | All five stage resources name themed combat segments; `data/rearview/campaign.json` covers levels 1–5. `GameWorld.begin_sector()` opts campaign runs into the inserts; `CampaignTunnel.step():82–119` defers for typing/modal/Overdrive; `GameWorld.return_from_tunnel():1023–1041` applies score and aggregate health. `BB-campaign.md` records successful five-region normal-start runs. |
+| Main gun, missiles, options, modifiers, fusion and weave in tunnels | `RailWeapons.bind()`, `_sync_loadout()`, `_fire_intent()` and its pools consume the live receiver/rules/rack and shared composition. `BB-rail-weapons.md:51–95` records independent review, affected-suite evidence and visual-identity continuity, with the same omitted full particle/distortion graph and formation cycling disclosed in the release notes. |
+| Leading sight, lagging hull, elevated chase view and hollow gates | The existing campaign/rail presentation notes and architecture describe this implementation and its geometry/collision checks. This follow-up does not substitute for the parent's rendered/exported-build checks. |
+| Restored Crimson Vein gore presentation | The prepared branch contains the flesh/decal/gib shader fixes and gore-system changes described by `BB-blood.md`; `BB-campaign.md` supersedes the earlier pending local-test handoff. The release note makes no new performance or universal-renderer verification claim. |
+| Stage Select B opens encountered-boss practice | `src/ui/stage_select_screen.gd:184–185`; `PracticeMenu` presents encountered boss, phase, bullet-speed and unlimited/three-life controls; `BossPractice.roster()` filters the profile encounter log; `RunController.start_practice()` establishes the isolated training session. |
+| Desktop Forward+ fallback; browser Compatibility; save location retained | `project.godot:45–47`, the existing renderer/export contract, and unchanged `user://profile.cfg` / `user://settings.cfg` paths support these claims. This is not a new save-migration or cross-platform save-transfer guarantee. |
+| Mirror/Solar source included without promising their full live orchestration | Accurate and consistent with the original audit and progress notes. Overdrive's named essence finales are bounded volley patterns; they do not establish runtime use of the standalone archetype behaviours. |
+
+### Fresh evidence read, not rerun
+
+Inspected `/tmp/opencode/release-integration-targeted.log` directly: **64
+scripts, 287 tests, 287 passing, 17,155 assertions**, reported duration 31.634 s.
+The original Mirror/Solar suite paths and the 28-test rail-weapon suite are
+present. No script parse, failed-load, ignored-suite or collection-error markers
+were found. The log ends with the existing diagnostics for **2 leaked ObjectDB
+instances and 1 resource still in use**; it should not be described as entirely
+error-free. REL-INTEGRATION's narrower “no script parse errors or ignored suites”
+statement is supported.
+
+This targeted evidence does not establish the outstanding full Ubuntu/Windows
+CI, final three-platform exports, graphical checks or deployment provenance.
+The parent retains those checks. This reviewer ran no engine or tests.
+
+### Publication/provenance handoff
+
+- Read the new release notes as **prepared 2.1.0 content**, not proof that those
+  features are already in the deployed browser/download build. The website's
+  same-build claim at `docs/releases/v2.1.0.md:29–32` remains conditional on the
+  planned final same-commit export/deploy. If shared before that evidence exists,
+  label the document as prepared/unreleased. Site validation awaits its handoff.
+- The existing Pages workflow assembles web and desktop artifacts from the
+  workflow revision and supplies `github.sha` to the download manifest. That
+  supports the new same-commit preparation instruction; no final artifact or
+  live manifest was inspected here.
+- The tag workflows currently generate GitHub notes or attach assets; neither
+  reads `docs/releases/v2.1.0.md` as a release body. When publication is separately
+  authorized, explicitly use the prepared notes if they are intended to be the
+  public release text. No workflow/source change is requested by this report.
+
+Follow-up complete: version/claims checked, fresh log examined, and the two
+release-instruction corrections recorded for the parent. Only this audit file
+was appended; no other document, source, version, branch, commit or remote was
+changed by this reviewer.

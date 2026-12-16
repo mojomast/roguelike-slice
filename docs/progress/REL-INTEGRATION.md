@@ -6,6 +6,7 @@ the next release, and integrate the independently owned REL-SITE redesign.
 
 Owned release files: `project.godot` (version only), `docs/RELEASING.md`,
 `.github/workflows/tests.yml` (run the new site UI contract alongside extraction),
+`tools/site/test_extract_data.py` (release-version expectation only),
 `docs/releases/v2.1.0.md`, `BACKLOG.md`, this note. Conflict resolution in the
 existing heads owns `docs/evolution/STATUS.md`, `docs/progress/EVO-WPN-MIRROR.md`,
 `docs/progress/EVO-WPN-SOLAR.md`, the two mirror/solar behaviour scripts and
@@ -43,7 +44,22 @@ The tree at `817a0e12` is identical to pre-integration main `27145b85`.
 Current status evidence and both implementation/test/UID sets were retained.
 Fresh Godot 4.8 weapon/rearview checks passed **287 tests, 17,155 assertions**;
 logs contain no script parse errors or ignored suites. This includes the two
-original four-test Mirror/Solar behaviour files. Wider 573 CI remains in flight.
+original four-test Mirror/Solar behaviour files.
+
+Bullet Ballet #573 merged as `136fbc7b`, after all required head checks passed:
+Linux/Web export+smoke, static site, and full GUT on Ubuntu and Windows. Each
+platform reported **2,470 passing, four existing pending, 133,453 assertions**.
+Complete CI logs were checked for parse errors/ignored scripts; none were found.
+The local 2.1.0 Linux export also passed an 8,000-tick Crimson Vein smoke.
+Canceled six redundant workflows from the zero-content reconciliation merges
+after the verified Bullet Ballet head passed; current-main and final-release
+checks remain active. These canceled runs are not claimed as test passes.
 
 Version and player-facing release notes are prepared as 2.1.0; public tag is not
 created by this metadata change. The separate site worker owns REL-SITE.
+
+Site review found the existing extractor test pins version 2.0.0. This ticket
+explicitly owns that assertion's update to 2.1.0 alongside the root version bump;
+the test's data and behavior checks remain applicable. The new UI contract will
+run in Static site CI. Review also found a classified-region image on the home
+page and a search/filter recovery trap; REL-SITE's author is correcting both.
