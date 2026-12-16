@@ -11,6 +11,7 @@ var t := 0.0
 var base_y := 0.0
 ## A behaviour driver sets this while it owns the body's position.
 var held := false
+var external_velocity := Vector2.ZERO
 var _started := false
 var _phase_t := 0.0
 var _stage := 0
@@ -22,6 +23,14 @@ func set_move(m: MoveDef) -> void:
 	_phase_t = 0.0
 	_stage = 0
 	_started = false
+	external_velocity = Vector2.ZERO
+
+
+func apply_impulse(delta: Vector2) -> bool:
+	if held or move == null or not delta.is_finite():
+		return false
+	external_velocity = (external_velocity + delta).limit_length(600.0)
+	return true
 
 
 func tick(dt: float, world: WorldContext) -> void:
@@ -99,4 +108,6 @@ func tick(dt: float, world: WorldContext) -> void:
 					_stage = 2
 			else:
 				p += move.exit_velocity * dt
+	p += external_velocity * dt
+	external_velocity = external_velocity.move_toward(Vector2.ZERO, 300.0 * dt)
 	body.position = p

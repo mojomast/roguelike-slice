@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_solar"]
+
+[resource]
+script = ExtResource("1_solar")
+id = &"archetype_solar_lance"
+display_name = "Solar Lance"
+description = "This gun projects a sustained solar beam. Hold and release charge to commit a wider, harder lance; overload at stage 3."
+rarity = 1
+color = Color(1, 0.65, 0.25, 1)
+glyph = "SO"
+stackable = false
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"solar_lance"
+effects = {}

@@ -19,6 +19,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 ## Rule key -> value. Keys must exist in RuleSet.DEFAULTS. Numbers add (or
 ## multiply for RuleSet.MULTIPLY_KEYS), booleans OR, strings replace.
 @export var effects: Dictionary = {}
+## Optional per-build mechanic identity. This is metadata, not a RuleSet key.
+@export var archetype_id: StringName = &""
 
 
 func rarity_weight() -> float:

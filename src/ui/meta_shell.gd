@@ -252,6 +252,8 @@ func _connect_bus() -> void:
 			_notify("low_shield")
 		_telemetry(RunTelemetry.KIND_DAMAGE, {"amount": 1}))
 	EventBus.boss_warning.connect(func(boss_name: String) -> void:
+		if _in_training():
+			return
 		_notify("first_boss_warning")
 		if boss_name != "":
 			bestiary.seen(StringName(boss_name), _sector))
@@ -596,12 +598,16 @@ func note_input_frame() -> void:
 
 
 func flush_bestiary() -> void:
+	if _in_training():
+		return
 	if _bestiary_dirty:
 		bestiary.save(_bestiary_file)
 		_bestiary_dirty = false
 
 
 func save_hints() -> void:
+	if _in_training():
+		return
 	var file := FileAccess.open(_hint_file, FileAccess.WRITE)
 	if file == null:
 		return
@@ -669,12 +675,12 @@ func _physics_process(_dt: float) -> void:
 
 
 func _on_run_started(seed: int) -> void:
-	_finish_recording()
 	_run_seed = seed
 	_run_ticks = 0
 	if _in_training():
 		_recording = null
 		return
+	_finish_recording()
 	_deaths = 0
 	_shield_hits = 0
 	_map_ready = false
@@ -806,7 +812,7 @@ func _on_enemy_destroyed(id: StringName, _at: Vector2, _points: int) -> void:
 
 
 func _notify(event: String) -> void:
-	if _suppress_chrome() or not hints.enabled or _in_tutorial():
+	if _suppress_chrome() or not hints.enabled or _in_tutorial() or _in_training():
 		return
 	var hint := hints.notify(event, float(_run_ticks) / 60.0)
 	if hint.is_empty():
@@ -887,7 +893,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _telemetry(kind: String, data: Dictionary) -> void:
-	if not telemetry_opt_in or _suppress_chrome():
+	if not telemetry_opt_in or _suppress_chrome() or _in_training():
 		return
 	telemetry.record(kind, _sector, float(_run_ticks) / 60.0, data)
 

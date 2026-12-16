@@ -62,8 +62,9 @@ func clear_banished() -> void:
 ## Up to `count` distinct upgrades, weighted by rarity, skipping non-stackable
 ## upgrades the run already owns and cards banished this run. With `require_tag`,
 ## the first card is guaranteed to carry that tag (if any eligible card does).
-func roll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "") -> Array[UpgradeDef]:
-	var out := _draw(rng, owned, count, require_tag, [])
+func roll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "",
+		include_archetypes: bool = true) -> Array[UpgradeDef]:
+	var out := _draw(rng, owned, count, require_tag, [], include_archetypes)
 	_remember(out)
 	return out
 
@@ -91,10 +92,12 @@ func _remember(offer: Array[UpgradeDef]) -> void:
 
 
 func _draw(rng: SeededRng, owned: Array, count: int, require_tag: String,
-		exclude: Array) -> Array[UpgradeDef]:
+		exclude: Array, include_archetypes: bool = true) -> Array[UpgradeDef]:
 	var pool: Array = []
 	var weights: Array = []
 	for def in all():
+		if not include_archetypes and def.archetype_id != &"":
+			continue
 		if is_banished(def.id):
 			continue
 		if not def.stackable and owned.has(def.id):

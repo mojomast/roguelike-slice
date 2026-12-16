@@ -155,6 +155,14 @@ signal skin_changed(skin_id: String, display_name: String)
 ## changed (LevelLibrary.current()). skin_changed follows so sprites re-skin.
 signal level_changed(level_id: StringName, display_name: String)
 
+# --- Weapon Lab (ui <-> core) -------------------------------------------------
+## The title asked to start an isolated Weapon Lab session (ui -> core).
+signal weapon_lab_requested()
+## The pause menu asked to reopen the lab's build editor (ui -> core).
+signal weapon_lab_edit_requested()
+## Core reports whether a Weapon Lab session currently owns the world (core -> ui).
+signal weapon_lab_active_changed(active: bool)
+
 # --- Requests (ui -> core) ----------------------------------------------------
 ## run_seed < 0 means "pick a random seed".
 signal start_requested(run_seed: int)

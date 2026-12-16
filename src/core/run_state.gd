@@ -102,6 +102,9 @@ var campaign_start := 1
 var variety_seed := -1
 ## Two guns. `upgrades` is always the active slot's array.
 var rack := WeaponRack.new()
+## Optional acquisition progress; old Continue snapshots skip the fresh opening.
+var weapon_opening_done := false
+var weapon_offer_sector := -1
 
 var _draft_rng: SeededRng
 var _route_by_id: Dictionary = {}
@@ -178,7 +181,9 @@ func roll_draft(registry: UpgradeRegistry) -> Array[UpgradeDef]:
 	var tag := "weapon" if sector == 0 else ""
 	var rarity_bonus := active_route.rarity_bonus if active_route != null else 0.0
 	if rarity_bonus <= 0.0:
-		return registry.roll_offer(_draft_rng, upgrade_ids, DRAFT_SIZE, tag)
+		# Classic seeds predate mechanic identities. Their pool and RNG sequence
+		# stay stable; live campaigns opt into identities through RunVariety.
+		return registry.roll_offer(_draft_rng, upgrade_ids, DRAFT_SIZE, tag, false)
 	return _roll_boosted_draft(registry, tag, rarity_bonus)
 
 
@@ -187,6 +192,8 @@ func _roll_boosted_draft(registry: UpgradeRegistry, require_tag: String,
 	var pool: Array[UpgradeDef] = []
 	var weights: Array[float] = []
 	for def in registry.all():
+		if def.archetype_id != &"":
+			continue
 		if registry.is_banished(def.id):
 			continue
 		if not def.stackable and upgrade_ids.has(def.id):

@@ -647,6 +647,11 @@ func _in_start_grace() -> bool:
 func _take_due_segment() -> TypingSegmentDef:
 	if _typing_run or _in_start_grace():
 		return null
+	# Timed typing docks the pilot but does not hold boss guns or movement.
+	# Leave it queued while a boss owns the arena; boss-phase typing can still run.
+	if _world != null and ((is_instance_valid(_world.boss) and not _world.boss.dead) \
+			or (is_instance_valid(_world.mid_boss) and not _world.mid_boss.dead)):
+		return null
 	while _next_segment < _time_segments.size():
 		var segment := _time_segments[_next_segment]
 		if segment.at_time > _stage_clock:

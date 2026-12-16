@@ -46,6 +46,20 @@ const DEFAULT_CHANNEL := "sfx"
 const DEFAULT_PRIORITY := 0
 
 var _streams: Dictionary = {}
+## WAV-backed authored profile cues live outside the legacy OGG _streams map
+## so hook_names()/test_sfx_bank and VoiceBudgetProbe.HOOK_TIERS stay legacy-only.
+var _profile_streams: Dictionary = {}
+var _weapon_profiles := WeaponAudioProfile.new()
+var _profile_owned_hooks: Dictionary = {}
+## Audio-owned accepted-play counters for deterministic variation selection.
+var profile_plays := 0
+var last_profile_variation := 0
+var last_profile_layer: StringName = &""
+## Lifecycle boundary state: rack announcements are display refreshes, not swap
+## facts; only an actual active-slot transition retires owned profile voices.
+var _rack_slot_initialized := false
+var _rack_active_slot := -1
+var _tunnel_phase := false
 var _pool: Array[AudioStreamPlayer] = []
 ## Per pool slot: hook name, start order and end time (seconds) of its voice.
 ## Tracked here rather than read from the player so caps hold without an
@@ -123,12 +137,20 @@ static func hook_names() -> Array[String]:
 
 
 func has_hook(hook: String) -> bool:
-	return _streams.has(hook)
+	return _streams.has(hook) or _profile_streams.has(hook)
 
 
 ## The stream a hook plays (rendered file, else synth fallback), or null.
 func stream_for(hook: String) -> AudioStream:
-	return _streams.get(hook)
+	if _streams.has(hook):
+		return _streams.get(hook)
+	if _profile_streams.has(hook):
+		var cue: Dictionary = _profile_streams[hook] as Dictionary
+		var rows: Array = cue.get("variations", []) as Array
+		if not rows.is_empty():
+			var first: Dictionary = rows[0] as Dictionary
+			return first.get("stream") as AudioStream
+	return null
 
 
 static func hook_channel(hook: String) -> String:
@@ -149,6 +171,8 @@ func play(hook: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float = 0.0) -> bool:
 	if hook == "":
 		return false
+	if _profile_streams.has(hook):
+		return _play_profile_at_time(hook, now, pitch, volume_db)
 	var stream: AudioStream = _streams.get(hook)
 	if stream == null:
 		push_warning("Unknown sound hook: %s" % hook)
@@ -185,8 +209,73 @@ func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float
 	return true
 
 
+## Authored WAV-backed semantic/profile one-shot. Variation selection is a
+## deterministic audio-owned hash over accepted-play sequence (no RNG draw);
+## pitch is preserved exactly (capture perfect 1.15 / normal 1.0).
+func _play_profile_at_time(hook: String, now: float, pitch: float, volume_db: float) -> bool:
+	var cue: Dictionary = _profile_streams[hook] as Dictionary
+	var layer_name: StringName = StringName(String(cue.get("layer", &"")))
+	var layer_key: String = String(layer_name)
+	if now - float(_last_played.get(hook, -1000.0)) < SfxMix.authored_layer_min_gap(layer_key):
+		return false
+	if now > _duck_now:
+		_duck_now = now
+		_duck.target_music_db(_duck_now)
+	var rows: Array = cue.get("variations", []) as Array
+	if rows.is_empty():
+		return false
+	var variation_index: int = _profile_variation_index(hook, rows.size())
+	var row: Dictionary = rows[variation_index] as Dictionary
+	var stream: AudioStream = row.get("stream") as AudioStream
+	if stream == null:
+		return false
+	var length_s: float = stream.get_length() / maxf(pitch, 0.25)
+	var duck_voices_before: Array[DuckPlanner.Voice] = _duck._voices.duplicate()
+	if not _duck.request(hook_channel(hook), hook_priority(hook), _duck_now, length_s):
+		return false
+	var decision: Dictionary = _voice_budget.request(
+		hook, SfxMix.authored_layer_tier(layer_key), now, hook, length_s)
+	if not bool(decision["play"]):
+		_duck._voices = duck_voices_before
+		return false
+	_last_played[hook] = now
+	var voice_id: int = int(decision["voice_id"])
+	var stolen_slot: int = _slot_for_budget_id(int(decision["steal_voice_id"]))
+	if stolen_slot >= 0:
+		_retire_slot(stolen_slot, now)
+	var cap: int = SfxMix.authored_layer_max_voices(layer_key)
+	var slot: int = _pick_slot(hook, now, stolen_slot, cap)
+	if _voice_end[slot] > now:
+		_retire_slot(slot, now)
+	last_pitch = clampf(pitch, VoiceBudget.MIN_PITCH, VoiceBudget.MAX_PITCH)
+	last_profile_variation = int(row.get("variation", 1))
+	last_profile_layer = layer_name
+	profile_plays += 1
+	var volume: float = SfxMix.BASE_DB + SfxMix.authored_layer_gain_db(layer_key) + volume_db
+	_voice_budget_id[slot] = voice_id
+	_voice_hook[slot] = hook
+	_voice_order[slot] = plays
+	_voice_end[slot] = now + stream.get_length() / last_pitch
+	_profile_owned_hooks[hook] = true
+	_start_voice(slot, voice_id, stream, last_pitch, volume)
+	plays += 1
+	return true
+
+
+func _profile_variation_index(hook: String, count: int) -> int:
+	if count <= 1:
+		return 0
+	var value: int = 2166136261
+	var key: String = "%d|%d|%s" % [0x5F7, profile_plays, hook]
+	for byte in key.to_utf8_buffer():
+		value = ((value ^ int(byte)) * 16777619) & 0xFFFFFFFF
+	return int(value % count)
+
+
 ## Requested pitch with the hook's cosmetic spread, clamped to what a player accepts.
 func jittered_pitch(hook: String, pitch: float) -> float:
+	if _profile_streams.has(hook):
+		return clampf(pitch, VoiceBudget.MIN_PITCH, VoiceBudget.MAX_PITCH)
 	return _voice_budget.varied_pitch(_rng, pitch, SfxMix.pitch_jitter(hook))
 
 
@@ -201,7 +290,7 @@ func active_voices(hook: String, now: float) -> int:
 
 ## A slot for a new voice: the hook's oldest voice once it is at its cap,
 ## else a free slot, a budget-stolen slot, or the oldest voice of any hook.
-func _pick_slot(hook: String, now: float, stolen_slot: int = -1) -> int:
+func _pick_slot(hook: String, now: float, stolen_slot: int = -1, voice_cap: int = -1) -> int:
 	var own := 0
 	var own_oldest := -1
 	var free := -1
@@ -222,7 +311,8 @@ func _pick_slot(hook: String, now: float, stolen_slot: int = -1) -> int:
 				free = i
 		if _voice_order[i] < _voice_order[oldest]:
 			oldest = i
-	if own >= SfxMix.max_voices(hook) and own_oldest >= 0:
+	var cap: int = voice_cap if voice_cap >= 0 else SfxMix.max_voices(hook)
+	if own >= cap and own_oldest >= 0:
 		return own_oldest
 	if free >= 0:
 		return free
@@ -336,12 +426,95 @@ func _build_streams() -> void:
 	# The dedicated volley has no archetype. Give its ready edges one shared timbre.
 	_streams["charge_threshold"] = _streams["drive_ready"]
 	_load_weapon_layer("charge_threshold", "solar_lance", "charge_threshold")
+	_build_profile_streams()
 
 
 func _load_weapon_layer(hook: String, recipe: String, layer: String) -> void:
 	var path := "%s/weapons/%s__%s__v1.wav" % [OVERRIDE_DIR, recipe, layer]
 	if ResourceLoader.exists(path):
 		_streams[hook] = load(path)
+
+
+func _build_profile_streams() -> void:
+	_profile_streams.clear()
+	for archetype_id: StringName in WeaponAudioProfile.ARCHETYPE_IDS:
+		_weapon_profiles.profile_for(archetype_id)
+	for raw_hook: StringName in WeaponAudioProfile.SEMANTIC_CUES.keys():
+		var hook: StringName = raw_hook
+		var cue: Dictionary = _weapon_profiles.resolve_cue(hook)
+		if cue.is_empty():
+			continue
+		var loaded: Array[Dictionary] = []
+		var raw_rows: Array = cue.get("variations", []) as Array
+		for raw_row: Variant in raw_rows:
+			var row: Dictionary = raw_row as Dictionary
+			var path: String = String(row.get("path", ""))
+			if path == "" or not ResourceLoader.exists(path):
+				continue
+			var stream: AudioStream = load(path) as AudioStream
+			if stream == null:
+				continue
+			loaded.append({
+				"variation": int(row.get("variation", 1)),
+				"path": path,
+				"stream": stream,
+			})
+		if loaded.is_empty():
+			continue
+		_profile_streams[String(hook)] = {
+			"recipe": StringName(String(cue.get("recipe", &""))),
+			"layer": StringName(String(cue.get("layer", &""))),
+			"loop": false,
+			"perfect_pitch": float(cue.get("perfect_pitch", 0.0)),
+			"variations": loaded,
+		}
+
+
+## Direct adapter surface for the next integration package and lifecycle
+## owners. Retires all audible profile-owned one-shots; no loops exist yet.
+func retire_archetype_audio(reason: StringName = &"close") -> void:
+	if _voice_hook.size() < POOL_SIZE:
+		return
+	var now: float = _duck_now
+	for i in POOL_SIZE:
+		var hook: String = String(_voice_hook[i])
+		if hook != "" and _profile_streams.has(hook):
+			_retire_slot(i, now)
+			_last_played.erase(hook)
+	_profile_owned_hooks.clear()
+	if reason == &"":
+		return
+
+
+func owned_profile_voice_count(now: float) -> int:
+	if _voice_hook.size() < POOL_SIZE:
+		return 0
+	var count := 0
+	for i in POOL_SIZE:
+		var hook: String = String(_voice_hook[i])
+		if _profile_owned_hooks.has(hook) and _voice_end[i] > now:
+			count += 1
+	return count
+
+
+func owned_loop_count() -> int:
+	return 0
+
+
+func profile_hook_names() -> Array[String]:
+	var out: Array[String] = []
+	for raw_hook: Variant in _profile_streams.keys():
+		out.append(String(raw_hook))
+	out.sort()
+	return out
+
+
+func resolve_weapon_profile(archetype_id: StringName, signature: String = "", revision: int = 0) -> Dictionary:
+	return _weapon_profiles.profile_for(archetype_id, signature, revision)
+
+
+func weapon_profile_cache_size() -> int:
+	return _weapon_profiles.cache_size()
 
 
 func _connect_events() -> void:
@@ -356,7 +529,10 @@ func _connect_events() -> void:
 		_weave_ids.clear()
 		_phrase = BalletNotes.new()
 		_drive_active = false
-		_drive_ready = false)
+		_drive_ready = false
+		_rack_slot_initialized = false
+		_rack_active_slot = -1
+		_tunnel_phase = false)
 	EventBus.player_died.connect(func(_at: Vector2, _lives: int) -> void: _phrase.advance(BalletNotes.REST))
 	EventBus.grazed.connect(func(_p: Vector2, total: int) -> void:
 		var pitch := _phrase.graze(total)
@@ -385,6 +561,48 @@ func _connect_events() -> void:
 		play("typing_phrase_done"))
 	EventBus.typing_combo_changed.connect(func(_combo: int, tier: int) -> void:
 		play("typing_combo_tier", 1.0 + clampf(float(tier) * 0.03, 0.0, 0.15)))
+	# Authored profile voices are one-shots until an authoritative charge-loop
+	# owner exists; retire them on the existing lifecycle facts without
+	# emitting release/counter cues. Direct owners can also call
+	# retire_archetype_audio(&"cancel"/&"close").
+	EventBus.weapon_rack_changed.connect(_on_weapon_rack_changed)
+	EventBus.pause_toggled.connect(func(paused: bool) -> void:
+		if paused:
+			retire_archetype_audio(&"pause"))
+	EventBus.prompt_open_changed.connect(func(open: bool) -> void:
+		if open:
+			retire_archetype_audio(&"modal"))
+	EventBus.typing_segment_started.connect(func(_segment_id: StringName) -> void:
+		retire_archetype_audio(&"typing"))
+	EventBus.tunnel_camera_changed.connect(_on_tunnel_camera_changed)
+	EventBus.run_started.connect(func(_seed: int) -> void:
+		retire_archetype_audio(&"run_start"))
+	EventBus.run_ended.connect(func(_won: bool, _stats: Dictionary) -> void:
+		retire_archetype_audio(&"run_end"))
+	EventBus.player_died.connect(func(_at: Vector2, _lives: int) -> void:
+		retire_archetype_audio(&"death"))
+	EventBus.sector_cleared.connect(func(_sector: int) -> void:
+		retire_archetype_audio(&"sector_clear"))
+
+
+func _on_weapon_rack_changed(active: int, _slot_a: String, _slot_b: String,
+		_flash: float) -> void:
+	if not _rack_slot_initialized:
+		_rack_slot_initialized = true
+		_rack_active_slot = active
+		return
+	if active == _rack_active_slot:
+		return
+	_rack_active_slot = active
+	retire_archetype_audio(&"swap")
+
+
+func _on_tunnel_camera_changed(blend: float, _reduced: bool) -> void:
+	var in_tunnel: bool = blend > 0.0
+	if in_tunnel == _tunnel_phase:
+		return
+	_tunnel_phase = in_tunnel
+	retire_archetype_audio(&"tunnel" if in_tunnel else &"tunnel_return")
 
 
 func _on_weave(_summary: String, ids: PackedStringArray, _combo: StringName) -> void:

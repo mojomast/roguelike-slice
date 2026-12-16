@@ -53,6 +53,12 @@ static func roll_offer(run: RunState, registry: UpgradeRegistry) -> Array[Upgrad
 	_inject(out, registry.get_def(showcase_id(registry, run.variety_seed, run.sector)))
 	if run.sector == 2:
 		_inject(out, registry.get_def(legendary_id(registry, run.variety_seed)))
+	# Reserve a separate slot from the rotating showcase; replacing the same
+	# card twice silently removed much of the catalog from seeded coverage.
+	if run.sector == 0:
+		_inject(out, registry.get_def(&"archetype_mirror_engine"), 1)
+	elif run.sector == 1:
+		_inject(out, registry.get_def(&"archetype_solar_lance"), 1)
 	return out
 
 
@@ -239,13 +245,13 @@ static func _weight(def: UpgradeDef, run: RunState, region: int, focus: String) 
 	return w
 
 
-static func _inject(offer: Array[UpgradeDef], def: UpgradeDef) -> void:
+static func _inject(offer: Array[UpgradeDef], def: UpgradeDef, slot: int = -1) -> void:
 	if def == null or offer.is_empty():
 		return
 	for have in offer:
 		if have.id == def.id:
 			return
-	offer[offer.size() - 1] = def
+	offer[offer.size() - 1 if slot < 0 else mini(slot, offer.size() - 1)] = def
 
 
 static func _take(pool: Array[UpgradeDef], weights: Array[float], pick: UpgradeDef) -> void:

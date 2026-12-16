@@ -33,6 +33,7 @@ class RippleRing:
 	var impact_vfx: StringName = &""
 	var vfx_handle := 0
 	var hit: Dictionary = {}
+	var cause: Dictionary = {}
 
 
 var missiles: MissileSwarm
@@ -62,6 +63,8 @@ var weave_view := WeavePresenter.new()
 var swap_volleys := 0
 ## When set, fusion changes are copied onto the active weapon build.
 var rack: WeaponRack
+var archetype_executor := ArchetypeExecutor.new()
+var horizontal_archetype: HorizontalArchetypeSpace
 var _rack_revision := -1
 
 var _cooldowns: Dictionary = {}
@@ -87,11 +90,30 @@ var _charge_volley_adapter: Callable = Callable()
 var _staged_heat_spend: Callable = Callable()
 
 
-func bind_rack(next: WeaponRack) -> void:
+func bind_rack(next: WeaponRack, run_seed: int = 0) -> void:
 	rack = next
 	_rack_revision = -1
 	if rack != null:
 		rack.charge_cancel = Callable(self, "cancel_charge").bind(&"swap")
+		archetype_executor.bind_rack(rack, run_seed)
+
+
+func replace_build(slot: int, previous: WeaponBuild, next: WeaponBuild) -> void:
+	archetype_executor.replace_build(slot, previous, next)
+
+
+static func supported_archetypes() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var library := ArchetypeLibrary.load_dir()
+	for id: StringName in ArchetypeRuntimeCatalog.DEFINITIONS:
+		if not ArchetypeRuntimeCatalog.admitted(id):
+			continue
+		var definition := library.get_def(id)
+		if definition != null:
+			rows.append({"id": id, "display_name": definition.display_name,
+				"mechanic_summary": definition.mechanic_summary,
+				"evolutions": definition.evolutions.duplicate(true)})
+	return rows
 
 
 func _init() -> void:
@@ -102,6 +124,8 @@ func _on_charge_stage(event: Dictionary) -> void:
 	var stage := int(event["stage"])
 	if stage > int(event["previous_stage"]):
 		EventBus.sound_requested.emit("charge_threshold", 1.0 + 0.15 * (stage - 1))
+	if rack != null:
+		archetype_executor.note_charge_stage(stage)
 
 
 func set_charge_stages(weapon_id: StringName, definition: ChargeStageDef) -> void:
@@ -122,18 +146,79 @@ func cancel_charge(reason: StringName) -> Dictionary:
 	last_charge_cancel = charge_wiring.cancel(reason)
 	_cancel_charge()
 	_drop_accent()
+	if rack != null:
+		archetype_executor.cancel_charge(reason)
 	return last_charge_cancel
 
 
-func setup(spawn_root: Node2D) -> void:
+func setup(spawn_root: Node2D, game: GameWorld = null) -> void:
 	missiles = MissileSwarm.new()
 	missiles.name = "Missiles"
 	missiles.hit_reported = _on_missile_hit
+	missiles.damage_applier = apply_weapon_damage
 	spawn_root.add_child(missiles)
+	if game != null:
+		horizontal_archetype = HorizontalArchetypeSpace.new()
+		horizontal_archetype.setup(game, spawn_root)
+		archetype_executor.bind_space(horizontal_archetype)
+		game.bullets.cause_retired = Callable(self, "retire_archetype_cause")
+		game.feel.kit.reflection_reported = Callable(horizontal_archetype, "record_reflection")
 
 
 func main_weapon(bar: PowerBar) -> WeaponDef:
+	if rack != null and rack.current().primary_id != &"":
+		var selected := WeaponLibrary.get_weapon(rack.current().primary_id)
+		if selected != null:
+			return selected
 	return WeaponLibrary.get_weapon(bar.weapon_for_group(&"main", "shot_weapon"))
+
+
+func has_archetype_main() -> bool:
+	return rack != null and archetype_executor.space != null \
+		and rack.current().archetype_id != &"" \
+		and archetype_executor.behaviour_for(rack.active) != null \
+		and not bool(ArchetypeRuntimeCatalog.spec(rack.current().archetype_id).get("augment", false))
+
+
+func _consumes_solar_charge() -> bool:
+	return has_archetype_main() and archetype_executor.consumes_charge()
+
+
+func family_plan_input() -> Dictionary:
+	return rack.current().family_plan_input() if rack != null else {}
+
+
+func cache_family_plan(plan: Dictionary) -> void:
+	if rack != null:
+		rack.current().cache_family_plan(plan)
+
+
+func cached_family_plan() -> Dictionary:
+	return rack.current().cached_family_plan() if rack != null else {}
+
+
+func active_build_revision() -> int:
+	return rack.current().revision if rack != null else 0
+
+
+func retire_archetype_cause(cause: Dictionary, reason: StringName) -> void:
+	if not cause.is_empty():
+		archetype_executor.retire_cause(int(cause.get("cause_id", 0)), reason)
+
+
+func on_archetype_projectile_hit(cause: Dictionary, hitbox: Hitbox, at: Vector2,
+		world: WorldContext, overdrive_active: bool) -> Dictionary:
+	return archetype_executor.note_projectile_contact(cause, hitbox, at,
+		world.rules, overdrive_active)
+
+
+func weapon_cause(weapon: WeaponDef) -> Dictionary:
+	return WeaponContactFacts.launch(archetype_executor, weapon)
+
+
+func apply_weapon_damage(world: WorldContext, hitbox: Hitbox, amount: float,
+		at: Vector2, cause: Dictionary) -> void:
+	WeaponContactFacts.apply(archetype_executor, world, hitbox, amount, at, cause)
 
 
 ## Fusion payloads ride on the gun in hand. They must not leave the player
@@ -154,6 +239,8 @@ static func _deals_damage(w: WeaponDef) -> bool:
 
 
 func missile_weapon(bar: PowerBar) -> WeaponDef:
+	if rack != null and rack.current().secondary_id != &"":
+		return WeaponLibrary.get_weapon(rack.current().secondary_id)
 	if bar.level(&"missile") <= 0:
 		return null
 	return WeaponLibrary.get_weapon(StringName(bar.rules.s("missile_weapon")))
@@ -162,6 +249,10 @@ func missile_weapon(bar: PowerBar) -> WeaponDef:
 func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar,
 		option_fire_angles: Array[float] = [], charge_held: bool = false,
 		auto_fire: bool = true, autopilot: bool = false) -> void:
+	if rack != null and horizontal_archetype != null:
+		if archetype_executor.space != horizontal_archetype:
+			archetype_executor.bind_space(horizontal_archetype)
+		archetype_executor.begin_tick(dt, rack.active)
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
 	_tick_spin_up(dt, firing, world)
@@ -173,6 +264,11 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		rack.note_fusion(fusion)
 	weave_view.update(self, world)
 	var gun := _gun_that_fires(main)
+	if has_archetype_main():
+		var base_damage := gun.damage
+		if gun.pattern != null and gun.pattern.bullet != null:
+			base_damage = gun.pattern.bullet.damage
+		archetype_executor.set_fire_damage(base_damage)
 	payloads.tick(dt, world)
 	var dedicated := _intent_charge if _intent_context else charge_held
 	var auto_mode := _intent_auto_fire if _intent_context else auto_fire
@@ -180,21 +276,27 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	_intent_context = false
 	var stages := charge_wiring.stages_for(gun)
 	var staged_weapon := not bot and stages != null and gun.kind != WeaponDef.Kind.BEAM
-	var legacy_charge := gun != null and _supports_charge(gun) and not staged_weapon
+	var legacy_charge := gun != null and _supports_charge(gun) and not staged_weapon \
+		and not has_archetype_main()
 	if _charging and (gun == null or not legacy_charge or gun.id != _charge_weapon):
 		_cancel_charge()
 	if not bot:
 		var active_stages := stages if staged_weapon else ChargeWiring.DEFAULT_STAGES if auto_mode else null
 		var mode := ChargeStageModel.Mode.AUTO_FIRE if auto_mode else ChargeStageModel.Mode.MANUAL
 		var staged := charge_wiring.tick(dt, firing, dedicated, active_stages, mode,
-			auto_mode and not staged_weapon)
+			auto_mode and not staged_weapon and not _consumes_solar_charge())
 		_release_staged(staged, gun, staged_weapon, world, origins, option_fire_angles)
 	elif charge_wiring.model.is_charging():
 		charge_wiring.cancel(&"autopilot")
 	var beam_active := false
 	var heat_ok := _heat_allows(world)
 	if firing and gun != null:
-		if gun.kind == WeaponDef.Kind.BEAM:
+		if has_archetype_main():
+			if heat_ok and _ready_to_fire(gun, world):
+				shots_fired += 1
+				archetype_executor.fire_main()
+				EventBus.player_fired.emit(gun.id, origins[0])
+		elif gun.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
 				beam_active = true
 				_tick_beam(dt, world, gun, _origins_for(gun, origins))
@@ -212,7 +314,9 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		stop_beams()
 	if missiles:
 		missiles.tick(dt, world)
-	_tick_accent(dt, firing, gun, origins, staged_weapon)
+	_tick_accent(dt, firing, gun, origins, staged_weapon or has_archetype_main())
+	if rack != null and horizontal_archetype != null:
+		archetype_executor.end_tick()
 	payloads.flush(world)
 
 
@@ -222,6 +326,17 @@ func _release_staged(payload: Dictionary, gun: WeaponDef, staged_weapon: bool,
 		return
 	last_staged_payload = payload
 	staged_releases += 1
+	if _consumes_solar_charge():
+		var allowed := true
+		if _staged_heat_spend.is_valid():
+			allowed = bool(_staged_heat_spend.call(payload, world.time))
+		else:
+			allowed = _heat_allows(world)
+		archetype_executor.release_charge(payload, allowed)
+		return
+	if has_archetype_main():
+		# Mirror keeps the ordinary volley, but a completed hold still ends at 0.
+		archetype_executor.release_charge(payload)
 	if staged_weapon:
 		if _staged_heat_spend.is_valid():
 			if not bool(_staged_heat_spend.call(payload, world.time)):
@@ -404,7 +519,8 @@ func _damage_ripple(ring: RippleRing, world: WorldContext) -> void:
 			continue
 		ring.hit[key] = true
 		var at := hb.global_position
-		world.damage(hb, ring.damage * world.rules.f("damage_mult") * hb.damage_mult, at)
+		apply_weapon_damage(world, hb, ring.damage * world.rules.f("damage_mult") * hb.damage_mult,
+			at, ring.cause)
 		hits_landed += 1
 		payloads.report(hb, at, ring.damage, &"wave")
 		if ring.impact_vfx != &"":
@@ -436,6 +552,7 @@ func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName
 
 ## The core empties with the power bar unless keep_power_on_death holds.
 func on_power_lost(rules: RuleSet) -> void:
+	archetype_executor.park_active(&"death")
 	if rules != null and rules.b("keep_power_on_death"):
 		return
 	fusion.clear()
@@ -448,6 +565,7 @@ func _exit_tree() -> void:
 	charge_wiring.cancel(&"exit")
 	_cancel_charge()
 	_drop_accent()
+	archetype_executor.close(&"exit")
 	stop_beams()
 	fusion_view.stop()
 	payloads.clear()

@@ -28,6 +28,8 @@ var lock_shots := 0
 var last_cancel: Dictionary = {}
 var last_parry: Dictionary = {}
 var last_reflect: Dictionary = {}
+## Direct authoritative removal fact for the active mechanic adapter.
+var reflection_reported: Callable = Callable()
 var last_charge_payload: Dictionary = {}
 var last_charge_cancel: Dictionary = {}
 var charge_heat_calls := 0
@@ -145,9 +147,20 @@ func resolve_parry(origin: Vector2) -> bool:
 			_parry_until = -1.0
 		return false
 	_parry_until = -1.0
-	pool.remove(best)
-	_reward_parry(kind, pos, vel, bool(result.get("reflected", false)),
-			bool(result.get("perfect", false)))
+	var reflected := bool(result.get("reflected", false))
+	var perfect := bool(result.get("perfect", false))
+	var fact := {
+		"id": pool.serial[best], "pos": pos, "vel": vel,
+		"interaction": def.interaction, "radius": def.radius, "hostile": true,
+		"perfect": perfect, "tick": world.ctx.tick,
+		"source_id": world.player.get_instance_id(),
+	}
+	pool.remove(best, &"parry")
+	if reflected:
+		last_parry["projectile"] = fact.duplicate(true)
+		if reflection_reported.is_valid():
+			reflection_reported.call(fact)
+	_reward_parry(kind, pos, vel, reflected, perfect)
 	return true
 
 

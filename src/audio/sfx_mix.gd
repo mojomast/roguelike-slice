@@ -64,6 +64,69 @@ static func pitch_jitter(hook: String) -> float:
 	return float(PITCH_JITTER.get(hook, 0.0))
 
 
+# --- Authored WAV-backed weapon profile namespace ----------------------------
+# WAV-backed authored layers use layer-scoped rules instead of legacy per-hook
+# OGG tables. Tiers mirror the reviewed AuditionPlan/audio-audit conventions
+# (identity 4, modifier 5, routine impact 6, cosmetic 7); protected tiers 1/2
+# are never assigned here. Pitch jitter is zero so explicit semantic pitch
+# (capture perfect 1.15 / normal 1.0) is preserved.
+const AUTHORED_LAYER_GAIN_DB := {
+	"attack": 0.0, "body": 0.0, "element": -1.0, "accent": -2.0,
+	"charge_start": -1.0, "charge_sustain": -2.0, "charge_threshold": -1.0,
+	"release": 0.0, "impact": -2.0, "tail": -4.0, "reflect": -1.0,
+	"overload": 0.0, "evolution": 0.0, "synergy": -1.0,
+}
+const AUTHORED_LAYER_TIER := {
+	"attack": 4, "body": 4, "element": 4, "accent": 5,
+	"charge_start": 4, "charge_sustain": 4, "charge_threshold": 4,
+	"release": 4, "impact": 6, "tail": 7, "reflect": 5, "overload": 6,
+	"evolution": 5, "synergy": 5,
+}
+const AUTHORED_LAYER_MAX_VOICES := {
+	"attack": 4, "body": 3, "element": 3, "accent": 4,
+	"charge_start": 2, "charge_sustain": 1, "charge_threshold": 2,
+	"release": 3, "impact": 4, "tail": 3, "reflect": 4, "overload": 2,
+	"evolution": 1, "synergy": 1,
+}
+const AUTHORED_LAYER_MIN_GAP := {
+	"attack": 0.0, "body": 0.0, "element": 0.0, "accent": 0.0,
+	"charge_start": 0.05, "charge_sustain": 0.0, "charge_threshold": 0.05,
+	"release": 0.03, "impact": 0.0, "tail": 0.03, "reflect": 0.0,
+	"overload": 0.03, "evolution": 0.0, "synergy": 0.0,
+}
+const AUTHORED_LAYER_PITCH_JITTER := {
+	"attack": 0.0, "body": 0.0, "element": 0.0, "accent": 0.0,
+	"charge_start": 0.0, "charge_sustain": 0.0, "charge_threshold": 0.0,
+	"release": 0.0, "impact": 0.0, "tail": 0.0, "reflect": 0.0,
+	"overload": 0.0, "evolution": 0.0, "synergy": 0.0,
+}
+const AUTHORED_DEFAULT_TIER := 6
+
+
+static func is_authored_layer(layer: String) -> bool:
+	return AUTHORED_LAYER_TIER.has(layer)
+
+
+static func authored_layer_gain_db(layer: String) -> float:
+	return float(AUTHORED_LAYER_GAIN_DB.get(layer, 0.0))
+
+
+static func authored_layer_tier(layer: String) -> int:
+	return int(AUTHORED_LAYER_TIER.get(layer, AUTHORED_DEFAULT_TIER))
+
+
+static func authored_layer_max_voices(layer: String) -> int:
+	return int(AUTHORED_LAYER_MAX_VOICES.get(layer, DEFAULT_VOICES))
+
+
+static func authored_layer_min_gap(layer: String) -> float:
+	return float(AUTHORED_LAYER_MIN_GAP.get(layer, DEFAULT_GAP))
+
+
+static func authored_layer_pitch_jitter(layer: String) -> float:
+	return float(AUTHORED_LAYER_PITCH_JITTER.get(layer, 0.0))
+
+
 static func fade_out(player: AudioStreamPlayer) -> Tween:
 	var tween := player.create_tween()
 	tween.tween_property(player, "volume_db", STEAL_SILENCE_DB, STEAL_FADE_S)

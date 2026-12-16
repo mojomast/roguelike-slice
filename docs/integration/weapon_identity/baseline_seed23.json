@@ -1,0 +1,1206 @@
+{
+	"bosses": [
+		{
+			"accepted_damage": 114.27995,
+			"duration_s": 13.75,
+			"effective_damage": 114.0,
+			"kind": "mid",
+			"name": "Gatekeeper",
+			"outcome": "kill",
+			"overkill": 0.279950000000837,
+			"sector": 1,
+			"start_tick": 1381
+		},
+		{
+			"accepted_damage": 365.721366666669,
+			"duration_s": 6.95,
+			"effective_damage": 341.220666666664,
+			"kind": "end",
+			"name": "Core Warden",
+			"outcome": "kill",
+			"overkill": 24.5007000000036,
+			"sector": 1,
+			"start_tick": 14221
+		},
+		{
+			"accepted_damage": 123.21542232,
+			"duration_s": 5.25,
+			"effective_damage": 121.821312,
+			"kind": "mid",
+			"name": "Gatekeeper",
+			"outcome": "kill",
+			"overkill": 1.39411032000003,
+			"sector": 2,
+			"start_tick": 21527
+		},
+		{
+			"accepted_damage": 416.623768875001,
+			"duration_s": 32.2166666666667,
+			"effective_damage": 414.326784000001,
+			"kind": "end",
+			"name": "Dreadnought",
+			"outcome": "kill",
+			"overkill": 2.29698487500463,
+			"sector": 2,
+			"start_tick": 22890
+		},
+		{
+			"accepted_damage": 125.362723215,
+			"duration_s": 3.33333333333333,
+			"effective_damage": 118.003072,
+			"kind": "mid",
+			"name": "Clot Colossus",
+			"outcome": "kill",
+			"overkill": 7.35965121500002,
+			"sector": 3,
+			"start_tick": 31712
+		},
+		{
+			"accepted_damage": 419.359746425249,
+			"duration_s": 8.13333333333333,
+			"effective_damage": 404.298112000001,
+			"kind": "end",
+			"name": "Heart of the Vein",
+			"outcome": "kill",
+			"overkill": 15.0616344252591,
+			"sector": 3,
+			"start_tick": 36398
+		},
+		{
+			"accepted_damage": 110.11,
+			"duration_s": 10.1666666666667,
+			"effective_damage": 110.0,
+			"kind": "mid",
+			"name": "Windup Giant",
+			"outcome": "kill",
+			"overkill": 0.110000000000029,
+			"sector": 4,
+			"start_tick": 46745
+		},
+		{
+			"accepted_damage": 406.820538575003,
+			"duration_s": 9.65,
+			"effective_damage": 380.0,
+			"kind": "end",
+			"name": "Ink Tyrant",
+			"outcome": "kill",
+			"overkill": 26.820538575004,
+			"sector": 4,
+			"start_tick": 52310
+		},
+		{
+			"accepted_damage": 114.23956544,
+			"duration_s": 9.33333333333333,
+			"effective_damage": 114.12544,
+			"kind": "mid",
+			"name": "Hive Guardian",
+			"outcome": "kill",
+			"overkill": 0.114125440000152,
+			"sector": 5,
+			"start_tick": 62868
+		},
+		{
+			"accepted_damage": 430.5140512,
+			"duration_s": 69.0666666666667,
+			"effective_damage": 400.949248,
+			"kind": "end",
+			"name": "Forge Core",
+			"outcome": "kill",
+			"overkill": 29.5648032000007,
+			"sector": 5,
+			"start_tick": 68336
+		}
+	],
+	"config": {
+		"auto_fire": true,
+		"autoplay": true,
+		"campaign_start": 1,
+		"daily": false,
+		"deck": "classic",
+		"difficulty": "normal",
+		"dynamic_difficulty": false,
+		"game_speed": 1.0,
+		"pressure": 0,
+		"profile_read_only": true,
+		"reduced_motion": false,
+		"run_controller": true,
+		"scene": "res://src/core/main.tscn",
+		"seed": 23,
+		"start_lives": 3,
+		"steady_difficulty": false,
+		"type_pew": false,
+		"typing_difficulty": 2,
+		"typing_segments": true
+	},
+	"counts": {
+		"actual_swaps": 0,
+		"boss_escapes": 0,
+		"end_boss_kills": 5,
+		"mid_boss_kills": 5,
+		"overdrive_activations": 0,
+		"overdrive_finishes": 0,
+		"player_deaths": 2,
+		"power_activations": 20,
+		"rail_charge_rewards": 5,
+		"rail_reflections": 5,
+		"sector_clears": 5,
+		"shop_purchases": 2,
+		"side_charge_bullets": 0,
+		"side_charge_volleys": 0,
+		"side_perfect_reflections": 0,
+		"side_reflections": 0,
+		"swap_requests": 0,
+		"tunnel_entries": 5,
+		"tunnel_returns": 5,
+		"typing_letters": 975,
+		"typing_mistakes": 18,
+		"typing_segments": 21,
+		"typing_words": 170
+	},
+	"damage": {
+		"rail": {
+			"accepted_amount": 1063.10781802201,
+			"effective_hp": 372.808747926001,
+			"kills": 28,
+			"overkill": 690.299070096
+		},
+		"scope": "Health.damaged and CampaignFlight accepted damage; no weapon attribution",
+		"side": {
+			"accepted_amount": 7098.64186006783,
+			"effective_hp": 6143.47148627519,
+			"hits": 13847,
+			"overkill": 955.170373792605
+		}
+	},
+	"difficulty": {},
+	"drafts": [
+		{
+			"chosen": "arc_coil",
+			"offered": [
+				"arc_coil",
+				"extra_ship",
+				"clotting_factor"
+			],
+			"sector": 1
+		},
+		{
+			"chosen": "gamblers_bar",
+			"offered": [
+				"gamblers_bar",
+				"marrow_driver",
+				"spread_formation"
+			],
+			"sector": 2
+		},
+		{
+			"chosen": "steam_surge",
+			"offered": [
+				"steam_surge",
+				"backstep_cursor",
+				"capsule_magnet"
+			],
+			"sector": 3
+		},
+		{
+			"chosen": "second_helping",
+			"offered": [
+				"second_helping",
+				"pop_art_barrage",
+				"bulwark"
+			],
+			"sector": 4
+		}
+	],
+	"driver_steps_taken": 74372,
+	"economy": {
+		"beats": [
+			"shop",
+			"rest",
+			"elite",
+			"boss"
+		],
+		"boons": [
+			"hull_patch"
+		],
+		"earned_by_reason": {
+			"elite": 10,
+			"loot": 1532,
+			"loot_sold": 416,
+			"sector": 220,
+			"size": 533
+		},
+		"owned_ids": [
+			"rail_driver",
+			"bounce_cursor"
+		],
+		"paid": {
+			"bounce_cursor": 91,
+			"rail_driver": 32
+		},
+		"relics": [
+			{
+				"id": "hull_patch",
+				"rarity": "common",
+				"tags": [
+					"hull"
+				]
+			},
+			{
+				"id": "magnet_coil",
+				"rarity": "rare",
+				"tags": [
+					"salvage"
+				]
+			},
+			{
+				"id": "overcharger",
+				"rarity": "rare",
+				"tags": [
+					"weapon"
+				]
+			},
+			{
+				"id": "salvage_rig",
+				"rarity": "uncommon",
+				"tags": [
+					"salvage"
+				]
+			}
+		],
+		"rerolls_used": 0,
+		"scrap": 2596
+	},
+	"end_stats": {
+		"bonus_payout": 0,
+		"build_lines": [
+			"A • ACTIVE   /   Arc Coil · Rail Driver · Gambler's Bar · Steam Surge · Bounce Cursor · Second Helping · Red Carnival BU LN BN2 PR3 HM XP SL BL FZ3 SH3 OR",
+			"B   /   Combustor HX BR PS VD",
+			"Synergies   /   Salvage T1"
+		],
+		"cancels": 989,
+		"capsules": 325,
+		"checkpoint": 5,
+		"checkpoint_score_mult": 0.75,
+		"continues_used": 0,
+		"deaths": 2,
+		"difficulty": "normal",
+		"difficulty_label": "Normal",
+		"discovered": [],
+		"endless_waves": 0,
+		"extends": 4,
+		"grazes": 71,
+		"kills": 1337,
+		"max_chain": 108,
+		"meta_beats": "shop, rest, elite, boss",
+		"mode": "normal",
+		"mode_label": "Normal",
+		"new_best": false,
+		"objective_reward": 4200,
+		"objectives": "Down 25 hostiles +500, Down 25 hostiles +500, Boss down in 90s +1500, Down 25 hostiles +500, 15 kills, no hit +1200",
+		"previous_best": 0,
+		"relics": "Hull Patch, Magnet Coil, Overcharger, Salvage Rig",
+		"score": 1726150,
+		"scrap": 2596,
+		"sector": 5,
+		"sectors_cleared": 5,
+		"seed": 23,
+		"total_sectors": 5,
+		"unlocks": [],
+		"unranked": false,
+		"upgrades": [
+			"Arc Coil",
+			"Rail Driver",
+			"Gambler's Bar",
+			"Steam Surge",
+			"Bounce Cursor",
+			"Second Helping"
+		],
+		"volleys": 5624
+	},
+	"final_lives": 6,
+	"invalid_reason": "",
+	"max_driver_steps": 120000,
+	"output_path": "res://docs/integration/weapon_identity/baseline_seed23.json",
+	"overdrive_finales": [],
+	"performance": {
+		"max_bullets": 169,
+		"max_entities": 20,
+		"max_ms": 167.075,
+		"max_pickups": 527,
+		"mean_ms": 1.45661001143542,
+		"p50_ms": 1.012,
+		"p95_ms": 4.451,
+		"samples": 73456,
+		"scope": "headless world.step plus RunController._process; observation excluded; not rendered frame time"
+	},
+	"power_choices": [
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "speed"
+		},
+		{
+			"level": 2,
+			"sector": 1,
+			"slot": "speed"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "missile"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "laser"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 2,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "shield"
+		},
+		{
+			"level": 3,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 1,
+			"sector": 2,
+			"slot": "double"
+		},
+		{
+			"level": 1,
+			"sector": 2,
+			"slot": "shield"
+		},
+		{
+			"level": 4,
+			"sector": 5,
+			"slot": "option"
+		},
+		{
+			"level": 1,
+			"sector": 5,
+			"slot": "missile"
+		},
+		{
+			"level": 1,
+			"sector": 5,
+			"slot": "speed"
+		},
+		{
+			"level": 1,
+			"sector": 5,
+			"slot": "option"
+		},
+		{
+			"level": 2,
+			"sector": 5,
+			"slot": "speed"
+		},
+		{
+			"level": 1,
+			"sector": 5,
+			"slot": "double"
+		},
+		{
+			"level": 2,
+			"sector": 5,
+			"slot": "option"
+		},
+		{
+			"level": 1,
+			"sector": 5,
+			"slot": "shield"
+		},
+		{
+			"level": 3,
+			"sector": 5,
+			"slot": "option"
+		},
+		{
+			"level": 4,
+			"sector": 5,
+			"slot": "option"
+		}
+	],
+	"purchases": [
+		{
+			"id": "rail_driver",
+			"paid": 32,
+			"sector": 2
+		},
+		{
+			"id": "bounce_cursor",
+			"paid": 91,
+			"sector": 4
+		}
+	],
+	"rack": {
+		"active": 0,
+		"slot_a": "A  Red Carnival BU LN BN2 PR3 HM XP SL BL FZ3 SH3 OR",
+		"slot_b": "B  Combustor HX BR PS VD"
+	},
+	"routes": [
+		{
+			"chosen": "c1_r0",
+			"offered": [
+				{
+					"id": "c1_r0",
+					"kind": "salvage_run",
+					"rank_delta": 0
+				},
+				{
+					"id": "c1_r1",
+					"kind": "hot_sector",
+					"rank_delta": 1
+				}
+			],
+			"sector": 1
+		},
+		{
+			"chosen": "c2_r0",
+			"offered": [
+				{
+					"id": "c2_r0",
+					"kind": "salvage_run",
+					"rank_delta": 0
+				},
+				{
+					"id": "c2_r1",
+					"kind": "hot_sector",
+					"rank_delta": 1
+				}
+			],
+			"sector": 2
+		},
+		{
+			"chosen": "c3_r0",
+			"offered": [
+				{
+					"id": "c3_r0",
+					"kind": "hot_sector",
+					"rank_delta": 1
+				},
+				{
+					"id": "c3_r1",
+					"kind": "salvage_run",
+					"rank_delta": 0
+				}
+			],
+			"sector": 3
+		},
+		{
+			"chosen": "c4_r0",
+			"offered": [
+				{
+					"id": "c4_r0",
+					"kind": "salvage_run",
+					"rank_delta": 0
+				},
+				{
+					"id": "c4_r1",
+					"kind": "hot_sector",
+					"rank_delta": 1
+				}
+			],
+			"sector": 4
+		}
+	],
+	"run_ended": true,
+	"run_won": true,
+	"schema": "weapon_identity_baseline/v1",
+	"sectors": [
+		{
+			"build_power_last": 1.0768,
+			"cleared": true,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.0768,
+					"max": 1.0768,
+					"min": 1.0
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.01536,
+					"max": 1.01536,
+					"min": 1.0
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 14867,
+			"end_lives": 7,
+			"end_score": 214648,
+			"end_tick": 14794,
+			"max_bullets": 122,
+			"max_entities": 11,
+			"max_pickups": 105,
+			"route_kind": "start",
+			"scrap": 0,
+			"sector": 1,
+			"stage": "Neon Reef",
+			"start_driver_samples": 0,
+			"start_lives": 3,
+			"start_score": 0,
+			"start_tick": 0,
+			"world_ticks": 14794,
+			"world_won": true
+		},
+		{
+			"build_power_last": 1.078976,
+			"cleared": true,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.078976,
+					"max": 1.120448,
+					"min": 1.068608
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.0157952,
+					"max": 1.0240896,
+					"min": 1.0137216
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 25177,
+			"end_lives": 7,
+			"end_score": 438654,
+			"end_tick": 24979,
+			"max_bullets": 82,
+			"max_entities": 8,
+			"max_pickups": 176,
+			"route_kind": "shop",
+			"scrap": 341,
+			"sector": 2,
+			"stage": "Iron Lattice",
+			"start_driver_samples": 14868,
+			"start_lives": 7,
+			"start_score": 214648,
+			"start_tick": 14794,
+			"world_ticks": 10185,
+			"world_won": true
+		},
+		{
+			"build_power_last": 1.0639424,
+			"cleared": true,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.0639424,
+					"max": 1.0727552,
+					"min": 1.0551296
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.01278848,
+					"max": 1.01455104,
+					"min": 1.01102592
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 37355,
+			"end_lives": 8,
+			"end_score": 638308,
+			"end_tick": 37042,
+			"max_bullets": 28,
+			"max_entities": 7,
+			"max_pickups": 251,
+			"route_kind": "rest",
+			"scrap": 628,
+			"sector": 3,
+			"stage": "Crimson Vein",
+			"start_driver_samples": 25178,
+			"start_lives": 8,
+			"start_score": 438654,
+			"start_tick": 24979,
+			"world_ticks": 12063,
+			"world_won": true
+		},
+		{
+			"build_power_last": 1.0,
+			"cleared": true,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.0,
+					"max": 1.004672,
+					"min": 1.0
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.0,
+					"max": 1.0009344,
+					"min": 1.0
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 53601,
+			"end_lives": 8,
+			"end_score": 1334931,
+			"end_tick": 53045,
+			"max_bullets": 169,
+			"max_entities": 9,
+			"max_pickups": 368,
+			"route_kind": "elite",
+			"scrap": 997,
+			"sector": 4,
+			"stage": "Cel Shock",
+			"start_driver_samples": 37356,
+			"start_lives": 8,
+			"start_score": 638308,
+			"start_tick": 37042,
+			"world_ticks": 16003,
+			"world_won": true
+		},
+		{
+			"build_power_last": 1.0551296,
+			"cleared": true,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.0551296,
+					"max": 1.0639424,
+					"min": 1.0286912
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.01102592,
+					"max": 1.01278848,
+					"min": 1.00573824
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 73456,
+			"end_lives": 6,
+			"end_score": 1726150,
+			"end_tick": 72636,
+			"max_bullets": 113,
+			"max_entities": 20,
+			"max_pickups": 527,
+			"route_kind": "boss",
+			"scrap": 1674,
+			"sector": 5,
+			"stage": "Hive Forge",
+			"start_driver_samples": 53602,
+			"start_lives": 8,
+			"start_score": 1334931,
+			"start_tick": 53045,
+			"world_ticks": 19591,
+			"world_won": true
+		}
+	],
+	"seed": 23,
+	"status": "boss_kill",
+	"timed_out": false,
+	"tunnels": [
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 9043,
+			"level": "level_1",
+			"reflected": true,
+			"return_lives": 7,
+			"route": "upper_reef",
+			"sector": 1,
+			"start_tick": 6078
+		},
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 21137,
+			"level": "level_2",
+			"reflected": true,
+			"return_lives": 7,
+			"route": "upper_reef",
+			"sector": 2,
+			"start_tick": 18172
+		},
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 31322,
+			"level": "level_3",
+			"reflected": true,
+			"return_lives": 8,
+			"route": "upper_reef",
+			"sector": 3,
+			"start_tick": 28357
+		},
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 45485,
+			"level": "level_4",
+			"reflected": true,
+			"return_lives": 8,
+			"route": "upper_reef",
+			"sector": 4,
+			"start_tick": 42520
+		},
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 61488,
+			"level": "level_5",
+			"reflected": true,
+			"return_lives": 6,
+			"route": "upper_reef",
+			"sector": 5,
+			"start_tick": 58523
+		}
+	],
+	"typing": [
+		{
+			"ended": true,
+			"id": "l1_time",
+			"sector": 1,
+			"stats": {
+				"best_combo": 9,
+				"letters": 64,
+				"mistakes": 0,
+				"score": 1176,
+				"words": 9
+			}
+		},
+		{
+			"ended": true,
+			"id": "neon_reef_combat",
+			"sector": 1,
+			"stats": {
+				"best_combo": 8,
+				"letters": 58,
+				"mistakes": 1,
+				"score": 913,
+				"words": 12
+			}
+		},
+		{
+			"ended": true,
+			"id": "l1_end_boss",
+			"sector": 1,
+			"stats": {
+				"best_combo": 3,
+				"letters": 18,
+				"mistakes": 0,
+				"score": 206,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l2_time",
+			"sector": 2,
+			"stats": {
+				"best_combo": 9,
+				"letters": 77,
+				"mistakes": 2,
+				"score": 1251,
+				"words": 14
+			}
+		},
+		{
+			"ended": true,
+			"id": "iron_lattice_combat",
+			"sector": 2,
+			"stats": {
+				"best_combo": 5,
+				"letters": 47,
+				"mistakes": 2,
+				"score": 752,
+				"words": 10
+			}
+		},
+		{
+			"ended": true,
+			"id": "l2_mid_boss",
+			"sector": 2,
+			"stats": {
+				"best_combo": 2,
+				"letters": 13,
+				"mistakes": 1,
+				"score": 135,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l2_end_boss",
+			"sector": 2,
+			"stats": {
+				"best_combo": 2,
+				"letters": 20,
+				"mistakes": 1,
+				"score": 234,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l3_time",
+			"sector": 3,
+			"stats": {
+				"best_combo": 5,
+				"letters": 75,
+				"mistakes": 3,
+				"score": 805,
+				"words": 12
+			}
+		},
+		{
+			"ended": true,
+			"id": "crimson_vein_combat",
+			"sector": 3,
+			"stats": {
+				"best_combo": 5,
+				"letters": 61,
+				"mistakes": 2,
+				"score": 634,
+				"words": 11
+			}
+		},
+		{
+			"ended": true,
+			"id": "l3_mid_boss",
+			"sector": 3,
+			"stats": {
+				"best_combo": 1,
+				"letters": 3,
+				"mistakes": 0,
+				"score": 30,
+				"words": 1
+			}
+		},
+		{
+			"ended": true,
+			"id": "l3_end_boss",
+			"sector": 3,
+			"stats": {
+				"best_combo": 3,
+				"letters": 13,
+				"mistakes": 0,
+				"score": 137,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l4_time",
+			"sector": 4,
+			"stats": {
+				"best_combo": 10,
+				"letters": 83,
+				"mistakes": 1,
+				"score": 1452,
+				"words": 13
+			}
+		},
+		{
+			"ended": true,
+			"id": "cel_shock_combat",
+			"sector": 4,
+			"stats": {
+				"best_combo": 12,
+				"letters": 62,
+				"mistakes": 0,
+				"score": 1310,
+				"words": 12
+			}
+		},
+		{
+			"ended": true,
+			"id": "l4_mid_boss",
+			"sector": 4,
+			"stats": {
+				"best_combo": 3,
+				"letters": 13,
+				"mistakes": 0,
+				"score": 137,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l4_time2",
+			"sector": 4,
+			"stats": {
+				"best_combo": 15,
+				"letters": 84,
+				"mistakes": 0,
+				"score": 1920,
+				"words": 15
+			}
+		},
+		{
+			"ended": true,
+			"id": "l4_end_boss",
+			"sector": 4,
+			"stats": {
+				"best_combo": 4,
+				"letters": 16,
+				"mistakes": 0,
+				"score": 172,
+				"words": 4
+			}
+		},
+		{
+			"ended": true,
+			"id": "l5_time",
+			"sector": 5,
+			"stats": {
+				"best_combo": 6,
+				"letters": 85,
+				"mistakes": 2,
+				"score": 760,
+				"words": 11
+			}
+		},
+		{
+			"ended": true,
+			"id": "hive_forge_combat",
+			"sector": 5,
+			"stats": {
+				"best_combo": 6,
+				"letters": 62,
+				"mistakes": 1,
+				"score": 631,
+				"words": 10
+			}
+		},
+		{
+			"ended": true,
+			"id": "l5_mid_boss",
+			"sector": 5,
+			"stats": {
+				"best_combo": 3,
+				"letters": 15,
+				"mistakes": 0,
+				"score": 164,
+				"words": 3
+			}
+		},
+		{
+			"ended": true,
+			"id": "l5_time2",
+			"sector": 5,
+			"stats": {
+				"best_combo": 9,
+				"letters": 83,
+				"mistakes": 2,
+				"score": 835,
+				"words": 14
+			}
+		},
+		{
+			"ended": true,
+			"id": "l5_end_boss",
+			"sector": 5,
+			"stats": {
+				"best_combo": 4,
+				"letters": 23,
+				"mistakes": 0,
+				"score": 270,
+				"words": 4
+			}
+		}
+	],
+	"wall_time_ms": 114016.498
+}

@@ -22,6 +22,7 @@ var options_panel: RunOptionsPanel
 var codex: CodexPanel
 var stages_button: Button
 var training_button: Button
+var weapon_lab_button: Button
 var how_to_button: Button
 var stage_select: StageSelectScreen
 var how_to: HowToPlay
@@ -211,6 +212,13 @@ func _build_help() -> void:
 	training_button.tooltip_text = "A short run that teaches the inputs, then starts region 1"
 	training_button.pressed.connect(start_training)
 	row.add_child(training_button)
+	weapon_lab_button = Button.new()
+	weapon_lab_button.name = "WeaponLabButton"
+	weapon_lab_button.text = "WEAPON LAB"
+	weapon_lab_button.tooltip_text = "Freeplay: test any weapon, Fusion and Weave"
+	weapon_lab_button.focus_mode = Control.FOCUS_ALL
+	weapon_lab_button.pressed.connect(open_weapon_lab)
+	row.add_child(weapon_lab_button)
 	how_to = HowToPlay.new()
 	how_to.name = "HowToPlay"
 	how_to.mount_on(self)
@@ -311,6 +319,23 @@ func start_training() -> void:
 	_start()
 
 
+## Entry to the isolated Weapon Lab. This is not a campaign start, so it never
+## touches the seed field, StageCampaign or start_requested.
+func open_weapon_lab() -> void:
+	if _shell != null and _shell.is_open():
+		return
+	if stage_select != null and stage_select.is_open():
+		stage_select.close()
+	if how_to != null and how_to.visible:
+		how_to.close()
+	if codex != null and codex.visible:
+		codex.close()
+	if tutorial_offer != null:
+		tutorial_offer.visible = false
+	_training = false
+	EventBus.weapon_lab_requested.emit()
+
+
 func _run_controller() -> RunController:
 	var node: Node = self
 	while node != null:
@@ -371,6 +396,65 @@ func open_credits() -> void:
 	var shell := _shell if _shell != null and is_instance_valid(_shell) else MetaShell.find_from(self)
 	if shell != null and shell.overlay != null:
 		shell.overlay.open_credits()
+
+
+func _input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad == null or not pad.pressed or pad.is_echo() or _menu_input_blocked():
+		return
+	if pad.button_index == JOY_BUTTON_DPAD_DOWN:
+		if not _move_title_focus(1):
+			return
+	elif pad.button_index == JOY_BUTTON_DPAD_UP:
+		if not _move_title_focus(-1):
+			return
+	elif pad.button_index == JOY_BUTTON_A:
+		# ui_accept is keyboard-only in this project. Activate only the new lab
+		# affordance here; normal start keeps its existing Start/confirm path.
+		if get_viewport().gui_get_focus_owner() != weapon_lab_button \
+				or weapon_lab_button == null or not weapon_lab_button.is_visible_in_tree() \
+				or weapon_lab_button.disabled or weapon_lab_button.focus_mode == Control.FOCUS_NONE:
+			return
+		weapon_lab_button.pressed.emit()
+	else:
+		# In particular, left/right remain RunOptionsPanel's pressure controls.
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _menu_input_blocked() -> bool:
+	return not visible \
+		or (intro != null and intro.is_visible_in_tree()) \
+		or (how_to != null and how_to.visible) \
+		or (stage_select != null and stage_select.is_open()) \
+		or (codex != null and codex.visible) \
+		or (_shell != null and _shell.is_open())
+
+
+func _move_title_focus(direction: int) -> bool:
+	var ordered: Array[Button] = [start_button, stages_button, how_to_button,
+		training_button, weapon_lab_button, credits_button]
+	var current := get_viewport().gui_get_focus_owner()
+	# Seed editing and MetaShell have their own focus domains. Never trap them
+	# in this local title-button list or consume their d-pad input.
+	if current != null and (not (current is Button) or not ordered.has(current as Button)):
+		return false
+	var available: Array[Button] = []
+	for button in ordered:
+		if button != null and is_instance_valid(button) and button.is_visible_in_tree() \
+				and not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+			available.append(button)
+	if available.is_empty():
+		return false
+	var index := -1
+	if current is Button:
+		index = available.find(current as Button)
+	if index < 0:
+		index = 0 if direction > 0 else available.size() - 1
+	else:
+		index = posmod(index + direction, available.size())
+	available[index].grab_focus()
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:

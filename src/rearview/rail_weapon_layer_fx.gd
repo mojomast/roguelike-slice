@@ -13,8 +13,9 @@ func clear() -> void:
 	leech = 0.0
 
 
-func copy_scale(stack: LayerStack, id: StringName) -> float:
-	return 1.0 + 0.35 * maxi(0, stack.stacks_of(id) - 1) if stack != null else 1.0
+func copy_scale(stack: LayerStack, id: StringName, composition: Dictionary = {}) -> float:
+	var copies := ResolvedWeave.copy_count(composition, stack, id)
+	return 1.0 + 0.35 * maxi(0, copies - 1)
 
 
 func rack(id: int) -> Dictionary:
@@ -47,6 +48,7 @@ func elements(r: RailWeapons, sim: RailWeaponLayers, p: Dictionary, id: int,
 		amount: float, at: Vector3) -> void:
 	# Campaign damage removes lethal victims synchronously. The contact still
 	# owns its elemental payload, including chains/reactions around that point.
+	var composition: Dictionary = p.get("composition", {})
 	var state := rack(id)
 	for key: StringName in p.elements:
 		var definition := LayerLibrary.layer(key)
@@ -57,7 +59,8 @@ func elements(r: RailWeapons, sim: RailWeaponLayers, p: Dictionary, id: int,
 		var definition := LayerLibrary.layer(key)
 		if definition.mode == LayerDef.AMP:
 			continue
-		var scaled := amount * definition.damage_scale * float(p.element_scale) * copy_scale(p.stack, key)
+		var scaled := amount * definition.damage_scale * float(p.element_scale) * \
+			copy_scale(p.stack, key, composition)
 		if definition.mode == LayerDef.DOT:
 			state.dots[key] = {"dps": scaled, "left": definition.duration}
 		else:
@@ -72,10 +75,11 @@ func elements(r: RailWeapons, sim: RailWeaponLayers, p: Dictionary, id: int,
 
 
 func trigger(r: RailWeapons, sim: RailWeaponLayers, definition: LayerDef,
-		stack: LayerStack, at: Vector3, amount: float, depth: int, look: Dictionary = {}) -> void:
+		stack: LayerStack, at: Vector3, amount: float, depth: int, look: Dictionary = {},
+		composition: Dictionary = {}) -> void:
 	if sim.budget <= 0:
 		return
-	amount *= copy_scale(stack, definition.id)
+	amount *= copy_scale(stack, definition.id, composition)
 	match definition.mode:
 		LayerDef.EXPLODE:
 			sim.explode(r, at, maxf(definition.radius, 24.0) * r.UNITS,
@@ -95,7 +99,7 @@ func trigger(r: RailWeapons, sim: RailWeaponLayers, definition: LayerDef,
 		LayerDef.MARK:
 			var id := r.space.nearest(at, 280.0 * r.UNITS, r.space.empty)
 			if id >= 0:
-				marked[id] = definition.damage_scale * copy_scale(stack, definition.id)
+				marked[id] = definition.damage_scale * copy_scale(stack, definition.id, composition)
 
 
 func chain(r: RailWeapons, sim: RailWeaponLayers, at: Vector3, skip: int,
@@ -147,5 +151,6 @@ func _reactions(r: RailWeapons, sim: RailWeaponLayers, state: Dictionary,
 			state.cooldowns[reaction.id] = 0.45
 			if not sim.reaction_ids.has(reaction.id):
 				sim.reaction_ids.append(reaction.id)
-			sim.explode(r, at, reaction.radius * r.UNITS, amount * reaction.damage_scale, reaction.color, look)
+			sim.explode(r, at, reaction.radius * r.UNITS, amount * reaction.damage_scale,
+				reaction.color, look)
 			fan(r, sim, at, mini(reaction.spawn, 4), amount * 0.35, depth, reaction.color, look)

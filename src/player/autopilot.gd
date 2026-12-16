@@ -153,7 +153,7 @@ func _pick_target(world: WorldContext, p: Vector2) -> Vector2:
 			continue
 		var aim := e.global_position
 		for hb in e.get_components(Hitbox):
-			if not (hb as Hitbox).armored:
+			if (hb as Hitbox).is_damageable():
 				aim = (hb as Hitbox).global_position
 				break
 		var s := absf(aim.y - p.y) + (aim.x - p.x) * 0.25

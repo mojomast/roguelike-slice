@@ -16,6 +16,18 @@ var capsules := 0
 var recipe: Array[StringName] = []
 ## Last weave line, kept so the dimmed HUD slot still names the parked gun.
 var summary := ""
+## Explicit catalog equipment. Empty preserves the legacy power-bar wiring.
+var primary_id: StringName = &""
+var secondary_id: StringName = &""
+## Mechanic identity is per gun, never a global rule. Empty means the stock gun.
+var archetype_id: StringName = &""
+var evolution_ids: Array[StringName] = []
+var modifier_picks: Array[Dictionary] = []
+var mechanic_state: Dictionary = {}
+var identity_revision := 0
+var revision := 0
+var _family_plan: Dictionary = {}
+var _family_plan_revision := -1
 
 
 func install(def: UpgradeDef) -> bool:
@@ -23,9 +35,90 @@ func install(def: UpgradeDef) -> bool:
 		return false
 	if not def.stackable and upgrade_ids.has(def.id):
 		return false
+	if def.archetype_id != &"" and not set_archetype(def.archetype_id):
+		return false
 	upgrade_ids.append(def.id)
 	upgrades.append(def)
 	return true
+
+
+func set_archetype(id: StringName, evolutions: Array[StringName] = []) -> bool:
+	if id == archetype_id and evolutions == evolution_ids:
+		return true
+	var definition := ArchetypeLibrary.load_dir().get_def(id)
+	if definition == null:
+		return false
+	for evolution_id in evolutions:
+		var found := false
+		for evolution in definition.evolutions:
+			if StringName(String(evolution.get("id", ""))) == evolution_id:
+				found = true
+				break
+		if not found:
+			return false
+	if id != archetype_id:
+		mechanic_state.clear()
+		identity_revision += 1
+	elif evolutions != evolution_ids:
+		identity_revision += 1
+	archetype_id = id
+	evolution_ids = evolutions.duplicate()
+	revision += 1
+	_family_plan = {}
+	_family_plan_revision = -1
+	return true
+
+
+func set_modifier_picks(picks: Array[Dictionary]) -> void:
+	if picks == modifier_picks:
+		return
+	modifier_picks = picks.duplicate(true)
+	revision += 1
+	_family_plan = {}
+	_family_plan_revision = -1
+
+
+func equip(entry: WeaponOfferCatalog.Entry) -> bool:
+	if entry == null or entry.weapon == null:
+		return false
+	if entry.is_secondary():
+		secondary_id = entry.weapon_id
+	else:
+		primary_id = entry.weapon_id
+		clear_archetype()
+	revision += 1
+	_family_plan = {}
+	_family_plan_revision = -1
+	return true
+
+
+func clear_archetype() -> void:
+	if archetype_id == &"":
+		return
+	archetype_id = &""
+	evolution_ids.clear()
+	mechanic_state.clear()
+	identity_revision += 1
+	revision += 1
+
+
+func family_plan_input() -> Dictionary:
+	return {
+		"revision": revision,
+		"identity_revision": identity_revision,
+		"archetype_id": archetype_id,
+		"evolution_ids": evolution_ids.duplicate(),
+		"modifier_picks": modifier_picks.duplicate(true),
+	}
+
+
+func cache_family_plan(plan: Dictionary) -> void:
+	_family_plan = plan
+	_family_plan_revision = revision
+
+
+func cached_family_plan() -> Dictionary:
+	return _family_plan if _family_plan_revision == revision else {}
 
 
 func to_dict() -> Dictionary:
@@ -40,6 +133,14 @@ func to_dict() -> Dictionary:
 		"capsule_count": capsules,
 		"recipe": _strings(recipe),
 		"summary": summary,
+		"primary_id": String(primary_id),
+		"secondary_id": String(secondary_id),
+		"archetype_id": String(archetype_id),
+		"evolution_ids": _strings(evolution_ids),
+		"modifier_picks": modifier_picks.duplicate(true),
+		"mechanic_state": mechanic_state.duplicate(true),
+		"identity_revision": identity_revision,
+		"revision": revision,
 	}
 
 
@@ -60,6 +161,38 @@ func from_dict(data: Dictionary, registry: UpgradeRegistry) -> void:
 	capsules = int(data.get("capsule_count", 0))
 	recipe = _names(data.get("recipe", []))
 	summary = String(data.get("summary", ""))
+	primary_id = _equipment_id(data.get("primary_id", ""), &"primary")
+	secondary_id = _equipment_id(data.get("secondary_id", ""), &"secondary")
+	archetype_id = &""
+	evolution_ids.clear()
+	modifier_picks.clear()
+	mechanic_state.clear()
+	identity_revision = int(data.get("identity_revision", 0))
+	revision = int(data.get("revision", 0))
+	var saved_id := StringName(String(data.get("archetype_id", "")))
+	if saved_id != &"":
+		var saved_evolutions := _names(data.get("evolution_ids", []))
+		if set_archetype(saved_id, saved_evolutions):
+			var saved_state: Variant = data.get("mechanic_state", {})
+			if saved_state is Dictionary:
+				mechanic_state = (saved_state as Dictionary).duplicate(true)
+	var saved_picks: Variant = data.get("modifier_picks", [])
+	if saved_picks is Array:
+		for pick: Variant in saved_picks:
+			if pick is Dictionary:
+				modifier_picks.append((pick as Dictionary).duplicate(true))
+	identity_revision = int(data.get("identity_revision", 0))
+	revision = int(data.get("revision", 0))
+	_family_plan = {}
+	_family_plan_revision = -1
+
+
+static func _equipment_id(raw: Variant, category: StringName) -> StringName:
+	if not (raw is String or raw is StringName) or String(raw).is_empty():
+		return &""
+	var id := StringName(raw)
+	var entry := WeaponOfferCatalog.load_live().get_entry(id)
+	return id if entry != null and entry.category == category else &""
 
 
 static func _strings(values: Array) -> Array[String]:

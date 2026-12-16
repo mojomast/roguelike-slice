@@ -27,6 +27,7 @@ var _budget := 0
 var _racks: Dictionary = {}
 var _marked: Dictionary = {}
 var _stack: LayerStack
+var _plan: Dictionary = {}
 
 
 func _init() -> void:
@@ -50,6 +51,7 @@ func reset() -> void:
 	_racks.clear()
 	_marked.clear()
 	_stack = null
+	_plan = {}
 
 
 func first_element_scale() -> float:
@@ -59,31 +61,36 @@ func first_element_scale() -> float:
 	return 1.0
 
 
-func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float) -> int:
+func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float,
+		resolved: Dictionary = {}) -> int:
 	if scale <= 0.0 or stack == null or stack.is_empty():
 		return 0
 	_stack = stack
-	var plan := WeaveVolley.plan(stack)
+	_plan = resolved if not resolved.is_empty() else WeaveVolley.plan(stack)
 	var spawned := 0
-	var count := int(plan["count"])
+	var count := int(_plan["count"])
+	var shot_damage := damage * scale * float(_plan.get("damage_scale", 1.0))
 	for i in count:
 		var shot := _alloc()
 		if shot == null:
 			break
-		WeaveVolley.arm(self, shot, origin, plan, i, count, damage * scale, 0)
+		WeaveVolley.arm(self, shot, origin, _plan, i, count, shot_damage, 0)
 		shot.element_scale = element_boost
 		spawned += 1
 	return spawned
 
 
 func note_kill(at: Vector2, world: WorldContext, scale: float) -> void:
-	if scale <= 0.0 or _stack == null:
+	if scale <= 0.0 or _plan.is_empty():
 		return
 	_budget = LayerBalance.MAX_PROCS_PER_TICK
-	for id in _stack.ids_of(LayerDef.Kind.TRIGGER):
-		var def := LayerLibrary.layer(id)
+	var trigger_ids: Variant = _plan.get("triggers", [])
+	if typeof(trigger_ids) != TYPE_ARRAY:
+		return
+	for raw_id: Variant in trigger_ids:
+		var def := LayerLibrary.layer(StringName(raw_id))
 		if def != null and def.on_kill:
-			fx.trigger(def, at, 4.0 * scale, 1, world)
+			fx.trigger(def, at, 4.0 * scale, 1, world, _plan)
 
 
 func tick(dt: float, world: WorldContext, scale: float) -> void:
@@ -108,7 +115,8 @@ func _move(shot: WeaveShot, dt: float, world: WorldContext) -> void:
 	if shot.orbit != 0.0:
 		shot.orbit_angle += shot.orbit * dt
 		shot.travel += shot.speed * 0.35 * dt
-		shot.pos = shot.origin + Vector2(shot.travel, 0.0) + Vector2.from_angle(shot.orbit_angle) * shot.orbit_arm
+		shot.pos = shot.origin + Vector2(shot.travel, 0.0) + \
+			Vector2.from_angle(shot.orbit_angle) * shot.orbit_arm
 	else:
 		if shot.homing > 0.0:
 			var aim := _nearest_point(world, shot.pos)
@@ -129,7 +137,8 @@ func _move(shot: WeaveShot, dt: float, world: WorldContext) -> void:
 			shot.pos += side * sin(shot.travel * 0.05) * shot.helix * dt
 	if shot.age >= shot.life or not world.on_screen(shot.pos, 80.0):
 		if shot.mine:
-			fx.explode(shot.pos, shot.radius + 28.0, shot.damage, shot.depth, world)
+			fx.explode(shot.pos, shot.radius + 28.0, shot.damage, shot.depth, world,
+				shot.composition)
 		_free_shot(shot)
 		return
 	_bounce(shot, world)
@@ -180,17 +189,18 @@ func _impact(shot: WeaveShot, hb: Hitbox, serial: int, world: WorldContext) -> v
 	if _marked.has(serial):
 		amount *= 1.0 + float(_marked[serial])
 		_marked.erase(serial)
-	fx.hurt(world, hb, amount, shot.pos)
+	fx.hurt(world, hb, amount, shot.pos, shot.composition)
 	fx.apply_elements(shot, hb, serial, amount, world)
 	if shot.chain > 0:
-		fx.chain(shot.pos, serial, amount * 0.7, shot.chain, shot.depth, world)
+		fx.chain(shot.pos, serial, amount * 0.7, shot.chain, shot.depth, world,
+			shot.composition)
 	if shot.split > 0 and shot.depth < LayerBalance.MAX_RECURSION:
 		fx.child(shot, shot.vel.rotated(0.55), shot.split - 1)
 		fx.child(shot, shot.vel.rotated(-0.55), shot.split - 1)
 	for id in shot.triggers:
 		var def := LayerLibrary.layer(id)
 		if def != null:
-			fx.trigger(def, shot.pos, amount, shot.depth, world)
+			fx.trigger(def, shot.pos, amount, shot.depth, world, shot.composition)
 
 
 func _nearest_point(world: WorldContext, from: Vector2) -> Vector2:
@@ -238,6 +248,7 @@ func _alloc() -> WeaveShot:
 			shot.hit.clear()
 			shot.elements.clear()
 			shot.triggers.clear()
+			shot.composition = {}
 			shot.element_scale = 1.0
 			live_count += 1
 			peak_live = maxi(peak_live, live_count)

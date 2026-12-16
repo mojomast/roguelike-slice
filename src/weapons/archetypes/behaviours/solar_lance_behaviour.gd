@@ -187,6 +187,18 @@ func on_kill(event: EffectEvent) -> void:
 	_beam["corona_used"] = true
 
 
+func on_park(_reason: StringName) -> void:
+	if _budget != null:
+		_budget.release_secondaries(_sunlines.size())
+	_beam.clear()
+	_sunlines.clear()
+	_pending_sunlines.clear()
+	_outputs.clear()
+	_charge_stage = 0
+	_charging = false
+	_charge_aim = Vector2.RIGHT
+
+
 func on_swap(in_or_out: bool) -> void:
 	_reset_runtime()
 	if in_or_out:

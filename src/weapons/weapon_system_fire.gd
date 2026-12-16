@@ -23,6 +23,7 @@ static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origin
 		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0,
 		option_fire_angles: Array[float] = []) -> void:
 	system.shots_fired += 1
+	var cause := system.weapon_cause(w)
 	match w.kind:
 		WeaponDef.Kind.PROJECTILE:
 			for i in origins.size():
@@ -32,7 +33,8 @@ static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origin
 					heading = rad_to_deg(option_fire_angles[i - 1])
 				for k in volleys:
 					var spin := (float(k) - float(volleys - 1) * 0.5) * spin_step + heading
-					PatternRunner.fire(w.pattern, world.bullets, BulletField.Team.PLAYER, o, o + Vector2.RIGHT * 100.0, spin)
+					PatternRunner.fire(w.pattern, world.bullets, BulletField.Team.PLAYER, o,
+						o + Vector2.RIGHT * 100.0, spin, 0.0, 1.0, null, cause)
 		WeaponDef.Kind.RAIL:
 			for o in origins:
 				fire_rail(system, w, world, o, damage_scale)
@@ -46,7 +48,7 @@ static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origin
 			var n := maxi(1, world.rules.i("missile_count"))
 			for k in n:
 				var spread := (k - (n - 1) * 0.5) * 0.35
-				system.missiles.launch(w, origins[0] + Vector2(0, 10), Vector2.from_angle(0.6 + spread))
+				system.missiles.launch(w, origins[0] + Vector2(0, 10), Vector2.from_angle(0.6 + spread), cause)
 	if w.muzzle_vfx != &"":
 		var opts := {}
 		if system.fusion.recipe != null and w.id == system.fusion.primary:
@@ -72,6 +74,7 @@ static func spawn_ripple(system: WeaponSystem, w: WeaponDef, o: Vector2, damage_
 	ring.lifetime = w.ripple_lifetime
 	ring.damage = w.damage * damage_scale
 	ring.impact_vfx = w.impact_vfx
+	ring.cause = system.weapon_cause(w)
 	system.ripples.append(ring)
 	if w.beam_vfx != &"":
 		ring.vfx_handle = VFX.play(w.beam_vfx, o)
@@ -87,6 +90,7 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 	while system._beam_handles.size() > origins.size():
 		VFX.stop(system._beam_handles.pop_back())
 	var width := w.width * world.rules.f("laser_width_mult")
+	var cause := system.weapon_cause(w)
 	system._impact_timer -= dt
 	var spark := system._impact_timer <= 0.0
 	if spark:
@@ -102,7 +106,8 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 			var hb: Hitbox = hit.hitbox
 			var at: Vector2 = o + Vector2(length, 0)
 			if hb.is_damageable():
-				world.damage(hb, w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at)
+				system.apply_weapon_damage(world, hb,
+					w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
 				world.report_status(hb.entity(), w.essence, w.damage * dt)
 				system.hits_landed += 1
 				if spark:
@@ -132,6 +137,7 @@ static func beam_probe(world: WorldContext, o: Vector2, reach: float, width: flo
 
 static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o: Vector2,
 		damage_scale: float = 1.0) -> void:
+	var cause := system.weapon_cause(w)
 	var to := o + Vector2(w.max_range, 0)
 	var width := w.width * world.rules.f("laser_width_mult")
 	var hit_entities := {}
@@ -141,7 +147,8 @@ static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o
 			continue
 		hit_entities[hb.entity()] = true
 		var at := Vector2(hb.global_position.x, o.y)
-		world.damage(hb, w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at)
+		system.apply_weapon_damage(world, hb,
+			w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
 		world.report_status(hb.entity(), w.essence, w.damage * damage_scale)
 		system.hits_landed += 1
 		system.payloads.report(hb, at, w.damage * damage_scale, w.essence)
@@ -152,6 +159,7 @@ static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o
 
 static func fire_chain(system: WeaponSystem, w: WeaponDef, world: WorldContext, o: Vector2,
 		damage_scale: float = 1.0) -> void:
+	var cause := system.weapon_cause(w)
 	var points := PackedVector2Array([o])
 	var visited := {}
 	var from := o
@@ -167,7 +175,9 @@ static func fire_chain(system: WeaponSystem, w: WeaponDef, world: WorldContext, 
 			break
 		visited[next.entity()] = true
 		points.append(next.global_position)
-		world.damage(next, w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult, next.global_position)
+		system.apply_weapon_damage(world, next,
+			w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult,
+			next.global_position, cause)
 		world.report_status(next.entity(), w.essence, w.damage * damage_scale)
 		system.hits_landed += 1
 		system.payloads.report(next, next.global_position, w.damage * damage_scale, w.essence)

@@ -16,6 +16,12 @@ var cooldown := 0.0
 var anim := 0.0
 var bonus_volleys := 0
 var charge_cancel: Callable = Callable()
+## One run-scoped mechanic clock. It never resets on swap or perspective bind.
+var mechanic_tick := 0
+var mechanic_time := 0.0
+var executor_state: Dictionary = {}
+## Bound by WeaponSystem; invoked only when a save is captured, never per shot.
+var executor_snapshot_handler: Callable = Callable()
 
 
 func _init() -> void:
@@ -37,6 +43,33 @@ func tick(dt: float) -> void:
 
 func can_swap() -> bool:
 	return cooldown <= 0.0
+
+
+func advance_mechanics(dt: float) -> void:
+	mechanic_tick += 1
+	mechanic_time += dt
+
+
+func capture_executor() -> Dictionary:
+	if executor_snapshot_handler.is_valid():
+		var captured: Variant = executor_snapshot_handler.call()
+		if captured is Dictionary:
+			executor_state = (captured as Dictionary).duplicate(true)
+	executor_state["tick"] = mechanic_tick
+	executor_state["time"] = mechanic_time
+	return executor_state.duplicate(true)
+
+
+func restore_executor(data: Dictionary) -> void:
+	executor_state = data.duplicate(true)
+	mechanic_tick = maxi(0, int(data.get("tick", 0)))
+	mechanic_time = maxf(0.0, float(data.get("time", 0.0)))
+	var states: Variant = data.get("states", [])
+	if states is Array:
+		for index in mini(states.size(), slots.size()):
+			var state: Variant = states[index]
+			if state is Dictionary:
+				slots[index].mechanic_state = (state as Dictionary).duplicate(true)
 
 
 ## Parks the live fusion and weave into the gun that is up, then loads the other.
