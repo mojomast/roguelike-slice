@@ -116,6 +116,21 @@ Six demonstrations were rendered and encoded; hashes, timing, audio numerical
 QA and frame observations are in WI-DEMOS. Parent inspected the contact sheet.
 It exposes insufficient distinction for compression, prism and side discharge
 effects, now leased to WI-IDENTITY-VISUAL. Gameplay metrics stay frozen.
+That correction is integrated as `822dcde6`: distinct accepted-contact geometry
+and construct silhouettes, with bounded records and accessibility handling.
+The worker passed 357/357 affected tests and reproduced the identical six-demo
+fingerprint. Parent's focused VFX/demo rerun passed **10/10, 155 assertions**
+after integration (`wi-finish-visual.log`), with no script diagnostics. The
+before/after comparison is committed at
+`docs/integration/weapon_identity/evidence/visual-compare.webp`.
+
+Chromium loaded the Web export at `/play/` without cross-origin isolation and
+reported zero fatal console diagnostics. The initial smoke screenshots stopped
+at the opening weapon modal; numeric selection focuses Equip but requires a
+separate confirmation. The corrected smoke driver uses Digit1 and Enter, and
+parent inspected actual flying/firing/score progress in its decoded screenshot:
+`docs/integration/weapon_identity/evidence/browser-flight.webp`. The production
+smoke script now follows this same path. No browser game-code change was needed.
 
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:

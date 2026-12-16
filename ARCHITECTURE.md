@@ -305,6 +305,13 @@ projectile pools; it preserves guardian weakpoint rejection and never invents
 reward events. Rail graze facts use lifetime ids and exclude direct hits.
 Operation/lifecycle evidence is indexed by WI-FINISH.
 
+Accepted side contacts also feed ArchetypeWeaponView's bounded cosmetic trace
+pool: real ray/region geometry and positive HP-loss positions distinguish
+compression, prism splits, lightning and shockwaves. These 16 traces (up to
+eight markers each) cannot consume gameplay/construct reservations or refuse
+damage. Existing view ticks age them; cause retirement and context clear remove
+them. Reduced motion and flash reduction freeze ornament motion and dim strokes.
+
 Real registry cards carry optional `UpgradeDef.evolution_id` and `modifier_id`.
 `ArchetypeEvolutionPolicy` checks the matching equipped identity and families
 selected by the shared resolved composition, rather than raw inventory.

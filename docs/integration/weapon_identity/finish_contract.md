@@ -273,6 +273,12 @@ Parent also owns new comparison artifacts
 with fresh profiles and compare the frozen reports without rewriting them.
 Keep stock-autoplay coverage limits, rail overkill bounds and host timing caveats
 explicit; distinguish this from the evolved intentional-player campaign.
+Parent may also commit `finish_campaign_seed40.json` from the completed final
+campaign driver after the full-family restoration check passes.
+Parent owns `docs/integration/weapon_identity/evidence/` for small encoded
+screenshots and their import sidecars, so the PR can link observed UI/effect
+evidence. Full movies stay in ignored captures with hashes and reproduction
+commands in the progress notes.
 
 ### WI-IDENTITY-VISUAL — close demonstrated presentation gaps
 
@@ -310,6 +316,11 @@ Parent owns `.github/workflows/tests.yml` solely to increase the full-suite
 timeout from 40 to 60 minutes: the old Windows suite took 33 minutes and the
 new uninterrupted campaign adds more than seven minutes on the measured host.
 Coverage remains intact on both platforms.
+Parent also owns `tools/release/web_smoke.mjs` to make its browser gameplay
+check confirm the new opening weapon modal. Chromium digit events must use
+`Digit1` rather than `Key1`; verify decoded screenshots show actual flight and
+firing, not just a nonempty canvas with the modal still open. Existing console
+and export-path checks remain.
 
 ## Completion
 
