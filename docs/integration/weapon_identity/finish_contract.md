@@ -150,6 +150,21 @@ exercise real input/parry, actual beam pulses and root lethality through
 GameWorld and native rail helpers, then touched folders. Existing tests stay
 read-only. No unattributed global death subscription and no doubled trigger.
 
+### WI-CONTEXT-WIRING — live weapon input and build audio metadata
+
+After WI-LIFECYCLE, the same Astra author owns `src/weapons/weapon_system.gd`,
+its authored `tests/integration/test_identity_context_controls.gd` (+UID), new
+`tests/integration/test_live_identity_charge.gd` (+UID), and
+`docs/progress/WI-CONTEXT-WIRING.md`. Parent pauses WeaponSystem edits until
+handoff. Wire consuming charge independently from replacement main fire,
+accepted hold/start/stage/release/cancellation, and immutable resolved build
+audio metadata using the lifecycle handoff. Preserve compatibility charge and
+stock-fire behavior for augments. WeaponSystemFire remains with modifier wiring;
+RailWeapons remains with rail ownership; publish their exact remaining calls.
+New tests drive the real PlayerIntent/WeaponSystem path through charge, short
+tap, heat denial, modal cancellation and passive ordinary fire. Pending content
+may be injected only to test the upstream seam; parent reruns with admission.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
