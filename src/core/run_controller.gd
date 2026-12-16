@@ -670,6 +670,9 @@ func _on_weave_changed(summary: String, _ids: PackedStringArray, _combo: StringN
 
 
 func _begin_sector() -> void:
+	# Continue and bonus panels gate typing through the modal flag; a real
+	# sector start owns the keyboard again and must re-open the typing UI.
+	_set_typing_modal(false)
 	if world.backdrop != null:
 		world.backdrop.ambient_seed = run.run_seed
 	_use_level(run.sector)
