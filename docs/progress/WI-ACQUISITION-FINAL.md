@@ -60,3 +60,13 @@ Godot 4.8 stable `/tmp/opencode/g48/Godot_v4.8-stable_linux.x86_64`,
 - First folder check passed 1,077/1,077 across 248 scripts, 50,102 assertions
   in 159.378 s (`wi-acquisition-all1.log`). A separate pass covers the final
   controller/reroll safeguards and expanded policy tests.
+- **Final `60d1bb3b`: 1,079/1,079, 50,293 assertions, 248 scripts, 195.963 s**
+  (`/tmp/opencode/wi-acquisition-all2.log`). Folders: weapons, integration,
+  freeplay, run, ui, upgrades, core. JUnit confirms zero failures and all seven
+  acquisition files collected, including all seven evolution policy tests.
+  No script/parse/compile/load errors or ignored scripts. Four unfreed-child
+  warnings in existing UI tests (run options, screens, stage select, title
+  sequence), two deprecated wait_frames calls in shop card layout and the
+  existing two ObjectDB / one resource shutdown diagnostic remain. `git diff
+  --check` passed. Parent integration, platform CI, independent review and
+  uninterrupted P5 acceptance remain separate.
