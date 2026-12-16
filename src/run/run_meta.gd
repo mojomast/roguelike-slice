@@ -451,6 +451,9 @@ func _shop_pool() -> Array:
 		# ordinary upgrade shop's seeded stock and economy.
 		if def.archetype_id != &"":
 			continue
+		# Classic shop draws retain their pre-identity pool, like classic drafts.
+		if run.variety_seed < 0 and def.modifier_id != &"":
+			continue
 		if def.id == &"" or run.upgrade_ids.has(def.id) or scrap.owns(def.id):
 			continue
 		var tags: Array[String] = []

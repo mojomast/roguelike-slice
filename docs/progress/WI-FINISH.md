@@ -68,6 +68,18 @@ evidence. Exact files and tests are in `finish_contract.md`. No worker edits the
 frozen baseline. Parent owns docs/site, subsequent integrated verification,
 rendered evidence, comparison metrics, platform CI and PR delivery.
 
+The initial broader regression exposed the unchanged autopilot seed-1 contract
+failing at sector 5 (four clears, zero lives). Classic drafts excluded new
+content, but RunMeta shops still sampled the six new transformations. Parent's
+WI-CLASSIC-SHOP lease will restore the classic shop pool and compare generated
+stock/prices/rerolls against the pre-transformation catalog before rerunning the
+unchanged seed sweep. This is a discovered regression, not a balance retune.
+The differential shop regression reproduced before the fix (236 failed
+assertions), then passed **2/2 tests, 391 assertions** after filtering only
+classic transformation cards. It compares stock, prices, rerolls and wallet
+across 16 seeds/four sectors; live campaign sampling still reaches all six
+transformations across 64 seeds. Logs: `wi-shop-{before,after}.log`.
+
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:
 integrate the final leases, resolve concrete gameplay acceptance failures,

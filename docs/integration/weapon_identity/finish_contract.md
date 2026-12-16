@@ -253,6 +253,17 @@ real death/Continue path if feasible using a new authored integration test;
 RunController and GameWorld remain read-only. Run components and relevant
 player/core/integration tests. No existing-test edits or hidden error suppression.
 
+### WI-CLASSIC-SHOP — preserve seeded classic economy
+
+Parent owns `src/run/run_meta.gd`, new
+`tests/run/test_identity_shop_policy.gd` (+UID), and the WI-FINISH progress note.
+The existing read-only autopilot contract failed seed 1 after content admission;
+inspection found the six new modifier cards in classic shop sampling even though
+classic drafts exclude them. Keep live campaign transformations available while
+classic seeded stock/prices/rerolls match the pre-transformation catalog. Named
+checks compare actual generated offers and rerolls against that catalog, then
+rerun the unchanged autopilot seed sweep. No existing-test assertion changes.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
