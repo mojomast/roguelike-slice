@@ -37,6 +37,8 @@ func draw(view: Node2D, projector: DepthProjector, weapons: RailWeapons, reduced
 		var styled := look != null and intensity > 0
 		var alpha := clampf(1.0 - float(p.age) / maxf(0.0001, float(p.life)), 0.0, 1.0)
 		match p.kind:
+			&"construct":
+				_construct(view, projector, p, color)
 			&"bullet", &"weave", &"missile":
 				if not projector.is_visible(p.position, p.radius):
 					continue
@@ -102,6 +104,20 @@ func draw(view: Node2D, projector: DepthProjector, weapons: RailWeapons, reduced
 				Color(_main_look.head, 0.4), Color(_main_look.tail, 0.4))
 	_order.clear()
 	_weave.submit()
+
+
+func _construct(view: Node2D, projector: DepthProjector, p: Dictionary, tint: Color) -> void:
+	var centre: Vector2 = projector.project(p.position).screen
+	var kind := StringName(p.cause.effect_id)
+	if p.from != p.to:
+		ribbon(view, projector, p.from, p.to, float(p.width) * 0.5, Color(tint, 0.65))
+	if kind == &"plane_telegraph":
+		return
+	var size := clampf(projector.projected_radius(p.radius, p.position.z), 3.0, 140.0)
+	var sides := 3 if kind == &"prism" else 4 if kind == &"anchor" else 36
+	view.draw_arc(centre, size, -PI * 0.5, PI * 1.5, sides + 1, Color(tint, 0.8), 2.0, true)
+	if kind in [&"orbit", &"orbital_construct", &"well_spawn"]:
+		view.draw_circle(centre, minf(5.0, size * 0.5), tint)
 
 
 func resolved_look(data: Dictionary) -> WeaveLook:

@@ -60,6 +60,8 @@ var _spin := 0.0
 var _released := 0.0
 var _legacy_charge := 0.0
 var _closed := true
+var motion_launch: Dictionary = {}
+var _fire_launch: Dictionary = {}
 
 
 func _init() -> void:
@@ -69,6 +71,8 @@ func _init() -> void:
 
 func bind(next_world: GameWorld, next_mode: RearViewMode) -> void:
 	close()
+	for pool: RailWeaponPool in [bullets, missiles, ripples]:
+		pool.launch_source = _launch_source
 	for pool in [bullets, missiles, ripples, woven, effects, options, charges]:
 		pool.cause_retired = Callable(self, "_retire_archetype_cause")
 	world = next_world
@@ -204,33 +208,43 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 		return
 	var side := world.controller.weapons
 	var archetype_main := side.has_archetype_main() and side.archetype_executor.space == archetype
-	var solar := archetype_main and world.weapon_rack.current().archetype_id == &"solar_lance"
+	var executor := side.archetype_executor
+	var consumes := executor.consumes_charge()
+	var base_damage := main.damage
+	if main.pattern != null and main.pattern.bullet != null:
+		base_damage = main.pattern.bullet.damage
+	executor.set_fire_damage(base_damage)
 	var bot := world.controller.intent_source is Autopilot
 	var auto_fire := ChargeWiring.intent_auto_fire(world.controller.intent_source)
 	var stages := charge_wiring.stages_for(main)
 	var staged := not bot and stages != null and main.kind != WeaponDef.Kind.BEAM
 	if not bot:
-		var definition := stages if staged else ChargeWiring.DEFAULT_STAGES if auto_fire else null
-		var charge_mode := ChargeStageModel.Mode.AUTO_FIRE if auto_fire else ChargeStageModel.Mode.MANUAL
+		var dedicated := auto_fire or (consumes and not staged)
+		var definition := stages if staged else ChargeWiring.DEFAULT_STAGES if dedicated else null
+		var charge_mode := ChargeStageModel.Mode.AUTO_FIRE if dedicated else ChargeStageModel.Mode.MANUAL
 		var payload := charge_wiring.tick(dt, intent.fire, intent.charge,
-			definition, charge_mode, auto_fire and not staged and not solar)
+			definition, charge_mode, auto_fire and not staged and not consumes)
 		if bool(payload.get("fire", false)):
-			if solar:
+			if consumes:
 				var allowed := not heat.is_overheated(clock)
 				if float(payload.get("heat_cost", 0.0)) > 0.0:
 					var cost := heat.heat_per_shot
 					heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
 					allowed = heat.try_fire(clock)
 					heat.heat_per_shot = cost
-				side.archetype_executor.release_charge(payload, allowed)
+				executor.release_charge(payload, allowed)
 			elif staged:
 				var cost := heat.heat_per_shot
 				heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
 				if heat.try_fire(clock):
-					RailWeaponFire.fire(self, main, payload)
+					_fire_native(main, payload)
 				heat.heat_per_shot = cost
+				executor.release_charge(payload)
 			else:
+				_fire_launch = WeaponContactFacts.launch(executor, main)
 				RailWeaponFire.charge_volley(self, payload)
+				_stamp_bullets()
+				executor.release_charge(payload)
 	var legacy := not archetype_main and main.charge_time > 0.0 \
 		and main.kind != WeaponDef.Kind.BEAM and not staged
 	var heat_ok := not heat.is_overheated(clock)
@@ -241,16 +255,20 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 				side.archetype_executor.fire_main()
 		elif main.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
+				_fire_launch = WeaponContactFacts.launch(executor, main)
+				if beam_gap <= 0.0:
+					executor.fire_main()
 				RailWeaponFire.beam(self, main, dt)
+				_fire_launch = {}
 		elif legacy:
 			_legacy_charge = minf(main.charge_time, _legacy_charge + dt)
 		elif (not staged or auto_fire) and heat_ok and ready(main):
-			RailWeaponFire.fire(self, main)
+			_fire_native(main)
 		if missile != null and heat_ok and ready(missile):
-			RailWeaponFire.fire(self, missile, {}, true)
+			_fire_native(missile, {}, true)
 	elif _legacy_charge > 0.0:
 		if heat_ok and _legacy_charge >= main.charge_time - WeaponSystem.CHARGE_EPSILON:
-			RailWeaponFire.fire(self, main, {"damage_mult": main.charge_damage_mult,
+			_fire_native(main, {"damage_mult": main.charge_damage_mult,
 				"projectile_mult": main.charge_pattern_mult})
 		_legacy_charge = 0.0
 	charges.clear()
@@ -267,6 +285,33 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 		p.look = style.weapon_look(self, main.id)
 
 
+func _launch_source() -> Dictionary:
+	return motion_launch if not motion_launch.is_empty() else _fire_launch
+
+
+func _fire_native(weapon: WeaponDef, payload: Dictionary = {}, auxiliary := false) -> void:
+	var side := world.controller.weapons
+	_fire_launch = WeaponContactFacts.launch(side.archetype_executor, weapon)
+	if not auxiliary and not side.has_archetype_main():
+		side.archetype_executor.fire_main()
+	RailWeaponFire.fire(self, weapon, payload, auxiliary)
+	_stamp_bullets()
+
+
+func _stamp_bullets() -> void:
+	# PatternRunner finalizes damage after pool acquisition (including delay,
+	# staged scaling and option patterns). Only seal this volley's new records.
+	if not _fire_launch.is_empty():
+		for i in range(bullets.live.size() - 1, -1, -1):
+			var p := bullets.live[i]
+			if not is_same(p.launch, _fire_launch):
+				break
+			p.cause = _fire_launch.duplicate()
+			p.cause.damage = p.damage
+			p.cause.essence = p.essence
+	_fire_launch = {}
+
+
 func ready(w: WeaponDef) -> bool:
 	if float(cooldowns.get(w.id, 0.0)) > 0.000001:
 		return false
@@ -278,14 +323,32 @@ func ready(w: WeaponDef) -> bool:
 	return true
 
 
-func hurt(id: int, amount: float, at: Vector3, essence: StringName = &"", depth: int = -1) -> bool:
+func hurt(id: int, amount: float, at: Vector3, essence: StringName = &"", depth: int = -1,
+		launch: Dictionary = {}) -> bool:
 	if amount <= 0.0 or not space.damageable(id) or mode.flight == null:
 		return false
+	var position := space.position(id)
+	var before := float(mode.flight.target_hp.get(id, 0.0))
 	var dealt: bool = mode.flight.damage_target(mode, id, amount)
 	if not dealt:
 		return false
+	var after := float(mode.flight.target_hp.get(id, 0.0))
+	var effective := before - after
 	hits_landed += 1
-	damage_dealt += amount
+	damage_dealt += effective if before > 0.0 else amount
+	if launch.is_empty() and (depth == 0 or not _fire_launch.is_empty()):
+		launch = _launch_source()
+	var original := launch.get("event") as EffectEvent
+	if original != null and effective > 0.0:
+		var event := EffectEvent.from_dict(original.to_dict())
+		event.target_id = id
+		event.damage = amount
+		event.payload["position"] = archetype._flatten(position)
+		event.payload["death_pos"] = event.payload.position
+		event.payload["contact_pos"] = archetype._flatten(at)
+		world.controller.weapons.archetype_executor.note_accepted_contact(int(launch.slot), event,
+			{"accepted": true, "damage": effective, "killed": after <= 0.0,
+			"overkill": maxf(0.0, amount - before)})
 	if depth >= 0:
 		payloads.report(self, id, at, amount / maxf(rules.f("damage_mult"), 0.0001), essence, depth)
 	if not space.exists(id):
@@ -323,14 +386,19 @@ func archetype_contact(cause: Dictionary, target_id: int, at: Vector3) -> Dictio
 			or world.controller.weapons.archetype_executor.space != archetype:
 		return {"accepted": false, "killed": false, "contact": false,
 			"damage": 0.0, "overkill": 0.0, "target_id": target_id}
+	if bool(cause.get("ordinary", false)):
+		var accepted := hurt(target_id, float(cause.damage) * rules.f("damage_mult"), at,
+			cause.essence, 0, cause)
+		return {"accepted": accepted, "killed": accepted and not space.exists(target_id)}
+	var executor := world.controller.weapons.archetype_executor
+	var slot := int(cause.get("slot", 0))
+	if slot < 0 or slot >= WeaponRack.COUNT or not executor._owner_event_is_current(slot, original):
+		return {"accepted": false, "killed": false}
 	var event := EffectEvent.from_dict(original.to_dict())
 	event.target_id = target_id
-	event.payload["contact"] = at
+	event.payload["contact"] = archetype._flatten(at)
 	var result := archetype.apply_damage(event)
-	# Same owning-slot contact drain as horizontal. A public rail equivalent of
-	# note_projectile_contact is proposed in WI-RAIL.md for the runtime owner.
-	world.controller.weapons.archetype_executor.note_accepted_contact(
-		int(cause.get("slot", 0)), event, result)
+	executor.note_accepted_contact(slot, event, result)
 	return result
 
 
@@ -353,6 +421,9 @@ func close() -> void:
 	for pool in [bullets, missiles, ripples, woven, effects, options, charges]:
 		pool.clear(&"close")
 		pool.cause_retired = Callable()
+		pool.launch_source = Callable()
+	motion_launch = {}
+	_fire_launch = {}
 	primitives.clear()
 	cooldowns = {}
 	space.previous.clear()

@@ -7,6 +7,7 @@ var idle: Array[Dictionary] = []
 var capacity: int
 ## Optional attributed archetype cause, retired once when its slot leaves the pool.
 var cause_retired: Callable = Callable()
+var launch_source: Callable = Callable()
 var _next_serial := 0
 
 
@@ -49,6 +50,7 @@ func acquire(kind: StringName, at: Vector3) -> Dictionary:
 	p.weapon = null
 	p.stack = null
 	p.cause = {}
+	p.launch = launch_source.call() if launch_source.is_valid() else {}
 	p.age = 0.0
 	p.life = 1.0
 	p.delay = 0.0
@@ -97,6 +99,7 @@ func release(index: int, reason: StringName = &"expired") -> void:
 	p.weapon = null
 	p.bullet = null
 	p.cause = {}
+	p.launch = {}
 	idle.append(p)
 	if not retired.is_empty() and cause_retired.is_valid():
 		cause_retired.call(retired, reason)
@@ -105,3 +108,10 @@ func release(index: int, reason: StringName = &"expired") -> void:
 func clear(reason: StringName = &"clear") -> void:
 	while not live.is_empty():
 		release(live.size() - 1, reason)
+
+
+func construct_index(cause_id: int) -> int:
+	for i in live.size():
+		if live[i].kind == &"construct" and int(live[i].cause.get("cause_id", 0)) == cause_id:
+			return i
+	return -1

@@ -32,6 +32,12 @@ var _parry_down := false
 ## Direct, tick-stamped fact for the rail archetype adapter, after real removal.
 var reflection_reported: Callable = Callable()
 var last_reflection: Dictionary = {}
+const SHOT_CLASSES := {
+	"shot_reflectable": ProjectileClass.Kind.REFLECTABLE,
+	"shot_unreflectable": ProjectileClass.Kind.UNREFLECTABLE,
+	"shot_absorbable": ProjectileClass.Kind.ABSORBABLE,
+	"shot_cancellable": ProjectileClass.Kind.CANCELLABLE,
+}
 var guardian_hp := GUARDIAN_HP
 var guardian_id := -1
 var _next := 0
@@ -262,9 +268,15 @@ func _opportunity(mode: RearViewMode, action: String) -> void:
 		prompt = "REFLECT  +100"
 
 
+func projectile_class(mode: RearViewMode, id: int) -> int:
+	if mode.entity_kinds.get(id) != &"obstacle":
+		return -1
+	return int(SHOT_CLASSES.get(sprites.get(id, ""), -1))
+
+
 func damage_target(mode: RearViewMode, id: int, amount: float) -> bool:
 	var slot := mode.rail_space.find_id(id)
-	if slot < 0 or not target_hp.has(id) or amount <= 0.0:
+	if slot < 0 or float(target_hp.get(id, 0.0)) <= 0.0 or amount <= 0.0 or not is_finite(amount):
 		return false
 	if id == guardian_id and sprites[id] != "miniboss_weakpoint":
 		return false

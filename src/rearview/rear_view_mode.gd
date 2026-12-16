@@ -50,6 +50,9 @@ var transition: RearTransition = RearTransition.new()
 var presenter: RearViewPresenter = null
 var flight: CampaignFlight
 var weapons: RailWeapons
+var grazes := RailGrazeModel.new()
+var _dash_tick := -1000
+var _dash_down := false
 var entity_kinds: Dictionary = {}
 var player_position := Vector3(0.0, 0.0, PLAYER_DEPTH)
 var aim := Vector2.ZERO
@@ -129,6 +132,9 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	elapsed = 0.0
 	distance = 0.0
 	_active_ticks = 0
+	_dash_tick = -1000
+	_dash_down = false
+	grazes.clear()
 	_next_spawn_time = SPAWN_INTERVAL_S
 	_next_entity_id = 1
 	_finish_called = false
@@ -200,6 +206,20 @@ func current_health() -> float:
 	return _health_current
 
 
+func heal(amount: float, cap: float) -> float:
+	if _health_current <= 0.0 or _finished or not is_finite(amount) or amount <= 0.0:
+		return 0.0
+	var restored := clampf(cap - _health_current, 0.0, amount)
+	_health_current += restored
+	_health_state["current"] = _health_current
+	return restored
+
+
+func dashing() -> bool:
+	return flight != null and transition.phase == RearTransition.Phase.ACTIVE \
+		and (_active_ticks - _dash_tick) * FIXED_DT < CombatFeel.DASH_TIME_S
+
+
 func reticle_position() -> Vector3:
 	var depth_ratio: float = RETICLE_DEPTH / PLAYER_DEPTH
 	if flight != null:
@@ -243,11 +263,18 @@ func _tick_session(dt: float) -> void:
 	# Chase last tick's sight, then move the sight immediately. Hull collision
 	# stays with the ship; a tap can line up a shot before the hull follows.
 	var hull := Vector2(player_position.x, player_position.y)
-	aim = (aim + _intent * PLAYER_SPEED * dt).clamp(-PLAYER_LIMITS, PLAYER_LIMITS)
+	if flight != null:
+		var pressed := flight._intent.dash
+		if pressed and not _dash_down and (_active_ticks - _dash_tick) * dt >= CombatFeel.DASH_COOLDOWN_S:
+			_dash_tick = _active_ticks
+			_hit_cooldown = maxf(_hit_cooldown, CombatFeel.DASH_INVULN_S)
+		_dash_down = pressed
+	var speed := PLAYER_SPEED * (CombatFeel.DASH_SPEED_MULT if dashing() else 1.0)
+	aim = (aim + _intent * speed * dt).clamp(-PLAYER_LIMITS, PLAYER_LIMITS)
 	if flight == null:
 		hull = aim
 	else:
-		hull = hull.lerp(flight.last_aim, 0.165)
+		hull = hull.lerp(flight.last_aim, 0.165 * (CombatFeel.DASH_SPEED_MULT if dashing() else 1.0))
 		if hull.distance_squared_to(flight.last_aim) < 0.000001:
 			hull = flight.last_aim
 		flight.last_aim = aim
@@ -263,6 +290,7 @@ func _tick_session(dt: float) -> void:
 	if flight != null:
 		for id: int in entity_kinds.keys():
 			if rail_space.find_id(id) < 0:
+				grazes.forget(id)
 				entity_kinds.erase(id)
 				flight.sprites.erase(id)
 				flight.target_hp.erase(id)
@@ -325,13 +353,17 @@ func _resolve_entities() -> void:
 					flight.contact_effect(at, Color("ff735d"), false)
 					EventBus.sound_requested.emit("shield_hit", 1.0)
 			_despawn_entity(entity_id)
-		elif at.z < PLAYER_DEPTH - float(def["radius"]) - PASS_DEPTH_MARGIN:
+			continue
+		if flight != null and weapons != null:
+			grazes.observe(self, slot, _active_ticks)
+		if at.z < PLAYER_DEPTH - float(def["radius"]) - PASS_DEPTH_MARGIN:
 			if kind != &"pickup":
 				_add_score(int(def["score"]))
 			_despawn_entity(entity_id)
 
 
 func _despawn_entity(entity_id: int) -> void:
+	grazes.forget(entity_id)
 	rail_space.despawn(entity_id)
 	entity_kinds.erase(entity_id)
 	if flight != null:
