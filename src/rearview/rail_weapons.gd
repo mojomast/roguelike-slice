@@ -241,7 +241,7 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 				heat.heat_per_shot = cost
 				executor.release_charge(payload)
 			else:
-				_fire_launch = WeaponContactFacts.launch(executor, main)
+				_fire_launch = _native_launch(main)
 				RailWeaponFire.charge_volley(self, payload)
 				_stamp_bullets()
 				executor.release_charge(payload)
@@ -255,7 +255,7 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 				side.archetype_executor.fire_main()
 		elif main.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
-				_fire_launch = WeaponContactFacts.launch(executor, main)
+				_fire_launch = _native_launch(main)
 				if beam_gap <= 0.0:
 					executor.fire_main()
 				RailWeaponFire.beam(self, main, dt)
@@ -289,9 +289,20 @@ func _launch_source() -> Dictionary:
 	return motion_launch if not motion_launch.is_empty() else _fire_launch
 
 
+func _native_launch(weapon: WeaponDef) -> Dictionary:
+	var side := world.controller.weapons
+	var launch := WeaponContactFacts.launch(side.archetype_executor, weapon)
+	if not launch.is_empty():
+		# Keep the resolved plan out of EffectEvent's serializable payload. It
+		# follows the pooled launch, even across a loadout replacement.
+		launch.plan = side.weave_view.resolved_plan(weave)
+		launch.look = style.weapon_look(self, weapon.id)
+	return launch
+
+
 func _fire_native(weapon: WeaponDef, payload: Dictionary = {}, auxiliary := false) -> void:
 	var side := world.controller.weapons
-	_fire_launch = WeaponContactFacts.launch(side.archetype_executor, weapon)
+	_fire_launch = _native_launch(weapon)
 	if not auxiliary and not side.has_archetype_main():
 		side.archetype_executor.fire_main()
 	RailWeaponFire.fire(self, weapon, payload, auxiliary)

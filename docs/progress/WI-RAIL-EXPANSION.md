@@ -5,9 +5,9 @@ checks: expansion_contract.md §7 P2. Independent review pending.
 
 ## Integration requests
 
-- Parent: `src/rearview/rail_weapon_motion.gd` is outside this lease. For
-  immutable missile/ripple/fragment ownership please authorize that file or
-  wrap the per-record match in `step` with `r.motion_launch = p.launch` then
+- Parent / WI-MODIFIER-WIRING: `src/rearview/rail_weapon_motion.gd` is outside
+  this lease. For immutable missile/ripple/fragment ownership please wrap the
+  per-record match in `step` with `r.motion_launch = p.launch` then
   `r.motion_launch = {}` after the match. The rail pool stamps `p.launch`
   at actual fire, and fragment spawns inherit `motion_launch`. Do not infer the
   owner from current slot/position. Ordinary bullets already use the native
@@ -18,9 +18,17 @@ checks: expansion_contract.md §7 P2. Independent review pending.
   charge consumption must cover contextual augments too. Please publish any
   required change. No shared ArchetypeSpace edits needed.
 - Modifier: `RailWeapons.hurt` accepts an optional last `launch: Dictionary`
-  (after `depth`), the `WeaponContactFacts.launch` schema. Please publish the
-  immutable layer lethal dispatch signature needed at that boundary. Parent
-  must coordinate the launch-plan field and any layer worker signature changes.
+  (after `depth`), the `WeaponContactFacts.launch` schema plus frozen `plan`
+  and `look` from `_native_launch`. Ordinary bullets already enter `hurt` via
+  `archetype_contact`, bypassing motion's unattributed `else` branch. Parent:
+  reconcile with WI-MODIFIER-WIRING **once**. If not already forwarded by the
+  wiring worker, replace `layers.note_kill(self, at)` inside `hurt` with
+  `layers.note_accepted_kill(self, at, launch.plan, maxf(0.0, amount - before),
+  launch.look)` guarded by `launch.has("plan") and before > 0 and after <= 0`.
+  Woven/Fusion/status contacts must not inherit a plan. For executor roots use
+  the shared executor launch plan at its accepted edge. For perfect reflections
+  the rail removal callback is `RailArchetypeSpace.record_reflection` and the
+  immutable namespaced fact is `row` just before `_incoming.append(row)`.
 
 ## First verification
 
@@ -42,3 +50,7 @@ orbit capture/release and echo pool lifetimes. Actual launch-slot callbacks
 cover ordinary delayed patterns, beams, chains, rail and archetype shots.
 Catalog admission, P3, contextual intent implementation in shared behaviours,
 modifier dispatch, platform CI and independent review are separate gates.
+
+After retaining the launch plan/appearance on ordinary causes, the complete
+folder passed again **79/79, 6,396 assertions, 18.094 s** in
+`/tmp/opencode/wi-rail-verified.log`, same shutdown diagnostics only.
