@@ -62,6 +62,13 @@ true peak under -1 dBTP), stings to about -14 LUFS.
   Music plays on a `Music` bus (created at runtime if the bus layout has none),
   ready for the Settings volume slider (UI-1).
 
+Temporary ducking is applied through `MusicGain`, which combines the current
+volume setting with active cue/death attenuation. Repeated cues refresh their
+own attenuation instead of stacking it. Changing volume or reapplying settings
+during a duck updates the base immediately; the duck returns to that new level
+when it ends. Typing transitions do not change the base music volume. Removing
+an audio director releases its attenuation without undoing another active duck.
+
 ### Level -> boss loop
 
 | Level | Boss cue |

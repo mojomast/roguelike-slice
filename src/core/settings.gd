@@ -241,7 +241,10 @@ func _apply_bus_volume(bus_name: StringName, linear: float) -> void:
 		AudioServer.set_bus_mute(idx, true)
 	else:
 		AudioServer.set_bus_mute(idx, false)
-		AudioServer.set_bus_volume_db(idx, linear_to_db(value))
+		if bus_name == MUSIC_BUS:
+			MusicGain.set_base_db(linear_to_db(value))
+		else:
+			AudioServer.set_bus_volume_db(idx, linear_to_db(value))
 
 
 func _mark_changed() -> void:

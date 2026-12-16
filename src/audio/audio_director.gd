@@ -78,7 +78,7 @@ var _rng := RandomNumberGenerator.new()
 ## Music ducking and per-channel voice caps; its clock only advances in _process.
 var _duck: DuckPlanner = DuckPlanner.new()
 var _duck_now := 0.0
-## Music bus gain offset currently applied by _duck, in dB.
+## This director's current contribution to the shared music gain, in dB.
 var _music_offset_db := 0.0
 var plays := 0
 ## Pitch scale of the most recent play (after jitter), for tests and tools.
@@ -119,13 +119,11 @@ func _process(delta: float) -> void:
 	_apply_duck_db(_duck.target_music_db(_duck_now))
 
 
-## Moves the music bus by the planner's current gain offset, leaving whatever
-## base level MusicDirector set intact (the default mix writes nothing).
+## Publish an absolute contribution; the bus may also contain a death duck.
 func _apply_duck_db(want: float) -> void:
 	if want == _music_offset_db:
 		return
-	var idx := MusicDirector.ensure_bus()
-	AudioServer.set_bus_volume_db(idx, AudioServer.get_bus_volume_db(idx) + want - _music_offset_db)
+	MusicGain.set_offset(self, want)
 	_music_offset_db = want
 
 
@@ -476,6 +474,8 @@ func _build_profile_streams() -> void:
 
 
 func _exit_tree() -> void:
+	MusicGain.release(self)
+	_music_offset_db = 0.0
 	retire_archetype_audio(&"close")
 
 
