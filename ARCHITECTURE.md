@@ -240,6 +240,16 @@ There is no new autoload or duplicate weapon simulation. Sandbox activity must
 not write Continue, discoveries, history, scores or campaign equipment. The
 editor suspends combat and owns an input-release gate when returning to play.
 
+Weapon Lab experimentation tools remain within `src/freeplay/`.
+`WeaponLabRandomizer` uses an isolated seeded stream per edited slot and the
+existing config validator, preserving per-component editor locks without
+mutating installed builds. `WeaponLabRangeControls` emits local spawn/clear/
+display intents to the session. `WeaponLabSpawner` owns bounded production
+enemies in the empty-range scenario. `WeaponLabDamageNumbers` observes their
+accepted Health signals in a bounded cosmetic display; the session attaches,
+ticks, pauses and clears it with the existing range lifecycle. No new autoload,
+campaign signal or damage authority is introduced.
+
 Campaign acquisition uses a sorted live weapon catalog and a private seeded
 offer policy under `src/run/`. Opening and recurring offers communicate an
 immediate A/B equip choice. Saved equipment must resolve through production

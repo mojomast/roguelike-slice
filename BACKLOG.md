@@ -46,7 +46,7 @@ Ballet. Program, exact worker leases and evidence scorecard:
 Completed audits: WI-RUNTIME-AUDIT, WI-MOD-AUDIT, WI-AUDIO-AUDIT. Active leases
 and review gates are maintained in QUEUE.md; no concurrent shared-runtime edits.
 
-### LAB-TOOLS · in-progress · Astra (user continuation)
+### LAB-TOOLS · review · Astra (user continuation)
 
 Add lock-aware random builds, visible damage numbers, and manual enemy spawning
 to the Weapon Lab. Exact ownership and acceptance contract:

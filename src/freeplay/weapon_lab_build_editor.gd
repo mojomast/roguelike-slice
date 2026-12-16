@@ -8,6 +8,7 @@ signal changed
 signal field_focused(field: StringName)
 signal dropdown_opened(field: StringName)
 signal dropdown_closed
+signal randomize_requested
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const BASE_FIELDS: Array[StringName] = [
@@ -28,9 +29,12 @@ const OPTION_H := 30.0
 
 var draft: WeaponLabConfig.BuildConfig
 var slot := 0
+var locks: Dictionary = {}
+var randomize_button: Button
 
 var _fields: Array[StringName] = []
 var _row_buttons: Dictionary = {}
+var _lock_buttons: Dictionary = {}
 var _rows_box: VBoxContainer
 var _scroll: ScrollContainer
 var _title: Label
@@ -78,7 +82,14 @@ func _ensure_ui() -> void:
 	_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows_box.add_theme_constant_override("separation", 6)
 	_scroll.add_child(_rows_box)
-	_info = _label(Vector2(12, 400), Vector2(496, 156), 12, Palette.TEXT_DIM)
+	randomize_button = Button.new()
+	randomize_button.position = Vector2(12, 400)
+	randomize_button.size = Vector2(496, 38)
+	randomize_button.text = "RANDOMIZE UNLOCKED COMPONENTS"
+	randomize_button.tooltip_text = "Roll this pending build. Locked components stay exactly as selected; Apply equips the result."
+	randomize_button.pressed.connect(func() -> void: randomize_requested.emit())
+	add_child(randomize_button)
+	_info = _label(Vector2(12, 448), Vector2(496, 108), 12, Palette.TEXT_DIM)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_info)
 	_build_dropdown()
@@ -140,10 +151,11 @@ func _label(pos: Vector2, box_size: Vector2, font_size: int, color: Color) -> La
 	return label
 
 
-func setup(p_draft: WeaponLabConfig.BuildConfig, p_slot: int) -> void:
+func setup(p_draft: WeaponLabConfig.BuildConfig, p_slot: int, p_locks: Dictionary = {}) -> void:
 	_ensure_ui()
 	draft = p_draft
 	slot = p_slot
+	locks = p_locks
 	close_dropdown()
 	_rebuild_rows()
 	_refresh_all_labels()
@@ -157,6 +169,7 @@ func _rebuild_rows() -> void:
 		_rows_box.remove_child(child)
 		child.queue_free()
 	_row_buttons.clear()
+	_lock_buttons.clear()
 	_fields.clear()
 	for field in BASE_FIELDS:
 		_fields.append(field)
@@ -168,7 +181,7 @@ func _rebuild_rows() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var label := Label.new()
-		label.custom_minimum_size = Vector2(126, 32)
+		label.custom_minimum_size = Vector2(114, 32)
 		label.text = String(FIELD_LABELS.get(field, String(field).to_upper()))
 		label.add_theme_font_size_override("font_size", 12)
 		label.add_theme_color_override("font_color", Palette.TEXT_DIM)
@@ -182,8 +195,48 @@ func _rebuild_rows() -> void:
 		button.pressed.connect(open_dropdown.bind(field))
 		button.focus_entered.connect(_on_field_focused.bind(field))
 		row.add_child(button)
+		var lock_button := Button.new()
+		lock_button.custom_minimum_size = Vector2(72, 32)
+		lock_button.add_theme_font_size_override("font_size", 11)
+		lock_button.tooltip_text = "Keep %s when randomizing. Manual editing is still available." % String(FIELD_LABELS[field]).to_lower()
+		lock_button.pressed.connect(toggle_lock.bind(field))
+		lock_button.focus_entered.connect(_on_field_focused.bind(field))
+		row.add_child(lock_button)
 		_rows_box.add_child(row)
 		_row_buttons[field] = button
+		_lock_buttons[field] = lock_button
+		_refresh_lock(field)
+
+
+func focus_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for field in _fields:
+		out.append(button_for_field(field))
+		out.append(lock_button_for_field(field))
+	out.append(randomize_button)
+	return out
+
+
+func lock_button_for_field(field: StringName) -> Button:
+	return _lock_buttons.get(field) as Button
+
+
+func toggle_lock(field: StringName) -> void:
+	if not _fields.has(field):
+		return
+	locks[field] = not bool(locks.get(field, false))
+	_refresh_lock(field)
+	_message = ""
+	_update_info(field)
+
+
+func _refresh_lock(field: StringName) -> void:
+	var button := lock_button_for_field(field)
+	if button == null:
+		return
+	var locked := bool(locks.get(field, false))
+	button.text = "LOCKED" if locked else "LOCK"
+	button.add_theme_color_override("font_color", Palette.GOLD if locked else Palette.TEXT_DIM)
 
 
 func field_buttons() -> Array[Button]:
@@ -219,6 +272,11 @@ func option_button(index: int) -> Button:
 
 func current_message() -> String:
 	return _message
+
+
+func show_roll_message(text: String) -> void:
+	_info.text = text + "\nLocks affect randomization only. Apply equips the pending build."
+	_info.add_theme_color_override("font_color", Palette.GOLD)
 
 
 static func _is_multi(field: StringName) -> bool:
@@ -314,9 +372,11 @@ func _on_field_focused(field: StringName) -> void:
 func _update_info(field: StringName = &"") -> void:
 	if _info == null:
 		return
-	var head := "Pending edits: change fields, then press APPLY. Esc closes this editor back to play."
+	var head := "Lock components to keep them when randomizing. Rolls stay pending until APPLY. Esc returns to play."
 	if field != &"":
 		head = "%s — %s" % [String(FIELD_LABELS.get(field, String(field))), _field_help(field)]
+		if bool(locks.get(field, false)):
+			head = "LOCKED FOR RANDOMIZE · " + head
 	if _message != "":
 		_info.text = "%s\n%s" % [_message, head]
 		_info.add_theme_color_override("font_color", Palette.DANGER.lightened(0.25))

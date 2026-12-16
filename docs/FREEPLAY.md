@@ -53,6 +53,21 @@ to the parked slot prepares it without touching the active gun; Tab then swaps
 it in. Shared WeaponDef/UpgradeDef/LayerDef resources and the other slot are
 never mutated.
 
+### Randomize and component locks
+
+**RANDOMIZE UNLOCKED COMPONENTS** rolls a new combination for the build being
+edited. Use **LOCK** beside Primary, Archetype, Evolution, Missile, Fused Guns,
+Essences, Weave Layers or Upgrade Cards to keep that component exactly as it is.
+Locked rows say **LOCKED** in gold; click again to unlock. Locks belong to A or B
+independently and survive reopening the editor during the same lab session.
+They constrain randomization, so you can still edit a locked row manually.
+
+The roll uses the live catalogs and normal build validation, including evolution
+requirements, compatible transformations and Fusion/Weave caps. Locked
+evolutions constrain the remaining choices to compatible builds. If the locks
+leave no different valid combination, the editor reports that nothing changed.
+The result remains a pending edit until **APPLY**; the other build stays intact.
+
 ## Controls in the editor
 
 - Keyboard: **1/2** edit A/B, **arrow keys / W S A D** move focus,
@@ -75,13 +90,38 @@ to the title.
 
 ## Range scenarios
 
-The scenario button cycles three bounded scenarios:
+The scenario button cycles four bounded scenarios:
 
 1. **Durable target** — one real enemy with high HP at a fixed station.
 2. **Respawn group** — three real enemies that respawn on separate bounded
    timers (never more than three live).
 3. **Reflect shots** — a durable target plus periodic real
    `ProjectileClass.REFLECTABLE` enemy rounds spawned into `BulletField`.
+4. **Empty range** — no automatic targets, for manually spawned enemies.
+
+### Choose enemies to spawn
+
+The **RANGE / SPAWN ENEMIES** controls sit at the top right of the editor:
+
+- Choose a production enemy in the enemy dropdown.
+- **COUNT** cycles 1, 3 or 5.
+- **MODE** selects **Stationary** or **Normal** movement.
+- **SPAWN** adds the requested enemies to an empty range, retaining earlier
+  manual spawns up to the displayed limit. Enemies use their real HP and weapons.
+- **CLEAR ENEMIES** clears the range and shots. Choose a scenario to return to
+  the automatic durable/group/reflection targets.
+
+Spawning leaves the editor open so you can finish preparing the range. **CLOSE**
+or **APPLY** resumes play. **RESET ARENA** clears manually spawned enemies and
+keeps your equipped builds. Safe mode also applies to manually spawned enemies.
+
+### Damage numbers
+
+Floating numbers above enemies show accepted damage by default in the lab.
+Rapid hits may combine briefly to keep beams and layered attacks readable;
+fractional damage is retained. Rejected or invulnerable hits do not create
+numbers. **DAMAGE: ON/OFF** in the range controls toggles the display. Numbers
+pause with the editor, clear with the range, and respect reduced-motion settings.
 
 Normal fire, F charge, Q parry, E lock-on and Tab work through production
 input. **Safe mode is on by default**: the ship stays invulnerable to ordinary
@@ -97,7 +137,8 @@ ripples, beams, Fusion payload rings, woven shots, charge state and targets,
 returns the ship to the spawn point, respawns the selected scenario, and keeps
 both selected builds, their Fusion/Weave configuration and the active rack
 slot. Range ticks are bounded by shared pools (`BulletField`, `LayerSim`) and
-the scenario caps (3 targets, 3 incoming shots).
+the scenario caps (3 automatic targets, 3 scripted incoming shots) and the
+manual-spawn limit displayed in the range controls.
 
 ## Isolation and parent integration
 

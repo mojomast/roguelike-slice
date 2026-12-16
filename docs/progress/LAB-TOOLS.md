@@ -71,4 +71,46 @@ different-model review.
 
 ## Progress
 
-Contract recorded; implementation and verification pending.
+Randomizer delivered as `dc9d84bc`: 10/10 targeted tests (448 assertions),
+45/45 freeplay checks (7,555 assertions) in its isolated tree. Range backend
+delivered as `ba1f5531`: 9/9 targeted tests (619 assertions), 44/44 freeplay
+checks (7,726 assertions) in its isolated tree. All 87 production enemy types
+are selectable; the manual cap is 12 including descendants.
+
+Parent editor locks, randomize control, range UI, session lifetime and new
+UI/real-main tests are integrated. Rolls remain pending and locks are per A/B
+slot. The detail column contains an enemy dropdown, count/movement/spawn/clear
+and damage controls. An early parent test incorrectly treated the reusable
+32-slot display pool as an active-only array; it now checks `live_count()` and
+proves real weapon hits create live numbers and toggling off retires them.
+No existing test was edited.
+
+## Verification and rendered evidence
+
+- Parent freeplay + complete integration folders: **182/182 tests, 9,774
+  assertions across 33 scripts**, fresh profile, 257.642 s. Includes the prior
+  uninterrupted campaign, save restoration, six demos and persistence guards.
+- Final UI layout/popup/feedback refinements: **4/4, 67 assertions**, 1.086 s.
+- Godot import and both runs have no script/parse/compile/load or ignored-script
+  diagnostics. Existing shutdown ObjectDB/resource diagnostics remain.
+- 1280x720 Compatibility/Xvfb capture entered through the title keyboard path,
+  locked the primary, randomized the pending build, opened the enemy picker,
+  spawned three Weavers, closed the editor and fired the real equipped Rail.
+  The shot killed one Weaver and produced a visible **10.0** damage number;
+  two manual enemies remained. Parent inspected the editor, popup and combat
+  images. All controls fit the viewport. Randomization feedback is directly
+  under its button, rather than below the scrolling build details.
+- Small images: `docs/integration/weapon_identity/evidence/lab-tools-editor.webp`
+  and `lab-tools-damage.webp`. Full local PNGs are in `build/wi-captures/`.
+
+Commands and logs (pinned engine via `$GODOT`):
+
+```sh
+XDG_DATA_HOME=/tmp/opencode/lab-tools-user tools/run_tests.sh -gdir=res://tests/freeplay,res://tests/integration -gexit
+XDG_DATA_HOME=/tmp/opencode/lab-tools-user tools/run_tests.sh -gselect=test_weapon_lab_tools_ui.gd -gexit
+XDG_DATA_HOME=/tmp/opencode/lab-tools-render-user LP_NUM_THREADS=8 xvfb-run -a "$GODOT" --path . --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --script /tmp/opencode/lab-tools-capture.gd -- --skip-intro
+```
+
+Logs: `/tmp/opencode/lab-tools-{integration,ui-final,capture-final,import}.log`.
+CI and independent review remain separate delivery gates. This branch follows
+the unmerged PR #577; the lab-specific change starts after `e0a3ffb9`.
