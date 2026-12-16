@@ -35,8 +35,9 @@ func test_plan_layers_weapon_modifiers_and_charge_stages() -> void:
 			assert_true(ALL_LAYERS.has(String(event["layer"])),
 				"layer %s is one of the twelve" % String(event["layer"]))
 			assert_eq(String(event["recipe"]), weapon, "weapon layers name the weapon recipe")
-			assert_true(int(event["variation"]) >= 0 and int(event["variation"]) < AuditionPlan.VARIATION_COUNT,
-				"variation is within the composer's range")
+			var filename := "%s__%s__v%d.wav" % [weapon, event.layer, int(event.variation)]
+			assert_true(int(event.variation) in [1, 2] and ResourceLoader.exists(
+				WeaponAudioProfile.ASSET_DIR.path_join(filename)), "authored variation: " + filename)
 			assert_true(int(event["tier"]) >= VoiceBudget.MIN_TIER and int(event["tier"]) <= VoiceBudget.MAX_TIER,
 				"tier is valid for VoiceBudget")
 			assert_gt(float(event["gain"]), 0.0, "event gain is positive")
@@ -54,11 +55,9 @@ func test_plan_layers_weapon_modifiers_and_charge_stages() -> void:
 	var reflect_layers := _layers_for(mod_events, "perfect_reflect")
 	assert_true(split_layers.has("accent"), "split contributes its accent")
 	assert_true(pirece_layers.has("accent"), "pierce contributes its accent")
-	assert_true(chain_layers.has("accent") and chain_layers.has("impact"),
-		"chain contributes accent and impact")
-	assert_true(returning_layers.has("reflect"), "returning contributes reflect")
-	assert_true(reflect_layers.has("accent") and reflect_layers.has("reflect"),
-		"perfect_reflect contributes accent and reflect")
+	assert_eq(chain_layers, {"accent": true}, "chain authors only accent")
+	assert_eq(returning_layers, {"accent": true}, "returning authors only accent")
+	assert_eq(reflect_layers, {"accent": true}, "perfect_reflect authors only accent")
 
 	var stage0 := _layers_for(AuditionPlan.run("solar_lance", [], 0, "single", 3)["events"], "solar_lance")
 	var stage1 := _layers_for(AuditionPlan.run("solar_lance", [], 1, "single", 3)["events"], "solar_lance")
@@ -80,6 +79,12 @@ func test_plan_layers_weapon_modifiers_and_charge_stages() -> void:
 		for layer in source:
 			all_used[layer] = true
 	for layer in ALL_LAYERS:
+		if layer == "reflect":
+			assert_false(all_used.has(layer), "no modifier can synthesize a reflection")
+			for weapon in WEAPONS:
+				var label := AuditionPlan.variation_for(3, weapon, layer, 0)
+				assert_true(ResourceLoader.exists(WeaponAudioProfile.authored_path(weapon, layer, label)))
+			continue
 		assert_true(all_used.has(layer), "the plan vocabulary covers layer %s" % layer)
 
 	var single_report := AuditionPlan.run("graviton_well", ["split"], 2, "single", 11)

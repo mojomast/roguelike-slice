@@ -13,7 +13,6 @@ const LAYER_NAMES := [
 	"charge_start", "charge_sustain", "charge_threshold",
 	"release", "impact", "tail", "reflect", "overload",
 ]
-const VARIATION_COUNT := 4
 const WINDOW_S := 0.05
 const MAX_CHARGE_STAGE := 4
 const TIME_EPSILON := 1e-9
@@ -54,20 +53,6 @@ const WEAPON_LAYER_OFFSETS := {
 	"element": 0.02,
 	"impact": 0.06,
 	"tail": 0.08,
-}
-const MODIFIER_LAYERS := {
-	"split": ["accent"],
-	"ricochet": ["accent"],
-	"pierce": ["accent"],
-	"chain": ["accent", "impact"],
-	"homing": ["accent"],
-	"returning": ["accent", "reflect"],
-	"perfect_reflect": ["accent", "reflect"],
-}
-const MODIFIER_LAYER_OFFSETS := {
-	"accent": 0.015,
-	"impact": 0.065,
-	"reflect": 0.10,
 }
 const MODIFIER_GAIN_SCALE := 0.65
 
@@ -126,14 +111,25 @@ static func hash_u32(text: String) -> int:
 static func variation_for(plan_seed: int, recipe: String, layer: String,
 		shot_index: int) -> int:
 	var key := "%d|%s|%s|%d" % [plan_seed, recipe, layer, shot_index]
-	return hash_u32(key) % VARIATION_COUNT
+	var labels := WeaponAudioProfile.authored_variations(recipe, layer)
+	return -1 if labels.is_empty() else labels[hash_u32(key) % labels.size()]
 
 
 static func build_events(weapon_id: String, modifier_ids: Array,
 		charge_stage: int, scenario: String, plan_seed: int) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	if not SCENARIOS.has(scenario):
+	weapon_id = String(WeaponAudioProfile.canonical_archetype(weapon_id))
+	if weapon_id == "" or not SCENARIOS.has(scenario) or charge_stage < 0 or charge_stage > MAX_CHARGE_STAGE:
 		return events
+	var resolved: Array[String] = []
+	for id: Variant in modifier_ids:
+		if id == "":
+			continue
+		var recipe := WeaponAudioProfile.accent_recipe(String(id))
+		if recipe.is_empty():
+			return events
+		resolved.append(recipe)
+	modifier_ids = resolved
 	match scenario:
 		"single":
 			_append_shot(events, weapon_id, modifier_ids, charge_stage, 0.0, true, plan_seed, 0)
@@ -231,19 +227,9 @@ static func _append_shot(events: Array[Dictionary], weapon_id: String,
 		_append_layer(events, plan_seed, shot_index, weapon_id, layer,
 			release_t + offset, 1.0)
 	if use_modifiers:
-		var mod_index := 0
-		for raw_mod in modifier_ids:
-			var mod_id := String(raw_mod)
-			if mod_id == "":
-				continue
-			var mod_layers: Array = MODIFIER_LAYERS.get(mod_id, ["accent"])
-			for raw_layer in mod_layers:
-				var layer := String(raw_layer)
-				var offset := float(MODIFIER_LAYER_OFFSETS.get(layer, 0.015))
-				offset += 0.005 * float(mod_index)
-				_append_layer(events, plan_seed, shot_index, mod_id, layer,
-					release_t + offset, MODIFIER_GAIN_SCALE)
-			mod_index += 1
+		for i in modifier_ids.size():
+			_append_layer(events, plan_seed, shot_index, modifier_ids[i], "accent",
+				release_t + (0.015 + 0.005 * i), MODIFIER_GAIN_SCALE)
 	if stage >= 4:
 		_append_layer(events, plan_seed, shot_index, weapon_id, "release", release_t, 1.0)
 		_append_layer(events, plan_seed, shot_index, weapon_id, "overload",

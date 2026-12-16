@@ -9,15 +9,7 @@ extends Node
 @export var default_scenario: String = "single"
 @export var default_charge_stage: int = 0
 @export var default_seed: int = 7
-@export var player_pool_size: int = 24
-
-const SAMPLE_RATE := 44100
-const WEAPON_IDS := [
-	"mirror_engine", "solar_lance", "graviton_well", "chrono_fracture",
-]
-const MODIFIER_IDS := [
-	"split", "ricochet", "pierce", "chain", "homing", "returning", "perfect_reflect",
-]
+const WEAPON_IDS := WeaponAudioProfile.ARCHETYPE_IDS
 const SCENARIO_IDS := ["single", "rapid_fire", "compare", "dense_combat"]
 
 var _weapon_picker: OptionButton
@@ -31,16 +23,8 @@ var _voices_label: Label
 var _stats_label: Label
 var _peak_bar: ProgressBar
 var _peak_label: Label
-var _players: Array[AudioStreamPlayer] = []
-var _next_player := 0
-var _streams: Dictionary = {}
+var _player: AudioStreamPlayer
 var _report: Dictionary = {}
-var _events: Array = []
-var _event_index := 0
-var _playback_t := 0.0
-var _playing := false
-var _peak_linear := 0.0
-var _clipped := 0
 
 
 func _ready() -> void:
@@ -48,23 +32,15 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_build_ui()
-	_build_players()
+	_player = AudioStreamPlayer.new()
+	add_child(_player)
+	_player.finished.connect(_update_voice_label.bind(0))
 	_refresh()
 
 
-func _process(delta: float) -> void:
-	if not _playing:
-		return
-	_playback_t += delta
-	while _event_index < _events.size() and float(_events[_event_index]["t"]) <= _playback_t:
-		var event: Dictionary = _events[_event_index]
-		_trigger_event(event)
-		_event_index += 1
-	_update_voice_label()
-	var duration := float(_report.get("duration", 1.2))
-	if _playback_t >= duration and _event_index >= _events.size():
-		_playing = false
-		_update_voice_label(int(_report.get("max_voices", 0)))
+func _process(_delta: float) -> void:
+	if _player.playing:
+		_update_voice_label()
 
 
 func _build_ui() -> void:
@@ -88,7 +64,12 @@ func _build_ui() -> void:
 	box.add_child(mod_title)
 	var mod_flow := HFlowContainer.new()
 	box.add_child(mod_flow)
-	for id in MODIFIER_IDS:
+	var data: Dictionary = WeaponAudioProfile.MANIFEST.data
+	var ids: Array = data.legacy_modifier_recipes.duplicate()
+	for key: String in data.accent_recipes.keys() + data.element_recipes.keys():
+		if not ids.has(key):
+			ids.append(key)
+	for id in ids:
 		var check := CheckBox.new()
 		check.text = String(id)
 		check.toggled.connect(_on_check_toggled)
@@ -156,13 +137,6 @@ func _row(parent: Control, title: String) -> HBoxContainer:
 	return row
 
 
-func _build_players() -> void:
-	for i in maxi(player_pool_size, 1):
-		var player := AudioStreamPlayer.new()
-		add_child(player)
-		_players.append(player)
-
-
 func _current_weapon() -> String:
 	var idx := maxi(_weapon_picker.selected, 0)
 	return String(WEAPON_IDS[clampi(idx, 0, WEAPON_IDS.size() - 1)])
@@ -170,7 +144,7 @@ func _current_weapon() -> String:
 
 func _current_modifiers() -> Array:
 	var selected: Array = []
-	for id in MODIFIER_IDS:
+	for id in _modifier_checks:
 		var check: CheckBox = _modifier_checks.get(String(id)) as CheckBox
 		if check != null and check.button_pressed:
 			selected.append(String(id))
@@ -199,19 +173,16 @@ func _on_text_changed(_text: String) -> void:
 
 
 func _refresh() -> void:
-	_playing = false
+	_player.stop()
 	var charge := clampi(_charge_picker.selected, 0, AuditionPlan.MAX_CHARGE_STAGE)
-	_report = AuditionPlan.run(_current_weapon(), _current_modifiers(), charge,
+	var events := AuditionPlan.build_events(_current_weapon(), _current_modifiers(), charge,
 		_current_scenario(), int(_seed_spin.value))
-	_events = _report["events"]
-	_streams.clear()
-	_peak_linear = 0.0
-	_clipped = 0
+	_report = AuditionPlayback.plan(events, AuditionPlan.SCENARIO_DURATION[_current_scenario()])
 	_peak_bar.value = 0.0
 	_peak_label.text = "Peak: --  clips: 0"
 	_update_voice_label(int(_report.get("max_voices", 0)))
 	_stats_label.text = "Events: %d   played: %d   coalesced: %d   denied: %d" % [
-		_events.size(),
+		events.size(),
 		int(_report.get("played", 0)),
 		int(_report.get("coalesced", 0)),
 		int(_report.get("denied", 0)),
@@ -225,7 +196,7 @@ func _update_voice_label(active_override: int = -1) -> void:
 		if windows.is_empty():
 			active = 0
 		else:
-			var idx := clampi(int(_playback_t / AuditionPlan.WINDOW_S), 0, windows.size() - 1)
+			var idx := clampi(int(_player.get_playback_position() / AuditionPlan.WINDOW_S), 0, windows.size() - 1)
 			active = int(windows[idx])
 	_voices_label.text = "Active voices: %d   peak: %d / %d  (50 ms windows)" % [
 		active, int(_report.get("max_voices", 0)), VoiceBudget.DEFAULT_MAX_VOICES,
@@ -234,109 +205,14 @@ func _update_voice_label(active_override: int = -1) -> void:
 
 func _on_play_pressed() -> void:
 	_refresh()
-	_load_streams()
-	_measure_mix()
-	_playback_t = 0.0
-	_event_index = 0
-	_playing = true
-	_update_voice_label()
-
-
-func _load_streams() -> void:
-	_streams.clear()
 	var directory := _dir_edit.text.strip_edges()
 	if directory == "":
 		directory = wav_directory
-	for raw in _events:
-		var event: Dictionary = raw
-		var key := _stream_key(event)
-		if _streams.has(key):
-			continue
-		var filename := "%s__%s__v%d.wav" % [
-			String(event["recipe"]), String(event["layer"]), int(event["variation"]),
-		]
-		var path := directory.path_join(filename)
-		_streams[key] = _load_stream(path)
-
-
-func _stream_key(event: Dictionary) -> String:
-	return "%s|%s|%d" % [
-		String(event["recipe"]), String(event["layer"]), int(event["variation"]),
-	]
-
-
-static func _load_stream(path: String) -> AudioStreamWAV:
-	var data := _read_wav_data(path)
-	if data.is_empty():
-		return null
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = SAMPLE_RATE
-	stream.stereo = false
-	stream.data = data
-	return stream
-
-
-static func _read_wav_data(path: String) -> PackedByteArray:
-	if not FileAccess.file_exists(path):
-		return PackedByteArray()
-	var bytes := FileAccess.get_file_as_bytes(path)
-	if bytes.size() < 44:
-		return PackedByteArray()
-	var pos := 12
-	while pos + 8 <= bytes.size():
-		var chunk_id := bytes.slice(pos, pos + 4).get_string_from_ascii()
-		var size := bytes.decode_u32(pos + 4)
-		if chunk_id == "data":
-			var start := pos + 8
-			var length := mini(size, bytes.size() - start)
-			return bytes.slice(start, start + length)
-		pos += 8 + size + (size & 1)
-	return PackedByteArray()
-
-
-func _measure_mix() -> void:
-	var total := int(round(float(_report.get("duration", 1.2)) * float(SAMPLE_RATE)))
-	var mix := PackedFloat32Array()
-	mix.resize(total)
-	for raw in _events:
-		var event: Dictionary = raw
-		var stream: AudioStreamWAV = _streams.get(_stream_key(event)) as AudioStreamWAV
-		if stream == null:
-			continue
-		var data := stream.data
-		var frames := int(float(data.size()) / 2.0)
-		var start := int(round(float(event["t"]) * float(SAMPLE_RATE)))
-		var count := mini(frames, total - start)
-		if count <= 0:
-			continue
-		var gain := float(event["gain"]) / 32768.0
-		for i in count:
-			mix[start + i] += float(data.decode_s16(i * 2)) * gain
-	var peak := 0.0
-	var clipped := 0
-	for value in mix:
-		var magnitude := absf(value)
-		if magnitude > 1.0:
-			clipped += 1
-		if magnitude > peak:
-			peak = magnitude
-	_peak_linear = peak
-	_clipped = clipped
-	_peak_bar.value = clampf(peak, 0.0, 1.0)
-	if peak > 0.0:
-		var db := 20.0 * log(minf(peak, 1.0)) / log(10.0)
-		_peak_label.text = "Peak: %.2f dBFS   clips: %d" % [db, clipped]
-	else:
-		_peak_label.text = "Peak: --   clips: %d (no WAV layers found)" % clipped
-
-
-func _trigger_event(event: Dictionary) -> void:
-	var stream: AudioStreamWAV = _streams.get(_stream_key(event)) as AudioStreamWAV
-	if stream == null or _players.is_empty():
+	_player.stream = AuditionPlayback.render(_report, directory)
+	if _player.stream == null:
+		_peak_label.text = "Missing or incompatible WAV layer"
 		return
-	var player := _players[_next_player]
-	_next_player = (_next_player + 1) % _players.size()
-	player.stream = stream
-	player.volume_db = linear_to_db(maxf(float(event["gain"]), 0.0001))
-	player.play()
+	_peak_bar.value = _report.peak
+	_peak_label.text = "Peak: %.2f dBFS   pre-limiter overloads: %d" % [
+		linear_to_db(_report.peak), _report.raw_clips]
+	_player.play()
