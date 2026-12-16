@@ -106,9 +106,6 @@ func test_charge_places_one_prism_and_one_ordinary_primary_splits_into_two_nonre
 	assert_gt(world.bullets.count(BulletField.Team.PLAYER), 0)
 	var gun := system.main_weapon(world.controller.receiver.bar)
 	var damage := gun.pattern.bullet.damage
-	# P1 fixture forwards the accepted primary until WeaponSystem owns this call.
-	if not ArchetypeRuntimeCatalog.admitted(&"prismatic_choir"):
-		executor.note_primary_fire(damage, true)
 	executor.end_tick()
 	executor.end_tick()
 	assert_eq(executor.budget.accepted_count, 2)

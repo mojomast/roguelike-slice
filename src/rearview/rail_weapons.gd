@@ -157,6 +157,7 @@ func step(intent: PlayerIntent, dt: float) -> void:
 	var executor := world.controller.weapons.archetype_executor
 	if executor.space != archetype:
 		executor.bind_space(archetype)
+	world.controller.weapons.sync_identity_audio(weave)
 	executor.begin_tick(dt, world.weapon_rack.active if world.weapon_rack != null else 0)
 	RailWeaponMotion.step(self, dt)
 	_fire_intent(intent, dt)
@@ -210,41 +211,29 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 	var archetype_main := side.has_archetype_main() and side.archetype_executor.space == archetype
 	var executor := side.archetype_executor
 	var consumes := executor.consumes_charge()
-	var base_damage := main.damage
-	if main.pattern != null and main.pattern.bullet != null:
-		base_damage = main.pattern.bullet.damage
-	executor.set_fire_damage(base_damage)
+	executor.set_fire_damage(WeaponSystem.primary_damage(main))
 	var bot := world.controller.intent_source is Autopilot
 	var auto_fire := ChargeWiring.intent_auto_fire(world.controller.intent_source)
 	var stages := charge_wiring.stages_for(main)
 	var staged := not bot and stages != null and main.kind != WeaponDef.Kind.BEAM
-	if not bot:
-		var dedicated := auto_fire or (consumes and not staged)
-		var definition := stages if staged else ChargeWiring.DEFAULT_STAGES if dedicated else null
-		var charge_mode := ChargeStageModel.Mode.AUTO_FIRE if dedicated else ChargeStageModel.Mode.MANUAL
-		var payload := charge_wiring.tick(dt, intent.fire, intent.charge,
-			definition, charge_mode, auto_fire and not staged and not consumes)
-		if bool(payload.get("fire", false)):
-			if consumes:
-				var allowed := not heat.is_overheated(clock)
-				if float(payload.get("heat_cost", 0.0)) > 0.0:
-					var cost := heat.heat_per_shot
-					heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
-					allowed = heat.try_fire(clock)
-					heat.heat_per_shot = cost
-				executor.release_charge(payload, allowed)
-			elif staged:
+	var payload := side.tick_charge_input(charge_wiring, dt, intent.fire, intent.charge,
+		auto_fire, bot, stages if staged else null)
+	if payload.get("fire", false):
+		if consumes or staged:
+			var allowed := not heat.is_overheated(clock)
+			if not consumes or float(payload.get("heat_cost", 0.0)) > 0.0:
 				var cost := heat.heat_per_shot
 				heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
-				if heat.try_fire(clock):
-					_fire_native(main, payload)
+				allowed = heat.try_fire(clock)
 				heat.heat_per_shot = cost
-				executor.release_charge(payload)
-			else:
-				_fire_launch = _native_launch(main)
-				RailWeaponFire.charge_volley(self, payload)
-				_stamp_bullets()
-				executor.release_charge(payload)
+			if not executor.release_charge(payload, allowed) and allowed:
+				_fire_native(main, payload)
+		else:
+			var before := bullets.live.size()
+			_fire_launch = _native_launch(main)
+			RailWeaponFire.charge_volley(self, payload)
+			_stamp_bullets()
+			executor.release_charge(payload, bullets.live.size() > before)
 	var legacy := not archetype_main and main.charge_time > 0.0 \
 		and main.kind != WeaponDef.Kind.BEAM and not staged
 	var heat_ok := not heat.is_overheated(clock)
@@ -256,8 +245,6 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 		elif main.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
 				_fire_launch = _native_launch(main)
-				if beam_gap <= 0.0:
-					executor.fire_main()
 				RailWeaponFire.beam(self, main, dt)
 				_fire_launch = {}
 		elif legacy:
@@ -303,10 +290,11 @@ func _native_launch(weapon: WeaponDef) -> Dictionary:
 func _fire_native(weapon: WeaponDef, payload: Dictionary = {}, auxiliary := false) -> void:
 	var side := world.controller.weapons
 	_fire_launch = _native_launch(weapon)
-	if not auxiliary and not side.has_archetype_main():
-		side.archetype_executor.fire_main()
+	var before := bullets.live.size()
 	RailWeaponFire.fire(self, weapon, payload, auxiliary)
 	_stamp_bullets()
+	if not auxiliary and (weapon.kind != WeaponDef.Kind.PROJECTILE or bullets.live.size() > before):
+		side.note_native_primary(weapon, float(payload.get("damage_mult", 1.0)))
 
 
 func _stamp_bullets() -> void:
@@ -362,8 +350,9 @@ func hurt(id: int, amount: float, at: Vector3, essence: StringName = &"", depth:
 			"overkill": maxf(0.0, amount - before)})
 	if depth >= 0:
 		payloads.report(self, id, at, amount / maxf(rules.f("damage_mult"), 0.0001), essence, depth)
-	if not space.exists(id):
-		layers.note_kill(self, at)
+	if launch.has("plan") and before > 0.0 and after <= 0.0:
+		layers.note_accepted_kill(self, at, launch.plan, maxf(0.0, amount - before),
+			launch.get("look", {}))
 	return true
 
 
