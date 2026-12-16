@@ -212,6 +212,113 @@ systems as play. `TutorialRange` holds normal spawns while drills check real
 outcomes. Lesson completion belongs to the profile, not to the run's seed,
 score or inventory. Normal runs use contextual hints, not this stage.
 
+Timed typing segments remain queued while a boss or mid-boss is alive: their
+docking flow does not hold boss guns or movement. Boss-phase typing retains its
+own triggers and hold logic. The timed segment becomes eligible after the boss
+retires, without consuming or reseeding its pending entry.
+
+### Weapon Lab and acquisition (integration in progress)
+
+Classic runs (`variety_seed < 0`) exclude archetype cards before weighted draft
+sampling, including rarity-boosted routes. This preserves their pre-identity
+seeded card sequence. Live campaigns use RunVariety's identity-capable pool.
+
+The player-requested Weapon Lab reuses the isolated-run lifecycle and live
+WeaponSystem/Rack/Fusion/Weave. `src/freeplay/` owns configuration, range targets
+and its editor. RunController owns session entry, fixed-step attachment and
+cleanup. It injects world/run references; the editor emits local intents.
+Cross-subsystem menu requests are `weapon_lab_requested` (title -> core) and
+`weapon_lab_edit_requested` (pause -> core). Core reports
+`weapon_lab_active_changed(active)` to enable the pause edit affordance.
+There is no new autoload or duplicate weapon simulation. Sandbox activity must
+not write Continue, discoveries, history, scores or campaign equipment. The
+editor suspends combat and owns an input-release gate when returning to play.
+
+Campaign acquisition uses a sorted live weapon catalog and a private seeded
+offer policy under `src/run/`. Opening and recurring offers communicate an
+immediate A/B equip choice. Saved equipment must resolve through production
+catalog ids, including after swapping and tunnel return. Pending archetype
+definitions are not automatically eligible. Exact implementation leases and
+real-main acceptance checks are in `docs/integration/weapon_identity/`:
+`freeplay_contract.md`, `acquisition_contract.md`, `access_integration_notes.md`.
+These boundaries are specified; runtime acceptance remains pending.
+
+`WeaponAccessFlow` owns the acquisition modal and its single-use continuation.
+Its private policy streams leave draft RNG untouched. Optional `primary_id` and
+`secondary_id` on each WeaponBuild select production WeaponDefs in the common
+WeaponSystem resolver used by side and rail. Successful main-bar purchases clear
+only the active primary override; unrelated purchases preserve selected missiles.
+RunSnapshot also retains opening/recurring offer progress. Lab entry now attaches
+the production session from RunController, with training isolation active through
+cleanup. Acceptance tests are `test_live_weapon_acquisition.gd` and
+`test_weapon_lab_entry.gd`; the latter has an initial 4-test / 67-assertion pass.
+
+The live acquisition/lab affected run passed 1,437 tests / 88,782 assertions;
+the subsequent actual-keyboard/gamepad entry check passed 5 tests / 79 assertions.
+The acquisition overlay has a separate layer above the sector banner. Rendered
+UI evidence and remaining acceptance gates are in `docs/progress/WI-ACCESS.md`.
+
+### Weapon Identity runtime boundary (integration in progress)
+
+`WeaponBuild` owns archetype/evolution identity, explicit modifier selections
+and serializable mechanic state. `WeaponRack` owns one monotonic mechanic clock,
+the swap transaction and executor snapshot boundary. The `WeaponSystem`-owned
+`ArchetypeExecutor` runs the same behaviour instances across horizontal and rail
+adapters, accepts real charge/reflection facts, and routes bounded outputs back
+through each space's damage authority. Accepted contacts, effective damage and
+kills retain the original slot/cause after swapping; rejected guardian contacts
+are not hits. Optional projectile metadata uses a separate attributed spawn API
+so existing `BulletField.spawn` subclasses remain compatible.
+
+The version-1 Continue format gains optional per-slot identity/equipment and a
+versioned executor payload. Unknown optional identity fields keep legacy runs
+loadable. Runtime handles and scene references are excluded; random generator
+state must cross JSON without numeric precision loss. A snapshot captures live
+mechanic state before serializing its slots. Replacing a build object is a
+separate lifecycle boundary from parking the same build during a swap.
+
+`ArchetypeRuntimeCatalog` declares factories, evolution mode, charge ownership,
+event/output operations, reservation lifetime and semantic sound policy. Content
+admission remains separately gated to the verified first pair while adapter
+expansion is incomplete. A pending definition or a declared operation cannot
+silently enter a campaign. Unknown routes record an explicit refusal. Deferred
+work is capped at 64; a cause retains its originating adapter through a weak
+reference so retirement cannot delete a new perspective's output.
+
+Horizontal operation requests resolve live Hitbox ids and lifetime-stable hostile
+projectile serials. Region damage calls the existing damage authority once per
+entity; heal clamps Health without score/life grants; capture/intercept remove
+real hostile pool rows without cancellation rewards. Mover owns bounded external
+impulses consumed by its normal fixed-step tick. Near-miss facts are copied only
+from GameWorld's existing graze-marking boundary and exclude direct contact;
+resetting a perspective resets the previous-position sample. This expansion's
+tests and still-unimplemented routes are tracked in WI-EFFECT-AUTHORITY.
+
+Ordinary side weapons also carry immutable launch-slot/owner facts. PatternRunner
+uses the attributed BulletField entry points, including delayed generated shots;
+missile fragments and ripples retain their launch metadata. WeaponContactFacts
+observes HP loss around the existing WorldContext damage call, so rejected armor,
+invulnerability and typing-held contacts cannot create archetype hit/kill facts.
+These facts do not rescale damage or grant another Fusion/Weave/swap proc. The
+catalog marks passive identities as augments so their ordinary gun still fires.
+Graviton request outputs use catalog operations through ArchetypeRequests, with
+capture-refusal rollback and cause-owned presentation/held-projectile retirement.
+
+`WeaveVolley` is the shared FamilyComposer resolution boundary. Presenter/build
+caches use the same canonical selection key; in-flight shots retain immutable
+resolved plans. Accepted per-id element/trigger copy counts are separate from
+raw saved inventory, and side/rail effects read that same selection. Fusion
+damage, existing weave scale and the single rack swap bonus keep their own
+established ownership. Lethal-trigger attribution is separately gated until
+accepted-cause tests pass.
+
+First-proof audio consumes six accepted Mirror/Solar semantic hooks through
+the existing `sound_requested` signal and AudioDirector. Authored WAV profiles
+use the existing bounded voice budget; no new autoload or gameplay RNG is
+introduced. Loop lifetime and full twelve-family runtime support are separate
+acceptance steps. Contracts and current evidence live in
+`docs/integration/weapon_identity/{runtime_contract,composition_contract,SCORECARD}.md`.
+
 ## 4. Composition
 
 An `Entity` (Node2D) ticks every child that has `tick(dt, world: WorldContext)`.

@@ -62,6 +62,30 @@ func attribution() -> Dictionary:
 	}
 
 
+static func from_dict(data: Dictionary) -> EffectEvent:
+	var event := EffectEvent.new()
+	event.source_id = int(data.get("source_id", 0))
+	event.archetype_id = StringName(String(data.get("archetype_id", "")))
+	event.effect_id = StringName(String(data.get("effect_id", "")))
+	event.generation = int(data.get("generation", 0))
+	event.tick = int(data.get("tick", -1))
+	event.sequence = int(data.get("sequence", -1))
+	event.target_id = int(data.get("target_id", 0))
+	event.damage = float(data.get("damage", 0.0))
+	event.damage_kind = StringName(String(data.get("damage_kind", "")))
+	event.secondary_count = int(data.get("secondary_count", 0))
+	event.cosmetic_only = bool(data.get("cosmetic_only", false))
+	var saved_ancestry: Variant = data.get("ancestry", [])
+	if saved_ancestry is Array:
+		for pair: Variant in saved_ancestry:
+			if pair is Dictionary:
+				event.ancestry.append((pair as Dictionary).duplicate(true))
+	var saved_payload: Variant = data.get("payload", {})
+	if saved_payload is Dictionary:
+		event.payload = (saved_payload as Dictionary).duplicate(true)
+	return event
+
+
 func to_dict() -> Dictionary:
 	return {
 		"identity": identity(),

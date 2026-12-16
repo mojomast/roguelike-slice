@@ -14,6 +14,22 @@ func on_tick(_dt: float, ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 
 
+func constructs(ctx: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for i in _records.size():
+		var prism := _records[i]
+		var offset := _bonus("drift") * (int(ctx.tick) - int(prism.born))
+		rows.append({"id": i + 1, "kind": &"prism", "radius": 16.0,
+			"pos": _vec(prism.pos) + _vec(prism.axis) * offset})
+	return rows
+
+
+func on_park(reason: StringName) -> void:
+	if reason != &"swap":
+		_records.clear()
+		_outputs.clear()
+
+
 func on_fire(ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 	var pos: Vector2 = ctx.position

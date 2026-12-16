@@ -13,6 +13,14 @@ func on_charge_stage(stage: int, _ctx: Dictionary) -> void:
 	_meter = maxi(_meter, clampi(stage, 0, 4) * 25)
 
 
+func on_cancel_charge(_reason: StringName, _ctx: Dictionary) -> void:
+	_meter = 0
+
+
+func on_park(_reason: StringName) -> void:
+	_meter = 0
+
+
 func on_fire(ctx: Dictionary) -> void:
 	if _meter == 0:
 		return

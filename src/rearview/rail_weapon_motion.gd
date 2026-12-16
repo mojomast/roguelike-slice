@@ -90,6 +90,10 @@ static func collide(r: RailWeapons, p: Dictionary) -> bool:
 		var at: Vector3 = p.previous.lerp(p.position, float(hit.t))
 		if p.kind == &"weave":
 			r.layers.impact(r, p, id, at)
+		elif not (p.get("cause", {}) as Dictionary).is_empty():
+			var result := r.archetype_contact(p.cause, id, at)
+			RailWeaponFire.burst(r, at, p.impact_vfx if bool(result.get("accepted", false)) else &"armor_spark",
+				p.color, 0.18, &"burst", p.look)
 		else:
 			var damageable := r.space.damageable(id)
 			r.hurt(id, float(p.damage) * r.rules.f("damage_mult"), at, p.essence, 0)

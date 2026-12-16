@@ -83,26 +83,6 @@ const TRANSFORMATION_MULT_CAPS := {
 	"count": Vector2(1.0, 2.0),
 }
 
-## Element pair reactions, keyed by sorted "a+b". Mirrors data/layers/reactions.
-const REACTION_TABLE := {
-	"bleed+burn": &"cauter",
-	"bleed+freeze": &"crystallize",
-	"bleed+poison": &"sepsis",
-	"bleed+shock": &"conduct",
-	"bleed+void": &"siphon",
-	"burn+freeze": &"steam",
-	"burn+poison": &"combust",
-	"burn+shock": &"plasma",
-	"burn+void": &"collapse",
-	"freeze+poison": &"brittle",
-	"freeze+shock": &"shatter",
-	"freeze+void": &"entropy",
-	"poison+shock": &"arctoxin",
-	"poison+void": &"nullrot",
-	"shock+void": &"singularity",
-}
-
-
 static func compose(base: Dictionary, picks: Array[Dictionary]) -> Dictionary:
 	var stats: Dictionary = {
 		"delivery": StringName(base.get("delivery", &"standard")),
@@ -119,6 +99,10 @@ static func compose(base: Dictionary, picks: Array[Dictionary]) -> Dictionary:
 		"chain": clampi(_int_value(base, "chain", BASE_CHAIN), 0, MAX_CHAIN),
 		"homing": clampf(_float_value(base, "homing", BASE_HOMING), 0.0, MAX_HOMING),
 		"motion": maxi(0, _int_value(base, "motion", BASE_MOTION)),
+		"split": maxi(0, _int_value(base, "split", 0)),
+		"helix": maxf(0.0, _float_value(base, "helix", 0.0)),
+		"returning": bool(base.get("returning", false)),
+		"phase": bool(base.get("phase", false)),
 	}
 
 	var canonical := _normalize(picks)
@@ -164,20 +148,35 @@ static func compose(base: Dictionary, picks: Array[Dictionary]) -> Dictionary:
 
 	var element_ids := _bounded_ids(element_counts, MAX_ELEMENTS)
 	var trigger_ids := _bounded_ids(trigger_counts, MAX_TRIGGERS)
+	var live_elements := _bounded_picks(elements, element_counts, element_ids)
+	var live_triggers := _bounded_picks(triggers, trigger_counts, trigger_ids)
 	stats["elements"] = element_ids
 	stats["element_stacks"] = _stacks_in_order(element_counts, element_ids)
-	stats["element_params"] = _sum_additive(elements, ELEMENT_ADD_CAPS)
+	stats["element_params"] = _sum_additive(live_elements, ELEMENT_ADD_CAPS)
+	stats["element_params_by_id"] = _params_by_id(live_elements, element_ids, ELEMENT_ADD_CAPS)
 	stats["triggers"] = trigger_ids
 	stats["trigger_stacks"] = _stacks_in_order(trigger_counts, trigger_ids)
-	stats["trigger_params"] = _sum_additive(triggers, TRIGGER_ADD_CAPS)
+	stats["trigger_params"] = _sum_additive(live_triggers, TRIGGER_ADD_CAPS)
+	stats["trigger_params_by_id"] = _params_by_id(live_triggers, trigger_ids, TRIGGER_ADD_CAPS)
 	stats["reactions"] = _reactions_for(element_ids)
 
 	var transformation_pick := _winner(transformations)
 	if not transformation_pick.is_empty():
 		_apply_transformation(stats, transformation_pick)
 
+	stats["damage_scale"] = stats["damage"]
 	stats["signature"] = "|".join(tokens)
 	return stats
+
+
+## Canonical params are part of a cache revision; the display signature alone
+## intentionally contains only family/id tokens for compatibility.
+static func params_signature(picks: Array[Dictionary]) -> String:
+	var canonical := _normalize(picks)
+	var tokens := PackedStringArray()
+	for pick: Dictionary in canonical:
+		tokens.append(String(pick["key"]))
+	return "|".join(tokens)
 
 
 static func _normalize(picks: Array[Dictionary]) -> Array[Dictionary]:
@@ -256,16 +255,31 @@ static func _apply_delivery(stats: Dictionary, pick: Dictionary) -> void:
 	stats["life"] = clampf(_param_float(params, "life", BASE_LIFE), MIN_LIFE, MAX_LIFE)
 	stats["radius"] = clampf(_param_float(params, "radius", BASE_RADIUS), 0.0, MAX_RADIUS)
 	stats["spread"] = clampf(_param_float(params, "spread", BASE_SPREAD), 0.0, MAX_SPREAD)
+	stats["motion"] = maxi(0, _param_int(params, "motion", int(stats["motion"])))
+	stats["pierce"] = clampi(_param_int(params, "pierce", int(stats["pierce"])), 0, MAX_PIERCE)
+	stats["bounces"] = clampi(_param_int(params, "bounces", int(stats["bounces"])), 0, MAX_BOUNCES)
+	stats["split"] = maxi(0, _param_int(params, "split", int(stats["split"])))
+	stats["chain"] = clampi(_param_int(params, "chain", int(stats["chain"])), 0, MAX_CHAIN)
+	stats["helix"] = maxf(0.0, _param_float(params, "helix", float(stats["helix"])))
+	stats["returning"] = bool(params.get("returning", stats["returning"]))
+	stats["phase"] = bool(params.get("phase", stats["phase"]))
 
 
 static func _apply_movement(stats: Dictionary, pick: Dictionary) -> void:
 	var params: Dictionary = pick["params"]
 	stats["movement"] = StringName(pick["id"])
 	stats["motion"] = maxi(0, _param_int(params, "motion", BASE_MOTION))
-	stats["pierce"] = clampi(_param_int(params, "pierce", 0), 0, MAX_PIERCE)
-	stats["bounces"] = clampi(_param_int(params, "bounces", 0), 0, MAX_BOUNCES)
-	stats["chain"] = clampi(_param_int(params, "chain", 0), 0, MAX_CHAIN)
+	stats["pierce"] = clampi(
+		_param_int(params, "pierce", int(stats["pierce"])), 0, MAX_PIERCE)
+	stats["bounces"] = clampi(
+		_param_int(params, "bounces", int(stats["bounces"])), 0, MAX_BOUNCES)
+	stats["chain"] = clampi(
+		_param_int(params, "chain", int(stats["chain"])), 0, MAX_CHAIN)
 	stats["homing"] = clampf(_param_float(params, "homing", 0.0), 0.0, MAX_HOMING)
+	stats["split"] = maxi(0, _param_int(params, "split", int(stats["split"])))
+	stats["helix"] = maxf(0.0, _param_float(params, "helix", float(stats["helix"])))
+	stats["returning"] = bool(params.get("returning", stats["returning"]))
+	stats["phase"] = bool(params.get("phase", stats["phase"]))
 	var speed_mult := clampf(
 		_param_float(params, "speed_mult", 1.0), MIN_SPEED_MULT, MAX_SPEED_MULT)
 	stats["speed"] = clampf(float(stats["speed"]) * speed_mult, MIN_SPEED, MAX_SPEED)
@@ -322,6 +336,33 @@ static func _sum_additive(picks: Array[Dictionary], caps: Dictionary) -> Diction
 	return out
 
 
+static func _bounded_picks(picks: Array[Dictionary], counts: Dictionary,
+		ids: Array[StringName]) -> Array[Dictionary]:
+	var remaining: Dictionary = {}
+	for id: StringName in ids:
+		remaining[id] = int(counts.get(id, 0))
+	var out: Array[Dictionary] = []
+	for pick: Dictionary in picks:
+		var id := StringName(pick["id"])
+		if int(remaining.get(id, 0)) <= 0:
+			continue
+		out.append(pick)
+		remaining[id] = int(remaining[id]) - 1
+	return out
+
+
+static func _params_by_id(picks: Array[Dictionary], ids: Array[StringName],
+		caps: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for id: StringName in ids:
+		var owned: Array[Dictionary] = []
+		for pick: Dictionary in picks:
+			if StringName(pick["id"]) == id:
+				owned.append(pick)
+		out[id] = _sum_additive(owned, caps)
+	return out
+
+
 static func _bounded_ids(counts: Dictionary, limit: int) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for raw_id: Variant in counts.keys():
@@ -353,12 +394,11 @@ static func _reactions_for(elements: Array[StringName]) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for i in elements.size():
 		for j in range(i + 1, elements.size()):
-			var key := _reaction_key(elements[i], elements[j])
-			if not REACTION_TABLE.has(key):
+			var reaction := LayerLibrary.reaction_for(elements[i], elements[j])
+			if reaction == null:
 				continue
-			var reaction_id: StringName = REACTION_TABLE[key]
-			if not found.has(reaction_id):
-				found.append(reaction_id)
+			if not found.has(reaction.id):
+				found.append(reaction.id)
 	found.sort_custom(func(a: StringName, b: StringName) -> bool:
 		return String(a) < String(b)
 	)
@@ -366,16 +406,6 @@ static func _reactions_for(elements: Array[StringName]) -> Array[StringName]:
 	for i in mini(found.size(), MAX_REACTIONS):
 		out.append(found[i])
 	return out
-
-
-static func _reaction_key(a: StringName, b: StringName) -> String:
-	var first := String(a)
-	var second := String(b)
-	if first > second:
-		var swap := first
-		first = second
-		second = swap
-	return "%s+%s" % [first, second]
 
 
 static func _int_value(source: Dictionary, key: String, fallback: int) -> int:

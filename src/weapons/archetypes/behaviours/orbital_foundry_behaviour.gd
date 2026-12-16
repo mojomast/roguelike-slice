@@ -29,6 +29,15 @@ func positions(tick: int, center: Vector2) -> Array[Vector2]:
 	return result
 
 
+func constructs(ctx: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var points := positions(int(ctx.tick), ctx.position)
+	for i in points.size():
+		rows.append({"id": i + 1, "kind": &"orbital_construct", "pos": points[i],
+			"radius": maxf(8.0, _bonus("guard_radius"))})
+	return rows
+
+
 func on_tick(_dt: float, ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 	if _records.is_empty() or ctx.tick < _next_tick:
@@ -40,7 +49,7 @@ func on_tick(_dt: float, ctx: Dictionary) -> void:
 		var pos := points[i]
 		var guarding := false
 		if _bonus("guard_radius") > 0:
-			var incoming: Array = ctx.get("incoming", [])
+			var incoming: Array = ctx.get("projectiles", ctx.get("incoming", []))
 			for j in mini(incoming.size(), MAX_INPUTS):
 				var shot: Dictionary = incoming[j]
 				if not blocked.has(shot.id) and pos.distance_to(shot.pos) <= _bonus("guard_radius"):

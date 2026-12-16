@@ -130,7 +130,13 @@ class ExtractDataTest(unittest.TestCase):
 		balance = table(self.manual, "balance", "Seeds 0–7, one sector")
 		self.assertEqual(balance[0]["level"], "1: Neon Reef")
 		self.assertEqual(balance[0]["clear"], "8/8 (100.00%)")
-		self.assertEqual(len(table(self.manual, "upgrades", "Upgrades")), 116)
+		upgrades = table(self.manual, "upgrades", "Upgrades")
+		self.assertEqual(len(upgrades), 118)
+		identities = {row["name"]: row for row in upgrades if "archetype" in row["tags"]}
+		self.assertEqual(set(identities), {"Mirror Engine", "Solar Lance"})
+		for name, card in identities.items():
+			self.assertEqual(card["stackable"], "no", name)
+			self.assertTrue(card["description"], name)
 
 	def test_settings_defaults(self) -> None:
 		rows = {row["name"]: row for row in table(self.manual, "settings", "Defaults")}

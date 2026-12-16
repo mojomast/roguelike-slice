@@ -74,6 +74,9 @@ var tutorial: TutorialRange
 ## True from a training start until the next real run or the title. The
 ## sandbox never writes the real run's snapshot, history or profile score.
 var training_session := false
+var weapon_lab: WeaponLabSession
+var weapon_access: WeaponAccessFlow
+var _lab_deck: StringName = DEFAULT_DECK_ID
 var practice: BossPractice
 var _volleys := 0
 var _cancels := 0
@@ -130,6 +133,9 @@ func _ready() -> void:
 	_ensure_meta_panel()
 	_ensure_arcade_panel()
 	_ensure_arcade_hooks()
+	weapon_access = WeaponAccessFlow.new()
+	add_child(weapon_access)
+	weapon_access.setup(get_node(UI_LAYER_PATH), registry)
 	EventBus.start_requested.connect(start_run)
 	EventBus.boss_spawned.connect(_remember_boss)
 	EventBus.player_fired.connect(_count_volley)
@@ -141,6 +147,9 @@ func _ready() -> void:
 	_ensure_type_pew_signal()
 	EventBus.fusion_ignited.connect(_on_fusion_ignited)
 	EventBus.weapon_swap_requested.connect(_on_weapon_swap_requested)
+	EventBus.weapon_lab_requested.connect(start_weapon_lab)
+	EventBus.weapon_lab_edit_requested.connect(edit_weapon_lab)
+	EventBus.power_activated.connect(_on_equipment_purchase)
 	EventBus.weave_changed.connect(_on_weave_changed)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -258,6 +267,8 @@ static func _initial_history_path() -> String:
 
 
 func start_run(run_seed: int = -1) -> void:
+	weapon_access.cancel()
+	_leave_weapon_lab()
 	_leave_practice()
 	_volleys = 0
 	_cancels = 0
@@ -315,6 +326,8 @@ func start_run(run_seed: int = -1) -> void:
 	_arm_variety()
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
+	if _weapon_access_allowed():
+		weapon_access.begin(run, world, true, autoplay, Callable())
 	if swap_demo:
 		_arm_swap_demo()
 
@@ -375,9 +388,12 @@ func _start_resumed(resumed: RunState) -> void:
 
 ## Pause → Quit. The snapshot, if the shell saved one, is what Continue loads.
 func return_to_title() -> void:
+	weapon_access.cancel()
+	var was_lab := weapon_lab != null
+	_leave_weapon_lab()
 	_leave_practice()
 	_disarm_tutorial()
-	training_session = false
+	training_session = was_lab
 	get_tree().paused = false
 	if world != null:
 		world.tunnel.abort()
@@ -387,6 +403,79 @@ func return_to_title() -> void:
 	if _arcade_panel != null:
 		_arcade_panel.hide_all()
 	_set_state(State.TITLE)
+	training_session = false
+
+
+func start_weapon_lab() -> void:
+	if state != State.TITLE or autoplay:
+		return
+	tutorial_pending = false
+	_disarm_tutorial()
+	training_session = true
+	_lab_deck = selected_deck_id
+	select_starting_deck(DEFAULT_DECK_ID)
+	get_tree().paused = false
+	run_typing = false
+	meta = null
+	arcade = null
+	_meta_open = false
+	_offer.clear()
+	_route_offer.clear()
+	route_modifiers.clear()
+	run = RunState.new(TrainingSession.SEED)
+	_capture_difficulty()
+	var pilot := HumanIntent.new()
+	pilot.follow_settings = true
+	pilot.auto_fire = Settings.instance().auto_fire
+	world.setup_run(power_layout, run.rules(), 3, pilot, false, true)
+	world.weapon_rack = run.rack
+	world.controller.weapons.bind_rack(run.rack, run.run_seed)
+	_set_typing_modal(false)
+	EventBus.run_started.emit(run.run_seed)
+	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
+	_use_level(0)
+	world.hold_victory = true
+	world.begin_sector(TrainingSession.sandbox_stage(stage), run.rules(), run.sector_rng(), 0)
+	_set_state(State.PLAYING)
+	EventBus.sector_started.emit(0, 1, "WEAPON LAB · Experiment / Esc to edit")
+	WeaponLabConfig.set_archetype_provider(WeaponSystem.supported_archetypes)
+	weapon_lab = WeaponLabSession.new()
+	weapon_lab.name = "WeaponLabSession"
+	weapon_lab.build_replaced_handler = world.controller.weapons.replace_build
+	weapon_lab.exit_requested.connect(return_to_title)
+	world.add_child(weapon_lab)
+	weapon_lab.attach(world, run, get_node_or_null(UI_LAYER_PATH))
+	EventBus.weapon_lab_active_changed.emit(true)
+	weapon_lab.open_editor()
+
+
+func edit_weapon_lab() -> void:
+	if weapon_lab != null:
+		weapon_lab.open_editor()
+
+
+func _leave_weapon_lab() -> void:
+	if weapon_lab == null:
+		return
+	weapon_lab.detach()
+	world.controller.weapons.archetype_executor.close(&"lab_exit")
+	weapon_lab.queue_free()
+	weapon_lab = null
+	world.clear_field()
+	world.running = false
+	select_starting_deck(_lab_deck)
+	EventBus.weapon_lab_active_changed.emit(false)
+	run = null
+
+
+func _recover_weapon_lab() -> void:
+	if weapon_lab == null:
+		return
+	weapon_lab.reset_arena()
+	world.lives = 3
+	world.finished = false
+	world.running = true
+	weapon_lab.open_editor()
 
 
 ## Activates the level for a sector (only when it changes, so re-skins and
@@ -563,7 +652,7 @@ func _retry_practice() -> void:
 	_capture_difficulty()
 	world.setup_run(power_layout, run.rules(), 3, _make_intent(), false, true)
 	world.weapon_rack = run.rack
-	world.controller.weapons.bind_rack(run.rack)
+	world.controller.weapons.bind_rack(run.rack, run.run_seed)
 	_set_typing_modal(false)
 	EventBus.run_started.emit(run.run_seed)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
@@ -582,6 +671,9 @@ func _leave_practice() -> void:
 
 
 func _on_restart_requested() -> void:
+	if weapon_lab != null:
+		_recover_weapon_lab()
+		return
 	if practice != null:
 		_retry_practice()
 		return
@@ -618,7 +710,7 @@ func _arm_variety() -> void:
 		return
 	world.weapon_rack = run.rack
 	if world.controller != null and world.controller.weapons != null:
-		world.controller.weapons.bind_rack(run.rack)
+		world.controller.weapons.bind_rack(run.rack, run.run_seed)
 	run.rack.announce(0.0)
 
 
@@ -633,6 +725,8 @@ func _arm_sector_variety() -> void:
 
 
 func _on_weapon_swap_requested() -> void:
+	if weapon_lab != null:
+		return
 	if state != State.PLAYING or run == null or run.rack == null or world == null or world.controller == null:
 		return
 	var weapons := world.controller.weapons
@@ -643,7 +737,7 @@ func _on_weapon_swap_requested() -> void:
 		return
 	WeaponRack.rebind(run)
 	weapons.swap_volleys = run.rack.bonus_volleys
-	weapons.bind_rack(run.rack)
+	weapons.bind_rack(run.rack, run.run_seed)
 	var modifier := _current_modifier()
 	if modifier == null and run.variety_seed >= 0 and run.sector >= 1:
 		modifier = RunVariety.mutator_def(run.variety_seed)
@@ -657,6 +751,17 @@ func _on_weapon_swap_requested() -> void:
 	EventBus.sound_requested.emit("power_up", 1.35)
 	EventBus.post_pulse_requested.emit(0.15, 0.35, 0.18)
 	run.rack.announce(1.0)
+
+
+func _on_equipment_purchase(slot_id: StringName, _level: int, _at: Vector2) -> void:
+	if run == null or world == null or world.controller == null or training_session:
+		return
+	var bar := world.controller.receiver.bar
+	for slot in bar.layout.slots:
+		if slot.id == slot_id and slot.exclusive_group == &"main":
+			run.rack.current().primary_id = &""
+			run.rack.current().clear_archetype()
+			return
 
 
 func _on_weave_changed(summary: String, _ids: PackedStringArray, _combo: StringName) -> void:
@@ -701,6 +806,9 @@ func _begin_sector() -> void:
 
 
 func _on_sector_finished(won: bool) -> void:
+	if weapon_lab != null:
+		_recover_weapon_lab.call_deferred()
+		return
 	if practice != null:
 		_retry_practice.call_deferred()
 		return
@@ -753,6 +861,17 @@ func _close_sector(won: bool) -> void:
 
 
 func _open_draft() -> void:
+	if _weapon_access_allowed() and weapon_access.begin(run, world, false, autoplay, _show_draft):
+		return
+	_show_draft()
+
+
+func _weapon_access_allowed() -> bool:
+	return run != null and not training_session and not run_typing and not run.is_daily() \
+		and not world.controller.intent_source is ReplayIntent
+
+
+func _show_draft() -> void:
 	var draft_registry := _draft_registry()
 	_offer = run.roll_draft(draft_registry)
 	var group := _live_group()
@@ -913,6 +1032,8 @@ func _add_score(points: int) -> void:
 
 
 func _on_upgrade_chosen(id: StringName) -> void:
+	if weapon_access.active():
+		return
 	if state != State.DRAFT or run == null:
 		return
 	var slot := run.rack.active if run.rack != null else 0
@@ -921,6 +1042,10 @@ func _on_upgrade_chosen(id: StringName) -> void:
 	var gained := 0
 	if run.rack == null or slot == run.rack.active:
 		gained = RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
+		for card in _offer:
+			if card.id == id and card.archetype_id != &"":
+				run.rack.current().set_archetype(card.archetype_id)
+				break
 	else:
 		for card in _offer:
 			if card.id == id and run.rack.install(slot, card):
@@ -1410,7 +1535,7 @@ func _on_type_pew_options_changed(enabled: bool) -> void:
 
 
 func _on_fusion_ignited(recipe_id: StringName, _position: Vector2) -> void:
-	if autoplay or state != State.PLAYING or practice != null:
+	if autoplay or state != State.PLAYING or training_session:
 		return
 	var discovery := RunFlowHelpers.record_fusion_discovery(profile, recipe_id)
 	if not discovery.discovered:
@@ -1489,6 +1614,10 @@ func _tick_timer(delta: float) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if weapon_access.active():
+		return
+	if weapon_lab != null and weapon_lab.editor_open():
+		return
 	if practice != null and not get_tree().paused and event.is_action_pressed("restart"):
 		_retry_practice()
 		get_viewport().set_input_as_handled()

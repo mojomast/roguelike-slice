@@ -30,7 +30,27 @@ func on_charge_stage(_stage: int, _ctx: Dictionary) -> void:
 	pass
 
 
-## True swaps the archetype in; false swaps it out.
+func on_cancel_charge(_reason: StringName, ctx: Dictionary) -> void:
+	on_charge_stage(0, ctx)
+
+
+## A request is provisional until the live space accepts it.
+func on_operation_result(_request: Dictionary, _accepted: bool) -> void:
+	pass
+
+
+## Read-only geometry for bounded presentation records in the current space.
+func constructs(_ctx: Dictionary) -> Array[Dictionary]:
+	return []
+
+
+## Parking suspends continuous output without resetting stored mechanic state.
+## Unlike on_swap, this is the routine rack/perspective lifecycle operation.
+func on_park(_reason: StringName) -> void:
+	pass
+
+
+## True swaps the archetype in; false swaps it out. This remains a hard reset.
 func on_swap(_in_or_out: bool) -> void:
 	pass
 

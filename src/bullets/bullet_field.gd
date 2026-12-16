@@ -19,6 +19,8 @@ var rules: RuleSet = null
 var combat: CombatSpace
 var pools: Array[BulletPool] = []
 var spawned_total := 0
+## Attributed secondary retirement goes directly to the live executor owner.
+var cause_retired: Callable = Callable()
 ## Shots a generator asked to release after a delay. Flushed in step().
 var _deferred: Array[Dictionary] = []
 
@@ -44,6 +46,8 @@ func setup(p_combat: CombatSpace) -> void:
 		BulletPool.new(Team.PLAYER, PLAYER_CAPACITY, combat, CombatSpace.Layer.PLAYER_SHOT, get_instance_id()),
 		BulletPool.new(Team.ENEMY, ENEMY_CAPACITY, combat, CombatSpace.Layer.ENEMY_SHOT, get_instance_id()),
 	]
+	for pool in pools:
+		pool.cause_retired = Callable(self, "_retire_cause")
 
 
 func _ready() -> void:
@@ -94,16 +98,36 @@ func def_index_of(def: BulletDef) -> int:
 
 
 func spawn(def: BulletDef, p: Vector2, v: Vector2, team: int) -> bool:
+	return _spawn_with_metadata(def, p, v, team, -1.0, BulletPool.EMPTY_CAUSE)
+
+
+func spawn_attributed(def: BulletDef, p: Vector2, v: Vector2, team: int,
+		damage: float, cause: Dictionary) -> bool:
+	return _spawn_with_metadata(def, p, v, team, damage, cause)
+
+
+func _spawn_with_metadata(def: BulletDef, p: Vector2, v: Vector2, team: int,
+		damage: float, cause: Dictionary) -> bool:
 	var idx := def_index_of(def)
 	var ph := 0.0
 	if def.wave_amplitude != 0.0:
 		var fired: int = int(_wave_shots.get(idx, 0))
 		ph = def.wave_phase + def.wave_phase_step * float(fired)
 		_wave_shots[idx] = fired + 1
-	if pools[team].add(idx, _shapes[idx], p, v, ph) < 0:
+	if pools[team].add(idx, _shapes[idx], p, v, ph, damage, cause) < 0:
 		return false
 	spawned_total += 1
 	return true
+
+
+func _retire_cause(cause: Dictionary, reason: StringName) -> void:
+	if cause_retired.is_valid():
+		cause_retired.call(cause, reason)
+
+
+func set_serial_base(base: int) -> void:
+	for pool in pools:
+		pool.set_serial_base(base)
 
 
 func count(team: int = -1) -> int:
@@ -116,6 +140,14 @@ func queue_spawn(def: BulletDef, p: Vector2, v: Vector2, team: int, delay: float
 	if delay <= 0.0:
 		return spawn(def, p, v, team)
 	_deferred.append({"def": def, "p": p, "v": v, "team": team, "t": delay})
+	return true
+
+
+func queue_spawn_attributed(def: BulletDef, p: Vector2, v: Vector2, team: int,
+		delay: float, cause: Dictionary) -> bool:
+	if delay <= 0.0:
+		return spawn_attributed(def, p, v, team, -1.0, cause)
+	_deferred.append({"def": def, "p": p, "v": v, "team": team, "t": delay, "cause": cause})
 	return true
 
 
@@ -142,7 +174,10 @@ func _flush_deferred(dt: float) -> void:
 			var def := item["def"] as BulletDef
 			var pos: Vector2 = item["p"]
 			var vel: Vector2 = item["v"]
-			spawn(def, pos, vel, int(item["team"]))
+			if item.has("cause"):
+				spawn_attributed(def, pos, vel, int(item["team"]), -1.0, item["cause"] as Dictionary)
+			else:
+				spawn(def, pos, vel, int(item["team"]))
 			_deferred.remove_at(i)
 		else:
 			item["t"] = left
@@ -168,7 +203,7 @@ func step(dt: float) -> void:
 			if can_bounce:
 				_bounce_off_edges(pool, i, bounce_limit)
 			if BulletFieldMath.expired_or_outside(pool.age[i], d.lifetime, pool.pos[i], bounds):
-				pool.remove(i)
+				pool.remove(i, &"expired")
 				continue
 			i += 1
 		pool.write_transforms()
@@ -234,8 +269,10 @@ func take_hits(team: int, center: Vector2, radius: float, target_id: int) -> Arr
 			pool.last_hit[s] = target_id
 		else:
 			consumed.append(s)
-		hits.append({"position": pool.pos[s], "velocity": pool.vel[s], "damage": d.damage, "def": d})
-	_remove_slots(pool, consumed)
+		hits.append({"position": pool.pos[s], "velocity": pool.vel[s],
+			"damage": pool.damage_for(s, d.damage), "def": d,
+			"serial": pool.serial[s], "cause": pool.causes[s]})
+	_remove_slots(pool, consumed, &"hit")
 	return hits
 
 
@@ -257,7 +294,7 @@ func cancel_in_radius(team: int, center: Vector2, radius: float) -> PackedVector
 	var out := PackedVector2Array()
 	for s in slots:
 		out.append(pool.pos[s])
-	_remove_slots(pool, slots)
+	_remove_slots(pool, slots, &"cancel")
 	return out
 
 
@@ -283,10 +320,10 @@ func remove_where(team: int, hit: Callable) -> PackedVector2Array:
 	return out
 
 
-func _remove_slots(pool: BulletPool, slots: PackedInt32Array) -> void:
+func _remove_slots(pool: BulletPool, slots: PackedInt32Array, reason: StringName = &"removed") -> void:
 	slots.sort()
 	for k in range(slots.size() - 1, -1, -1):
-		pool.remove(slots[k])
+		pool.remove(slots[k], reason)
 
 
 func _layer_of(team: int) -> int:

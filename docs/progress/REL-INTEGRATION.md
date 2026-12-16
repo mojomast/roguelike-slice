@@ -84,3 +84,66 @@ Independent review also approved the URL correction; the static build is about
 
 Release/site work is consolidated on `release/v2.1.0`; final PR CI, deployment
 and artifact provenance will be recorded in the PR/release handoff.
+
+## Corrected release revision
+
+- Release/site PR #574 merged as `ea15260cb2c737545049594f81afd9f0564ec44b`.
+- Cel Shock Continue/bonus modal fix PR #575 was retargeted to main and merged
+  as **`cc649f1424132d083147054444b470c0f8750f16`** after full CI passed.
+- Fix head `b2fe7656`: workflow `49702776216` passed on Ubuntu and Windows,
+  each with **2,472 passing tests, four existing pending, 133,576 assertions**.
+  Full logs were inspected: no script/parse failures or ignored test scripts.
+  Static site checks passed: eight extractor and fifteen UI tests.
+- The fresh native Windows build at the fix head passed in `49702767381`;
+  archive CRC and executable format were validated before candidate delivery.
+- Final Linux/Web/Pages workflow **`49707857099`** and native Windows workflow
+  **`49707857162`** were dispatched on main. Both report exactly the corrected
+  `cc649f1424132d083147054444b470c0f8750f16` source revision.
+
+Final build completion, artifact/public-download verification and deployed play
+checks remain pending. No public tag or GitHub release has been published by
+these operations. Weapon Identity/freeplay changes remain on their integration
+branch and are not part of this 2.1.0 revision.
+
+## Final artifact and public deployment verification
+
+Both final workflows passed at `cc649f1424132d083147054444b470c0f8750f16`;
+Pages deployment completed 2026-12-16T03:19:00Z. Public downloads/manifest.json
+reports that same full SHA. Downloaded both public ZIPs and verified size,
+SHA-256, every member's CRC, expected single executable and Linux startup.
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| Native Windows ZIP | 272956417 | `134d628d910ea51679b30d3ce9688d27e827d6ce9107bc4ef3aafc2a029a4e9b` |
+| Native Linux tar.gz | 264491177 | `773ea778aa99dcd19585b53c33d9c0a047e41919c3e2098c93afd30b02de4114` |
+| Web ZIP | 55362978 | `2129bc2f6be039fb19510e7808bfd093d00de6ff77d5adbdbaa09ad782800669` |
+| Public Windows ZIP | 83061755 | `91d830c19346d8c5fdb07c3679801e425bc3837035ec6fc454854d494f083db7` |
+| Public Linux ZIP | 76002712 | `b98d3484c900d1525dddad4756b3f75ba1f5b8267482a1c031c4b653659a63d9` |
+
+Native archives passed integrity/format checks (x86_64 PE and executable ELF).
+CI smoke-ran Windows/Linux and rendered Web. Parent also smoke-ran the actual
+public Linux executable for 180 frames with no errors, and loaded the actual
+deployed `/play/` in Chromium: intro/title -> keyboard start -> moving/firing,
+1280x720 canvas, non-isolated single-threaded runtime, no fatal console events.
+Screenshots: `/tmp/opencode/site-qa/public-play-{title,game}.png`.
+
+Deployed home/manual tested at 1440/768/390px: no page-level horizontal overflow
+or JS exceptions; wide manual tables and region tabs remain in their intended
+scroll containers. Region tabs/keyboard, reduced motion, video, mobile menu,
+manual search/reset and image viewer all passed actual interactions.
+
+Complete build-log inspection found first-import font/theme load messages in
+the Pages job and cached-second-export WebShrink zero-counter messages already
+documented in RELEASING.md. Both final Pages packs satisfy size guards; the
+public executable and browser runtime load successfully without those errors.
+Known engine shutdown resource diagnostics remain; no ignored script suite or
+runtime script failure is being hidden by the success status.
+
+Release artifact provenance/checksums are staged in the disk-backed final
+artifact folder. Public tag/release publication remains a separate action.
+
+Draft release prepared with all three verified native/web archives, checksums,
+provenance and notes: https://github.com/mojomast/roguelike-slice/releases/tag/untagged-dfe154323b68860d4131
+API confirms `isDraft=true`, `publishedAt=null`, target `cc649f14` and five
+uploaded assets. `git ls-remote --tags origin refs/tags/v2.1.0` returns no tag.
+The site is deployed; the GitHub release remains unpublished.

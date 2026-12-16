@@ -32,4 +32,6 @@ var elements: Array[StringName] = []
 ## 1 unless this volley is the swap-in bonus, which boosts element damage.
 var element_scale := 1.0
 var triggers: Array[StringName] = []
+## Immutable launch-build plan; children inherit it instead of the latest stack.
+var composition: Dictionary = {}
 var hit: Dictionary = {}

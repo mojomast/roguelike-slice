@@ -24,6 +24,7 @@ class Missile:
 	var pierced := false
 	var fragment := false
 	var damage_scale := 1.0
+	var cause: Dictionary = {}
 
 
 const POOL := 48
@@ -49,6 +50,7 @@ var live: Array = []
 ## hit_reported(hitbox, at, damage, essence): lets WeaponSystem feed missile
 ## hits to the Fusion Core payloads. Unset in isolated tests.
 var hit_reported: Callable
+var damage_applier: Callable
 var _idle: Array = []
 var launched := 0
 var explosions := 0
@@ -78,15 +80,15 @@ static func pattern_for(w: WeaponDef) -> StringName:
 	return StringName(PATTERNS.get(w.id, PATTERN_DOWN))
 
 
-func launch(w: WeaponDef, at: Vector2, dir: Vector2) -> void:
+func launch(w: WeaponDef, at: Vector2, dir: Vector2, cause: Dictionary = {}) -> void:
 	var pattern := pattern_for(w)
-	_spawn(w, at, dir, pattern, false, 1.0)
+	_spawn(w, at, dir, pattern, false, 1.0, cause)
 	if pattern == PATTERN_TWO_WAY:
-		_spawn(w, at, Vector2(dir.x, -dir.y), pattern, false, 1.0)
+		_spawn(w, at, Vector2(dir.x, -dir.y), pattern, false, 1.0, cause)
 
 
 func _spawn(w: WeaponDef, at: Vector2, dir: Vector2, pattern: StringName, fragment: bool,
-		damage_scale: float) -> Missile:
+		damage_scale: float, cause: Dictionary = {}) -> Missile:
 	var m: Missile = _idle.pop_back() if not _idle.is_empty() else null
 	if m == null:
 		return null
@@ -94,6 +96,7 @@ func _spawn(w: WeaponDef, at: Vector2, dir: Vector2, pattern: StringName, fragme
 	m.pattern = pattern
 	m.fragment = fragment
 	m.damage_scale = damage_scale
+	m.cause = cause
 	m.hit.clear()
 	m.pierced = false
 	m.position = at
@@ -154,7 +157,7 @@ func _try_impact(m: Missile, world: WorldContext, hits: Array) -> bool:
 		m.hit[e.serial] = true
 		if m.pattern == PATTERN_PHOTON and not m.pierced:
 			m.pierced = true
-			world.damage(hb, _hit_damage(m, world, hb), hb.global_position)
+			_apply_damage(m, world, hb, hb.global_position)
 			world.report_status(e, m.weapon.essence, m.weapon.damage * m.damage_scale)
 			_report(m, hb, hb.global_position)
 			return false
@@ -174,7 +177,7 @@ func _explode(m: Missile, world: WorldContext) -> void:
 		if done.has(hb.entity()):
 			continue
 		done[hb.entity()] = true
-		world.damage(hb, _hit_damage(m, world, hb), m.position)
+		_apply_damage(m, world, hb, m.position)
 		world.report_status(hb.entity(), m.weapon.essence, m.weapon.damage * m.damage_scale)
 		_report(m, hb, m.position)
 	if m.weapon.impact_vfx != &"":
@@ -189,12 +192,19 @@ func _report(m: Missile, hb: Hitbox, at: Vector2) -> void:
 		hit_reported.call(hb, at, m.weapon.damage * m.damage_scale, m.weapon.essence)
 
 
+func _apply_damage(m: Missile, world: WorldContext, hb: Hitbox, at: Vector2) -> void:
+	if damage_applier.is_valid():
+		damage_applier.call(world, hb, _hit_damage(m, world, hb), at, m.cause)
+	else:
+		world.damage(hb, _hit_damage(m, world, hb), at)
+
+
 func _burst(m: Missile) -> void:
 	var base := m.velocity.angle()
 	for k in FRAGMENT_COUNT:
 		var angle := base + TAU * float(k) / float(FRAGMENT_COUNT)
 		_spawn(m.weapon, m.position, Vector2.from_angle(angle), PATTERN_SPREAD, true,
-			FRAGMENT_DAMAGE_SCALE)
+			FRAGMENT_DAMAGE_SCALE, m.cause)
 	fragments_spawned += FRAGMENT_COUNT
 
 
@@ -203,6 +213,7 @@ func _retire(m: Missile) -> void:
 		VFX.stop(m.trail)
 		m.trail = 0
 	m.visible = false
+	m.cause = {}
 	_idle.append(m)
 
 

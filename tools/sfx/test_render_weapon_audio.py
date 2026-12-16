@@ -1,4 +1,4 @@
-"""Tests for the committed Program E weapon audio render (EVO-AUD-3)."""
+"""Tests for the committed Program E / WI-AUDIO-PROD weapon audio render."""
 import array
 import json
 import math
@@ -14,16 +14,15 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(ROOT, 'tools', 'sfx', 'render_weapon_audio.py')
 RECIPE_FILE = os.path.join(ROOT, 'tools', 'sfx', 'weapon_recipes.json')
 ASSET_DIR = os.path.join(ROOT, 'assets', 'audio', 'weapons')
-SIZE_BUDGET_BYTES = 6 * 1024 * 1024
+SIZE_BUDGET_BYTES = 12 * 1024 * 1024
+SR = 44100
 
 LAYERS = [
     'attack', 'body', 'element', 'accent',
     'charge_start', 'charge_sustain', 'charge_threshold',
     'release', 'impact', 'tail', 'reflect', 'overload',
+    'evolution', 'synergy',
 ]
-WEAPONS = ['mirror_engine', 'solar_lance', 'graviton_well', 'chrono_fracture']
-MODIFIERS = ['split', 'ricochet', 'pierce', 'chain', 'homing', 'returning', 'perfect_reflect']
-SECOND_VARIATION_LAYERS = ('attack', 'impact')
 
 
 def run_renderer(out_dir):
@@ -63,16 +62,42 @@ def rms_dbfs(samples):
     return 10.0 * math.log10(energy / (32768.0 * 32768.0))
 
 
-def expected_file_names():
+def loudness_dbfs(samples, window_s=0.03):
+    n = len(samples)
+    if n <= 0:
+        return -120.0
+    window = max(1, min(n, int(round(window_s * SR))))
+    energy = sum(float(samples[i]) * float(samples[i]) for i in range(window))
+    best = energy
+    for i in range(window, n):
+        value = float(samples[i])
+        old = float(samples[i - window])
+        energy += value * value - old * old
+        if energy > best:
+            best = energy
+    rms = math.sqrt(max(0.0, best) / window) / 32768.0
+    return 20.0 * math.log10(rms) if rms > 0.0 else -120.0
+
+
+def expected_file_names(data):
     names = []
-    for recipe_id in WEAPONS:
+    contract = data['variation_contract']
+    v2_layers = set(contract['archetype_v2_layers'])
+    for recipe_id in data['archetypes']:
         for layer in LAYERS:
             names.append('%s__%s__v1.wav' % (recipe_id, layer))
-            if layer in SECOND_VARIATION_LAYERS:
+            if layer in v2_layers:
                 names.append('%s__%s__v2.wav' % (recipe_id, layer))
-    for recipe_id in MODIFIERS:
-        for variation in (1, 2):
-            names.append('%s__accent__v%d.wav' % (recipe_id, variation))
+    for recipe_id in sorted(data['recipes']):
+        recipe = data['recipes'][recipe_id]
+        kind = str(recipe.get('kind', 'weapon'))
+        if kind == 'modifier':
+            for variation in contract['modifier_variations']:
+                names.append('%s__accent__v%d.wav' % (recipe_id, variation))
+        elif kind == 'element':
+            for layer in contract['element_layers']:
+                for variation in contract['element_variations']:
+                    names.append('%s__%s__v%d.wav' % (recipe_id, layer, variation))
     return names
 
 
@@ -92,9 +117,9 @@ class RenderWeaponAudioTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_rendered_set_matches_manifest_and_recipes(self):
-        expected = expected_file_names()
-        self.assertEqual(len(expected), 70)
-        self.assertEqual(len(set(expected)), 70)
+        expected = expected_file_names(self.data)
+        self.assertEqual(len(expected), 374)
+        self.assertEqual(len(set(expected)), 374)
 
         actual_wavs = sorted(name for name in os.listdir(ASSET_DIR) if name.endswith('.wav'))
         self.assertEqual(actual_wavs, sorted(expected))
@@ -103,10 +128,16 @@ class RenderWeaponAudioTest(unittest.TestCase):
         with open(os.path.join(ASSET_DIR, 'README.md'), 'r', encoding='utf-8') as handle:
             readme = handle.read()
         self.assertIn('python3 tools/sfx/render_weapon_audio.py', readme)
+        self.assertIn('374 WAV files', readme)
 
         self.assertEqual(self.manifest['sample_rate'], 44100)
         self.assertEqual(self.manifest['bit_depth'], 16)
         self.assertEqual(self.manifest['channels'], 1)
+        self.assertEqual(list(self.manifest['layer_names']), LAYERS)
+        self.assertEqual(self.manifest['loop_layer'], 'charge_sustain')
+        self.assertEqual(self.manifest['variation_labels'], 'v1-based')
+        self.assertEqual(self.manifest['aliases']['archetype_mirror_engine'], 'mirror_engine')
+        self.assertEqual(len(self.manifest['aliases']), 12)
 
         entries = self.manifest['files']
         self.assertEqual(len(entries), len(expected))
@@ -114,22 +145,27 @@ class RenderWeaponAudioTest(unittest.TestCase):
         self.assertEqual(sorted(listed_names), sorted(expected))
         self.assertEqual(len(set(listed_names)), len(expected))
 
-        peak_limit = float(self.data.get('peak_dbfs', -1.0))
+        loud = self.data['loudness']
+        peak_limit = float(loud['peak_dbfs'])
         self.assertAlmostEqual(float(self.manifest['peak_dbfs_limit']), peak_limit, places=4)
         max_int = int(math.floor(10.0 ** (peak_limit / 20.0) * 32767.0))
+        v2_layers = set(self.data['variation_contract']['archetype_v2_layers'])
 
         recipes = self.data['recipes']
-        for recipe_id in WEAPONS + MODIFIERS:
+        for recipe_id in self.data['archetypes']:
             self.assertIn(recipe_id, recipes)
             expected_seed = int(recipes[recipe_id]['seed'])
             self.assertEqual(int(self.manifest['composer_seeds'][recipe_id]), expected_seed)
+        for recipe_id in recipes:
+            if recipes[recipe_id].get('kind') in ('modifier', 'element'):
+                self.assertIn(recipe_id, self.manifest['composer_seeds'])
 
         for entry in entries:
             path = os.path.join(ASSET_DIR, entry['file'])
             stem = entry['file'][:-len('.wav')]
             recipe_id, layer, version = stem.split('__')
             variation = int(version[1:])
-
+            self.assertGreaterEqual(variation, 1, entry['file'])
             self.assertEqual(entry['recipe'], recipe_id, entry['file'])
             self.assertEqual(entry['layer'], layer, entry['file'])
             self.assertEqual(int(entry['variation']), variation, entry['file'])
@@ -138,18 +174,23 @@ class RenderWeaponAudioTest(unittest.TestCase):
             self.assertIn(layer, recipe['layers'], entry['file'])
             self.assertEqual(int(entry['seed']), int(recipe['seed']), entry['file'])
             self.assertEqual(bool(entry['loop']), layer == 'charge_sustain', entry['file'])
-            if recipe_id in WEAPONS:
-                self.assertEqual(entry['kind'], 'weapon')
-                self.assertIn(variation, (1, 2))
-                if layer in SECOND_VARIATION_LAYERS:
-                    self.assertEqual(entry['kind'], 'weapon')
+            self.assertEqual(entry['kind'], str(recipe.get('kind', 'weapon')), entry['file'])
+            if recipe_id in self.data['archetypes']:
+                if layer in v2_layers:
+                    self.assertIn(variation, (1, 2), entry['file'])
                 else:
                     self.assertEqual(variation, 1, entry['file'])
-            else:
-                self.assertEqual(entry['kind'], 'modifier')
+            elif recipe.get('kind') == 'modifier':
                 self.assertEqual(layer, 'accent', entry['file'])
-                self.assertIn(variation, (1, 2))
+                self.assertIn(variation, (1, 2), entry['file'])
+            else:
+                self.assertIn(layer, ('element', 'accent'), entry['file'])
+                self.assertIn(variation, (1, 2), entry['file'])
 
+            self.assertAlmostEqual(float(entry['target_loudness_dbfs']),
+                                   float(loud['targets'][layer]), places=3, msg=entry['file'])
+            self.assertLessEqual(abs(float(entry['loudness_error_db'])),
+                                 float(loud['tolerance_db']) + 1e-3, entry['file'])
             samples, channels, width, rate, frames = read_wav(path)
             self.assertEqual(channels, 1, entry['file'])
             self.assertEqual(width, 2, entry['file'])
@@ -159,6 +200,8 @@ class RenderWeaponAudioTest(unittest.TestCase):
             peak = peak_dbfs(samples)
             self.assertAlmostEqual(round(peak, 4), float(entry['peak_dbfs']), places=2, msg=entry['file'])
             self.assertAlmostEqual(round(rms_dbfs(samples), 4), float(entry['rms_dbfs']), places=2, msg=entry['file'])
+            loudness = loudness_dbfs(samples, float(loud.get('window_s', 0.03)))
+            self.assertAlmostEqual(round(loudness, 3), float(entry['loudness_dbfs']), delta=0.01, msg=entry['file'])
             self.assertLessEqual(top_or_zero(samples), max_int, entry['file'])
             self.assertLessEqual(peak, peak_limit + 1e-3, entry['file'])
             if not entry['loop']:
@@ -184,7 +227,7 @@ class RenderWeaponAudioTest(unittest.TestCase):
                     self.assertEqual(data_a, b.read(), name)
                     self.assertEqual(data_a, c.read(), name)
 
-        peak_limit = float(self.data.get('peak_dbfs', -1.0))
+        peak_limit = float(self.data['loudness']['peak_dbfs'])
         max_int = int(math.floor(10.0 ** (peak_limit / 20.0) * 32767.0))
         for entry in self.manifest['files']:
             samples, channels, width, rate, frames = read_wav(os.path.join(self.rendered, entry['file']))
@@ -213,13 +256,14 @@ class RenderWeaponAudioTest(unittest.TestCase):
         self.assertLess(wav_size, SIZE_BUDGET_BYTES)
 
         loop_entries = [entry for entry in self.manifest['files'] if entry['loop']]
-        self.assertEqual(len(loop_entries), len(WEAPONS))
+        self.assertEqual(len(loop_entries), len(self.data['archetypes']))
         for entry in self.manifest['files']:
             expected_loop = entry['layer'] == 'charge_sustain'
             self.assertEqual(bool(entry['loop']), expected_loop, entry['file'])
 
         for entry in loop_entries:
             self.assertEqual(entry['layer'], 'charge_sustain', entry['file'])
+            self.assertEqual(entry['variation'], 1, entry['file'])
             samples, _, _, _, _ = read_wav(os.path.join(ASSET_DIR, entry['file']))
             self.assertGreater(len(samples), 1000, entry['file'])
             boundary = abs(samples[0] - samples[-1])

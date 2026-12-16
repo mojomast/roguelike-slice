@@ -5,6 +5,8 @@ extends RefCounted
 var live: Array[Dictionary] = []
 var idle: Array[Dictionary] = []
 var capacity: int
+## Optional attributed archetype cause, retired once when its slot leaves the pool.
+var cause_retired: Callable = Callable()
 var _next_serial := 0
 
 
@@ -46,6 +48,7 @@ func acquire(kind: StringName, at: Vector3) -> Dictionary:
 	p.bullet = null
 	p.weapon = null
 	p.stack = null
+	p.cause = {}
 	p.age = 0.0
 	p.life = 1.0
 	p.delay = 0.0
@@ -80,8 +83,9 @@ func acquire(kind: StringName, at: Vector3) -> Dictionary:
 	return p
 
 
-func release(index: int) -> void:
+func release(index: int, reason: StringName = &"expired") -> void:
 	var p: Dictionary = live[index]
+	var retired: Dictionary = p.get("cause", {})
 	live.remove_at(index)
 	p.hit.clear()
 	p.elements.clear()
@@ -92,9 +96,12 @@ func release(index: int) -> void:
 	p.trail = {}
 	p.weapon = null
 	p.bullet = null
+	p.cause = {}
 	idle.append(p)
+	if not retired.is_empty() and cause_retired.is_valid():
+		cause_retired.call(retired, reason)
 
 
-func clear() -> void:
+func clear(reason: StringName = &"clear") -> void:
 	while not live.is_empty():
-		release(live.size() - 1)
+		release(live.size() - 1, reason)

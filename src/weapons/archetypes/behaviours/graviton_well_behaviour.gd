@@ -218,6 +218,33 @@ func on_hit(_event: EffectEvent) -> void:
 	pass
 
 
+func on_cancel_charge(_reason: StringName, _ctx: Dictionary) -> void:
+	_charge_energy = 0
+
+
+func on_park(_reason: StringName) -> void:
+	# Fields and captured hostile handles belong to this perspective. A new
+	# perspective must never release a projectile it did not capture.
+	on_swap(false)
+
+
+func on_operation_result(request: Dictionary, accepted: bool) -> void:
+	if accepted:
+		return
+	var kind := StringName(request.get("kind", &""))
+	var id := int(request.get("id", 0))
+	if kind == &"orbit_capture" or kind == &"orbit_hold":
+		for index in range(_orbits.size() - 1, -1, -1):
+			if int(_orbits[index]["projectile_id"]) == id:
+				_orbits.remove_at(index)
+				_release_secondaries({}, 1)
+	elif kind == &"well_spawn":
+		for index in range(_wells.size() - 1, -1, -1):
+			if int(_wells[index]["id"]) == id:
+				_wells.remove_at(index)
+				_release_secondaries({}, 1)
+
+
 func on_kill(_event: EffectEvent) -> void:
 	pass
 
@@ -384,7 +411,7 @@ func _spawn_well(ctx: Dictionary, pos: Vector2, radius: float, strength: float, 
 
 func _pull_live_wells(dt: float, ctx: Dictionary) -> void:
 	var targets: Array = _ctx_array(ctx, "targets")
-	var incoming: Array = _ctx_array(ctx, "incoming")
+	var incoming: Array = _ctx_array(ctx, "projectiles" if ctx.has("projectiles") else "incoming")
 	for well in _wells:
 		if float(well["ttl"]) <= 0.0:
 			continue

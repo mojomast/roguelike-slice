@@ -26,8 +26,12 @@ var _target := Vector2.ZERO
 var _firing_at := -1
 var _shot_kind := "shot_unreflectable"
 var _parry_ticks := 0
+var _parry_age_ticks := 0
 var _parry_cooldown := 0
 var _parry_down := false
+## Direct, tick-stamped fact for the rail archetype adapter, after real removal.
+var reflection_reported: Callable = Callable()
+var last_reflection: Dictionary = {}
 var guardian_hp := GUARDIAN_HP
 var guardian_id := -1
 var _next := 0
@@ -72,6 +76,7 @@ func _init(level_id: StringName, seed: int) -> void:
 func steer(mode: RearViewMode, intent: PlayerIntent) -> void:
 	if intent.parry and not _parry_down and _parry_cooldown == 0:
 		_parry_ticks = int(ParryWindow.WINDOW_S * 60)
+		_parry_age_ticks = 0
 		_parry_cooldown = int(ParryWindow.WHIFF_COOLDOWN_S * 60)
 	_parry_down = intent.parry
 	_intent = intent
@@ -82,15 +87,32 @@ func step(mode: RearViewMode, tick: int) -> void:
 	_parry_cooldown = maxi(0, _parry_cooldown - 1)
 	if _parry_ticks > 0:
 		_parry_ticks -= 1
+		var perfect := float(_parry_age_ticks) * mode.FIXED_DT <= ParryWindow.PERFECT_S + 0.000001
 		for slot in mode.rail_space.count:
 			var id := mode.rail_space.ids[slot]
 			if sprites.get(id) == "shot_reflectable" and mode.rail_space.positions[slot].distance_to(mode.player_position) < 2.6:
-				contact_effect(mode.rail_space.positions[slot], Palette.GOLD, false)
+				var at := mode.rail_space.positions[slot]
+				var source := 0
+				if mode.weapons != null and mode.weapons.world != null and mode.weapons.world.player != null:
+					source = mode.weapons.world.player.get_instance_id()
+				var fact := {
+					"id": id, "pos": at, "vel": mode.rail_space.velocities[slot],
+					"rail_pos": at, "rail_vel": mode.rail_space.velocities[slot],
+					"interaction": ProjectileClass.Kind.REFLECTABLE,
+					"radius": mode.rail_space.radii[slot] / RailWeaponSpace.UNITS,
+					"hostile": true, "perfect": perfect, "tick": tick, "source_id": source,
+				}
+				last_reflection = fact.duplicate(true)
+				contact_effect(at, Palette.GOLD, false)
 				mode._despawn_entity(id)
+				if reflection_reported.is_valid():
+					reflection_reported.call(fact)
 				mode._add_score(100)
 				_reflected = true
 				_parry_ticks = 0
 				break
+		if _parry_ticks > 0:
+			_parry_age_ticks += 1
 	for id: int in hit_ticks:
 		hit_ticks[id] = maxi(0, int(hit_ticks[id]) - 1)
 	for i in range(effects.size() - 1, -1, -1):
@@ -247,8 +269,9 @@ func damage_target(mode: RearViewMode, id: int, amount: float) -> bool:
 	if id == guardian_id and sprites[id] != "miniboss_weakpoint":
 		return false
 	var at := mode.rail_space.positions[slot]
-	target_hp[id] = maxf(0.0, float(target_hp[id]) - amount)
-	damage_total += amount
+	var before := float(target_hp[id])
+	target_hp[id] = maxf(0.0, before - amount)
+	damage_total += minf(before, amount)
 	hit_ticks[id] = 6
 	if id == guardian_id:
 		guardian_hp = float(target_hp[id])

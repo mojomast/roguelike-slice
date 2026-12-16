@@ -63,6 +63,7 @@ func _human_main(start_level: StringName) -> RunController:
 	rc.history_path = TMP_HISTORY
 	rc._start_level = start_level
 	EventBus.start_requested.emit(7)
+	rc.weapon_access.panel.request_keep()
 	rc.world.set_physics_process(false)
 	return rc
 
@@ -176,6 +177,7 @@ func test_human_bonus_cashout_entering_cel_shock_keeps_typing_ui_visible() -> vo
 	assert_eq(rc.state, RunController.State.BONUS, "a clean human sector opens the bonus rush")
 	assert_true(rc.world.typing.modal_open, "the bonus rush gates typing UI and input")
 	rc._cash_out_bonus()
+	rc.weapon_access.panel.request_keep()
 	assert_eq(rc.state, RunController.State.DRAFT, "cashing out opens the draft")
 
 	var offer: Array = rc.get("_offer")

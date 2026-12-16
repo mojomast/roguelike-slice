@@ -1,0 +1,306 @@
+{
+	"bosses": [
+		{
+			"accepted_damage": 115.768,
+			"duration_s": 10.45,
+			"effective_damage": 114.0,
+			"kind": "mid",
+			"name": "Gatekeeper",
+			"outcome": "kill",
+			"overkill": 1.76800000000065,
+			"sector": 1,
+			"start_tick": 1381
+		}
+	],
+	"config": {
+		"auto_fire": true,
+		"autoplay": true,
+		"campaign_start": 1,
+		"daily": false,
+		"deck": "classic",
+		"difficulty": "normal",
+		"dynamic_difficulty": false,
+		"game_speed": 1.0,
+		"pressure": 0,
+		"profile_read_only": true,
+		"reduced_motion": false,
+		"run_controller": true,
+		"scene": "res://src/core/main.tscn",
+		"seed": 7,
+		"start_lives": 3,
+		"steady_difficulty": false,
+		"type_pew": false,
+		"typing_difficulty": 2,
+		"typing_segments": true
+	},
+	"counts": {
+		"actual_swaps": 0,
+		"boss_escapes": 0,
+		"end_boss_kills": 0,
+		"mid_boss_kills": 1,
+		"overdrive_activations": 0,
+		"overdrive_finishes": 0,
+		"player_deaths": 0,
+		"power_activations": 8,
+		"rail_charge_rewards": 1,
+		"rail_reflections": 1,
+		"sector_clears": 0,
+		"shop_purchases": 0,
+		"side_charge_bullets": 0,
+		"side_charge_volleys": 0,
+		"side_perfect_reflections": 0,
+		"side_reflections": 0,
+		"swap_requests": 0,
+		"tunnel_entries": 1,
+		"tunnel_returns": 1,
+		"typing_letters": 121,
+		"typing_mistakes": 4,
+		"typing_segments": 2,
+		"typing_words": 20
+	},
+	"damage": {
+		"rail": {
+			"accepted_amount": 219.10725,
+			"effective_hp": 55.7574,
+			"kills": 29,
+			"overkill": 163.34985
+		},
+		"scope": "Health.damaged and CampaignFlight accepted damage; no weapon attribution",
+		"side": {
+			"accepted_amount": 823.74731666666,
+			"effective_hp": 684.833533333331,
+			"hits": 2354,
+			"overkill": 138.913783333334
+		}
+	},
+	"difficulty": {},
+	"drafts": [],
+	"driver_steps_taken": 12000,
+	"economy": {
+		"beats": [],
+		"boons": [],
+		"earned_by_reason": {
+			"loot": 240,
+			"loot_sold": 54,
+			"size": 26
+		},
+		"owned_ids": [],
+		"paid": {},
+		"relics": [
+			{
+				"id": "magnet_coil",
+				"rarity": "rare",
+				"tags": [
+					"salvage"
+				]
+			},
+			{
+				"id": "hull_patch",
+				"rarity": "common",
+				"tags": [
+					"hull"
+				]
+			},
+			{
+				"id": "salvage_rig",
+				"rarity": "uncommon",
+				"tags": [
+					"salvage"
+				]
+			},
+			{
+				"id": "overcharger",
+				"rarity": "rare",
+				"tags": [
+					"weapon"
+				]
+			}
+		],
+		"rerolls_used": 0,
+		"scrap": 320
+	},
+	"end_stats": {},
+	"invalid_reason": "driver_step_cap",
+	"max_driver_steps": 12000,
+	"output_path": "res://docs/integration/weapon_identity/baseline_probe.json",
+	"overdrive_finales": [],
+	"performance": {
+		"max_bullets": 57,
+		"max_entities": 8,
+		"max_ms": 374.428,
+		"max_pickups": 80,
+		"mean_ms": 4.72337830599263,
+		"p50_ms": 2.142,
+		"p95_ms": 17.913,
+		"samples": 11948,
+		"scope": "headless world.step plus RunController._process; observation excluded; not rendered frame time"
+	},
+	"power_choices": [
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "speed"
+		},
+		{
+			"level": 2,
+			"sector": 1,
+			"slot": "speed"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "missile"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "laser"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 2,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 3,
+			"sector": 1,
+			"slot": "option"
+		},
+		{
+			"level": 1,
+			"sector": 1,
+			"slot": "shield"
+		}
+	],
+	"purchases": [],
+	"rack": {
+		"active": 0,
+		"slot_a": "A  Red Carnival BE BN2 PR2 HM XP SL3 PS SH BU3 BL2 SW2",
+		"slot_b": "B  Thunderang BO CH SH BU"
+	},
+	"routes": [],
+	"run_ended": false,
+	"run_won": false,
+	"schema": "weapon_identity_baseline/v1",
+	"sectors": [
+		{
+			"build_power_last": 1.0768,
+			"cleared": false,
+			"difficulty": {
+				"bullet_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"damage_taken": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"drops": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"enemy_hp": {
+					"last": 1.0768,
+					"max": 1.0768,
+					"min": 1.0
+				},
+				"fire_rate": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"game_speed": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"invulnerability": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				},
+				"spawn_rate": {
+					"last": 1.01536,
+					"max": 1.01536,
+					"min": 1.0
+				},
+				"telegraph_bias": {
+					"last": 0.0,
+					"max": 0.0,
+					"min": 0.0
+				},
+				"telegraph_scale": {
+					"last": 1.0,
+					"max": 1.0,
+					"min": 1.0
+				}
+			},
+			"end_driver_samples": 11948,
+			"end_lives": 6,
+			"end_score": 99924,
+			"max_bullets": 57,
+			"max_entities": 8,
+			"max_pickups": 80,
+			"route_kind": "start",
+			"scrap": 0,
+			"sector": 1,
+			"stage": "Neon Reef",
+			"start_driver_samples": 0,
+			"start_lives": 3,
+			"start_score": 0,
+			"start_tick": 0,
+			"world_won": null
+		}
+	],
+	"seed": 7,
+	"status": "timeout",
+	"timed_out": true,
+	"tunnels": [
+		{
+			"charge_rewarded": true,
+			"duration_s": 49.4166666666667,
+			"end_tick": 9043,
+			"level": "level_1",
+			"reflected": true,
+			"return_lives": 6,
+			"route": "upper_reef",
+			"sector": 1,
+			"start_tick": 6078
+		}
+	],
+	"typing": [
+		{
+			"ended": true,
+			"id": "l1_time",
+			"sector": 1,
+			"stats": {
+				"best_combo": 5,
+				"letters": 62,
+				"mistakes": 2,
+				"score": 600,
+				"words": 8
+			}
+		},
+		{
+			"ended": true,
+			"id": "neon_reef_combat",
+			"sector": 1,
+			"stats": {
+				"best_combo": 7,
+				"letters": 59,
+				"mistakes": 2,
+				"score": 560,
+				"words": 12
+			}
+		}
+	],
+	"wall_time_ms": 66788.096
+}

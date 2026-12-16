@@ -8,13 +8,13 @@ extends RefCounted
 ## `spin` is the accumulated heading offset (spirals), in degrees.
 static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vector2,
 		target: Vector2, spin: float = 0.0, rank: float = 0.0, speed_mult: float = 1.0,
-		rng: SeededRng = null) -> int:
+		rng: SeededRng = null, cause: Dictionary = {}) -> int:
 	if pattern == null or pattern.bullet == null or field == null:
 		return 0
 	if pattern.uses_generator():
 		if pattern.aimed and pattern.lock_aim:
 			spin = 0.0
-		return _fire_generated(pattern, field, team, origin, target, spin, rank, speed_mult)
+		return _fire_generated(pattern, field, team, origin, target, spin, rank, speed_mult, cause)
 	var headings := headings_for(pattern, origin, target, spin, rank, rng)
 	var speed := pattern.speed_at_rank(rank) * speed_mult
 	var spawn_origin := origin + pattern.offset
@@ -32,7 +32,9 @@ static func fire(pattern: PatternDef, field: BulletField, team: int, origin: Vec
 		var bullet_origin := spawn_origin
 		if pattern.shape == PatternDef.Shape.WALL:
 			bullet_origin += _wall_offset(pattern, i, headings[i], rank)
-		if field.spawn(bullet, bullet_origin, dir * shot_speed, team):
+		var accepted := field.spawn(bullet, bullet_origin, dir * shot_speed, team) if cause.is_empty() \
+			else field.spawn_attributed(bullet, bullet_origin, dir * shot_speed, team, -1.0, cause)
+		if accepted:
 			spawned += 1
 	return spawned
 
@@ -116,7 +118,7 @@ static func _wall_offset(pattern: PatternDef, index: int, heading: float, rank: 
 
 ## PatternGenerators shots, aimed or rotated, with per-shot speed and delay.
 static func _fire_generated(pattern: PatternDef, field: BulletField, team: int, origin: Vector2,
-		target: Vector2, spin: float, rank: float, speed_mult: float) -> int:
+		target: Vector2, spin: float, rank: float, speed_mult: float, cause: Dictionary = {}) -> int:
 	var extra := deg_to_rad(spin)
 	if pattern.aimed:
 		extra += (target - origin - pattern.offset).angle()
@@ -135,7 +137,10 @@ static func _fire_generated(pattern: PatternDef, field: BulletField, team: int, 
 		var speed := float(entry["speed"]) * speed_mult * rank_scale
 		var delay := float(entry["delay"])
 		var velocity := Vector2.from_angle(angle) * speed
-		if field.queue_spawn(pattern.bullet, spawn_origin, velocity, team, delay):
+		var accepted := field.queue_spawn(pattern.bullet, spawn_origin, velocity, team, delay) \
+			if cause.is_empty() else field.queue_spawn_attributed(pattern.bullet,
+				spawn_origin, velocity, team, delay, cause)
+		if accepted:
 			spawned += 1
 	return spawned
 

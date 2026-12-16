@@ -43,6 +43,49 @@ Investigate the player's Cel Shock report: typing damage continues while its
 interface is absent. Release blocker; exact lease and acceptance checks are in
 `docs/progress/REL-CEL-TYPING.md`. Preserve current Weapon Identity work.
 
+### WI-PROGRAM · in-progress · Kimi 3.1 Pro
+
+Operation Weapon Identity continues the deferred EVO-WIRE-ARCH, family
+composition, layered audio and measured encounter/balance work on merged Bullet
+Ballet. Program, exact worker leases and evidence scorecard:
+`docs/integration/weapon_identity/{PROGRAM,QUEUE,SCORECARD}.md`.
+Completed audits: WI-RUNTIME-AUDIT, WI-MOD-AUDIT, WI-AUDIO-AUDIT. Active leases
+and review gates are maintained in QUEUE.md; no concurrent shared-runtime edits.
+
+### WI-FREEPLAY · in-progress · DeepSeek Flash
+
+Player-facing freeplay Weapon Lab: configure two builds, experiment with guns,
+Fusion/Weave/cards, shoot real targets and reflect real shots, reset and return
+without affecting campaign saves. Exact files and named checks:
+`docs/integration/weapon_identity/freeplay_contract.md`.
+
+### WI-ACQUIRE · in-progress · DeepSeek Flash
+
+Opening weapon choice and recurring real weapon offers, full executable catalog
+coverage, clear immediate equip to A/B. Exact files and named checks:
+`docs/integration/weapon_identity/acquisition_contract.md`.
+
+### WI-ACCESS · in-progress · Astra (user reassignment)
+
+Live entry/equip/persistence integration for WI-FREEPLAY and WI-ACQUIRE after
+WI-RUNTIME released core ownership. Shared-file lease and real-main tests are
+specified in those contracts; standalone UI/policy tests are not completion.
+
+### WI-EFFECT-AUTHORITY · in-progress · Astra (user reassignment)
+
+Shared declarative effect dispatch and bounded authoritative side operations,
+following the verified Mirror/Solar/live-access proof. Exact files and named
+checks: `docs/progress/WI-EFFECT-AUTHORITY.md` and expansion contract P1. Pending
+identities are admitted only after rail capability parity and real acquisition.
+
+### WI-CONSOLIDATE · delivered / review-pending · Astra (user reassignment)
+
+Integrated regressions fixed; WI program branch committed and pushed. Full
+Ubuntu/Windows CI on `0bfdef8f`: 2,643 passing / 144,755 assertions per platform,
+zero failures and four existing pending; static-site CI passed. Independent
+review and broader expansion acceptance remain open. Exact lease and checks:
+`docs/progress/WI-CONSOLIDATE.md`.
+
 ### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5
 
 One integration ticket for live enemy sizes, boss geometry, continuous

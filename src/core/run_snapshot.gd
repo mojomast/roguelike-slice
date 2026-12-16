@@ -20,6 +20,10 @@ static var last_errors: Array[String] = []
 static func capture(run_state: RunState) -> Dictionary:
 	if run_state == null:
 		return {}
+	# Refresh behaviour state before either representation serializes it. The
+	# build rows and executor envelope must describe the same instant.
+	var executor_state: Dictionary = run_state.rack.capture_executor() \
+		if run_state.rack != null else {}
 	return {
 		"version": SNAPSHOT_VERSION,
 		"run_seed": run_state.run_seed,
@@ -39,6 +43,9 @@ static func capture(run_state: RunState) -> Dictionary:
 		"visited_route_ids": _strings(run_state.visited_route_ids),
 		"weapon_slots": run_state.rack.to_snapshot() if run_state.rack != null else [],
 		"active_weapon_slot": run_state.rack.active if run_state.rack != null else 0,
+		"weapon_executor": executor_state,
+		"weapon_opening_done": run_state.weapon_opening_done,
+		"weapon_offer_sector": run_state.weapon_offer_sector,
 	}
 
 
@@ -116,6 +123,11 @@ static func restore(snapshot: Dictionary, errors: Array[String] = []) -> RunStat
 			run.rack.active = clampi(int(snapshot.get("active_weapon_slot", 0)), 0, WeaponRack.COUNT - 1)
 			WeaponRack.rebind(run)
 			slotted = true
+	var saved_executor: Variant = snapshot.get("weapon_executor", {})
+	run.weapon_opening_done = bool(snapshot.get("weapon_opening_done", true))
+	run.weapon_offer_sector = int(snapshot.get("weapon_offer_sector", -1))
+	if saved_executor is Dictionary:
+		run.rack.restore_executor(saved_executor as Dictionary)
 	if not slotted:
 		var upgrade_ids: Array = snapshot["upgrade_ids"]
 		for id_text: String in upgrade_ids:

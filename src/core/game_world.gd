@@ -211,7 +211,7 @@ func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_sou
 	controller.receiver.setup(layout, rules)
 	if not controller.receiver.overflow_scored.is_connected(_on_overflow_scored):
 		controller.receiver.overflow_scored.connect(_on_overflow_scored)
-	controller.weapons.setup(spawn_root)
+	controller.weapons.setup(spawn_root, self)
 	controller.weapons.heat_check = Callable(feel.kit, "primary_allowed")
 	controller.feel = feel
 	(player.get_component(Hitbox) as Hitbox).attach(combat)
@@ -270,6 +270,8 @@ func set_intent_source(source: Variant) -> void:
 ## the track's segment waves (LevelTrackDef.compose_stage).
 func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1, campaign := false) -> void:
 	tunnel.abort()
+	if controller != null and controller.weapons != null:
+		controller.weapons.cancel_charge(&"sector")
 	remove_meta(&"typing_branch")
 	track = null
 	difficulty.begin_sector()
@@ -310,6 +312,7 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 	featured_pickup = &""
 	ctx.hazards.clear()
 	clear_field()
+	bullets.set_serial_base(SeededRng.derive(rng.seed_value, "projectile-serials"))
 	finished = false
 	_finish_timer = -1.0
 	boss_fled = false
@@ -658,6 +661,35 @@ func damage_boss_typing(e: Entity, amount: float) -> void:
 	_typing_damage_serial = -1
 
 
+func damage_archetype(hb: Hitbox, event: EffectEvent) -> Dictionary:
+	if hb == null or event == null or not hb.is_damageable():
+		return {"accepted": false, "killed": false, "contact": false,
+			"damage": 0.0, "overkill": 0.0, "target_id": event.target_id if event != null else 0}
+	var e := hb.entity()
+	var health := e.health() if e != null else null
+	if health == null or health.is_invulnerable():
+		return {"accepted": false, "killed": false, "contact": false,
+			"damage": 0.0, "overkill": 0.0, "target_id": event.target_id}
+	var amount := event.damage * ctx.rules.f("damage_mult") * hb.damage_mult
+	if overdrive.active_ticks > 0:
+		amount *= 1.5
+	var before := health.hp
+	var at := event.payload.get("contact", hb.global_position) as Vector2
+	event.payload["position"] = hb.global_position
+	_on_damage(hb, amount, at)
+	var killed := e.dead
+	var remaining := 0.0 if killed else health.hp
+	var accepted := killed or remaining < before
+	return {
+		"accepted": accepted,
+		"killed": killed,
+		"contact": accepted,
+		"damage": maxf(0.0, before - remaining) if accepted else 0.0,
+		"overkill": maxf(0.0, amount - before) if killed else 0.0,
+		"target_id": event.target_id,
+	}
+
+
 func _on_damage(hb: Hitbox, amount: float, at: Vector2) -> void:
 	var e := hb.entity()
 	if e == null or e.dead:
@@ -883,9 +915,18 @@ func _resolve_player_shots() -> void:
 						_hit_vfx_tick[-e.serial] = tick_count
 						VFX.play(&"armor_spark", hit.position, {"rotation": PI})
 					continue
-				_on_damage(hb, hit.damage * dmg_mult * hb.damage_mult, hit.position)
-				if controller:
+				var cause: Dictionary = hit.get("cause", {})
+				if bool(cause.get("ordinary", false)) and controller != null:
+					controller.weapons.apply_weapon_damage(ctx, hb,
+						hit.damage * dmg_mult * hb.damage_mult, hit.position, cause)
 					controller.weapons.on_projectile_hit(hb, hit.position, hit.damage)
+				elif not cause.is_empty() and controller != null:
+					controller.weapons.on_archetype_projectile_hit(cause, hb, hit.position,
+						ctx, overdrive.active_ticks > 0)
+				else:
+					_on_damage(hb, hit.damage * dmg_mult * hb.damage_mult, hit.position)
+					if controller:
+						controller.weapons.on_projectile_hit(hb, hit.position, hit.damage)
 				if e.dead:
 					break
 
@@ -939,6 +980,11 @@ func _resolve_player_hits() -> void:
 			var gap := p.distance_to(pool.pos[s]) - hb.radius - bullets.get_def(pool.def_index[s]).radius
 			if gap > 0.0:
 				near_energy += 4 if gap <= 4.0 else 2
+				var adapter := controller.weapons.horizontal_archetype
+				if adapter != null:
+					adapter.operations.record_graze({"id": pool.serial[s], "pos": pool.pos[s],
+						"vel": pool.vel[s], "gap": gap, "tick": ctx.tick, "hostile": true,
+						"radius": bullets.get_def(pool.def_index[s]).radius, "player_radius": hb.radius})
 	if controller.is_vulnerable():
 		overdrive.credit(near_energy)
 	feel.note_near_misses(p, hb.radius, fresh)

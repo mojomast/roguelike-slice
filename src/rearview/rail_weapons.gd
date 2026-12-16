@@ -30,6 +30,7 @@ var effects := RailWeaponPool.new(EFFECT_CAP)
 var options := RailWeaponPool.new(OPTION_CAP)
 var charges := RailWeaponPool.new(1)
 var space := RailWeaponSpace.new()
+var archetype := RailArchetypeSpace.new()
 var style := RailWeaponStyle.new()
 var pattern: RailWeaponPattern
 var charge_wiring := ChargeWiring.new()
@@ -61,8 +62,15 @@ var _legacy_charge := 0.0
 var _closed := true
 
 
+func _init() -> void:
+	for pool in [bullets, missiles, ripples, woven, effects, options, charges]:
+		pool.cause_retired = Callable(self, "_retire_archetype_cause")
+
+
 func bind(next_world: GameWorld, next_mode: RearViewMode) -> void:
 	close()
+	for pool in [bullets, missiles, ripples, woven, effects, options, charges]:
+		pool.cause_retired = Callable(self, "_retire_archetype_cause")
 	world = next_world
 	mode = next_mode
 	space.mode = mode
@@ -92,6 +100,14 @@ func bind(next_world: GameWorld, next_mode: RearViewMode) -> void:
 	_composition._read_cli()
 	charge_wiring.weapon_definitions = \
 		world.controller.weapons.charge_wiring.weapon_definitions.duplicate()
+	charge_wiring.stage_changed.connect(Callable(world.controller.weapons, "_on_charge_stage"))
+	if mode.flight != null:
+		mode.flight.reflection_reported = Callable(archetype, "record_reflection")
+	archetype.setup(self)
+	var executor := world.controller.weapons.archetype_executor
+	if executor.space != null and executor.space != archetype:
+		executor.park_active(&"tunnel")
+	executor.bind_space(archetype)
 	companions.reset(mode.player_position)
 	layers.fx.health_cap = mode.current_health()
 	_sync_loadout()
@@ -134,8 +150,14 @@ func step(intent: PlayerIntent, dt: float) -> void:
 	payloads.begin_tick(self)
 	layers.begin_tick(self, dt)
 	statuses.tick(self, dt)
+	var executor := world.controller.weapons.archetype_executor
+	if executor.space != archetype:
+		executor.bind_space(archetype)
+	executor.begin_tick(dt, world.weapon_rack.active if world.weapon_rack != null else 0)
 	RailWeaponMotion.step(self, dt)
 	_fire_intent(intent, dt)
+	archetype.sync()
+	executor.end_tick()
 	payloads.flush(self)
 	space.remember()
 	_publish()
@@ -167,7 +189,8 @@ func _sync_loadout() -> void:
 		if _composition._signature != weave.signature():
 			_composition._signature = weave.signature()
 			var combo := weave.combo()
-			EventBus.weave_changed.emit(weave.compact(), PackedStringArray(weave.ids()),
+			EventBus.weave_changed.emit(WeaveVolley.summary(weave,
+				side.weave_view.resolved_plan(weave)), PackedStringArray(weave.ids()),
 				combo.id if combo != null else &"")
 		_mod_signature = mod_signature
 		style.tint.set_recipe(fusion.recipe.id if fusion.recipe != null else &"")
@@ -179,6 +202,9 @@ func _sync_loadout() -> void:
 func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 	if main == null or origins.is_empty():
 		return
+	var side := world.controller.weapons
+	var archetype_main := side.has_archetype_main() and side.archetype_executor.space == archetype
+	var solar := archetype_main and world.weapon_rack.current().archetype_id == &"solar_lance"
 	var bot := world.controller.intent_source is Autopilot
 	var auto_fire := ChargeWiring.intent_auto_fire(world.controller.intent_source)
 	var stages := charge_wiring.stages_for(main)
@@ -187,9 +213,17 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 		var definition := stages if staged else ChargeWiring.DEFAULT_STAGES if auto_fire else null
 		var charge_mode := ChargeStageModel.Mode.AUTO_FIRE if auto_fire else ChargeStageModel.Mode.MANUAL
 		var payload := charge_wiring.tick(dt, intent.fire, intent.charge,
-			definition, charge_mode, auto_fire and not staged)
+			definition, charge_mode, auto_fire and not staged and not solar)
 		if bool(payload.get("fire", false)):
-			if staged:
+			if solar:
+				var allowed := not heat.is_overheated(clock)
+				if float(payload.get("heat_cost", 0.0)) > 0.0:
+					var cost := heat.heat_per_shot
+					heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
+					allowed = heat.try_fire(clock)
+					heat.heat_per_shot = cost
+				side.archetype_executor.release_charge(payload, allowed)
+			elif staged:
 				var cost := heat.heat_per_shot
 				heat.heat_per_shot = maxf(0.0, float(payload.get("heat_cost", 0.0)))
 				if heat.try_fire(clock):
@@ -197,10 +231,15 @@ func _fire_intent(intent: PlayerIntent, dt: float) -> void:
 				heat.heat_per_shot = cost
 			else:
 				RailWeaponFire.charge_volley(self, payload)
-	var legacy := main.charge_time > 0.0 and main.kind != WeaponDef.Kind.BEAM and not staged
+	var legacy := not archetype_main and main.charge_time > 0.0 \
+		and main.kind != WeaponDef.Kind.BEAM and not staged
 	var heat_ok := not heat.is_overheated(clock)
 	if intent.fire:
-		if main.kind == WeaponDef.Kind.BEAM:
+		if archetype_main:
+			if heat_ok and ready(main):
+				shots_fired += 1
+				side.archetype_executor.fire_main()
+		elif main.kind == WeaponDef.Kind.BEAM:
 			if heat_ok:
 				RailWeaponFire.beam(self, main, dt)
 		elif legacy:
@@ -258,11 +297,17 @@ func cancel_charge(reason: StringName) -> void:
 	charge_wiring.cancel(reason)
 	_legacy_charge = 0.0
 	charges.clear()
+	if world != null and world.controller != null:
+		var executor := world.controller.weapons.archetype_executor
+		if executor.space == archetype:
+			executor.cancel_charge(reason)
+			if reason == &"pause":
+				executor.park_active(reason)
 
 
 func _clear_beams() -> void:
 	for i in range(effects.live.size() - 1, -1, -1):
-		if bool(effects.live[i].continuous):
+		if bool(effects.live[i].continuous) and (effects.live[i].get("cause", {}) as Dictionary).is_empty():
 			effects.release(i)
 
 
@@ -272,12 +317,42 @@ func _publish() -> void:
 		primitives.append_array(pool.live)
 
 
+func archetype_contact(cause: Dictionary, target_id: int, at: Vector3) -> Dictionary:
+	var original := cause.get("event") as EffectEvent
+	if original == null or world == null or world.controller == null \
+			or world.controller.weapons.archetype_executor.space != archetype:
+		return {"accepted": false, "killed": false, "contact": false,
+			"damage": 0.0, "overkill": 0.0, "target_id": target_id}
+	var event := EffectEvent.from_dict(original.to_dict())
+	event.target_id = target_id
+	event.payload["contact"] = at
+	var result := archetype.apply_damage(event)
+	# Same owning-slot contact drain as horizontal. A public rail equivalent of
+	# note_projectile_contact is proposed in WI-RAIL.md for the runtime owner.
+	world.controller.weapons.archetype_executor.note_accepted_contact(
+		int(cause.get("slot", 0)), event, result)
+	return result
+
+
+func _retire_archetype_cause(cause: Dictionary, reason: StringName) -> void:
+	if world != null and world.controller != null and not cause.is_empty():
+		world.controller.weapons.archetype_executor.retire_cause(
+			int(cause.get("cause_id", 0)), reason)
+
+
 func close() -> void:
 	_closed = true
 	style.reset_audio()
 	cancel_charge(&"close")
+	# Pool retirement below releases rail-owned causes only. Side-world shots
+	# keep their original executor causes across the perspective round trip.
+	if mode != null and mode.flight != null \
+			and mode.flight.reflection_reported.get_object() == archetype:
+		mode.flight.reflection_reported = Callable()
+	archetype.close(&"close")
 	for pool in [bullets, missiles, ripples, woven, effects, options, charges]:
-		pool.clear()
+		pool.clear(&"close")
+		pool.cause_retired = Callable()
 	primitives.clear()
 	cooldowns = {}
 	space.previous.clear()
@@ -295,3 +370,4 @@ func close() -> void:
 	world = null
 	mode = null
 	space.mode = null
+	archetype._r = null

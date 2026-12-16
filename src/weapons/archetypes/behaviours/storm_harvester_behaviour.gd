@@ -14,12 +14,13 @@ func _init(p_def: ArchetypeDef = null) -> void:
 func on_tick(_dt: float, ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 	var pos: Vector2 = ctx.position
-	var incoming: Array = ctx.get("incoming", [])
+	var incoming: Array = ctx.get("grazes", ctx.get("incoming", []))
 	for i in mini(incoming.size(), MAX_INPUTS):
 		var shot: Dictionary = incoming[i]
 		if not shot.get("hostile", true) or _records.size() >= MAX_GRAZES:
 			continue
-		var gap := pos.distance_to(shot.pos) - float(ctx.get("player_radius", 6)) - float(shot.get("radius", 2))
+		var gap := float(shot.get("gap", pos.distance_to(shot.pos)
+			- float(ctx.get("player_radius", 6)) - float(shot.get("radius", 2))))
 		if gap <= 0 or gap > 16 or _records.any(func(row: Dictionary) -> bool: return row.id == shot.id):
 			continue
 		_remember({"id": shot.id, "until": ctx.tick + 120})

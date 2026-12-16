@@ -106,3 +106,15 @@ before/after screenshots are retained in the task evidence directory; the
 two-instance/one-resource shutdown warning also occurs on the unchanged build.
 
 Windows artifact and full PR CI verification remain pending at this commit.
+
+## Subsequent release handoff
+
+Native Windows workflow `49702767381` passed at `b2fe7656`; its ZIP passed CRC
+and executable-format validation. Full test workflow `49702776216` passed on
+Ubuntu and Windows: **2,472 passing, four existing pending, 133,576 assertions**
+per platform, with no script/parse/ignored-suite failures in the complete logs.
+PR #575 subsequently merged into main as `cc649f14`. Matching final exports
+and Pages deployment are tracked in `REL-INTEGRATION.md`.
+
+The reviewed regression file and UID are carried into Weapon Identity along
+with the modal correction already preserved in its controller owner lease.

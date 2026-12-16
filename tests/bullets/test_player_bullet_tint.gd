@@ -9,9 +9,17 @@ const RECIPE := &"hemo_pulse"
 
 var combat: CombatSpace
 var field: BulletField
+var old_skin: String
+var old_art: SkinDef
+var old_hero: SkinDef
 
 
 func before_each() -> void:
+	old_skin = SkinLibrary.current().id
+	old_art = SkinLibrary.level_art
+	old_hero = SkinLibrary.protagonist
+	SkinLibrary.select(SkinLibrary.LEVEL_STYLE)
+	SkinLibrary.set_level_art(null, null)
 	combat = CombatSpace.new()
 	field = BulletField.new()
 	field.setup(combat)
@@ -23,6 +31,8 @@ func after_each() -> void:
 	field.dispose()
 	field.free()
 	combat.dispose()
+	SkinLibrary.set_level_art(old_art, old_hero)
+	SkinLibrary.select(old_skin)
 
 
 func _recipe_color() -> Color:

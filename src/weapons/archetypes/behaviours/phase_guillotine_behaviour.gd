@@ -9,6 +9,21 @@ func _init(p_def: ArchetypeDef = null) -> void:
 	_setup(&"phase_guillotine", p_def, MAX_PLANES)
 
 
+func constructs(_ctx: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for i in _records.size():
+		var plane := _records[i]
+		rows.append({"id": i + 1, "kind": &"plane_telegraph", "pos": _vec(plane.a),
+			"end": _vec(plane.b), "width": plane.width})
+	return rows
+
+
+func on_park(reason: StringName) -> void:
+	if reason != &"swap":
+		_records.clear()
+		_outputs.clear()
+
+
 func on_tick(_dt: float, ctx: Dictionary) -> void:
 	for row in _records.duplicate():
 		if ctx.tick < row.due:

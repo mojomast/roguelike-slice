@@ -28,11 +28,17 @@ func begin_tick(r: RailWeapons, dt: float) -> void:
 	fx.tick(r, self, dt)
 
 
-func volley(r: RailWeapons, weapon: WeaponDef, origin: Vector3) -> void:
+func volley(r: RailWeapons, weapon: WeaponDef, origin: Vector3,
+		resolved: Dictionary = {}) -> void:
 	var scale := LayerBalance.live_scale()
 	if scale <= 0.0 or r.weave_gap > 0.0 or r.weave.is_empty():
 		return
-	var plan := WeaveVolley.plan(r.weave)
+	var plan := resolved
+	if plan.is_empty():
+		var presenter := r._composition as WeavePresenter
+		if r.world != null and r.world.controller != null:
+			presenter = r.world.controller.weapons.weave_view
+		plan = presenter.resolved_plan(r.weave)
 	planner._stack = r.weave
 	var count := int(plan.count)
 	var forward := r.space.direction(origin)
@@ -45,13 +51,14 @@ func volley(r: RailWeapons, weapon: WeaponDef, origin: Vector3) -> void:
 			break
 		spawned = true
 		WeaveVolley.arm(planner, template, Vector2.ZERO, plan, i, count,
-			weapon.damage * scale * r.rules.f("damage_mult"), 0)
+			weapon.damage * scale * r.rules.f("damage_mult") * float(plan.get("damage_scale", 1.0)), 0)
 		p.velocity = RailWeaponSpace.lift(template.vel, forward, lateral) * r.UNITS
 		p.direction = forward
 		p.side = lateral
 		p.up = forward.cross(lateral).normalized()
 		p.weapon_id = weapon.id
 		p.stack = r.weave
+		p.composition = plan
 		p.asset_key = "bullet_player"
 		p.look = look
 		p.color = look.head
@@ -121,10 +128,12 @@ func impact(r: RailWeapons, p: Dictionary, id: int, at: Vector3) -> void:
 		for turn in [-0.55, 0.55]:
 			child(r, p, at, p.velocity.rotated(p.up, turn), amount * 0.5,
 				int(p.depth) + 1, int(p.split) - 1)
+	var composition: Dictionary = p.get("composition", {})
 	for trigger_id: StringName in p.triggers:
 		var definition := LayerLibrary.layer(trigger_id)
 		if definition != null:
-			fx.trigger(r, self, definition, p.stack, at, amount, int(p.depth), p.look)
+			fx.trigger(r, self, definition, p.stack, at, amount, int(p.depth), p.look,
+				composition)
 	RailWeaponFire.burst(r, at, &"hit_spark", p.color, 0.18, &"burst", p.look)
 
 
@@ -171,6 +180,7 @@ func child(r: RailWeapons, parent: Dictionary, at: Vector3, velocity: Vector3,
 	p.split = split
 	if not parent.is_empty():
 		p.stack = parent.stack
+		p.composition = parent.get("composition", {})
 		p.elements.append_array(parent.elements)
 		p.triggers.append_array(parent.triggers)
 		p.homing = parent.homing

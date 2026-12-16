@@ -54,6 +54,7 @@ const TYPING_LABELS: Array[String] = ["Super Easy", "Easy", "Medium", "Hard"]
 
 var difficulty_option: OptionButton
 var help_button: Button
+var edit_build_button: Button
 var skip_lesson_button: Button
 var replay_lesson_button: Button
 var end_training_button: Button
@@ -63,6 +64,7 @@ var _settings_scroll: ScrollContainer
 var _settings: Settings
 var _buttons: Array[Button] = []
 var _syncing := false
+var _weapon_lab_active := false
 var _suppress_cancel_until := 0
 var _run_seed := -1
 var codex: CodexPanel
@@ -110,6 +112,8 @@ func _ready() -> void:
 	_settings.changed.connect(_on_settings_changed)
 	EventBus.pause_toggled.connect(_on_pause_toggled)
 	EventBus.run_started.connect(_on_run_started)
+	EventBus.weapon_lab_active_changed.connect(_on_weapon_lab_active_changed)
+	EventBus.state_changed.connect(_on_state_changed)
 	var shell := MetaShell.find_from(self)
 	if shell != null:
 		shell.attach_pause(self)
@@ -158,6 +162,7 @@ func _open() -> void:
 	menu.visible = true
 	_set_settings_open(false)
 	_sync_training_buttons()
+	_sync_lab_edit_button()
 	_sync_controls()
 	visible = true
 	_suppress_cancel_until = Time.get_ticks_msec() + CANCEL_SUPPRESS_MSEC
@@ -237,6 +242,7 @@ func _build_help() -> void:
 	help_button.pressed.connect(show_help)
 	menu.add_child(help_button)
 	menu.move_child(help_button, quit_button.get_index())
+	_build_lab_edit()
 	_buttons.clear()
 	for child in menu.get_children():
 		if child is Button:
@@ -246,6 +252,52 @@ func _build_help() -> void:
 	help.name = "HowToPlay"
 	help.mount_on(self)
 	help.closed.connect(_on_help_closed)
+
+
+func _build_lab_edit() -> void:
+	edit_build_button = Button.new()
+	edit_build_button.name = "EditBuildButton"
+	edit_build_button.text = "EDIT BUILD"
+	edit_build_button.tooltip_text = "Reopen the Weapon Lab build editor"
+	edit_build_button.visible = false
+	edit_build_button.disabled = true
+	edit_build_button.focus_mode = Control.FOCUS_NONE
+	edit_build_button.pressed.connect(edit_weapon_lab_build)
+	menu.add_child(edit_build_button)
+	menu.move_child(edit_build_button, resume_button.get_index() + 1)
+
+
+## The lab owns the world only while RunController says so. Close the pause
+## overlay before asking core to reopen the editor so no modal stacks remain.
+func edit_weapon_lab_build() -> void:
+	if not _weapon_lab_active or edit_build_button == null:
+		return
+	get_tree().paused = false
+	EventBus.pause_toggled.emit(false)
+	EventBus.weapon_lab_edit_requested.emit()
+
+
+func _on_weapon_lab_active_changed(active: bool) -> void:
+	_weapon_lab_active = active
+	_sync_lab_edit_button()
+
+
+func _on_state_changed(state_name: String) -> void:
+	if state_name == "title":
+		_weapon_lab_active = false
+		_sync_lab_edit_button()
+
+
+func _sync_lab_edit_button() -> void:
+	if edit_build_button == null:
+		return
+	edit_build_button.visible = _weapon_lab_active
+	edit_build_button.disabled = not _weapon_lab_active
+	edit_build_button.focus_mode = Control.FOCUS_ALL if _weapon_lab_active else Control.FOCUS_NONE
+	if not _weapon_lab_active and edit_build_button.has_focus():
+		edit_build_button.release_focus()
+		if visible:
+			resume_button.grab_focus()
 
 
 func _build_training_buttons() -> void:
@@ -532,12 +584,25 @@ func _input(event: InputEvent) -> void:
 		return
 	if settings_panel.visible:
 		return
-	if event.is_action_pressed("ui_down"):
+	var pad := event as InputEventJoypadButton
+	if _is_pad_press(pad, JOY_BUTTON_A):
+		# Keep this local to the conditional lab action. Other pause buttons
+		# retain their existing keyboard and controller/confirm behaviour.
+		if _weapon_lab_active and get_viewport().gui_get_focus_owner() == edit_build_button \
+				and edit_build_button.is_visible_in_tree() and not edit_build_button.disabled:
+			edit_build_button.pressed.emit()
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_down") or _is_pad_press(pad, JOY_BUTTON_DPAD_DOWN):
 		_move_focus(1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_up"):
+	elif event.is_action_pressed("ui_up") or _is_pad_press(pad, JOY_BUTTON_DPAD_UP):
 		_move_focus(-1)
 		get_viewport().set_input_as_handled()
+
+
+static func _is_pad_press(pad: InputEventJoypadButton, button: JoyButton) -> bool:
+	return pad != null and pad.pressed and not pad.is_echo() and pad.button_index == button
 
 
 func _on_cancel() -> void:
@@ -548,12 +613,19 @@ func _on_cancel() -> void:
 
 
 func _move_focus(direction: int) -> void:
+	var available: Array[Button] = []
+	for button: Button in _buttons:
+		if button != null and is_instance_valid(button) and button.is_visible_in_tree() \
+				and not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+			available.append(button)
+	if available.is_empty():
+		return
 	var current := get_viewport().gui_get_focus_owner()
 	var index := -1
 	if current is Button:
-		index = _buttons.find(current as Button)
+		index = available.find(current as Button)
 	if index < 0:
-		index = 0 if direction > 0 else _buttons.size() - 1
+		index = 0 if direction > 0 else available.size() - 1
 	else:
-		index = posmod(index + direction, _buttons.size())
-	_buttons[index].grab_focus()
+		index = posmod(index + direction, available.size())
+	available[index].grab_focus()

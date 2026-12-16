@@ -447,6 +447,10 @@ func _shop_pool() -> Array:
 	if registry == null or run == null:
 		return pool
 	for def in registry.all():
+		# First-proof identities enter through authored drafts; preserve the
+		# ordinary upgrade shop's seeded stock and economy.
+		if def.archetype_id != &"":
+			continue
 		if def.id == &"" or run.upgrade_ids.has(def.id) or scrap.owns(def.id):
 			continue
 		var tags: Array[String] = []

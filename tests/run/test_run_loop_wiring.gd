@@ -67,8 +67,10 @@ func test_human_shop_prompt_buys_then_launches() -> void:
 	var rc := main.get_node("RunController") as RunController
 	rc.autoplay = false
 	EventBus.start_requested.emit(4)
+	rc.weapon_access.panel.request_keep()
 	rc.world.set_physics_process(false)
 	rc._on_sector_finished(true)
+	rc.weapon_access.panel.request_keep()
 	var offer: Array = rc.get("_offer")
 	EventBus.upgrade_chosen.emit((offer[0] as UpgradeDef).id)
 	assert_eq(rc.state, RunController.State.ROUTE)

@@ -9,6 +9,22 @@ func _init(p_def: ArchetypeDef = null) -> void:
 	_setup(&"void_anchors", p_def, MAX_ANCHORS)
 
 
+func constructs(_ctx: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for i in _records.size():
+		var row := {"id": i + 1, "kind": &"anchor", "pos": _vec(_records[i].pos), "radius": 14.0}
+		if i + 1 < _records.size() or (_records.size() == 3 and _bonus("close_loop") > 0):
+			row["end"] = _vec(_records[(i + 1) % _records.size()].pos)
+		rows.append(row)
+	return rows
+
+
+func on_park(reason: StringName) -> void:
+	if reason != &"swap":
+		_records.clear()
+		_outputs.clear()
+
+
 func on_fire(ctx: Dictionary) -> void:
 	_expire(ctx.tick)
 	if ctx.get("collapse", false):

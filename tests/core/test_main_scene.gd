@@ -10,6 +10,7 @@ func test_main_scene_composition_and_start() -> void:
 	assert_gt((main.get_node("UI") as CanvasLayer).layer, GlowSetup.CANVAS_MAX_LAYER, "HUD above the glow")
 	var run: RunController = main.get_node("RunController")
 	EventBus.start_requested.emit(99)
+	assert_true(run.weapon_access.panel.request_keep(), "opening choice precedes combat")
 	assert_eq(run.state, RunController.State.PLAYING)
 	assert_true(run.world.running)
 	main.get_tree().paused = false

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_mirror"]
+
+[resource]
+script = ExtResource("1_mirror")
+id = &"archetype_mirror_engine"
+display_name = "Mirror Engine"
+description = "This gun captures reflected shots. Its next volley releases them as an attributed counter; charge strengthens new captures."
+rarity = 1
+color = Color(0.55, 0.8, 1, 1)
+glyph = "MI"
+stackable = false
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"mirror_engine"
+effects = {}
