@@ -44,7 +44,7 @@ def copy_static() -> None:
 	shutil.copytree(ROOT / "site", OUT)
 	fonts = OUT / "fonts"
 	fonts.mkdir(parents=True, exist_ok=True)
-	for name in ("Bungee-Regular.ttf", "ChakraPetch-SemiBold.ttf"):
+	for name in ("Bungee-Regular.ttf", "ChakraPetch-SemiBold.ttf", "OFL-Bungee.txt", "OFL-ChakraPetch.txt"):
 		shutil.copy2(ROOT / "assets" / "fonts" / name, fonts / name)
 	regions = OUT / "media" / "regions"
 	regions.mkdir(parents=True, exist_ok=True)
@@ -94,8 +94,9 @@ def attach_sprites(manual: dict) -> None:
 def sprite_html(sprite: dict | None, label: str) -> str:
 	if not sprite:
 		return '<span class="sprite-missing">—</span>'
+	# Concrete inline URLs resolve against manual.html, not an external stylesheet.
 	return (
-		'<span class="sprite" role="img" aria-label="%s" style="--img:url(\'%s\');--frames:%d;--w:%d;--h:%d;--fps:%s"></span>'
+		'<span class="sprite" role="img" aria-label="%s" style="background-image:url(\'%s\');--frames:%d;--w:%d;--h:%d;--fps:%s"></span>'
 		% (esc(label), esc(sprite["src"]), int(sprite["frames"]), int(sprite["w"]), int(sprite["h"]), esc(sprite["fps"]))
 	)
 
@@ -116,16 +117,16 @@ def table_html(item: dict) -> str:
 				cells.append("<td>%s</td>" % esc(value))
 		body.append('<tr data-search="%s">%s</tr>' % (esc(search.lower()), "".join(cells)))
 	return (
-		'<div class="table-scroll"><table><caption>%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
-		% (esc(item["caption"]), head, "".join(body))
+		'<div class="table-scroll" role="region" aria-label="%s table" tabindex="0"><table><caption>%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+		% (esc(item["caption"]), esc(item["caption"]), head, "".join(body))
 	)
 
 
 def manual_html(manual: dict) -> str:
 	nav = []
 	blocks = []
-	for sec in manual["sections"]:
-		nav.append('<a href="#%s">%s</a>' % (esc(sec["id"]), esc(sec["title"])))
+	for number, sec in enumerate(manual["sections"], start=1):
+		nav.append('<a href="#%s"><span aria-hidden="true">%02d</span>%s</a>' % (esc(sec["id"]), number, esc(sec["title"])))
 		parts = ['<section id="%s" class="manual-section" data-search="%s">' % (esc(sec["id"]), esc(sec["title"].lower()))]
 		parts.append("<h2>%s</h2>" % esc(sec["title"]))
 		if sec.get("source"):
@@ -146,32 +147,41 @@ def manual_html(manual: dict) -> str:
 
 
 def region_html(manual: dict) -> str:
-	cards = []
+	tabs, panels = [], []
 	for region in manual["regions"]:
 		locked = region["classified"]
-		boss = "" if locked else '<p class="boss-line"><span>Boss</span> %s</p>' % esc(region["boss"])
-		cards.append(
-			"""<article class="region%s">
-<figure><img data-src="%s" alt="%s" width="640" height="360"></figure>
-<p class="eyebrow">%02d%s</p>
-<h3>%s</h3>
-<p class="tagline">%s</p>
-<p>%s</p>
-%s
-</article>"""
-			% (
-				" is-locked" if locked else "",
-				esc(region["preview"]),
-				esc(region["card_name"] + " preview"),
-				int(region["order"]),
-				" · locked" if locked else "",
-				esc(region["card_name"]),
-				esc("CLASSIFIED" if locked else region["tagline"]),
-				esc(region["lock_line"] if locked else region["briefing"]),
-				boss,
-			)
-		)
-	return "".join(cards)
+		ident, order = esc(region["id"]), int(region["order"])
+		tabs.append('<a class="region-tab" id="tab-%s" href="#region-%s"><span>%02d</span>%s</a>' % (ident, ident, order, esc(region["card_name"])))
+		if locked:
+			visual = '<div class="region-visual classified-visual" role="img" aria-label="Classified region. Intel locked."><strong aria-hidden="true">?</strong><span>TRANSMISSION LOCKED</span></div>'
+			facts = '<p class="classified-note">The final dossier stays sealed. Every route ends here.</p>'
+		else:
+			visual = '<div class="region-visual"><img src="%s" alt="%s stage preview" width="480" height="270" loading="lazy"><span aria-hidden="true">%02d</span></div>' % (esc(region["preview"]), esc(region["card_name"]), order)
+			facts = '<dl><dt>End boss</dt><dd>%s</dd><dt>Weak point</dt><dd>%s</dd></dl>' % (esc(region["boss"]), esc(region["weak_point"]))
+		panels.append('<article id="region-%s" class="region%s" aria-labelledby="region-title-%s">%s<div class="region-copy"><p class="eyebrow">%s</p><h3 id="region-title-%s">%s</h3><p>%s</p>%s</div></article>' % (
+			ident, " is-locked" if locked else "", ident, visual,
+			esc("05 / INTEL LOCKED" if locked else region["tagline"]), ident, esc(region["card_name"]),
+			esc(region["lock_line"] if locked else region["briefing"]), facts,
+		))
+	return '<nav class="region-tabs" aria-label="Explore the five regions">%s</nav><div class="region-panels">%s</div>' % ("".join(tabs), "".join(panels))
+
+
+def featured_builds_html(manual: dict) -> str:
+	"""Use the same names, layer labels and captures as the generated build book."""
+	section = next(sec for sec in manual["sections"] if sec["id"] == "builds")
+	cards = {card["id"]: card for card in section["cards"]}
+	public_regions = {region["id"] for region in manual["regions"] if not region["classified"]}
+	parts = []
+	for number, ident in enumerate(("sun_lance", "thunderang", "glacier_needle"), start=1):
+		card = cards[ident]
+		if card["capture"]["level"] not in public_regions:
+			raise ValueError("homepage build capture reveals a classified region: %s" % ident)
+		layers = "".join('<li>%s</li>' % esc(layer["name"]) for layer in card["layers"])
+		parts.append('<article class="arsenal-feature"><a href="manual.html#builds" aria-label="Learn to assemble %s"><img src="%s" alt="%s gameplay capture" width="%d" height="%d" loading="lazy"></a><div class="feature-copy"><p class="eyebrow">BUILD STUDY / %02d</p><h3>%s</h3><p>%s</p><ul class="feature-layers" aria-label="Build layers">%s</ul></div></article>' % (
+			esc(card["name"]), esc(card["image"]), esc(card["name"]), int(card["width"]), int(card["height"]), number,
+			esc(card["name"]), esc(card["tagline"]), layers,
+		))
+	return "".join(parts)
 
 
 def substitute(manual: dict) -> None:
@@ -183,6 +193,7 @@ def substitute(manual: dict) -> None:
 		"{{copyright}}": esc(manual["credits"]["copyright"]),
 		"{{in_game}}": "<br>".join(esc(line) for line in manual["credits"]["in_game"].splitlines()),
 		"{{regions}}": region_html(manual),
+		"{{featured_builds}}": featured_builds_html(manual),
 		"{{manual}}": manual_html(manual),
 		"{{css}}": (OUT / "css" / "site.css").read_text(encoding="utf-8").replace('url("../fonts/', 'url("fonts/'),
 	}

@@ -3,12 +3,12 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Shotty Pew Pew 2</title>
+	<title>Shotty Pew Pew 2 — Build a beautiful disaster.</title>
 	<meta name="description" content="{{pitch}}">
 	<link rel="canonical" href="https://mojomast.github.io/roguelike-slice/">
 	<meta property="og:type" content="website">
 	<meta property="og:site_name" content="Shotty Pew Pew 2">
-	<meta property="og:title" content="Shotty Pew Pew 2">
+	<meta property="og:title" content="Shotty Pew Pew 2 — Build a beautiful disaster.">
 	<meta property="og:description" content="{{pitch}}">
 	<meta property="og:url" content="https://mojomast.github.io/roguelike-slice/">
 	<meta property="og:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
@@ -18,96 +18,99 @@
 	<meta name="twitter:title" content="Shotty Pew Pew 2">
 	<meta name="twitter:description" content="{{pitch}}">
 	<meta name="twitter:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
-	<meta name="theme-color" content="#06030f">
+	<meta name="theme-color" content="#10120f">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
-	<link rel="preload" as="image" href="media/hero-poster.webp" fetchpriority="high" type="image/webp">
+	<link rel="preload" as="font" href="fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin>
+	<link rel="preload" as="image" href="media/hero-poster.webp" fetchpriority="high">
 	<style>{{css}}</style>
 </head>
 <body>
 	<a class="skip" href="#play">Skip to play</a>
 	<header class="bar">
-		<a class="brand" href="./">Shotty Pew Pew 2</a>
-		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<a class="brand" href="./" aria-label="Shotty Pew Pew 2 home"><span class="brand-mark" aria-hidden="true">S/P</span><span>SHOTTY<br>PEW PEW <b>2</b></span></a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu <span aria-hidden="true">+</span></button>
 		<nav id="site-nav" class="site-nav" aria-label="Site">
-			<a href="#play">Play</a>
-			<a href="#downloads">Downloads</a>
-			<a href="#gallery">Gallery</a>
-			<a href="#regions">Regions</a>
-			<a href="manual.html">Manual</a>
-			<a href="https://github.com/mojomast/roguelike-slice">GitHub</a>
+			<a href="#arsenal">The arsenal</a>
+			<a href="#regions">The regions</a>
+			<a href="manual.html">Field manual <span aria-hidden="true">↗</span></a>
+			<a class="nav-play" href="./play/">Play now <span aria-hidden="true">↗</span></a>
 		</nav>
 	</header>
-
 	<main>
 		<section class="hero" id="play" aria-labelledby="hero-title">
-			<div class="hero-media">
-				<img class="hero-poster" src="media/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high">
-			</div>
-			<div class="hero-copy">
-				<p class="version-line">v{{version}} · Built with {{engine}} · MIT</p>
-				<h1 id="hero-title" class="wordmark"><span class="visually-hidden">Shotty Pew Pew 2</span><span class="wordmark-title" aria-hidden="true">Shotty Pew Pew</span><span class="wordmark-mark" aria-hidden="true">2</span></h1>
-				<p class="pitch">{{pitch}}</p>
-				<a class="play" href="./play/">Play in browser</a>
-				<p class="fine">The browser build is this commit, single-threaded, and needs a click before audio starts.</p>
-				<div class="downloads" id="downloads">
-					<a class="dl" data-os="windows" href="downloads/ShottyPewPew2-windows-x86_64.zip">
-						<span class="dl-os">Windows</span>
-						<span class="dl-arch">x86_64 .zip</span>
-						<span class="dl-size" data-bytes>—</span>
-					</a>
-					<a class="dl" data-os="linux" href="downloads/ShottyPewPew2-linux-x86_64.zip">
-						<span class="dl-os">Linux</span>
-						<span class="dl-arch">x86_64 .zip</span>
-						<span class="dl-size" data-bytes>—</span>
-					</a>
+			<div class="hero-topline"><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> A roguelike horizontal shooter</p><p class="edition-label">BULLET BALLET / v{{version}}</p></div>
+			<div class="hero-grid">
+				<div class="hero-copy">
+					<h1 id="hero-title" class="wordmark"><span>SHOTTY</span><span class="wordmark-bottom">PEW PEW<sup>2</sup></span></h1>
+					<p class="hero-tagline">Build a beautiful<br> <em>disaster.</em></p>
+					<p class="pitch">{{pitch}}</p>
+					<div class="hero-actions"><a class="button button-lime" href="./play/">Play in browser <span aria-hidden="true">↗</span></a><a class="text-link" href="#downloads">Download <span aria-hidden="true">↓</span></a></div>
+					<p class="micro">Keyboard or gamepad. Click to start audio.</p>
 				</div>
-				<p class="fine" id="build-meta">Backdrop textures and music use the browser export's compression. <a href="https://github.com/mojomast/roguelike-slice/releases">GitHub Releases</a> carries the full archives when a tag exists. macOS is not built.</p>
+				<figure class="hero-stage">
+					<div class="hero-media">
+						<img class="hero-poster" src="media/hero-poster.webp" alt="The neon ship cuts through the glowing skyline of Neon Reef." width="1280" height="720" fetchpriority="high">
+						<video class="hero-video" muted loop playsinline preload="none" width="1280" height="720" aria-label="Muted Neon Reef gameplay preview" hidden></video>
+						<span class="frame-corner corner-top" aria-hidden="true"></span><span class="frame-corner corner-bottom" aria-hidden="true"></span>
+						<span class="scene-index" aria-hidden="true">01<br><small>/ 05</small></span>
+					</div>
+					<figcaption><span><i aria-hidden="true">●</i> IN-GAME / NEON REEF</span><button class="motion-toggle" type="button" aria-pressed="false" hidden>Play scene <span aria-hidden="true">▷</span></button></figcaption>
+					<div class="hero-side-note" aria-hidden="true">COLLECT / COMBINE / CAUSE TROUBLE</div>
+				</figure>
 			</div>
+			<div class="hero-bottom"><p class="version-line">v{{version}} · Built with {{engine}} · MIT</p><a href="#the-loop">Scroll to debrief <span aria-hidden="true">↓</span></a></div>
 		</section>
 
-		<section class="band reveal" id="gallery" aria-labelledby="gal-title">
-			<div class="section-head">
-				<h2 id="gal-title">Gallery</h2>
-				<p>Seeded autopilot captures with film mode on, so the debug readout stays off.</p>
+		<section class="chapter paper" id="the-loop" aria-labelledby="loop-title">
+			<div class="chapter-heading"><p class="eyebrow">01 / THE LOOP</p><p class="eyebrow">Old-school reflexes. New bad ideas.</p></div>
+			<h2 id="loop-title" class="statement">Your power bar<br>is <span>your deck.</span></h2>
+			<div class="loop-layout">
+				<figure class="title-shot"><img src="media/shot-title.webp" alt="Shotty Pew Pew 2 title screen with the classic six-slot power bar." width="1280" height="720" loading="lazy"><figcaption>THE FAMILIAR SIX SLOTS. A VERY DIFFERENT RUN.</figcaption></figure>
+				<ol class="loop-steps">
+					<li><span class="step-number">01</span><div><h3>Collect. Commit.</h3><p>Pick up capsules to move the cursor. Buy the power-up you want. Keep your ship in one piece.</p></div></li>
+					<li><span class="step-number">02</span><div><h3>Rewrite the rules.</h3><p>Draft between sectors. Turn your laser into a rail gun, change the bar, and build around the next strange combination.</p></div></li>
+					<li><span class="step-number">03</span><div><h3>Make the next run yours.</h3><p>Choose your route, spend scrap, and chase a better score. Replay a seed or take on the Daily Run.</p></div></li>
+				</ol>
 			</div>
-			<div class="gallery">
-				<figure><img data-src="media/shot-title-640.webp" alt="Title screen of Shotty Pew Pew 2" width="1280" height="720"><figcaption>Title</figcaption></figure>
-				<figure><img data-src="media/shot-l1-640.webp" alt="Gameplay in Neon Reef" width="1280" height="720"><figcaption>Neon Reef</figcaption></figure>
-				<figure><img data-src="media/shot-l2-640.webp" alt="Gameplay in Iron Lattice" width="1280" height="720"><figcaption>Iron Lattice</figcaption></figure>
-				<figure><img data-src="media/shot-l3-640.webp" alt="Gameplay in Crimson Vein" width="1280" height="720"><figcaption>Crimson Vein</figcaption></figure>
-				<figure><img data-src="media/shot-l4-640.webp" alt="Gameplay in Cel Shock" width="1280" height="720"><figcaption>Cel Shock</figcaption></figure>
-				<figure><img data-src="media/shot-l5-640.webp" alt="Gameplay in the classified finale" width="1280" height="720"><figcaption>Finale</figcaption></figure>
-			</div>
+			<div class="paper-footer"><span>START SIMPLE. GET WEIRD.</span><a class="text-link" href="manual.html#loop">Read the flight plan <span aria-hidden="true">↗</span></a></div>
 		</section>
 
-		<section class="band reveal" id="footage" aria-labelledby="foot-title">
-			<div class="section-head">
-				<h2 id="foot-title">Footage</h2>
-				<p>A short muted loop from the same autopilot runs.</p>
-			</div>
-			<video class="reel" controls muted playsinline preload="none" width="1280" height="720">
-				<source src="media/reel.webm" type="video/webm">
-				<source src="media/reel.mp4" type="video/mp4">
-			</video>
+		<section class="chapter arsenal" id="arsenal" aria-labelledby="arsenal-title">
+			<div class="chapter-heading"><p class="eyebrow">02 / THE ARSENAL</p><p class="eyebrow">The gun you had is still in there.</p></div>
+			<div class="section-intro"><h2 id="arsenal-title">Don't replace it.<br><span class="lime">Mutate it.</span></h2><div><p>Power past a weapon and its essence stays in your Fusion Core. Stack patterns, behaviors, elements, and triggers into something that is unmistakably yours.</p><a class="text-link" href="manual.html#builds">Open the build book <span aria-hidden="true">↗</span></a></div></div>
+			<div class="arsenal-spread">{{featured_builds}}</div>
+			<p class="image-note">Actual in-game build captures. Assembly instructions and layer details in the manual.</p>
 		</section>
 
-		<section class="band reveal" id="regions" aria-labelledby="reg-title">
-			<div class="section-head">
-				<h2 id="reg-title">Regions</h2>
-				<p>Stage select launches the first four. The fifth card stays classified until those four are cleared, and every run order leaves that finale last.</p>
+		<section class="chapter tunnel" id="footage" aria-labelledby="tunnel-title">
+			<div class="chapter-heading"><p class="eyebrow">03 / CHANGE YOUR PERSPECTIVE</p><p class="eyebrow">TUNNEL SHOWCASE / 00:32</p></div>
+			<div class="tunnel-heading"><h2 id="tunnel-title">Into the<br><span class="outline-text">firing line.</span></h2><p>The view shifts. The arsenal comes with you. Steer through the tunnel, fire at drones, and dodge the barriers.</p></div>
+			<figure class="tunnel-film"><video class="reel" controls playsinline preload="none" poster="media/tunnel-poster.webp" width="960" height="540" aria-label="32-second tunnel gameplay showcase" aria-describedby="tunnel-description"><source src="media/tunnel-showcase.mp4" type="video/mp4"><p><a href="media/tunnel-showcase.mp4">Download the tunnel showcase.</a></p></video><figcaption id="tunnel-description"><span>ACTUAL GAMEPLAY / TUNNEL ARSENAL</span><span>Player-controlled video · includes game audio</span></figcaption></figure>
+		</section>
+
+		<section class="chapter regions-chapter" id="regions" aria-labelledby="regions-title">
+			<div class="chapter-heading"><p class="eyebrow">04 / THE REGIONS</p><p class="eyebrow">Four ways in. One final destination.</p></div>
+			<div class="section-intro"><h2 id="regions-title">Pick your<br><span class="cyan">trouble.</span></h2><p>Stage select opens the first four regions. Your starting point changes their order; the fifth is always last. Clear all four to unlock the finale.</p></div>
+			<div class="region-browser">{{regions}}</div>
+			<div class="region-footer"><p class="micro">Dossiers pulled directly from the game's stage data.</p><a class="text-link" href="manual.html#stages">Full reconnaissance <span aria-hidden="true">↗</span></a></div>
+		</section>
+
+		<section class="chapter launch" id="downloads" aria-labelledby="launch-title">
+			<div class="chapter-heading"><p class="eyebrow">05 / READY WHEN YOU ARE</p><p class="eyebrow">FREE TO PLAY / OPEN SOURCE</p></div>
+			<div class="launch-grid"><div><h2 id="launch-title">Your next<br><span>bad idea</span><br>starts here.</h2><a class="button button-dark" href="./play/">Play in browser <span aria-hidden="true">↗</span></a><p class="micro">Single-threaded browser build. Keyboard or gamepad.</p></div>
+				<div class="download-panel"><h3>Or take it with you.</h3><p>Desktop downloads from the same commit as the browser build.</p><div class="downloads">
+					<a class="dl" data-os="windows" href="downloads/ShottyPewPew2-windows-x86_64.zip"><span class="dl-os">Windows</span><span class="dl-arch">x86_64 · .zip</span><span class="dl-size" data-bytes>Size in manifest</span><span class="dl-arrow" aria-hidden="true">↓</span></a>
+					<a class="dl" data-os="linux" href="downloads/ShottyPewPew2-linux-x86_64.zip"><span class="dl-os">Linux</span><span class="dl-arch">x86_64 · .zip</span><span class="dl-size" data-bytes>Size in manifest</span><span class="dl-arrow" aria-hidden="true">↓</span></a>
+				</div><p class="fine" id="build-meta">These packages share the browser export's backdrop and music compression. Full archives are published with tagged <a href="https://github.com/mojomast/roguelike-slice/releases">GitHub Releases</a>.</p><a class="manifest-link" href="downloads/manifest.json">Build manifest &amp; checksums <span aria-hidden="true">↗</span></a><p class="micro">New pilot? <a href="manual.html#controls">Start with the controls.</a></p></div>
 			</div>
-			<div class="regions">{{regions}}</div>
-			<p class="fine"><a href="manual.html#stages">Run order, bosses, and hazards in the manual</a></p>
 		</section>
 	</main>
-
 	<footer class="colophon">
-		<p><a href="https://github.com/mojomast/roguelike-slice">mojomast/roguelike-slice</a></p>
-		<p><a href="https://github.com/mojomast/roguelike-slice/blob/main/LICENSE">MIT License</a> · {{copyright}}</p>
-		<p>Design and direction: Kyle Durepos. Code, art, and music: AI coding agents. Engine: Godot. Fonts: Bungee and Chakra Petch, SIL Open Font License 1.1.</p>
-		<p class="fine">In-game credits screen:<br>{{in_game}}</p>
-		<p>Version {{version}}. <a href="manual.html">Manual</a></p>
+		<div class="footer-top"><a class="footer-wordmark" href="#play">SHOTTY PEW PEW <span>2</span></a><p>GOOD LUCK.<br>MAKE A MESS.</p></div>
+		<div class="footer-bottom"><p>Design &amp; direction: Kyle Durepos.<br>Code, art &amp; music: AI coding agents.</p><nav aria-label="Footer"><a href="manual.html">Field manual</a><a href="https://github.com/mojomast/roguelike-slice">Source code ↗</a><a href="https://github.com/mojomast/roguelike-slice/blob/main/LICENSE">MIT License ↗</a></nav><p>{{copyright}}<br>v{{version}} · {{engine}}</p></div>
+		<details class="credits"><summary>Credits &amp; typefaces</summary><p>Engine: Godot. Fonts: <a href="fonts/OFL-Bungee.txt">Bungee</a> and <a href="fonts/OFL-ChakraPetch.txt">Chakra Petch</a>, SIL Open Font License 1.1.</p><p>{{in_game}}</p></details>
 	</footer>
-	<script src="js/site.js"></script>
+	<script src="js/site.js" defer></script>
+	<script src="js/regions.js" defer></script>
 </body>
 </html>

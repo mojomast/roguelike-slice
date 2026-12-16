@@ -59,14 +59,25 @@ Game arguments such as `--autoplay` go after a bare `--` on the exported binarie
 | `build-linux-web.yml` | same triggers (PRs also when `src/gpu_fx` or `src/vfx` change) | Builds Linux and Web on `ubuntu-latest`, headless smoke-runs Linux, smoke-tests the Web build in headless Chrome, uploads `ShottyPewPew2-linux-x86_64`, `ShottyPewPew2-web` and `web-smoke` (screenshots and console log); on a tag attaches Linux and Web archives to the release |
 | `tests.yml` | every PR | GUT on both OSes. `tests/release/test_web_export_guard.gd` there fails a PR that adds code the Web export cannot compile |
 
-Nothing is built for a release unless a `v*` tag is pushed. Tags and releases are a human step:
+PR and manual runs build and verify downloadable workflow artifacts. Pushing a
+`v*` tag publishes the GitHub release and attaches those platform archives.
+Tag publication is a separate step after the prepared release is verified:
 
 ```bash
-git tag v2.0.0 && git push origin v2.0.0     # builds all three and attaches them to the v2.0.0 release
+git tag v2.1.0 && git push origin v2.1.0     # builds all three and publishes the v2.1.0 release
 ```
 
-A tag with a hyphen (`v2.0.0-rc.1`) is published as a pre-release. Keep `config/version` in `project.godot`
-(currently `2.0.0`) in step with the tag. There is no code signing: Windows SmartScreen will warn on first run.
+A tag with a hyphen (`v2.1.0-rc.1`) is published as a pre-release. Keep `config/version` in `project.godot`
+(currently `2.1.0`) in step with the tag. There is no code signing: Windows SmartScreen will warn on first run.
+
+### Prepared release: 2.1.0 — Bullet Ballet
+
+Player-facing notes are in [releases/v2.1.0.md](releases/v2.1.0.md).
+Integration and verification evidence is in
+[progress/REL-INTEGRATION.md](progress/REL-INTEGRATION.md). The version bump
+prepares the next release; it does not create a public tag. Build all three
+platforms from the merged release commit and deploy the same commit to Pages
+so the browser game and manifest-backed desktop downloads agree.
 
 ### Publishing the Web build
 

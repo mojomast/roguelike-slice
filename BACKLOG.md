@@ -30,6 +30,13 @@ Kimi and SWE-2.1 bees never review each other's work.
 (landed in the slice with the remaining scope listed). Progress notes go in
 `docs/progress/<ID>.md`.
 
+### REL-INTEGRATION · review · DeepSeek Flash
+
+Merge the four outstanding PRs, preserve existing evolution implementations,
+prepare 2.1.0 release metadata/artifacts, and deploy the redesigned site from the
+merged build. File ownership and named checks: `docs/progress/REL-INTEGRATION.md`.
+REL-SITE owns the website under its separate contract and progress note.
+
 ### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5
 
 One integration ticket for live enemy sizes, boss geometry, continuous
