@@ -88,6 +88,11 @@ demos as `e476a5df`; P3/P4 acquisition/evolution as `237dd44f`. Worker evidence
 is in WI-LIVE-SEAMS (811/811), WI-DEMOS (6/6 and 106/106 integration), and
 WI-ACQUISITION-FINAL (first broad check 1,077/1,077; final safeguard rerun pending).
 Parent integrated checks and frozen-observer comparisons run at `237dd44f`.
+The combined weapons/rearview/integration/run/freeplay/audio check passed
+**762/762 tests, 44,904 assertions across 158 scripts**, fresh profile,
+440.999 s (`wi-finish-combined.log`). No script/parse/compile/load diagnostics;
+only the known shutdown resource diagnostics remain. This includes real P3/P4,
+the six live-input demos, final lethal/beam/audio seams and the shop regression.
 
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:
