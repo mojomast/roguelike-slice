@@ -94,8 +94,9 @@ def attach_sprites(manual: dict) -> None:
 def sprite_html(sprite: dict | None, label: str) -> str:
 	if not sprite:
 		return '<span class="sprite-missing">—</span>'
+	# Concrete inline URLs resolve against manual.html, not an external stylesheet.
 	return (
-		'<span class="sprite" role="img" aria-label="%s" style="--img:url(\'%s\');--frames:%d;--w:%d;--h:%d;--fps:%s"></span>'
+		'<span class="sprite" role="img" aria-label="%s" style="background-image:url(\'%s\');--frames:%d;--w:%d;--h:%d;--fps:%s"></span>'
 		% (esc(label), esc(sprite["src"]), int(sprite["frames"]), int(sprite["w"]), int(sprite["h"]), esc(sprite["fps"]))
 	)
 

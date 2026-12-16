@@ -28,7 +28,7 @@ th { background: var(--paper); color: var(--ink); font-weight: 600; min-width: 5
 td { min-width: 5rem; }
 tr:nth-child(even) { background: #ffffff04; }
 tbody tr:hover { background: #d2fa5209; }
-.sprite { display: inline-block; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); background-image: var(--img); background-repeat: no-repeat; background-size: calc(var(--frames) * var(--w) * 1px) calc(var(--h) * 1px); image-rendering: pixelated; }
+.sprite { display: inline-block; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); background-repeat: no-repeat; background-size: calc(var(--frames) * var(--w) * 1px) calc(var(--h) * 1px); image-rendering: pixelated; }
 /* Static sprite poses keep the reference readable and motion-free. */
 .build-filters { display: none; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 .5rem; }
 .js .build-filters { display: flex; }

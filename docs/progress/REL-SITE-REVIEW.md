@@ -219,3 +219,52 @@ Approval is for integration of the reviewed site corrections. CI wiring, the
 release-version assertion update, and assembled/deployed play/download/hash
 evidence remain parent-owned release work, as agreed. This re-review changed
 only this report and used no browser, engine, commits, or pushes.
+
+## Final delta review — 2026-12-16: APPROVED
+
+Reviewed only the uncommitted delta since
+`2930992425e0cc715a4b9825c79c798df361d365`: the manual sprite URL correction,
+its new regression, the hero edition label, and the accompanying handoff note.
+**No blocking findings in this delta. Approved for parent integration.**
+
+### Sprite URL correction
+
+- `tools/site/build_site.py:94–100` now emits the actual
+  `background-image:url('sprites/...')` declaration in the element's inline
+  style. Its relative URL therefore uses the document base, avoiding the
+  external stylesheet base involved in the previous custom-property
+  substitution. `site/css/manual.css:31` removes the obsolete URL consumer.
+  The existing copied sprite paths match this document-relative location.
+- The change preserves escaped labels/URLs, the sprite's accessible image role,
+  and the numeric frame/size properties used for strip rendering. No absolute
+  site-root dependency was introduced, so a project-subpath deployment works.
+- The new test at `tools/site/test_site_ui.py:136–153` checks every sprite's
+  concrete declaration against generated metadata, rejects deferred URL custom
+  properties, resolves both root and nested document paths, and checks the
+  corresponding built files. The old implementation would fail the concrete
+  declaration assertion. This specifically addresses what the earlier literal
+  URL/file-existence audit missed.
+- Read-only inspection of the refreshed output found **99 sprite backgrounds,
+  83 unique URLs, and zero obsolete `--img:` declarations**, matching the scale
+  of the parent's reported HTTP failures.
+
+### Hero label
+
+`site/index.html:41` changes only the edition copy to
+`BULLET BALLET / v{{version}}`. The version token continues through the existing
+project-metadata substitution; the current worktree renders
+`BULLET BALLET / v2.0.0`, as expected before parent release integration.
+
+### Verification and handoff
+
+- Independently ran the new sprite regression with
+  `TMPDIR=/tmp/opencode PYTHONDONTWRITEBYTECODE=1 python3 tools/site/test_site_ui.py -v SiteUiTest.test_sprite_background_urls_are_concrete_and_document_relative_under_project_subpaths`
+  — **PASS**, including its fresh temporary site build.
+- `git diff --check 29309924` — **PASS**.
+- Parent owns the integrated **15 UI + 8 extractor** rerun and the actual
+  computed-style HTTP recheck. The source-level correction and regression are
+  approved; successful HTTP responses for the rendered sprite URLs still need
+  that planned runtime evidence.
+
+Only this report was edited during this delta review. No implementation/test
+edits, browser sessions, engine runs, commits, or pushes were performed.
