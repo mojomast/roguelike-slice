@@ -283,10 +283,10 @@ func attach_title(title: TitleScreen) -> void:
 	menu_root.add_theme_constant_override("separation", 6)
 	menu_root.anchor_left = 1.0
 	menu_root.anchor_right = 1.0
-	menu_root.offset_left = -250.0
-	menu_root.offset_top = 16.0
-	menu_root.offset_right = -12.0
-	menu_root.offset_bottom = 470.0
+	menu_root.offset_left = -260.0
+	menu_root.offset_top = 118.0
+	menu_root.offset_right = -24.0
+	menu_root.offset_bottom = 646.0
 	menu_root.clip_contents = true
 	# On the shell, not the title, so hiding the title during a run does not
 	# hide the overlay and freeing the title does not free the buttons.
@@ -640,7 +640,8 @@ func _process(_dt: float) -> void:
 	if menu_root == null or not is_instance_valid(menu_root):
 		return
 	var show := title_screen != null and is_instance_valid(title_screen) and title_screen.visible and not is_open()
-	menu_root.visible = show
+	menu_root.visible = show and title_screen.intro == null \
+		and not title_screen.stage_select.is_open() and not title_screen.how_to.visible
 
 
 func _physics_process(_dt: float) -> void:

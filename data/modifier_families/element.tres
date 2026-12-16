@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ModifierFamilyDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/modifiers/modifier_family_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+family = &"element"
+slot_limit = 2
+modifiers = Array[Dictionary]([{
+"id": &"plasma",
+"display_name": "Plasma",
+"summary": "Applies a hot, armour-splitting plasma mark.",
+"audio_accent": &"plasma",
+"visual_key": &"vfx_mod_element_plasma",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"electrical",
+"display_name": "Electrical",
+"summary": "Shocks the target and arcs to nearby enemies.",
+"audio_accent": &"chain",
+"visual_key": &"vfx_mod_element_electrical",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"cryogenic",
+"display_name": "Cryogenic",
+"summary": "Chills the target, slowing its movement and fire.",
+"audio_accent": &"freeze",
+"visual_key": &"vfx_mod_element_cryogenic",
+"incompatible_with": Array[StringName]([&"thermal"]),
+"conflict_reason": "Cryogenic and thermal effects cancel on the same target."
+}, {
+"id": &"thermal",
+"display_name": "Thermal",
+"summary": "Sets the target burning for damage over time.",
+"audio_accent": &"burn",
+"visual_key": &"vfx_mod_element_thermal",
+"incompatible_with": Array[StringName]([&"cryogenic"]),
+"conflict_reason": "Cryogenic and thermal effects cancel on the same target."
+}, {
+"id": &"biological",
+"display_name": "Biological",
+"summary": "Infects the target with spreading poison stacks.",
+"audio_accent": &"poison",
+"visual_key": &"vfx_mod_element_biological",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"void",
+"display_name": "Void",
+"summary": "Marks the target for amplified damage from all sources.",
+"audio_accent": &"void",
+"visual_key": &"vfx_mod_element_void",
+"incompatible_with": Array[StringName]([&"temporal"]),
+"conflict_reason": "Temporal and void effects erase each other on the same target."
+}, {
+"id": &"temporal",
+"display_name": "Temporal",
+"summary": "Staggers the target's next action and cooldowns.",
+"audio_accent": &"temporal",
+"visual_key": &"vfx_mod_element_temporal",
+"incompatible_with": Array[StringName]([&"void"]),
+"conflict_reason": "Temporal and void effects erase each other on the same target."
+}])

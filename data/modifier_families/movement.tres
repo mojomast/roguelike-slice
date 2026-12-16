@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ModifierFamilyDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/modifiers/modifier_family_def.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+family = &"movement"
+slot_limit = 1
+modifiers = Array[Dictionary]([{
+"id": &"corkscrew",
+"display_name": "Corkscrew",
+"summary": "Shots drill forward while spiralling around their travel line.",
+"audio_accent": &"corkscrew",
+"visual_key": &"vfx_mod_movement_corkscrew",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"seeking",
+"display_name": "Seeking",
+"summary": "Shots steer toward the nearest target.",
+"audio_accent": &"homing",
+"visual_key": &"vfx_mod_movement_seeking",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"wave",
+"display_name": "Wave",
+"summary": "Shots snake up and down along their travel line.",
+"audio_accent": &"wave",
+"visual_key": &"vfx_mod_movement_wave",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"curved",
+"display_name": "Curved",
+"summary": "Shots arc gently in a fixed direction.",
+"audio_accent": &"curved",
+"visual_key": &"vfx_mod_movement_curved",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"boomerang",
+"display_name": "Boomerang",
+"summary": "Shots slow, reverse and sweep back across the lane.",
+"audio_accent": &"boomerang",
+"visual_key": &"vfx_mod_movement_boomerang",
+"incompatible_with": Array[StringName]([]),
+"conflict_reason": ""
+}, {
+"id": &"teleporting",
+"display_name": "Teleporting",
+"summary": "Shots blink a short distance forward at intervals.",
+"audio_accent": &"teleport",
+"visual_key": &"vfx_mod_movement_teleporting",
+"incompatible_with": Array[StringName]([&"returning"]),
+"conflict_reason": "A returning shot cannot teleport mid-flight."
+}, {
+"id": &"gravity_affected",
+"display_name": "Gravity Affected",
+"summary": "Shots bend toward nearby gravity wells and heavy bodies.",
+"audio_accent": &"gravity",
+"visual_key": &"vfx_mod_movement_gravity_affected",
+"incompatible_with": Array[StringName]([&"movement_to_energy"]),
+"conflict_reason": "Gravity-coupled shots cannot convert their movement into energy."
+}])

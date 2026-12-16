@@ -65,6 +65,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 22
 text = "REROLL (R)"
+theme_type_variation = &"LaunchButton"
 
 [node name="SkipButton" type="Button" parent="VBox/Actions"]
 unique_name_in_owner = true
