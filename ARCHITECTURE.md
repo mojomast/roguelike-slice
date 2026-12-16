@@ -106,6 +106,47 @@ read-only.
 
 ## 3. Frame and data flow
 
+**BB-campaign.** RunController opts normal campaign sectors into an additional
+themed TIME insert on a private StageDef copy. CampaignTunnel arms from that
+insert's time, independent of the typing toggle. It consumes the same pilot
+on fixed ticks while GameWorld suspends side movement, damage, cooldowns,
+typing and wave time. RearViewMode owns the temporary rail simulation and
+returns only score and health through the single-use snapshot. The original
+rack, rules and entities stay live. Practice, Type Pew and daily runs retain
+their own schedules. CampaignFlight compiles the Neon Reef sequence and the
+four regional variants; the renderer reads each region through its own SkinDef.
+The campaign transition frames the side ship with CameraRig and broadcasts
+`tunnel_camera_changed` to scale the HUD independently of the projected rings.
+Reduced motion uses the short fade; abort and return release camera ownership.
+
+**BB-rail-weapons.** Campaign tunnels bind a local `RailWeapons` adapter to the
+live receiver/rules/rack. All six WeaponDef kinds run in rail coordinates; the
+adapter consumes existing PatternRunner plans, fusion definitions and woven
+layer composition. One uniform conversion (40 logical pixels per rail unit)
+maps range, speed and collision size. Only the active rack's swap clock advances;
+side-world time and side projectile/weapon clocks remain suspended. Swaps use
+the existing intent signal. `CampaignFlight.damage_target` owns health, kills
+and score, and the guardian rejects damage outside its weakpoint window.
+Pooled weapon records expose read-only projected primitives to
+`RailArsenalView`, with the existing BulletDef/SkinLibrary art and VfxDef colors.
+Projected woven shots use the same WeaveBatch shader, WeaveStrokes and signatures
+as side view. Missile trails retain bounded sampled paths after impact; unique
+cosmetic pool serials prevent recycled missiles from inheriting old tails.
+`RailScenery` draws textured perspective bays and route architecture;
+`RailActorRules` shares hollow gate/column extents with `RailActorView`.
+The elevated chase projection applies to hulls, sights, actors and weapons
+together. Pause clears charge; return/abort releases every local weapon pool.
+Tests: `tests/rearview/test_rail_weapons.gd`, `test_rail_scenery.gd`, and
+`test_campaign_tunnels.gd`.
+
+**Bullet Ballet.** GameWorld owns one PewOverdrive per run. Fixed-step intent,
+kill, graze and manual parry facts charge it. A full-meter activation is a
+recorded player input. Resolution runs after parry and before hostile hits;
+the effect grants no blanket invulnerability. `overdrive_changed` and
+`overdrive_finished` send meter/finisher facts to presentation. `ballet_cancelled`
+reports a bounded sample plus the actual score delta, and `death_spotlight`
+reports the fatal contact. Presentation never feeds scoring or simulation.
+
 ```
 Input / Autopilot --intent--> PlayerController
                                    |

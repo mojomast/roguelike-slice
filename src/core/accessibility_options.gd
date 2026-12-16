@@ -17,6 +17,7 @@ const SECTION := "accessibility"
 
 const DEFAULT_COLORBLIND_MODE := 0
 const DEFAULT_HIGH_CONTRAST_BULLETS := false
+const DEFAULT_COMBAT_CLARITY := false
 const DEFAULT_GAME_SPEED := 1.0
 const DEFAULT_HOLD_TO_FIRE_TOGGLE := false
 const DEFAULT_FLASH_REDUCTION := false
@@ -80,6 +81,14 @@ var colorblind_mode: int = DEFAULT_COLORBLIND_MODE:
 		if colorblind_mode == next:
 			return
 		colorblind_mode = next
+		_mark_changed()
+
+## Keep background and friendly fire subdued even during sparse patterns.
+var combat_clarity: bool = DEFAULT_COMBAT_CLARITY:
+	set(value):
+		if combat_clarity == value:
+			return
+		combat_clarity = value
 		_mark_changed()
 
 var high_contrast_bullets: bool = DEFAULT_HIGH_CONTRAST_BULLETS:
@@ -211,6 +220,8 @@ func save(p_path: String = DEFAULT_PATH) -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "colorblind_mode", colorblind_mode)
 	cfg.set_value(SECTION, "high_contrast_bullets", high_contrast_bullets)
+	if combat_clarity:
+		cfg.set_value(SECTION, "combat_clarity", true)
 	cfg.set_value(SECTION, "game_speed", game_speed)
 	cfg.set_value(SECTION, "hold_to_fire_toggle", hold_to_fire_toggle)
 	cfg.set_value(SECTION, "flash_reduction", flash_reduction)
@@ -234,6 +245,7 @@ func load(p_path: String = DEFAULT_PATH) -> Error:
 	_loading = true
 	colorblind_mode = int(cfg.get_value(SECTION, "colorblind_mode", DEFAULT_COLORBLIND_MODE))
 	high_contrast_bullets = bool(cfg.get_value(SECTION, "high_contrast_bullets", DEFAULT_HIGH_CONTRAST_BULLETS))
+	combat_clarity = bool(cfg.get_value(SECTION, "combat_clarity", DEFAULT_COMBAT_CLARITY))
 	game_speed = float(cfg.get_value(SECTION, "game_speed", DEFAULT_GAME_SPEED))
 	hold_to_fire_toggle = bool(cfg.get_value(SECTION, "hold_to_fire_toggle", DEFAULT_HOLD_TO_FIRE_TOGGLE))
 	flash_reduction = bool(cfg.get_value(SECTION, "flash_reduction", DEFAULT_FLASH_REDUCTION))
@@ -244,6 +256,10 @@ func load(p_path: String = DEFAULT_PATH) -> Error:
 	_loading = false
 	changed.emit()
 	return OK
+
+
+static func clarity_on() -> bool:
+	return live != null and live.combat_clarity
 
 
 static func flashes_reduced() -> bool:

@@ -94,9 +94,7 @@ static func _events_for(profile: Dictionary, action: String) -> Array[InputEvent
 	var out: Array[InputEvent] = []
 	var keys: Dictionary = profile.get("keys", {})
 	for key: Variant in keys.get(action, []):
-		var ev := InputEventKey.new()
-		ev.physical_keycode = int(key) as Key
-		out.append(ev)
+		out.append(InputSetup.key_event(int(key) as Key))
 	var buttons: Dictionary = profile.get("pad_buttons", {})
 	for button: Variant in buttons.get(action, []):
 		var ev := InputEventJoypadButton.new()
@@ -139,7 +137,7 @@ static func _event_matches(a: InputEvent, b: InputEvent) -> bool:
 		var kb := b as InputEventKey
 		var ca := ka.physical_keycode if ka.physical_keycode != KEY_NONE else ka.keycode
 		var cb := kb.physical_keycode if kb.physical_keycode != KEY_NONE else kb.keycode
-		return ca == cb
+		return ca == cb and ka.location == kb.location
 	if a is InputEventJoypadButton and b is InputEventJoypadButton:
 		return (a as InputEventJoypadButton).button_index == (b as InputEventJoypadButton).button_index
 	if a is InputEventJoypadMotion and b is InputEventJoypadMotion:

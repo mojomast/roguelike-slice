@@ -12,3 +12,4 @@ count = 5
 spread_deg = 64.0
 speed = 140.0
 aimed = true
+lock_aim = true

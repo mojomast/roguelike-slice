@@ -57,7 +57,7 @@ func _ready() -> void:
 				stage_select.close()
 			_refresh_offer()
 		if visible:
-			start_button.grab_focus.call_deferred())
+			_focus_start.call_deferred())
 	_build_stage_select()
 	_build_help()
 	_build_meta_ui()
@@ -134,6 +134,11 @@ func _notification(what: int) -> void:
 
 ## Shrinks the tagline until its ink, including the outline, ends before the
 ## menu column. The label stays centred.
+func _focus_start() -> void:
+	if is_inside_tree() and start_button.is_visible_in_tree():
+		start_button.grab_focus()
+
+
 func _fit_tagline() -> void:
 	if tagline == null or size.x < 200.0:
 		return

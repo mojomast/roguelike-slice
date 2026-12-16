@@ -30,6 +30,10 @@ var layout := HudLayoutDef.new()
 var popups: ScorePopups
 var fever: FeverOverlay
 var danger: DangerOverlay
+var ballet: BalletStrip
+var accents: BalletAccents
+var _score_pop := 0.0
+var _combo_pop := 0.0
 ## WIRE-8: gore readout, fed from the run's GoreStats tally (owned here the
 ## same way the end screen owns one: a private listener on EventBus facts).
 var blood_meter: BloodMeter
@@ -89,6 +93,7 @@ var _art: Dictionary = {}
 
 
 func _ready() -> void:
+	EventBus.tunnel_camera_changed.connect(_on_tunnel_camera_changed)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	debug_hud = OS.get_cmdline_user_args().has("--debug-hud")
@@ -101,6 +106,11 @@ func _ready() -> void:
 	danger.name = "DangerOverlay"
 	danger.show_behind_parent = true
 	add_child(danger)
+	accents = BalletAccents.new()
+	ballet = BalletStrip.new()
+	accents.show_behind_parent = true
+	add_child(accents)
+	add_child(ballet)
 	popups = ScorePopups.new()
 	add_child(popups)
 	var fusion := FusionHud.new()
@@ -141,6 +151,8 @@ func _ready() -> void:
 	EventBus.enemy_destroyed.connect(func(_id: StringName, _p: Vector2, _pts: int) -> void: refresh_blood_meter())
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void: refresh_blood_meter())
 	EventBus.combo_changed.connect(func(combo: int, mult: float, _best: int) -> void:
+		if combo > _combo and combo > 1:
+			_combo_pop = 0.22
 		_combo = combo
 		_combo_mult = mult)
 	EventBus.ability_charges_changed.connect(func(dash_charges: int, bomb_charges: int) -> void:
@@ -155,6 +167,8 @@ func _ready() -> void:
 			return
 		_show_banner(milestone_name.to_upper(), "blood milestone", Palette.DANGER, 2.2))
 	EventBus.score_changed.connect(func(s: int, _base: int, mult: float, chain: int) -> void:
+		if s > _score:
+			_score_pop = 0.18
 		_score = s
 		_mult = mult
 		_chain = chain)
@@ -178,6 +192,10 @@ func _ready() -> void:
 	EventBus.boss_health_changed.connect(func(f: float) -> void:
 		_boss_frac = f
 		_boss_model.set_hp(f, _boss_clock))
+	EventBus.boss_phase_changed.connect(func(index: int) -> void:
+		if index > 0 and _boss_frac >= 0.0:
+			var bar := layout.boss_bar_rect
+			accents.burst(Vector2(bar.position.x + bar.size.x * _boss_frac, bar.get_center().y), Palette.GOLD, 16))
 	EventBus.boss_defeated.connect(func(_n: String, _p: Vector2) -> void:
 		_boss_frac = -1.0
 		_reset_boss_trail()
@@ -193,7 +211,10 @@ func _ready() -> void:
 		_cursor = cursor)
 	EventBus.power_activated.connect(func(slot: StringName, level: int, _p: Vector2) -> void:
 		_show_banner(String(slot).to_upper() + ("" if level <= 1 else " %d" % level), "", Palette.GOLD, 0.9))
-	EventBus.upgrades_changed.connect(func(a: Array) -> void: _upgrades = a)
+	EventBus.upgrades_changed.connect(func(a: Array) -> void:
+		if a.size() > _upgrades.size():
+			accents.burst(layout.upgrades_origin + Vector2(17 + 40 * (a.size() - 1), 17), Palette.GOLD, 12)
+		_upgrades = a.duplicate())
 	EventBus.skin_changed.connect(func(_id: String, n: String) -> void:
 		_toast = "STYLE: " + n.to_upper()
 		_toast_t = 2.2
@@ -201,11 +222,16 @@ func _ready() -> void:
 	EventBus.level_changed.connect(func(_id: StringName, _n: String) -> void: refresh_art())
 	EventBus.film_mode_changed.connect(_on_film_mode_changed)
 	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
+	EventBus.elite_defeated.connect(func(at: Vector2) -> void:
+		accents.burst(at, Palette.GOLD, 20)
+		ballet.announce("ELITE BREAK", 3))
 	EventBus.run_started.connect(func(s: int) -> void:
 		_end_typing(weave, fusion, racks)
 		_seed = s
 		_score = 0
 		_shown_score = 0.0
+		_score_pop = 0.0
+		_combo_pop = 0.0
 		var level_id := Settings.instance().difficulty
 		_difficulty_label = "" if level_id == DifficultyLevel.Id.NORMAL else DifficultyLevel.label(level_id).to_upper()
 		refresh_blood_meter())
@@ -314,9 +340,13 @@ func _on_film_mode_changed(on: bool) -> void:
 
 ## A kill pays base points x chain; pop its value at the kill and call out
 ## chain milestones. score_changed arrives first, so `_chain` is current.
-func _on_enemy_destroyed(_enemy_id: StringName, at: Vector2, points: int) -> void:
+func _on_enemy_destroyed(enemy_id: StringName, at: Vector2, points: int) -> void:
 	if popups == null:
 		return
+	var elite := String(enemy_id).ends_with("_elite")
+	if elite or EnemySizeFx.death_scale > 1.0:
+		accents.burst(at, Palette.GOLD, 20)
+		ballet.announce("ELITE BREAK" if elite else "HEAVY BREAK", 3)
 	var chain := maxi(_chain, 1)
 	popups.spawn(at, points, chain)
 	if ScorePopups.CHAIN_MILESTONES.has(chain):
@@ -332,7 +362,19 @@ func refresh_blood_meter() -> void:
 	blood_meter.set_summary(_gore.summary())
 
 
+func _on_tunnel_camera_changed(blend: float, reduced: bool) -> void:
+	var depth := 0.0 if reduced else blend
+	# The close plane moves past the lens before the flight instruments settle.
+	pivot_offset = size * 0.5
+	scale = Vector2.ONE * (1.0 + 0.32 * sin(PI * depth) - 0.07 * depth)
+	modulate.a = 1.0 - 0.86 * sin(PI * depth)
+
+
 func _process(delta: float) -> void:
+	accents.visible = not _typing and feel_readouts_visible(_prompt_open, _results_open)
+	ballet.visible = accents.visible and not _film
+	_score_pop = maxf(0.0, _score_pop - delta)
+	_combo_pop = maxf(0.0, _combo_pop - delta)
 	refresh_blood_meter()
 	_time += delta
 	_boss_clock += delta
@@ -352,7 +394,9 @@ func _draw() -> void:
 	var frame := art(layout.frame_key)
 	if not frame.is_empty():
 		_draw_entry(frame, Rect2(Vector2.ZERO, size), 0, layout.frame_tint)
-	_draw_text(_score_font, font, layout.score_rect, "%08d" % int(round(_shown_score)), Palette.TEXT,
+	var pop := 0.0 if Settings.reduced_motion() else _score_pop / 0.18
+	var score_rect := layout.score_rect.grow_individual(0.0, pop * 2.0, 0.0, pop)
+	_draw_text(_score_font, font, score_rect, "%08d" % int(round(_shown_score)), Palette.TEXT.lerp(Palette.GOLD, pop),
 		layout.score_align_right)
 	if _chain > 1:
 		_draw_chain(font)
@@ -424,7 +468,7 @@ func _draw_feel(font: Font) -> void:
 	if _graze_meter > 0.01:
 		parts.append("GRAZE")
 	var text := "   ".join(parts)
-	var fs := 13
+	var fs := 15 if _combo_pop > 0.1 and not Settings.reduced_motion() else 13
 	var reserve := 70.0 if _graze_meter > 0.01 else 0.0
 	while fs > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > area.size.x - reserve:
 		fs -= 1

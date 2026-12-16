@@ -41,7 +41,7 @@ const MIN_GAP := {
 ## Relative pitch spread per play (0.06 = +-6%) so repeated sounds never read
 ## as one sample on a loop. Musical stingers stay in tune (no entry).
 const PITCH_JITTER := {
-	"shot": 0.06, "laser": 0.03, "hit": 0.08, "graze": 0.05, "shard": 0.08, "ricochet": 0.08,
+	"shot": 0.06, "laser": 0.03, "hit": 0.08, "graze": 0.0, "shard": 0.08, "ricochet": 0.08,
 	"zap": 0.06, "armor": 0.06, "lance": 0.04, "crit": 0.04, "blast": 0.07, "wave_ring": 0.05,
 	"missile": 0.05, "explode_small": 0.07, "explode_big": 0.04, "rail": 0.03, "shield_hit": 0.04,
 	"cancel": 0.04, "ui_move": 0.02,

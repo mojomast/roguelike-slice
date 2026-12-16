@@ -113,7 +113,12 @@ func _rebuild() -> void:
 		return
 	for child in _sections.get_children():
 		child.queue_free()
-	for row: Dictionary in TutorialCatalog.how_to_sections(_layout):
+	var sections := TutorialCatalog.how_to_sections(_layout)
+	sections.insert(1, {
+		"title": "Focus & Overdrive",
+		"body": "Hold Left Alt or tilt the right stick down for precision flight at 40% speed (max 120 px/s). The bright dot shows your hitbox. The ring drains as invulnerability runs out. Press H or flick the right stick up to activate Overdrive when ready.",
+	})
+	for row: Dictionary in sections:
 		var block := VBoxContainer.new()
 		block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		block.add_theme_constant_override("separation", 2)

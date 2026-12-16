@@ -41,8 +41,7 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://src/vfx/gore/shaders/gore_vignette.gdshader")
-	var edge_res: Resource = load("res://assets/level3/gore/vignette_edge.png")
-	var edge_tex := edge_res as Texture2D
+	var edge_tex := SkinLibrary.blood_texture("vignette_edge")
 	if edge_tex != null:
 		_mat.set_shader_parameter(&"edge_tex", edge_tex)
 	_rect.material = _mat
@@ -65,14 +64,14 @@ func intensity() -> float:
 
 ## Normal runs pulse; reduced motion keeps the vignette steady.
 func pulse_amplitude() -> float:
-	return 0.0 if Settings.reduced_motion() else PULSE_AMPLITUDE
+	return 0.0 if GoreSystem.steady_presentation() else PULSE_AMPLITUDE
 
 
 ## Triggers the damage pulse (no-op while the gore gate is closed).
 func pulse() -> void:
 	if not GoreSystem.active():
 		return
-	var reduced := Settings.reduced_motion()
+	var reduced := GoreSystem.steady_presentation()
 	_peak = (REDUCED_PEAK if reduced else PEAK) * GoreSystem.scale()
 	_time = 0.0
 	_duration = DRAIN_TIME

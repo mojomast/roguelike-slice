@@ -90,6 +90,8 @@ var hold_victory := false
 var boss_fled := false
 var tick_count := 0
 var stats := {"kills": 0, "grazes": 0, "deaths": 0, "capsules": 0, "cancels": 0, "shots": 0}
+var overdrive := PewOverdrive.new()
+var tunnel := CampaignTunnel.new()
 
 var _serial := 0
 var _formations: Dictionary = {}
@@ -190,6 +192,8 @@ func camera_rig() -> CameraRig:
 func setup_run(layout: PowerBarDef, rules: RuleSet, start_lives: int, intent_source: Variant,
 		p_typing_run: bool = false, practice: bool = false) -> void:
 	_practice = practice
+	tunnel.abort()
+	overdrive.reset()
 	# Capsule and draft layers are run-scoped. Sim tests build a world without
 	# going through RunController, so clear here as well as on run_started.
 	WeaveMods.clear_all()
@@ -264,7 +268,9 @@ func set_intent_source(source: Variant) -> void:
 
 ## Starts a sector. With a track, the director plays the stage composed with
 ## the track's segment waves (LevelTrackDef.compose_stage).
-func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1) -> void:
+func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int, p_track: LevelTrackDef = null, p_sector := -1, campaign := false) -> void:
+	tunnel.abort()
+	remove_meta(&"typing_branch")
 	track = null
 	difficulty.begin_sector()
 	if p_track != null and not p_track.segments.is_empty():
@@ -273,6 +279,14 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 		track.set_piece_triggered.connect(_on_set_piece)
 		p_stage = p_track.compose_stage(p_stage)
 	ctx.track = track
+	# Only campaign runs own these inserts. Keep the source stage immutable for
+	# practice, standalone schedules, Type Pew templates and fixed daily runs.
+	if campaign and not typing_run and p_stage.has_meta(&"typing_combat_segment"):
+		var combat := p_stage.get_meta(&"typing_combat_segment") as TypingSegmentDef
+		if TypingCombatBridge.enabled(combat):
+			p_stage = p_stage.duplicate() as StageDef
+			p_stage.typing_segments = p_stage.typing_segments.duplicate()
+			p_stage.typing_segments.append(combat)
 	stage = p_stage
 	sector_number = index
 	sector_index = p_sector if p_sector >= 0 else index
@@ -314,6 +328,8 @@ func begin_sector(p_stage: StageDef, rules: RuleSet, rng: SeededRng, index: int,
 			_formations[s.formation] = f
 	backdrop.setup(stage, track)
 	feel.note_sector()
+	if overdrive.active_ticks > 0:
+		overdrive.reset()
 	running = true
 
 
@@ -333,6 +349,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func step(dt: float) -> void:
+	if tunnel.step(self):
+		tick_count += 1
+		return
 	if weapon_rack != null:
 		weapon_rack.tick(dt)
 	if hitstop.consume():
@@ -373,7 +392,10 @@ func step(dt: float) -> void:
 	ctx.telegraph_bias = float(resolved["telegraph_bias"])
 	ctx.telegraph_scale = float(resolved["telegraph_scale"])
 	_update_rank()
+	var was_typing := typing != null and typing.is_active()
 	var typing_active := typing != null and typing.tick(dt)
+	if typing_active and not was_typing:
+		feel.kit.cancel_charge(&"typing")
 	if track != null:
 		if typing_active:
 			# A typing segment holds the level track still, like a boss lock,
@@ -395,6 +417,8 @@ func step(dt: float) -> void:
 		if director.compress_gaps:
 			_maybe_fill_gap()
 	player.tick(dt, ctx)
+	if not finished and not typing_active and controller.alive and controller.last_intent.overdrive:
+		overdrive.activate(FusionCore.essence_of(controller.weapons.fusion.primary))
 	for e in ctx.enemies.duplicate():
 		if not e.dead:
 			var before: Vector2 = e.position
@@ -405,6 +429,8 @@ func step(dt: float) -> void:
 		_stop_shots_on_terrain()
 	_resolve_player_shots()
 	_resolve_player_hits()
+	if overdrive.active_ticks > 0 and controller.alive and not typing_active and not finished:
+		overdrive.advance(bullets, player.global_position)
 	pickups.tick(dt, ctx)
 	_tick_supply(dt)
 	if boss and not boss.dead and not finished:
@@ -706,12 +732,15 @@ func score_typing_kill(def: EnemyDef, at: Vector2, formation_id: int = -1, elite
 		if drop_id != &"":
 			pickups.spawn(drop_id, at)
 	if elite:
+		EventBus.elite_defeated.emit(at)
 		_drop_essence_orb(at)
 	return pts
 
 
 func _kill(e: Entity, at: Vector2) -> void:
 	e.dead = true
+	if controller != null and controller.alive and not finished:
+		overdrive.credit(10 if EnemyFactory.is_elite(e) else 1)
 	stats.kills += 1
 	difficulty.note_kill()
 	var pts := score.add_kill(e.points, ctx.rules)
@@ -728,9 +757,7 @@ func _kill(e: Entity, at: Vector2) -> void:
 	if cancel_r > 0.0:
 		var cancelled := bullets.cancel_in_radius(BulletField.Team.ENEMY, e.global_position, cancel_r)
 		if not cancelled.is_empty():
-			stats.cancels += cancelled.size()
-			score.add_cancel(cancelled.size(), ctx.rules)
-			EventBus.bullets_cancelled.emit(e.global_position, cancelled.size())
+			_award_cancel(e.global_position, cancelled)
 	if e.formation_id >= 0 and _formations.has(e.formation_id):
 		var f: Dictionary = _formations[e.formation_id]
 		f.killed += 1
@@ -738,9 +765,12 @@ func _kill(e: Entity, at: Vector2) -> void:
 			pickups.spawn(&"capsule", e.global_position)
 			EventBus.formation_cleared.emit(e.global_position)
 	if EnemyFactory.is_elite(e):
+		EventBus.elite_defeated.emit(e.global_position)
 		_drop_essence_orb(e.global_position)
 	if e == boss or e == mid_boss:
 		var cancelled_all := bullets.cancel_all(BulletField.Team.ENEMY)
+		if not cancelled_all.is_empty():
+			EventBus.ballet_cancelled.emit(cancelled_all.slice(0, 48), 0)
 		EventBus.bullets_cancelled.emit(e.global_position, cancelled_all.size())
 		EventBus.boss_defeated.emit(e.def.display_name if e.def else "", e.global_position)
 		if e == boss:
@@ -836,6 +866,8 @@ func _stop_shots_on_terrain() -> void:
 
 func _resolve_player_shots() -> void:
 	var dmg_mult := ctx.rules.f("damage_mult")
+	if overdrive.active_ticks > 0:
+		dmg_mult *= 1.5
 	for e in ctx.enemies.duplicate():
 		if e.dead:
 			continue
@@ -894,20 +926,26 @@ func _resolve_player_hits() -> void:
 	var hb := player.get_component(Hitbox) as Hitbox
 	var pool := bullets.pools[BulletField.Team.ENEMY]
 	var outer := hb.radius + GrazeTracker.GRAZE_MARGIN
-	var pending := PackedInt32Array()
-	for s in bullets.overlapping(BulletField.Team.ENEMY, p, outer):
-		if pool.grazed[s] == 0:
-			pending.append(s)
+	# The wider scoring ring is usually crossed several ticks before a close
+	# pass. Track that second crossing separately in the same pooled byte.
+	var pending := bullets.overlapping(BulletField.Team.ENEMY, p, outer)
 	var grazes := bullets.graze(BulletField.Team.ENEMY, p, PlayerController.GRAZE_RADIUS)
 	var fresh := PackedVector2Array()
+	var near_energy := 0
 	for s in pending:
 		if pool.grazed[s] == 1:
 			fresh.append(pool.pos[s])
+			pool.grazed[s] = 2
+			var gap := p.distance_to(pool.pos[s]) - hb.radius - bullets.get_def(pool.def_index[s]).radius
+			if gap > 0.0:
+				near_energy += 4 if gap <= 4.0 else 2
+	if controller.is_vulnerable():
+		overdrive.credit(near_energy)
 	feel.note_near_misses(p, hb.radius, fresh)
 	if grazes > 0:
 		stats.grazes += grazes
 		difficulty.note_grazes(grazes)
-		score.add_graze(grazes, ctx.rules)
+		score.add_graze(grazes * (2 if overdrive.active_ticks > 0 else 1), ctx.rules)
 		EventBus.grazed.emit(p, stats.grazes)
 		var every := ctx.rules.i("graze_cursor_every")
 		if every > 0 and stats.grazes % every < grazes:
@@ -915,24 +953,29 @@ func _resolve_player_hits() -> void:
 	if not controller.is_vulnerable():
 		return
 	# A successful parry removes that bullet; anything else still resolves.
-	feel.kit.resolve_parry(p)
+	if feel.kit.resolve_parry(p) and feel.kit.last_parry.get("reflected", false):
+		overdrive.credit(15 if feel.kit.last_parry.get("perfect", false) else 8)
+	if overdrive.active_ticks > 0:
+		var converted := overdrive.intercept(bullets, p)
+		if not converted.is_empty():
+			_award_cancel(p, converted)
 	if track != null and track.touches_terrain(p, hb.radius):
-		_player_hit(p)
+		_player_hit(p, &"terrain")
 		return
 	var hits := bullets.take_hits(BulletField.Team.ENEMY, p, hb.radius, player.get_instance_id())
 	if not hits.is_empty():
 		var bullet_def: BulletDef = hits[0].def
 		feel.note_player_bullet(bullet_def)
-		_player_hit(hits[0].position)
+		_player_hit(hits[0].position, bullet_def.id, hits[0].get("velocity", Vector2.ZERO))
 		return
 	for hit in combat.overlap_circle(p, hb.radius + 6.0, CombatSpace.Layer.ENEMY_HURT, 8):
 		var other := instance_from_id(hit.collider_id) as Hitbox
 		if other and other.contact_damage and not other.entity().dead:
-			_player_hit(p)
+			_player_hit(p, other.entity().entity_id)
 			return
 
 
-func _player_hit(at: Vector2) -> void:
+func _player_hit(at: Vector2, cause: StringName = &"contact", velocity: Vector2 = Vector2.ZERO) -> void:
 	if not controller.is_vulnerable():
 		return
 	if controller.hit(at):
@@ -959,6 +1002,8 @@ func _player_hit(at: Vector2) -> void:
 		_life_chip = 0.0
 	var p := player.global_position
 	stats.deaths += 1
+	overdrive.reset()
+	EventBus.death_spotlight.emit(at, velocity, cause)
 	difficulty.note_death()
 	lives -= 1
 	controller.die()
@@ -973,6 +1018,27 @@ func _player_hit(at: Vector2) -> void:
 		return
 	for spot: Vector2 in DEATH_SALVAGE:
 		pickups.spawn(&"capsule", spot)
+
+
+func return_from_tunnel(result: Dictionary) -> void:
+	score.score = int(result.score)
+	EventBus.score_changed.emit(score.score, 0, score.multiplier(), score.chain)
+	var remaining := int(result.health.current)
+	while controller.shield_hp > 0 and lives + controller.shield_hp > remaining:
+		controller.hit(player.global_position)
+		EventBus.shield_hit.emit(player.global_position)
+	if remaining < lives:
+		stats.deaths += lives - remaining
+		lives = remaining
+		overdrive.reset()
+		EventBus.lives_changed.emit(lives)
+		EventBus.player_died.emit(player.global_position, lives)
+	if lives == 0:
+		controller.can_respawn = false
+		controller.die()
+		_finish(false, GAME_OVER_DELAY)
+	else:
+		controller.health.invulnerable_time = maxf(controller.health.invulnerable_time, RearTransition.INVULNERABILITY_GRACE_S)
 
 
 func _on_pickup(id: StringName, at: Vector2) -> void:
@@ -991,13 +1057,19 @@ func _on_pickup(id: StringName, at: Vector2) -> void:
 ## A collected bomb wipes the enemy bullet field (scoring the cancels like any
 ## other cancel) and deals BOMB_DAMAGE to every enemy on screen. Damage goes
 ## through the normal hit path so bosses chip down and salvage as usual.
+func _award_cancel(at: Vector2, cancelled: PackedVector2Array) -> void:
+	var before := score.score
+	stats.cancels += cancelled.size()
+	score.add_cancel(cancelled.size(), ctx.rules)
+	EventBus.bullets_cancelled.emit(at, cancelled.size())
+	EventBus.ballet_cancelled.emit(cancelled.slice(0, 48), score.score - before)
+
+
 func _detonate_bomb(at: Vector2, damage: float = BOMB_DAMAGE) -> void:
 	feel.kit.present_cancel(feel.kit.enemy_bullets(), "bomb", score.chain)
 	var cancelled := bullets.cancel_all(BulletField.Team.ENEMY)
 	if not cancelled.is_empty():
-		stats.cancels += cancelled.size()
-		score.add_cancel(cancelled.size(), ctx.rules)
-		EventBus.bullets_cancelled.emit(at, cancelled.size())
+		_award_cancel(at, cancelled)
 	for e in ctx.enemies.duplicate():
 		if e.dead or not ctx.on_screen(e.global_position):
 			continue

@@ -1,0 +1,7 @@
+{
+  "level_1": {"art":"neon_reef", "formation":"chevron", "guardian":"Reef Guardian", "turns":[0,0,0]},
+  "level_2": {"art":"iron_lattice", "formation":"lattice", "guardian":"Iron Sentinel", "turns":[1,0,1]},
+  "level_3": {"art":"crimson_vein", "formation":"pulse", "guardian":"Clot Warden", "turns":[2,1,2]},
+  "level_4": {"art":"cel_shock", "formation":"pinwheel", "guardian":"Ink Phantom", "turns":[3,2,1]},
+  "level_5": {"art":"hive_forge", "formation":"crossfire", "guardian":"Forge Queen", "turns":[0,3,3]}
+}

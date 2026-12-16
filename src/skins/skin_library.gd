@@ -183,6 +183,13 @@ static func cycle(direction: int) -> SkinDef:
 	return list[_current]
 
 
+## Gore batches warm up before RunController activates a level. Resolve their
+## kit from its own art set even when the title or an audition is active.
+static func blood_texture(key: String) -> Texture2D:
+	var art := load("res://data/art/blood_flesh.tres") as SkinDef
+	return art.lookup(key).get("texture") as Texture2D
+
+
 static func lookup(key: String) -> Dictionary:
 	if protagonist != null and protagonist.covers(key):
 		var hero := protagonist.lookup(key)

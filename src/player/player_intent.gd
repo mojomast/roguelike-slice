@@ -14,6 +14,9 @@ var parry := false
 ## Held actions. Lock-on charges while held; charge completes a HoldAction volley.
 var lock_on := false
 var charge := false
+var focus := false
+## Edge-triggered: request Overdrive once per press.
+var overdrive := false
 ## Edge-triggered. Exchanges the two weapon builds. The autopilot leaves it false.
 var swap := false
 

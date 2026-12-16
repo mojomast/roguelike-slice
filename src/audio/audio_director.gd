@@ -2,7 +2,7 @@ class_name AudioDirector
 extends Node
 ## Plays named sound hooks. Most hooks are requested by VfxDef "sound"
 ## blocks through EventBus.sound_requested, so an effect and its sound live
-## in one data file; run/UI events are mapped here. Every hook ships a
+## in one data file; run/UI events are mapped here. Legacy hooks ship a
 ## rendered res://assets/audio/<hook>.ogg (tools/sfx/render_sfx.py); the
 ## SfxSynth blips in _build_streams() are the fallback when a file is missing.
 ##
@@ -12,6 +12,11 @@ extends Node
 
 const POOL_SIZE := 24
 const OVERRIDE_DIR := "res://assets/audio"
+const FINALE_RECIPES := [&"mirror_engine", &"solar_lance", &"graviton_well"]
+const WEAVE_ACCENTS := {
+	"split": "split", "bounce": "ricochet", "pierce": "pierce",
+	"chain": "chain", "homing": "homing", "return": "returning",
+}
 ## Default minimum seconds between two plays of the same hook; SfxMix.MIN_GAP
 ## overrides it per hook.
 const MIN_GAP := SfxMix.DEFAULT_GAP
@@ -62,6 +67,10 @@ var _music_offset_db := 0.0
 var plays := 0
 ## Pitch scale of the most recent play (after jitter), for tests and tools.
 var last_pitch := 1.0
+var _phrase := BalletNotes.new()
+var _drive_active := false
+var _drive_ready := false
+var _weave_ids := PackedStringArray()
 
 
 func _ready() -> void:
@@ -88,6 +97,8 @@ func _process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_duck_now += delta
+	if not get_tree().paused:
+		_phrase.advance(delta)
 	_duck.step(delta)
 	_apply_duck_db(_duck.target_music_db(_duck_now))
 
@@ -300,6 +311,11 @@ func _build_streams() -> void:
 		"new_best": SfxSynth.make([[0.0, c5 * 1.5, c5 * 1.5, 0.1], [0.12, c5 * 2.0, c5 * 2.0, 0.4]], "square", 0.25),
 		"ui_move": SfxSynth.make([[0.0, 900.0, 1000.0, 0.03]], "square", 0.08),
 		"ui_confirm": SfxSynth.make([[0.0, 700.0, 1400.0, 0.08]], "square", 0.15),
+		# One voice per chord; no scheduled notes or per-graze players.
+		"ballet_chime": SfxSynth.make([[0.0, 784.0, 784.0, 0.1], [0.06, 1046.5, 1046.5, 0.16]], "tri", 0.18),
+		"drive_ready": SfxSynth.make([[0.0, c5, c5, 0.13], [0.09, 784.0, 784.0, 0.21]], "sine", 0.24),
+		"drive_start": SfxSynth.make([[0.0, 130.8, 523.25, 0.26], [0.09, 392.0, 784.0, 0.24], [0.21, 1046.5, 1046.5, 0.22]], "tri", 0.31),
+		"drive_finish": SfxSynth.make([[0.0, 784.0, 784.0, 0.13], [0.1, c5, c5, 0.28], [0.12, 261.63, 261.63, 0.32]], "tri", 0.24),
 		# Typing mode cues are synth-only: no rendered override ships for them.
 		"typing_letter_ok": SfxSynth.make([[0.0, 900.0, 1400.0, 0.05]], "tri", 0.22),
 		"typing_mistake": SfxSynth.make([[0.0, 180.0, 120.0, 0.12]], "saw", 0.25, 0.2),
@@ -313,6 +329,19 @@ func _build_streams() -> void:
 			if ResourceLoader.exists(path):
 				_streams[hook] = load(path)
 				break
+	for recipe: StringName in FINALE_RECIPES:
+		_load_weapon_layer("finish_" + String(recipe), String(recipe), "release")
+	for recipe: String in WEAVE_ACCENTS.values():
+		_load_weapon_layer("weave_" + recipe, recipe, "accent")
+	# The dedicated volley has no archetype. Give its ready edges one shared timbre.
+	_streams["charge_threshold"] = _streams["drive_ready"]
+	_load_weapon_layer("charge_threshold", "solar_lance", "charge_threshold")
+
+
+func _load_weapon_layer(hook: String, recipe: String, layer: String) -> void:
+	var path := "%s/weapons/%s__%s__v1.wav" % [OVERRIDE_DIR, recipe, layer]
+	if ResourceLoader.exists(path):
+		_streams[hook] = load(path)
 
 
 func _connect_events() -> void:
@@ -323,7 +352,24 @@ func _connect_events() -> void:
 	EventBus.run_started.connect(func(_s: int) -> void: play("start"))
 	EventBus.run_ended.connect(func(won: bool, _st: Dictionary) -> void: play("win" if won else "lose"))
 	EventBus.boss_warning.connect(func(_n: String) -> void: play("boss_warning"))
-	EventBus.grazed.connect(func(_p: Vector2, total: int) -> void: play("graze", 1.0 + (total % 8) * 0.05, -6.0))
+	EventBus.run_started.connect(func(_seed: int) -> void:
+		_weave_ids.clear()
+		_phrase = BalletNotes.new()
+		_drive_active = false
+		_drive_ready = false)
+	EventBus.player_died.connect(func(_at: Vector2, _lives: int) -> void: _phrase.advance(BalletNotes.REST))
+	EventBus.grazed.connect(func(_p: Vector2, total: int) -> void:
+		var pitch := _phrase.graze(total)
+		if _phrase.milestone():
+			play("ballet_chime")
+		else:
+			play("graze", pitch, -4.0))
+	EventBus.overdrive_changed.connect(_on_drive)
+	EventBus.overdrive_finished.connect(func(_at: Vector2, count: int, kind: StringName) -> void:
+		_drive_active = false
+		var hook := "finish_" + String(kind)
+		play(hook if has_hook(hook) else "drive_finish", 1.5 if count >= 30 else 1.0))
+	EventBus.weave_changed.connect(_on_weave)
 	EventBus.fusion_discovered.connect(func(_id: StringName) -> void: play("discovery"))
 	EventBus.essence_infused.connect(func(_id: StringName, _pos: Vector2) -> void: play("essence"))
 	EventBus.new_best.connect(func(_score: int, _mode: String) -> void: play("new_best"))
@@ -339,3 +385,24 @@ func _connect_events() -> void:
 		play("typing_phrase_done"))
 	EventBus.typing_combo_changed.connect(func(_combo: int, tier: int) -> void:
 		play("typing_combo_tier", 1.0 + clampf(float(tier) * 0.03, 0.0, 0.15)))
+
+
+func _on_weave(_summary: String, ids: PackedStringArray, _combo: StringName) -> void:
+	# A whole build can change at once. Accent only the first newly added behavior.
+	for id: String in ids:
+		if WEAVE_ACCENTS.has(id) and not _weave_ids.has(id):
+			var hook := "weave_" + String(WEAVE_ACCENTS[id])
+			if has_hook(hook):
+				play(hook)
+				break
+	_weave_ids = ids.duplicate()
+
+
+func _on_drive(energy: int, ticks: int, _count: int) -> void:
+	var ready_now := energy >= 100 and ticks <= 0
+	if ticks > 0 and not _drive_active:
+		play("drive_start")
+	elif ready_now and not _drive_ready:
+		play("drive_ready")
+	_drive_active = ticks > 0
+	_drive_ready = ready_now

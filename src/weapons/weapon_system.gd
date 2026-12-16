@@ -94,6 +94,16 @@ func bind_rack(next: WeaponRack) -> void:
 		rack.charge_cancel = Callable(self, "cancel_charge").bind(&"swap")
 
 
+func _init() -> void:
+	charge_wiring.stage_changed.connect(_on_charge_stage)
+
+
+func _on_charge_stage(event: Dictionary) -> void:
+	var stage := int(event["stage"])
+	if stage > int(event["previous_stage"]):
+		EventBus.sound_requested.emit("charge_threshold", 1.0 + 0.15 * (stage - 1))
+
+
 func set_charge_stages(weapon_id: StringName, definition: ChargeStageDef) -> void:
 	charge_wiring.set_weapon_stages(weapon_id, definition)
 

@@ -588,6 +588,9 @@ func note_input_frame() -> void:
 	bits = _bit(bits, "right", "move_right")
 	bits = _bit(bits, "fire", "fire")
 	bits = _bit(bits, "pick", "power")
+	bits = _bit(bits, "focus", "focus")
+	if Input.is_action_just_pressed("overdrive"):
+		bits |= int(InputRecording.BTN["overdrive"])
 	var aim := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	_recording.record(bits, aim)
 

@@ -12,9 +12,11 @@ uniform float use_atlas = 0.0;
 uniform sampler2D pool_tex : hint_default_white, filter_linear, repeat_disable;
 
 varying vec4 v_custom;
+varying float opacity;
 
 void vertex() {
 	v_custom = INSTANCE_CUSTOM;
+	opacity = COLOR.a;
 }
 
 void fragment() {
@@ -30,7 +32,7 @@ void fragment() {
 	float angle = noise_seed * 6.2831853;
 	vec2 lobe_center = vec2(cos(angle), sin(angle)) * 0.42;
 	float lobe = smoothstep(0.52, 0.04, length(p - lobe_center) + (n2 - 0.5) * 0.5);
-	float a = clamp(mask * 0.92 + lobe * 0.45, 0.0, 1.0) * COLOR.a;
+	float a = clamp(mask * 0.92 + lobe * 0.45, 0.0, 1.0) * opacity;
 	float sheen = smoothstep(0.62, 0.98, n2) * wet;
 	if (use_atlas > 0.5) {
 		vec4 painted;
@@ -41,7 +43,7 @@ void fragment() {
 			vec2 suv = vec2((UV.x + frame) / 4.0, UV.y);
 			painted = texture(TEXTURE, suv);
 		}
-		a = painted.a * COLOR.a;
+		a = painted.a * opacity;
 		if (a < 0.02) {
 			discard;
 		}

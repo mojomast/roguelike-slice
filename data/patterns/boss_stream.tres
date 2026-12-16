@@ -9,5 +9,6 @@ id = &"boss_stream"
 bullet = ExtResource("1_5dygm")
 speed = 290.0
 aimed = true
+lock_aim = true
 bursts = 5
 burst_gap = 0.07

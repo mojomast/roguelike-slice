@@ -3,6 +3,8 @@
 [ext_resource type="Resource" path="res://data/bullets/enemy_big.tres" id="1_bullet"]
 [ext_resource type="Script" path="res://src/bullets/pattern_def.gd" id="2_script"]
 
+[ext_resource type="Resource" path="res://data/bullets/enemy_round.tres" id="3_accent"]
+
 [resource]
 script = ExtResource("2_script")
 id = &"heart_pulse"
@@ -10,5 +12,8 @@ bullet = ExtResource("1_bullet")
 shape = 2
 count = 12
 speed = 125.0
+accent = ExtResource("3_accent")
+accent_speed = 1.65
+petals = 3
 spin_deg = 15.0
 rank_count = 1.0

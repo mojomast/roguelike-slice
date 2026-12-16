@@ -205,8 +205,8 @@ var _combat_bridge := TypingCombatBridge.new()
 
 func setup(p_world: GameWorld) -> void:
 	_world = p_world
-	if not _combat_bridge.outcome_resolved.is_connected(combat_outcome.emit):
-		_combat_bridge.outcome_resolved.connect(combat_outcome.emit)
+	if not _combat_bridge.outcome_resolved.is_connected(_apply_combat):
+		_combat_bridge.outcome_resolved.connect(_apply_combat)
 	_combat_bridge.end()
 	if input == null:
 		input = TypingInput.new()
@@ -1442,6 +1442,50 @@ func _on_word_completed(target_id: int, word: String, chips: int) -> void:
 		_complete_boss_bonus_word()
 	if ability != &"":
 		_fire_ability(ability)
+
+
+## Keep effects local to the typing field. Bonus points bypass the kill combo.
+func _apply_combat(result: Dictionary) -> void:
+	var bonus := 0
+	match int(result.kind):
+		TypingCombatRules.Kind.REFLECT:
+			glyph_shots.reflect_nearest(_world.player.global_position, int(result.redirects))
+		TypingCombatRules.Kind.CHARGE:
+			surge_words_left = maxi(surge_words_left, 1 + int(result.charge_stage))
+			bonus = RETURNED_SHOT_POINTS * (1 + int(result.charge_stage))
+		TypingCombatRules.Kind.PRIORITY:
+			if bool(result.priority):
+				_spawn_timer += float(result.priority_bonus) - 1.0
+		TypingCombatRules.Kind.CHAIN:
+			var links := 0
+			for carrier in carriers:
+				if links >= int(result.chain_depth):
+					break
+				_shot_timers[carrier.target_id] = 0.0
+				links += 1
+			bonus = RETURNED_SHOT_POINTS * links
+		TypingCombatRules.Kind.WEAKPOINT:
+			if bool(result.weakpoint_hit):
+				# Pierce one additional carrier without recursively completing its word.
+				var target := _carrier_for(_most_urgent_target())
+				if target != null and target.ability == &"":
+					_engine.remove_target(target.target_id)
+					VFX.play(&"explode_small", target.global_position)
+					_remove_carrier(target)
+				bonus = roundi(RETURNED_SHOT_POINTS * float(result.weakpoint_mult) * float(result.damage_mult))
+		TypingCombatRules.Kind.BRANCH:
+			_world.set_meta(&"typing_branch", true)
+		TypingCombatRules.Kind.RECOVERY:
+			_slow_left = maxf(_slow_left, float(result.timer_mult) * BASE_SPAWN_INTERVAL)
+	if bonus > 0:
+		_world.score.add_overflow(bonus, _world.ctx.rules)
+	var banner := String(result.kind_name)
+	if banner == "BRANCH":
+		banner = "UPPER ROUTE OPEN"
+	if ticker != null:
+		ticker.set_banner(banner)
+	EventBus.typing_banner.emit(banner)
+	combat_outcome.emit(result)
 
 
 func _combat_build() -> Dictionary:

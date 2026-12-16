@@ -48,8 +48,11 @@ var projector: DepthProjector = DepthProjector.new(VIEWPORT_SIZE, FOV_DEGREES, 0
 var rail_space: RailSpace = RailSpace.new(ENTITY_CAPACITY)
 var transition: RearTransition = RearTransition.new()
 var presenter: RearViewPresenter = null
+var flight: CampaignFlight
+var weapons: RailWeapons
 var entity_kinds: Dictionary = {}
 var player_position := Vector3(0.0, 0.0, PLAYER_DEPTH)
+var aim := Vector2.ZERO
 var reduced_motion: bool = false
 var elapsed: float = 0.0
 var duration: float = DEFAULT_DURATION_S
@@ -72,10 +75,26 @@ var _finish_called: bool = false
 
 
 func _ready() -> void:
+	EventBus.pause_toggled.connect(_pause_weapons)
 	presenter = get_node_or_null("Presenter") as RearViewPresenter
 	if presenter != null:
+		presenter.flight = flight
+		if flight != null:
+			return # begin() binds once the projection is initialized.
 		presenter.bind(projector)
 		_sync_presenter()
+
+
+func _pause_weapons(paused: bool) -> void:
+	if paused and weapons != null:
+		weapons.cancel_charge(&"pause")
+		weapons._clear_beams()
+		weapons._publish()
+
+
+func _exit_tree() -> void:
+	if weapons != null:
+		weapons.close()
 
 
 func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DURATION_S) -> bool:
@@ -86,6 +105,12 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = seed
 	projector = DepthProjector.new(VIEWPORT_SIZE, FOV_DEGREES, 0.0, HORIZON, NEAR_PLANE)
+	if flight != null:
+		# An elevated chase camera separates the hull from the distant sight
+		# without shifting only its artwork away from collision geometry.
+		projector.fov_degrees = 70.0
+		projector.horizon = 0.41
+		projector.camera_offset = Vector2(0, 0.45)
 	rail_space = RailSpace.new(ENTITY_CAPACITY)
 	rail_space.max_age = RAIL_MAX_AGE_S
 	rail_space.depth_bounds = RAIL_DEPTH_BOUNDS
@@ -94,6 +119,7 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	transition = RearTransition.new()
 	entity_kinds.clear()
 	player_position = Vector3(0.0, 0.0, PLAYER_DEPTH)
+	aim = Vector2.ZERO
 	_intent = Vector2.ZERO
 	_score_state = snapshot.get_score()
 	_score_total = _read_score_total(_score_state)
@@ -108,8 +134,9 @@ func begin(snapshot: SNAPSHOT_SCRIPT, seed: int, duration_s: float = DEFAULT_DUR
 	_finish_called = false
 	_finished = false
 	_running = true
-	for index in INITIAL_ENTITY_COUNT:
-		_spawn_entity(float(index) * INITIAL_DEPTH_STEP)
+	if flight == null:
+		for index in INITIAL_ENTITY_COUNT:
+			_spawn_entity(float(index) * INITIAL_DEPTH_STEP)
 	transition.start(reduced_motion)
 	if presenter != null:
 		presenter.bind(projector)
@@ -127,9 +154,13 @@ func step(dt: float) -> bool:
 	transition.set_ship_input(_intent)
 	transition.tick(dt)
 	if transition.phase == RearTransition.Phase.ACTIVE:
+		if transition.is_invulnerable():
+			_hit_cooldown = maxf(_hit_cooldown, transition.grace_remaining)
 		_tick_session(dt)
-		if elapsed + DT_EPSILON >= duration:
+		if elapsed + DT_EPSILON >= duration or (flight != null and _health_current <= 0.0):
 			transition.request_exit()
+	if weapons != null and transition.phase != RearTransition.Phase.ACTIVE:
+		weapons.step(flight._intent, dt)
 	if transition.phase == RearTransition.Phase.DONE:
 		_running = false
 		_finished = true
@@ -142,6 +173,8 @@ func finish() -> Variant:
 	if _snapshot == null or _finish_called:
 		return null
 	_finish_called = true
+	if weapons != null:
+		weapons.close()
 	_running = false
 	_finished = true
 	_snapshot.apply_section_result(_score_state, _health_state)
@@ -169,6 +202,8 @@ func current_health() -> float:
 
 func reticle_position() -> Vector3:
 	var depth_ratio: float = RETICLE_DEPTH / PLAYER_DEPTH
+	if flight != null:
+		return Vector3(aim.x * depth_ratio, aim.y * depth_ratio, RETICLE_DEPTH)
 	return Vector3(player_position.x * depth_ratio, player_position.y * depth_ratio, RETICLE_DEPTH)
 
 
@@ -205,12 +240,35 @@ func _tick_session(dt: float) -> void:
 	elapsed = float(_active_ticks) * FIXED_DT
 	distance += FORWARD_SPEED * dt
 	_hit_cooldown = maxf(0.0, _hit_cooldown - dt)
-	player_position.x = clampf(player_position.x + _intent.x * PLAYER_SPEED * dt, -PLAYER_LIMITS.x, PLAYER_LIMITS.x)
-	player_position.y = clampf(player_position.y + _intent.y * PLAYER_SPEED * dt, -PLAYER_LIMITS.y, PLAYER_LIMITS.y)
-	if elapsed + DT_EPSILON >= _next_spawn_time:
+	# Chase last tick's sight, then move the sight immediately. Hull collision
+	# stays with the ship; a tap can line up a shot before the hull follows.
+	var hull := Vector2(player_position.x, player_position.y)
+	aim = (aim + _intent * PLAYER_SPEED * dt).clamp(-PLAYER_LIMITS, PLAYER_LIMITS)
+	if flight == null:
+		hull = aim
+	else:
+		hull = hull.lerp(flight.last_aim, 0.165)
+		if hull.distance_squared_to(flight.last_aim) < 0.000001:
+			hull = flight.last_aim
+		flight.last_aim = aim
+	player_position = Vector3(hull.x, hull.y, PLAYER_DEPTH)
+	if flight != null:
+		flight.step(self, _active_ticks - 1)
+	elif elapsed + DT_EPSILON >= _next_spawn_time:
 		_spawn_entity()
 		_next_spawn_time += SPAWN_INTERVAL_S
 	rail_space.step(dt, elapsed, _rng)
+	# RailSpace can cull an off-axis actor itself. Retire its lookup entries
+	# as well, so later weapon targeting never sees an orphaned target.
+	if flight != null:
+		for id: int in entity_kinds.keys():
+			if rail_space.find_id(id) < 0:
+				entity_kinds.erase(id)
+				flight.sprites.erase(id)
+				flight.target_hp.erase(id)
+				flight.hit_ticks.erase(id)
+	if weapons != null:
+		weapons.step(flight._intent, dt)
 	_resolve_entities()
 	if _active_ticks % SURVIVAL_SCORE_TICKS == 0:
 		_add_score(SURVIVAL_SCORE)
@@ -246,14 +304,26 @@ func _resolve_entities() -> void:
 			continue
 		var at: Vector3 = rail_space.positions[slot]
 		var kind: StringName = entity_kinds.get(entity_id, &"drone")
+		if kind == &"sign":
+			if at.z <= PLAYER_DEPTH:
+				_despawn_entity(entity_id)
+			continue
+		if kind == &"guardian":
+			continue
 		var def: Dictionary = ENTITY_DEFS[kind]
-		if RailCollision.spheres_overlap(player_position, PLAYER_RADIUS, at, rail_space.radii[slot]):
+		var touching := RailCollision.spheres_overlap(player_position, PLAYER_RADIUS, at, rail_space.radii[slot])
+		if flight != null:
+			touching = RailActorRules.contact(flight.sprites[entity_id], at, rail_space.radii[slot], player_position, PLAYER_RADIUS)
+		if touching:
 			if kind == &"pickup":
 				_add_score(int(def["score"]))
 			elif _hit_cooldown <= 0.0 and _health_current > 0.0:
 				_health_current = maxf(0.0, _health_current - DAMAGE_PER_HIT)
 				_health_state["current"] = _health_current
 				_hit_cooldown = HIT_COOLDOWN_S
+				if flight != null:
+					flight.contact_effect(at, Color("ff735d"), false)
+					EventBus.sound_requested.emit("shield_hit", 1.0)
 			_despawn_entity(entity_id)
 		elif at.z < PLAYER_DEPTH - float(def["radius"]) - PASS_DEPTH_MARGIN:
 			if kind != &"pickup":
@@ -264,6 +334,10 @@ func _resolve_entities() -> void:
 func _despawn_entity(entity_id: int) -> void:
 	rail_space.despawn(entity_id)
 	entity_kinds.erase(entity_id)
+	if flight != null:
+		flight.sprites.erase(entity_id)
+		flight.target_hp.erase(entity_id)
+		flight.hit_ticks.erase(entity_id)
 
 
 func _add_score(points: int) -> void:
@@ -279,6 +353,11 @@ func _add_score(points: int) -> void:
 func _sync_presenter() -> void:
 	if presenter == null:
 		return
+	presenter.health = int(_health_current)
+	presenter.points = _score_total
+	presenter.seconds = ceili(duration - elapsed)
+	presenter.hit = _hit_cooldown
+	presenter.weapons = weapons
 	presenter.update_view(distance, player_position, reticle_screen_position(), transition.bank_pose,
 		transition.camera_blend, rail_space, entity_kinds, reduced_motion)
 

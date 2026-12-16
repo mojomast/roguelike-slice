@@ -15,6 +15,8 @@ var focal_length: float
 var horizon: float
 var near_plane: float
 var cull_margin: float = 0.0
+## World-space camera elevation, shared by hull, sights and hit silhouettes.
+var camera_offset := Vector2.ZERO
 
 
 func _init(p_viewport_size: Vector2 = DEFAULT_VIEWPORT_SIZE, p_fov_degrees: float = DEFAULT_FOV_DEGREES,
@@ -44,7 +46,7 @@ func project(pos: Vector3) -> Dictionary:
 	var visible: bool = false
 	if absf(pos.z) > MIN_POSITIVE_DEPTH:
 		scale = focal_pixels() / pos.z
-		screen = Vector2(principal_point().x + pos.x * scale, principal_point().y - pos.y * scale)
+		screen = principal_point() + Vector2(pos.x - camera_offset.x, camera_offset.y - pos.y) * scale
 		visible = pos.z >= near_plane and _point_in_frustum(screen)
 	return {"screen": screen, "scale": scale, "visible": visible}
 
@@ -53,7 +55,8 @@ func unproject(screen: Vector2, z: float) -> Vector3:
 	assert(z > 0.0, "DepthProjector.unproject requires positive depth")
 	var focal: float = focal_pixels()
 	var center: Vector2 = principal_point()
-	return Vector3((screen.x - center.x) * z / focal, (center.y - screen.y) * z / focal, z)
+	return Vector3((screen.x - center.x) * z / focal + camera_offset.x,
+		(center.y - screen.y) * z / focal + camera_offset.y, z)
 
 
 func projected_radius(radius: float, z: float) -> float:

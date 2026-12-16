@@ -42,6 +42,15 @@ signal lives_changed(lives: int)
 signal extend_granted(lives: int)
 signal grazed(position: Vector2, total: int)
 signal bullets_cancelled(position: Vector2, count: int)
+## GameWorld -> feedback layer. Overdrive uses fixed 60 Hz simulation ticks.
+signal overdrive_changed(energy: int, active_ticks: int, converted: int)
+signal overdrive_finished(at: Vector2, converted: int, archetype: StringName)
+## Sampled positions for pooled effects; value is the whole award already paid.
+signal ballet_cancelled(points: PackedVector2Array, value: int)
+signal death_spotlight(at: Vector2, velocity: Vector2, cause: StringName)
+signal elite_defeated(at: Vector2)
+## CampaignTunnel -> HUD. Normalized perspective, zero on return or abort.
+signal tunnel_camera_changed(blend: float, reduced: bool)
 
 # --- Typing mode (typing -> all) -------------------------------------------
 ## A stage typing segment opened (typing -> ui/audio/vfx).

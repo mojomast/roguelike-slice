@@ -34,6 +34,8 @@ var _difficulty: Label
 var _hint: Label
 var _back: Button
 var _launch: Button
+var _practice_button: Button
+var _practice_menu: PracticeMenu
 
 
 static func is_blocking() -> bool:
@@ -89,6 +91,8 @@ func open() -> void:
 
 
 func close() -> void:
+	if _practice_menu != null:
+		_practice_menu.hide()
 	if not visible and not _blocking:
 		return
 	visible = false
@@ -168,12 +172,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		return
+	if _practice_menu.visible:
+		_practice_menu.handle(event)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadMotion or not event.is_pressed() or event.is_echo():
 		get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
 	var joy := event as InputEventJoypadButton
-	if key != null and key.keycode >= KEY_1 and key.keycode <= KEY_4:
+	if (key != null and key.keycode == KEY_B) or (joy != null and joy.button_index == JOY_BUTTON_X):
+		_open_practice()
+	elif key != null and key.keycode >= KEY_1 and key.keycode <= KEY_4:
 		select_index(key.keycode - KEY_1, true)
 	elif key != null and (key.keycode == KEY_BRACKETLEFT or key.physical_keycode == KEY_BRACKETLEFT):
 		_cycle_difficulty(-1)
@@ -270,6 +280,17 @@ func _build() -> void:
 	_overlay = StageSelectOverlay.new()
 	_overlay.name = "Overlay"
 	add_child(_overlay)
+	_practice_button = _chrome("PracticeButton", "B  BOSS PRACTICE", Color(0.08, 0.1, 0.16), GOLD)
+	_practice_button.pressed.connect(_open_practice)
+	_practice_menu = PracticeMenu.new()
+	_practice_menu.launched.connect(close)
+	add_child(_practice_menu)
+
+
+func _open_practice() -> void:
+	var title := get_parent() as TitleScreen
+	if title != null:
+		_practice_menu.open(title._run_controller())
 
 
 func _make_label(node_name: String, font: Font, font_px: int, color: Color, align: HorizontalAlignment) -> Label:
@@ -324,7 +345,10 @@ func _apply_layout() -> void:
 	_overlay.layout = _layout
 	_place(_heading, _rect("heading"))
 	_place(_difficulty, _rect("difficulty"))
-	_place(_hint, _rect("hint"))
+	var hint := _rect("hint")
+	hint.size.x -= 188.0
+	_place(_hint, hint)
+	_place(_practice_button, Rect2(hint.end.x + 4.0, hint.position.y + 2.0, 184.0, hint.size.y - 4.0))
 	_place(_back, _rect("back"))
 	_place(_launch, _rect("launch"))
 	var tabs := _rect("tabs")

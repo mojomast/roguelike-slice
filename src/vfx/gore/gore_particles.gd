@@ -333,12 +333,7 @@ func _ensure_render() -> void:
 	_gib_mm.instance_count = MAX_GIB_CAP
 	_gib_mm.visible_instance_count = 0
 	_gib_mmi.multimesh = _gib_mm
-	var atlas := GoreDecals._build_atlas([
-		"res://assets/level3/gore/gib_1.png",
-		"res://assets/level3/gore/gib_2.png",
-		"res://assets/level3/gore/gib_3.png",
-		"res://assets/level3/gore/gib_4.png",
-	], 32)
+	var atlas := GoreDecals._build_atlas(["gib_1", "gib_2", "gib_3", "gib_4"], 32)
 	if atlas != null:
 		_gib_mmi.texture = atlas
 	var gib_mat := ShaderMaterial.new()

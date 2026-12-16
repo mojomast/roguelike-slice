@@ -3,7 +3,7 @@ extends Node2D
 ## GORE-2: slow blood drops that form on the ceiling, stretch, fall under
 ## gravity and splash a few droplets when they hit the bottom.
 ##
-## At full intensity about one drop forms per second; the rate and splash
+## At full intensity five drops form per second; the rate and splash
 ## count scale with `GoreSystem.scale()`. Splashes are fed to
 ## `GoreSystem.particles`, so they show up in the F9 particle total. Purely
 ## visual: owns a cosmetic RNG only.
@@ -11,14 +11,14 @@ extends Node2D
 const BLOOD_ROLE := &"blood"
 const BLOOD_BASE := Color(0.58, 0.045, 0.055, 1.0)
 
-const DROPS_PER_SECOND := 2.4
+const DROPS_PER_SECOND := 5.0
 const MAX_DROPS := 24
 const FORM_TIME := Vector2(0.5, 1.2)
 const DROP_GRAVITY := 780.0
 const DROP_START_SPEED := 20.0
 const WIDTH := Vector2(2.0, 4.0)
-const FORM_LENGTH := Vector2(6.0, 14.0)
-const STRETCH_PER_SPEED := 0.035
+const FORM_LENGTH := Vector2(10.0, 64.0)
+const STRETCH_PER_SPEED := 0.08
 const MAX_STRETCH := 2.5
 
 const SPLASH_DROPLETS := 7
@@ -47,14 +47,16 @@ var _length := PackedFloat32Array()
 var _spawn_accum := 0.0
 var _splashes := 0
 var _drip_tex: Array[Texture2D] = []
+var _wall: Array[Texture2D] = []
 
 
 func _ready() -> void:
 	z_index = 25
 	_rng.seed = RNG_SEED
-	for path in ["res://assets/level3/gore/drip_1.png", "res://assets/level3/gore/drip_2.png"]:
-		var res: Resource = load(path)
-		var tex := res as Texture2D
+	for key: String in ["splat_1", "splat_3", "blood_pool", "gib_2", "gib_4"]:
+		_wall.append(SkinLibrary.blood_texture(key))
+	for key: String in ["drip_1", "drip_2"]:
+		var tex := SkinLibrary.blood_texture(key)
 		if tex != null:
 			_drip_tex.append(tex)
 	EventBus.level_changed.connect(_on_level_changed)
@@ -125,6 +127,8 @@ func advance(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	var rate := DROPS_PER_SECOND * GoreSystem.scale()
+	if Settings.reduced_motion() or AccessibilityOptions.clarity_on():
+		rate *= 0.4
 	_spawn_accum += rate * dt
 	while _spawn_accum >= 1.0:
 		_spawn_accum -= 1.0
@@ -150,7 +154,7 @@ func advance(dt: float) -> void:
 		else:
 			vy += DROP_GRAVITY * dt
 			y += vy * dt
-			length = clampf(vy * STRETCH_PER_SPEED, FORM_LENGTH.x, FORM_LENGTH.y * MAX_STRETCH)
+			length = clampf(vy * STRETCH_PER_SPEED, 28.0, FORM_LENGTH.y * MAX_STRETCH)
 			if y >= bottom:
 				_splash(x, bottom)
 				continue
@@ -176,6 +180,9 @@ func advance(dt: float) -> void:
 
 
 func _draw() -> void:
+	if not GoreSystem.active():
+		return
+	_draw_wall_stains()
 	var color := _blood_color()
 	var tint := Color(1.0, 0.78, 0.74, 0.95)
 	for i in _x.size():
@@ -183,12 +190,33 @@ func _draw() -> void:
 		var length := maxf(_length[i], 18.0)
 		if not _drip_tex.is_empty():
 			var tex := _drip_tex[i % _drip_tex.size()]
-			var w := maxf(_width[i] * 5.5, 12.0)
+			var w := maxf(_width[i] * 8.0, 16.0)
 			draw_texture_rect(tex, Rect2(tip.x - w * 0.5, tip.y - length, w, length), false, tint)
 		else:
 			var tail := tip - Vector2(0.0, length)
 			draw_line(tail, tip, color, _width[i], true)
 			draw_circle(tip, _width[i] * 0.9, color)
+
+
+## The boss backdrop is opaque. Keep the wet edges visible through its
+## crossfade without spending any of the live collision-effect budget.
+func _draw_wall_stains() -> void:
+	var size := _view_size()
+	var opacity := minf(1.0, GoreSystem.scale())
+	if AccessibilityOptions.clarity_on():
+		opacity *= 0.4
+	var tint := Color(1.0, 0.85, 0.8, opacity)
+	for i in 9:
+		var x := size.x * (i + 0.5) / 9.0
+		var y := 16.0 + (i * 31) % 44
+		var stain := _wall[i % 2]
+		if stain != null:
+			draw_texture_rect(stain, Rect2(x - 120, y - 104, 240, 218), false, tint)
+		if _wall[2] != null:
+			draw_texture_rect(_wall[2], Rect2(x - 125, size.y - 95, 250, 120), false, tint)
+		var chunk := _wall[3 + i % 2]
+		if chunk != null:
+			draw_texture_rect(chunk, Rect2(x - 43, size.y - 80 - y * 0.5, 86, 86), false, tint)
 
 
 func _splash(x: float, y: float) -> void:

@@ -158,6 +158,10 @@ static func scale() -> float:
 	return SCALES[level]
 
 
+static func steady_presentation() -> bool:
+	return Settings.reduced_motion() or AccessibilityOptions.flashes_reduced()
+
+
 static func active_tint() -> VfxTintProfile:
 	var level := LevelLibrary.current()
 	if level != null and _has_blood(level.vfx_tint):

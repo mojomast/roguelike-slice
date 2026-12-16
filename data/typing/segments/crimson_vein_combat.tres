@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TypingSegmentDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/typing_segment_def.gd" id="1_segment"]
+[ext_resource type="Resource" path="res://data/typing/combat_words/crimson_vein.tres" id="2_bank"]
+[ext_resource type="Script" path="res://src/enemies/enemy_def.gd" id="3_enemy_script"]
+[ext_resource type="Resource" path="res://data/enemies/plasma_cell.tres" id="4_cell"]
+[ext_resource type="Resource" path="res://data/enemies/weaver.tres" id="5_weaver"]
+[ext_resource type="Resource" path="res://data/enemies/clotter.tres" id="6_clotter"]
+
+[resource]
+script = ExtResource("1_segment")
+id = &"crimson_vein_combat"
+trigger = 0
+at_time = 24.0
+phase_index = 0
+duration = 12.0
+approach = 2
+word_bank = ExtResource("2_bank")
+roster = Array[ExtResource("3_enemy_script")]([ExtResource("4_cell"), ExtResource("5_weaver"), ExtResource("6_clotter")])
+max_live_words = 4
+metadata/typing_combat = true
+metadata/typing_combat_options = {
+"route_option": &"crimson_vein_upper"
+}
