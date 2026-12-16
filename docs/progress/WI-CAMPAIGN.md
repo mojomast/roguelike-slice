@@ -92,3 +92,31 @@ parity. Both guns, identities and evolutions survived. The named test now checks
 all required families explicitly plus card IDs and active slot, not equality of
 every incidental family. Original campaign and diagnostic failure recorded
 separately from the final rerun.
+
+## Final verification (Godot 4.8 headless, GUT, 2026-12-16)
+
+`tools/run_tests.sh -gselect=test_uninterrupted_evolved_campaign.gd` using
+the environment above, test
+`test_uninterrupted_campaign_acquires_two_evolved_archetypes_through_route_tunnel_boss`:
+
+- Authored campaign commit `bbe35360`: **1 script, 1/1 passed, 36 assertions**,
+  663.082 s, exit 0 (`/tmp/opencode/wi-campaign-final.log`).
+- After parent-authorized cherry-picks `ce3b46a9`, `80c1562d`, `60d1bb3b`:
+  **1 script, 1/1 passed, 36 assertions**, 438.545 s, exit 0
+  (`/tmp/opencode/wi-campaign-integrated.log`). No script/parse errors; the
+  shutdown warning about two leaked objects and one resource remains.
+
+The integrated run reproduced the same selected cards and outcome, including
+side and rail damage, bosses, physical route, score, deaths and live controls.
+Unselected alternatives changed: draft 1 offered `family_excess_to_delayed`
+instead of Fifth Option; draft 3 offered `family_reflect_to_charge` instead
+of Glass Cannon; draft 4 offered `combo_keeper` instead of Essence Amp.
+Tunnel returns occurred at iterations 9086, 21489, 33060, 48207, 65888;
+both evolved builds crossed the fifth tunnel. Actual resumed index 4 (sector 5),
+active slot 1, saved and resumed cards match: A `archetype_mirror_engine`,
+`twin_cursor`, `archetype_mirror_engine_parallax_choir`; B
+`archetype_graviton_well`, `archetype_graviton_well_perihelion_engine`.
+The incidental trigger discrepancy described above persists; the required
+movement/trigger on A and movement/element on B survive. No acquisition
+blocker remains for this path. Parent should take the two campaign author
+commits only, not the intervening production cherry-picks.
