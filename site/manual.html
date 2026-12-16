@@ -3,55 +3,38 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Manual · Shotty Pew Pew 2</title>
-	<meta name="description" content="Controls, weapons, enemies, bosses, and systems for Shotty Pew Pew 2, generated from the game data.">
+	<title>Field manual · Shotty Pew Pew 2</title>
+	<meta name="description" content="The pilot's field guide: controls, weapons, builds, bosses, and systems for Shotty Pew Pew 2. Generated from the game data.">
 	<link rel="canonical" href="https://mojomast.github.io/roguelike-slice/manual.html">
 	<meta property="og:type" content="article">
-	<meta property="og:title" content="Shotty Pew Pew 2 manual">
+	<meta property="og:title" content="Shotty Pew Pew 2 — Field manual">
 	<meta property="og:description" content="{{pitch}}">
 	<meta property="og:url" content="https://mojomast.github.io/roguelike-slice/manual.html">
 	<meta property="og:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Shotty Pew Pew 2 manual">
-	<meta name="twitter:description" content="{{pitch}}">
-	<meta name="twitter:image" content="https://mojomast.github.io/roguelike-slice/media/og.png">
-	<meta name="theme-color" content="#06030f">
+	<meta name="theme-color" content="#10120f">
 	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="preload" as="font" href="fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin>
 	<style>{{css}}</style>
+	<link rel="stylesheet" href="css/manual.css">
 </head>
-<body>
-	<a class="skip" href="#manual-search">Skip to manual search</a>
+<body class="manual-page">
+	<a class="skip" href="#manual">Skip to the manual</a>
 	<header class="bar">
-		<a class="brand" href="./">Shotty Pew Pew 2</a>
-		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Site">
-			<a href="./">Home</a>
-			<a href="./#play">Play</a>
-			<a href="./#downloads">Downloads</a>
-			<a href="manual.html" aria-current="page">Manual</a>
-			<a href="https://github.com/mojomast/roguelike-slice">GitHub</a>
-		</nav>
+		<a class="brand" href="./" aria-label="Shotty Pew Pew 2 home"><span class="brand-mark" aria-hidden="true">S/P</span><span>SHOTTY<br>PEW PEW <b>2</b></span></a>
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu <span aria-hidden="true">+</span></button>
+		<nav id="site-nav" class="site-nav" aria-label="Site"><a href="./">The game</a><a href="./#downloads">Downloads</a><a href="manual.html" aria-current="page">Field manual</a><a class="nav-play" href="./play/">Play now <span aria-hidden="true">↗</span></a></nav>
 	</header>
 	<main class="manual" id="manual">
-		<div class="manual-tools">
-			<h1>Manual</h1>
-			<label class="search-label" for="manual-search">Search</label>
-			<input id="manual-search" type="search" placeholder="Weapon, boss, key…" autocomplete="off">
-			<p class="fine" id="search-status" role="status"></p>
-		</div>
+		<div class="manual-masthead"><p class="eyebrow">PILOT REFERENCE / v{{version}}</p><h1>Field<br><span>manual.</span></h1><p>Know your ship. Know your enemy.<br>Then make something they haven't seen before.</p><p class="micro">Names, numbers, and assembly instructions generated from the game data.</p></div>
+		<div class="manual-tools" hidden><label class="search-label" for="manual-search">Search the field guide</label><div class="search-row"><input id="manual-search" type="search" placeholder="Try rail, dash, Sun Lance…" autocomplete="off" aria-describedby="search-status"><button type="button" id="search-clear">Clear <span aria-hidden="true">×</span></button></div><p class="fine" id="search-status" role="status" aria-live="polite"></p></div>
 		<div class="manual-layout">{{manual}}</div>
+		<div class="search-empty" hidden><h2>No signal.</h2><p>No results with the current search and build category. Try another term or reset both.</p><button type="button" id="search-reset" class="button button-lime">Show the whole manual</button></div>
 	</main>
-	<footer class="colophon">
-		<p><a href="https://github.com/mojomast/roguelike-slice">mojomast/roguelike-slice</a> · <a href="https://github.com/mojomast/roguelike-slice/blob/main/LICENSE">MIT License</a> · {{copyright}}</p>
-		<p>Names and numbers on this page are generated from the game data at build time.</p>
-	</footer>
-	<dialog id="build-lightbox" class="build-lightbox">
-		<button type="button" class="build-close">Close</button>
-		<img alt="" id="build-lightbox-img">
-		<p id="build-lightbox-caption"></p>
-	</dialog>
-	<script src="js/site.js"></script>
-	<script src="js/manual.js"></script>
-	<script src="js/builds.js"></script>
+	<footer class="colophon"><div class="footer-bottom"><p><a href="./">← Back to the game</a></p><p><a href="https://github.com/mojomast/roguelike-slice">Source code ↗</a> · <a href="https://github.com/mojomast/roguelike-slice/blob/main/LICENSE">MIT License</a></p><p>{{copyright}}<br>v{{version}} · {{engine}}</p></div></footer>
+	<dialog id="build-lightbox" class="build-lightbox" aria-label="Build gameplay image"><button type="button" class="build-close">Close <span aria-hidden="true">×</span></button><img alt="" id="build-lightbox-img"><p id="build-lightbox-caption"></p></dialog>
+	<script src="js/site.js" defer></script>
+	<script src="js/manual.js" defer></script>
+	<script src="js/builds.js" defer></script>
 </body>
 </html>
