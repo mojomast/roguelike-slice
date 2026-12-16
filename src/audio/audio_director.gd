@@ -50,6 +50,8 @@ var _streams: Dictionary = {}
 ## so hook_names()/test_sfx_bank and VoiceBudgetProbe.HOOK_TIERS stay legacy-only.
 var _profile_streams: Dictionary = {}
 var _weapon_profiles := WeaponAudioProfile.new()
+var _weapon := WeaponAudioRuntime.new()
+var _loop_slot := -1
 var _profile_owned_hooks: Dictionary = {}
 ## Audio-owned accepted-play counters for deterministic variation selection.
 var profile_plays := 0
@@ -204,16 +206,31 @@ func play_at_time(hook: String, now: float, pitch: float = 1.0, volume_db: float
 	_voice_hook[slot] = hook
 	_voice_order[slot] = plays
 	_voice_end[slot] = now + stream.get_length() / last_pitch
+	# A slowed legacy hook must not leave an apparently free budget voice
+	# while all physical slots are still occupied (including warnings).
+	_voice_budget._voice_by_id(voice_id).ends_at = _voice_end[slot]
 	_start_voice(slot, voice_id, stream, last_pitch, volume)
 	plays += 1
 	return true
 
 
-## Authored WAV-backed semantic/profile one-shot. Variation selection is a
+func play_weapon_layer(recipe: String, layer: String, pitch: float = 1.0,
+		variation: int = 0, tier: int = 0) -> bool:
+	var hook := _weapon.bank.hook_for(recipe, layer)
+	if not _weapon.bank.layers.has(hook):
+		return false
+	return _play_profile_at_time(hook, _duck_now, pitch, 0.0, variation, tier)
+
+
+## Authored WAV-backed semantic/profile layer. Variation selection is a
 ## deterministic audio-owned hash over accepted-play sequence (no RNG draw);
 ## pitch is preserved exactly (capture perfect 1.15 / normal 1.0).
-func _play_profile_at_time(hook: String, now: float, pitch: float, volume_db: float) -> bool:
-	var cue: Dictionary = _profile_streams[hook] as Dictionary
+func _play_profile_at_time(hook: String, now: float, pitch: float, volume_db: float,
+		variation: int = 0, tier: int = 0) -> bool:
+	var cue: Dictionary = _weapon.bank.layers[hook]
+	var sustain := bool(cue.loop)
+	if sustain and (_loop_slot >= 0 or _weapon.stage != 2 or _weapon.build.is_empty()):
+		return false
 	var layer_name: StringName = StringName(String(cue.get("layer", &"")))
 	var layer_key: String = String(layer_name)
 	if now - float(_last_played.get(hook, -1000.0)) < SfxMix.authored_layer_min_gap(layer_key):
@@ -225,16 +242,21 @@ func _play_profile_at_time(hook: String, now: float, pitch: float, volume_db: fl
 	if rows.is_empty():
 		return false
 	var variation_index: int = _profile_variation_index(hook, rows.size())
+	if variation > 0:
+		variation_index = variation - 1
+		if variation_index >= rows.size() or int(rows[variation_index].variation) != variation:
+			return false
 	var row: Dictionary = rows[variation_index] as Dictionary
 	var stream: AudioStream = row.get("stream") as AudioStream
 	if stream == null:
 		return false
-	var length_s: float = stream.get_length() / maxf(pitch, 0.25)
+	var length_s := stream.get_length() / clampf(pitch, VoiceBudget.MIN_PITCH, VoiceBudget.MAX_PITCH)
 	var duck_voices_before: Array[DuckPlanner.Voice] = _duck._voices.duplicate()
 	if not _duck.request(hook_channel(hook), hook_priority(hook), _duck_now, length_s):
 		return false
-	var decision: Dictionary = _voice_budget.request(
-		hook, SfxMix.authored_layer_tier(layer_key), now, hook, length_s)
+	if tier == 0:
+		tier = SfxMix.authored_layer_tier(layer_key)
+	var decision := _voice_budget.request(hook, tier, now, hook, INF if sustain else length_s)
 	if not bool(decision["play"]):
 		_duck._voices = duck_voices_before
 		return false
@@ -255,7 +277,11 @@ func _play_profile_at_time(hook: String, now: float, pitch: float, volume_db: fl
 	_voice_budget_id[slot] = voice_id
 	_voice_hook[slot] = hook
 	_voice_order[slot] = plays
-	_voice_end[slot] = now + stream.get_length() / last_pitch
+	_voice_end[slot] = INF if sustain else now + length_s
+	if sustain:
+		_loop_slot = slot
+		# Last among equal-tier steal candidates; warnings can still evict it.
+		_voice_budget._voice_by_id(voice_id).order = 0x7fffffffffffffff
 	_profile_owned_hooks[hook] = true
 	_start_voice(slot, voice_id, stream, last_pitch, volume)
 	plays += 1
@@ -329,6 +355,8 @@ func _slot_for_budget_id(voice_id: int) -> int:
 
 
 func _retire_slot(slot: int, now: float) -> void:
+	if slot == _loop_slot:
+		_loop_slot = -1
 	var voice_id := _voice_budget_id[slot]
 	if voice_id > 0:
 		_voice_budget.release(voice_id, now)
@@ -338,7 +366,10 @@ func _retire_slot(slot: int, now: float) -> void:
 	var previous: Tween = _fade_tweens[slot]
 	if previous != null and previous.is_valid():
 		previous.kill()
-	_fade_tweens[slot] = SfxMix.fade_out(_pool[slot])
+	if _pool[slot].is_inside_tree():
+		_fade_tweens[slot] = SfxMix.fade_out(_pool[slot])
+	else:
+		_pool[slot].stop()
 
 
 func _start_voice(slot: int, voice_id: int, stream: AudioStream, pitch: float, volume_db: float) -> void:
@@ -437,53 +468,34 @@ func _load_weapon_layer(hook: String, recipe: String, layer: String) -> void:
 
 func _build_profile_streams() -> void:
 	_profile_streams.clear()
+	_weapon.bank.load_layers()
 	for archetype_id: StringName in WeaponAudioProfile.ARCHETYPE_IDS:
 		_weapon_profiles.profile_for(archetype_id)
-	for raw_hook: StringName in WeaponAudioProfile.SEMANTIC_CUES.keys():
-		var hook: StringName = raw_hook
-		var cue: Dictionary = _weapon_profiles.resolve_cue(hook)
-		if cue.is_empty():
-			continue
-		var loaded: Array[Dictionary] = []
-		var raw_rows: Array = cue.get("variations", []) as Array
-		for raw_row: Variant in raw_rows:
-			var row: Dictionary = raw_row as Dictionary
-			var path: String = String(row.get("path", ""))
-			if path == "" or not ResourceLoader.exists(path):
-				continue
-			var stream: AudioStream = load(path) as AudioStream
-			if stream == null:
-				continue
-			loaded.append({
-				"variation": int(row.get("variation", 1)),
-				"path": path,
-				"stream": stream,
-			})
-		if loaded.is_empty():
-			continue
-		_profile_streams[String(hook)] = {
-			"recipe": StringName(String(cue.get("recipe", &""))),
-			"layer": StringName(String(cue.get("layer", &""))),
-			"loop": false,
-			"perfect_pitch": float(cue.get("perfect_pitch", 0.0)),
-			"variations": loaded,
-		}
+	for hook: StringName in WeaponAudioProfile.semantic_hooks():
+		_profile_streams[String(hook)] = _weapon.bank.layers[String(hook)]
 
 
-## Direct adapter surface for the next integration package and lifecycle
-## owners. Retires all audible profile-owned one-shots; no loops exist yet.
+func _exit_tree() -> void:
+	retire_archetype_audio(&"close")
+
+
+func stop_weapon_loop() -> void:
+	if _loop_slot >= 0:
+		_retire_slot(_loop_slot, _duck_now)
+
+
 func retire_archetype_audio(reason: StringName = &"close") -> void:
+	_weapon.retire(reason)
 	if _voice_hook.size() < POOL_SIZE:
 		return
 	var now: float = _duck_now
 	for i in POOL_SIZE:
 		var hook: String = String(_voice_hook[i])
-		if hook != "" and _profile_streams.has(hook):
+		if _profile_owned_hooks.has(hook) and _voice_end[i] > now:
 			_retire_slot(i, now)
-			_last_played.erase(hook)
+	for hook: String in _profile_owned_hooks:
+		_last_played.erase(hook)
 	_profile_owned_hooks.clear()
-	if reason == &"":
-		return
 
 
 func owned_profile_voice_count(now: float) -> int:
@@ -498,7 +510,7 @@ func owned_profile_voice_count(now: float) -> int:
 
 
 func owned_loop_count() -> int:
-	return 0
+	return int(_loop_slot >= 0)
 
 
 func profile_hook_names() -> Array[String]:
@@ -518,6 +530,7 @@ func weapon_profile_cache_size() -> int:
 
 
 func _connect_events() -> void:
+	EventBus.weapon_audio_requested.connect(func(cue: Dictionary) -> void: _weapon.receive(self, cue))
 	EventBus.sound_requested.connect(func(hook: String, pitch: float) -> void: play(hook, pitch))
 	EventBus.pickup_collected.connect(func(_id: StringName, _at: Vector2) -> void: play("capsule"))
 	EventBus.upgrades_offered.connect(func(_o: Array) -> void: play("offer"))
@@ -543,8 +556,15 @@ func _connect_events() -> void:
 	EventBus.overdrive_changed.connect(_on_drive)
 	EventBus.overdrive_finished.connect(func(_at: Vector2, count: int, kind: StringName) -> void:
 		_drive_active = false
+		var pitch := 1.5 if count >= 30 else 1.0
+		if not _weapon.build.is_empty():
+			_weapon.finale(self, _weapon.build.family, pitch)
+			return
+		if _duck_now - _weapon.finale_time <= VoiceBudget.DEFAULT_COALESCE_WINDOW_S:
+			return
 		var hook := "finish_" + String(kind)
-		play(hook if has_hook(hook) else "drive_finish", 1.5 if count >= 30 else 1.0))
+		if play_at_time(hook if has_hook(hook) else "drive_finish", _duck_now, pitch):
+			_weapon.finale_time = _duck_now)
 	EventBus.weave_changed.connect(_on_weave)
 	EventBus.fusion_discovered.connect(func(_id: StringName) -> void: play("discovery"))
 	EventBus.essence_infused.connect(func(_id: StringName, _pos: Vector2) -> void: play("essence"))
@@ -561,19 +581,20 @@ func _connect_events() -> void:
 		play("typing_phrase_done"))
 	EventBus.typing_combo_changed.connect(func(_combo: int, tier: int) -> void:
 		play("typing_combo_tier", 1.0 + clampf(float(tier) * 0.03, 0.0, 0.15)))
-	# Authored profile voices are one-shots until an authoritative charge-loop
-	# owner exists; retire them on the existing lifecycle facts without
-	# emitting release/counter cues. Direct owners can also call
-	# retire_archetype_audio(&"cancel"/&"close").
 	EventBus.weapon_rack_changed.connect(_on_weapon_rack_changed)
 	EventBus.pause_toggled.connect(func(paused: bool) -> void:
+		_weapon.paused = paused
 		if paused:
 			retire_archetype_audio(&"pause"))
 	EventBus.prompt_open_changed.connect(func(open: bool) -> void:
+		_weapon.modal = open
 		if open:
 			retire_archetype_audio(&"modal"))
 	EventBus.typing_segment_started.connect(func(_segment_id: StringName) -> void:
+		_weapon.typing = true
 		retire_archetype_audio(&"typing"))
+	EventBus.typing_segment_ended.connect(func(_id: StringName, _stats: Dictionary) -> void:
+		_weapon.typing = false)
 	EventBus.tunnel_camera_changed.connect(_on_tunnel_camera_changed)
 	EventBus.run_started.connect(func(_seed: int) -> void:
 		retire_archetype_audio(&"run_start"))
@@ -587,6 +608,9 @@ func _connect_events() -> void:
 
 func _on_weapon_rack_changed(active: int, _slot_a: String, _slot_b: String,
 		_flash: float) -> void:
+	if not _weapon.build.is_empty():
+		_rack_slot_initialized = true
+		_rack_active_slot = int(_weapon.build.slot)
 	if not _rack_slot_initialized:
 		_rack_slot_initialized = true
 		_rack_active_slot = active
@@ -595,6 +619,8 @@ func _on_weapon_rack_changed(active: int, _slot_a: String, _slot_b: String,
 		return
 	_rack_active_slot = active
 	retire_archetype_audio(&"swap")
+	if active >= 0 and active < _weapon.installed.size():
+		_weapon.build = _weapon.installed[active]
 
 
 func _on_tunnel_camera_changed(blend: float, _reduced: bool) -> void:

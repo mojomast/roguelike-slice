@@ -18,7 +18,9 @@ var _limit := MAX_RECORDS
 
 
 func _setup(id: StringName, supplied: ArchetypeDef, capacity: int) -> void:
-	_def = supplied if supplied != null else load("res://data/archetypes_pending/%s.tres" % id)
+	_def = supplied if supplied != null else ArchetypeLibrary.load_dir().get_def(id)
+	if _def == null:
+		_def = load("res://data/archetypes_pending/%s.tres" % id)
 	assert(_def.id == id)
 	_limit = mini(capacity, MAX_RECORDS)
 
@@ -103,7 +105,7 @@ func _submit(ctx: Dictionary, kind: StringName, target: int, damage: float,
 	event.archetype_id = _def.id
 	event.effect_id = kind
 	event.damage_kind = StringName(payload.get("element", _def.element))
-	event.tick = int(ctx.tick)
+	event.tick = int(ctx.get("rack_tick", ctx.tick))
 	event.source_id = int(origin.get("source_id", ctx.get("source_id", 0)))
 	event.target_id = target
 	event.damage = maxf(0, damage)
@@ -121,6 +123,17 @@ func outputs() -> Array[Dictionary]:
 
 
 func clear_outputs() -> void:
+	_outputs.clear()
+
+
+func on_park(reason: StringName) -> void:
+	_outputs.clear()
+	if reason != &"swap":
+		_records.clear()
+		_next_tick = 0
+
+
+func on_resume(_budget: EffectBudget) -> void:
 	_outputs.clear()
 
 
@@ -143,11 +156,11 @@ func restore(data: Dictionary) -> void:
 		return
 	on_swap(false)
 	_enabled.clear()
-	for id in data.enabled:
+	for id in data.get("enabled", []):
 		set_evolution(StringName(id))
-	_meter = int(data.meter)
-	_next_tick = int(data.next_tick)
-	for row in data.records.slice(0, _limit):
+	_meter = int(data.get("meter", 0))
+	_next_tick = int(data.get("next_tick", 0))
+	for row in data.get("records", []).slice(0, _limit):
 		_records.append(row.duplicate(true))
-	for row in data.outputs.slice(0, MAX_OUTPUTS):
+	for row in data.get("outputs", []).slice(0, MAX_OUTPUTS):
 		_outputs.append(row.duplicate(true))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_2tlwr"]
+
+[resource]
+script = ExtResource("1_2tlwr")
+id = &"family_explosions_to_fields"
+display_name = "Explosions to Fields"
+description = "Replaces explosion bursts with lingering damage fields. Replaces this gun's transformation slot."
+rarity = 1
+glyph = "TF"
+tags = PackedStringArray("weapon", "modifier", "transformation")
+modifier_id = &"explosions_to_fields"

@@ -9,6 +9,8 @@ const SOLAR_CHARGE_KEY := "arch_solar_lance_charge"
 const MIRROR_SHARD_KEY := "arch_mirror_shard"
 
 var records: Array[Dictionary] = []
+## Transient strokes never compete for executor spawn/construct reservations.
+var contacts := ArchetypeContactStrokes.new()
 var _textures: Dictionary = {}
 var _charge_stage := 0
 var _origin := Vector2.ZERO
@@ -74,6 +76,8 @@ func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:
 			return false
 		row = {"cause_id": cause_id}
 		records.append(row)
+	# The closing link can disappear while the anchor itself keeps its cause.
+	row.erase("end")
 	row.merge(descriptor, true)
 	row["age"] = 0.0
 	row["ttl"] = maxf(0.02, float(descriptor.get("ttl", 0.0)))
@@ -83,6 +87,7 @@ func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:
 
 
 func tick(dt: float, origin: Vector2, aim: Vector2) -> void:
+	contacts.tick(dt)
 	_origin = origin
 	for i in range(records.size() - 1, -1, -1):
 		var row := records[i]
@@ -101,9 +106,11 @@ func tick(dt: float, origin: Vector2, aim: Vector2) -> void:
 
 
 func erase(cause_id: int) -> void:
+	contacts.erase(cause_id)
 	for i in range(records.size() - 1, -1, -1):
 		if int(records[i]["cause_id"]) == cause_id:
 			records.remove_at(i)
+	queue_redraw()
 
 
 func present(event: EffectEvent, at: Vector2) -> void:
@@ -121,26 +128,30 @@ func present(event: EffectEvent, at: Vector2) -> void:
 	queue_redraw()
 
 
+func clear_contacts() -> void:
+	contacts.clear()
+	queue_redraw()
+
+
 func clear() -> void:
+	clear_contacts()
 	records.clear()
 	_charge_stage = 0
 	queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if not records.is_empty() or _charge_stage > 0:
+	if not records.is_empty() or not contacts.live.is_empty() or _charge_stage > 0:
 		queue_redraw()
 
 
 func _draw() -> void:
+	var quiet := ArchetypeContactStrokes.quiet()
+	contacts.draw(self, quiet)
 	for row in records:
 		var kind := StringName(String(row["kind"]))
 		if bool(row.get("construct", false)):
-			var at := row.get("pos", Vector2.ZERO) as Vector2
-			var radius := maxf(1.0, float(row.get("radius", 6.0)))
-			draw_arc(at, radius, 0.0, TAU, 48, Palette.PLAYER_ACCENT, 2.0, true)
-			if row.has("end"):
-				draw_line(at, row["end"] as Vector2, Palette.PLAYER_ACCENT, 2.0, true)
+			ArchetypeContactStrokes.construct(self, row, quiet)
 		elif kind == &"mirror_capture":
 			_draw_capture(row)
 		else:

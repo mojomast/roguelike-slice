@@ -32,7 +32,55 @@ campaign report tools disable typing and do not instantiate the real
 RunController campaign path; they cannot alone establish a post-Ballet baseline.
 Detailed subsystem audits and measured rows will replace U as evidence arrives.
 
-## Verified additions in the integration branch
+## WI-FINISH continuation (supersedes the earlier table)
+
+The table above records the earlier reconciliation, before WI-FINISH. At
+`58aa3a03` all twelve definitions and identity cards are live. The shared
+side/rail operation gate passes 155/155 tests (13,450 assertions); real-card
+runtime creation, seeded identity offers and the lab admission gate pass 3/3
+(437 assertions). These checks do not establish uninterrupted campaign
+evolution or demonstration acceptance.
+
+Lifecycle, charge controls, rail operations, six transformations and all-family
+layered audio have been integrated. Parent fresh-profile audio/skins/upgrades
+verification passes 240/240 (11,328 assertions). Python audio checks pass 20/20;
+site checks pass 23/23 and the build/size guard passes. Listening and human
+playtesting remain U. Current lease/evidence index:
+`docs/progress/WI-FINISH.md`; final producer, acquisition and gameplay-demonstration
+acceptance is now integrated. Worker-local evidence is labeled separately there.
+
+Current common status for **all twelve**: validated live definitions, real
+identity cards and seeded A/B draft/lab installation; operational side/rail
+adapters; all 24 real evolution cards with selected-family eligibility and
+single/set runtime configuration; shared transformations and launch-owned lethal
+effects; authored audio bank plus bounded live layered audio. These have
+integration checks, not merely catalog/source existence. Parent combined
+verification: **762/762, 44,904 assertions**. Classic autopilot seeds 0–7 and
+determinism also pass unchanged after the classic-shop regression correction.
+
+| Acceptance area | Current evidence | Remaining boundary |
+|---|---|---|
+| Six live demonstrations | I, 6/6 with 92 assertions; repeated JSON identical | Human experimentation remains U |
+| Distinct accepted effects | V, inspected before/after compression, wells, guards, prisms, rays and discharge | Not a visual audit of every possible build |
+| Uninterrupted seed-40 campaign | I: two real evolved identities, reflection/charge, physical fork, five tunnel returns, all ten bosses killed, zero Continues | Headless intentional-input evidence; human play remains U |
+| Save/resume | I for identities, cards, active slot, complete selected families and exact per-id counts on both builds | Older snapshots use documented defaults |
+| Production comparison | I: seeds 7/11/23 all clear; seed-7 repeat matches; seed 11 has one earlier boss escape | Three unique seeds are not statistical balance certification |
+| Linux export | Export plus headless autoplay smoke passed; final platform CI green | Human play remains U |
+| Web export | V: Chromium at /play/, real opening equip, flight, firing and score progress; zero fatal console errors; final export/smoke CI green | Human play remains U |
+| Audio | Production/tool tests and live bounded mixer checked; movie decoded audio measured | Human listening remains U |
+| Independent review | All-Astra authorship/testing explicitly recorded | Different-model or human review pending |
+
+Artifacts and methods: `finish_measurements.md`, `docs/progress/WI-CAMPAIGN.md`,
+`WI-DEMOS.md`, `WI-IDENTITY-VISUAL.md`, and the committed `evidence/` images.
+
+Delivery: **PR #577**, implementation `00503eac`. Full Ubuntu and Windows CI
+each passed **2,735 tests / 151,081 assertions**, zero failures and four existing
+pending tests. Linux/Web and Windows builds plus site CI passed. The final
+campaign/restore/demo/presentation tests are present in both JUnit reports.
+Exact run links and the separately resolved local wall-clock budget failure
+are recorded in `docs/progress/WI-FINISH.md`.
+
+## Verified additions in the earlier integration branch
 
 - **Audio production: T for all twelve families.** Independent source review
   and parent rerun: 14 Python tests pass; 374 WAVs and engine-generated import

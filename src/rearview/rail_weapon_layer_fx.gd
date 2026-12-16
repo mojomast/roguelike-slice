@@ -35,7 +35,8 @@ func tick(r: RailWeapons, sim: RailWeaponLayers, dt: float) -> void:
 			var dot: Dictionary = state.dots[element]
 			var left := float(dot.left)
 			if left > 0.0:
-				sim.hurt(r, id, float(dot.dps) * minf(dt, left) * float(state.amp), r.space.position(id))
+				sim.hurt(r, id, float(dot.dps) * minf(dt, left) * float(state.amp),
+					r.space.position(id), dot.plan, dot.look, dot.root)
 				dot.left = maxf(0.0, left - dt)
 		for key: StringName in state.cooldowns:
 			state.cooldowns[key] = maxf(0.0, float(state.cooldowns[key]) - dt)
@@ -62,13 +63,14 @@ func elements(r: RailWeapons, sim: RailWeaponLayers, p: Dictionary, id: int,
 		var scaled := amount * definition.damage_scale * float(p.element_scale) * \
 			copy_scale(p.stack, key, composition)
 		if definition.mode == LayerDef.DOT:
-			state.dots[key] = {"dps": scaled, "left": definition.duration}
+			state.dots[key] = {"dps": scaled, "left": definition.duration,
+				"plan": composition, "look": p.look, "root": int(p.depth) == 0}
 		else:
-			sim.hurt(r, id, scaled * float(state.amp), at)
+			sim.hurt(r, id, scaled * float(state.amp), at, composition, p.look, int(p.depth) == 0)
 			if definition.count > 0:
 				chain(r, sim, at, id, scaled, mini(definition.count, LayerBalance.MAX_CHAIN),
 					definition.color, p.look)
-	_reactions(r, sim, state, amount * float(state.amp), at, int(p.depth), p.look)
+	_reactions(r, sim, state, amount * float(state.amp), at, int(p.depth), p.look, composition)
 	if not r.space.exists(id):
 		racks.erase(id)
 		marked.erase(id)
@@ -76,18 +78,19 @@ func elements(r: RailWeapons, sim: RailWeaponLayers, p: Dictionary, id: int,
 
 func trigger(r: RailWeapons, sim: RailWeaponLayers, definition: LayerDef,
 		stack: LayerStack, at: Vector3, amount: float, depth: int, look: Dictionary = {},
-		composition: Dictionary = {}) -> void:
-	if sim.budget <= 0:
+		composition: Dictionary = {}, selected_id: StringName = &"") -> void:
+	if sim.budget <= 0 and not definition.on_kill:
 		return
-	amount *= copy_scale(stack, definition.id, composition)
+	amount *= copy_scale(stack, definition.id if selected_id == &"" else selected_id, composition)
 	match definition.mode:
 		LayerDef.EXPLODE:
 			sim.explode(r, at, maxf(definition.radius, 24.0) * r.UNITS,
-				amount * maxf(definition.damage_scale, 0.2), definition.color, look)
+				amount * maxf(definition.damage_scale, 0.2), definition.color, look, composition)
 		LayerDef.SPAWN, LayerDef.NOVA:
 			var cap := LayerBalance.MAX_VOLLEY if definition.mode == LayerDef.NOVA else 4
 			var count := mini(definition.count, cap)
-			fan(r, sim, at, count, amount * definition.damage_scale, depth, definition.color, look)
+			fan(r, sim, at, count, amount * definition.damage_scale, depth, definition.color, look,
+				composition)
 		LayerDef.LIGHTNING:
 			chain(r, sim, at, -1, amount * definition.damage_scale, definition.count, definition.color, look)
 		LayerDef.LEECH:
@@ -129,18 +132,19 @@ func chain(r: RailWeapons, sim: RailWeaponLayers, at: Vector3, skip: int,
 
 
 func fan(r: RailWeapons, sim: RailWeaponLayers, at: Vector3, count: int,
-		amount: float, depth: int, color: Color, look: Dictionary = {}) -> void:
+		amount: float, depth: int, color: Color, look: Dictionary = {},
+		composition: Dictionary = {}) -> void:
 	if depth >= LayerBalance.MAX_RECURSION:
 		return
 	for i in maxi(0, count):
 		var angle := TAU * i / maxi(1, count)
 		var velocity := Vector3(sin(angle), 0, cos(angle)) * 420.0 * r.UNITS
-		sim.child(r, {}, at, velocity, amount, depth + 1, 0, look)
+		sim.child(r, {}, at, velocity, amount, depth + 1, 0, look, composition)
 	RailWeaponFire.burst(r, at, &"hit_spark", color, 0.25, &"burst", look)
 
 
 func _reactions(r: RailWeapons, sim: RailWeaponLayers, state: Dictionary,
-		amount: float, at: Vector3, depth: int, look: Dictionary) -> void:
+		amount: float, at: Vector3, depth: int, look: Dictionary, composition: Dictionary) -> void:
 	for a: StringName in state.present:
 		for b: StringName in state.present:
 			if String(a) >= String(b):
@@ -152,5 +156,6 @@ func _reactions(r: RailWeapons, sim: RailWeaponLayers, state: Dictionary,
 			if not sim.reaction_ids.has(reaction.id):
 				sim.reaction_ids.append(reaction.id)
 			sim.explode(r, at, reaction.radius * r.UNITS, amount * reaction.damage_scale,
-				reaction.color, look)
-			fan(r, sim, at, mini(reaction.spawn, 4), amount * 0.35, depth, reaction.color, look)
+				reaction.color, look, composition)
+			fan(r, sim, at, mini(reaction.spawn, 4), amount * 0.35, depth, reaction.color, look,
+				composition)

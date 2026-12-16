@@ -88,9 +88,15 @@ var _intent_auto_fire := true
 var _intent_autopilot := false
 var _charge_volley_adapter: Callable = Callable()
 var _staged_heat_spend: Callable = Callable()
+var _audio_plans: Array[Dictionary] = [{}, {}]
+var _staged_weapon_id: StringName = &""
 
 
 func bind_rack(next: WeaponRack, run_seed: int = 0) -> void:
+	if rack != next:
+		_audio_plans = [{}, {}]
+		if charge_wiring.model.is_charging():
+			cancel_charge(&"rack_bind")
 	rack = next
 	_rack_revision = -1
 	if rack != null:
@@ -99,6 +105,10 @@ func bind_rack(next: WeaponRack, run_seed: int = 0) -> void:
 
 
 func replace_build(slot: int, previous: WeaponBuild, next: WeaponBuild) -> void:
+	if previous != next and slot >= 0 and slot < WeaponRack.COUNT:
+		_audio_plans[slot] = {}
+		if rack != null and slot == rack.active:
+			cancel_charge(&"replace")
 	archetype_executor.replace_build(slot, previous, next)
 
 
@@ -106,7 +116,7 @@ static func supported_archetypes() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var library := ArchetypeLibrary.load_dir()
 	for id: StringName in ArchetypeRuntimeCatalog.DEFINITIONS:
-		if not ArchetypeRuntimeCatalog.admitted(id):
+		if not ArchetypeAdmission.permits(id):
 			continue
 		var definition := library.get_def(id)
 		if definition != null:
@@ -180,8 +190,66 @@ func has_archetype_main() -> bool:
 		and not bool(ArchetypeRuntimeCatalog.spec(rack.current().archetype_id).get("augment", false))
 
 
-func _consumes_solar_charge() -> bool:
-	return has_archetype_main() and archetype_executor.consumes_charge()
+## Side and rail use the same hold policy, but each owns its heat authority.
+func tick_charge_input(wiring: ChargeWiring, dt: float, firing: bool, dedicated: bool,
+		auto_mode: bool, bot: bool, stages: ChargeStageDef) -> Dictionary:
+	var was_held := wiring.model.is_charging()
+	if bot:
+		if was_held:
+			wiring.cancel(&"autopilot")
+			archetype_executor.cancel_charge(&"autopilot")
+		return {}
+	var consumes := archetype_executor.consumes_charge()
+	var separate := auto_mode or (consumes and stages == null)
+	var definition := stages if stages != null else ChargeWiring.DEFAULT_STAGES if separate else null
+	var mode := ChargeStageModel.Mode.AUTO_FIRE if separate else ChargeStageModel.Mode.MANUAL
+	var payload := wiring.tick(dt, firing, dedicated, definition, mode,
+		auto_mode and stages == null and not consumes)
+	if wiring.model.is_charging():
+		archetype_executor.note_charge_started()
+	elif payload.get("released", false) and not payload.get("fire", false):
+		archetype_executor.release_charge(payload)
+	elif was_held and payload.is_empty():
+		# ChargeWiring can cancel internally on a definition or mode change.
+		archetype_executor.cancel_charge(&"weapon")
+	return payload
+
+
+## Always resolve through the same presenter as ordinary launch ownership.
+## Rail can be entered before the first horizontal update has run.
+func sync_identity_audio(layers: LayerStack, look: Dictionary = {}) -> void:
+	weave_view._system = self
+	if rack == null or rack.current().archetype_id == &"":
+		return
+	archetype_executor._configure(rack.active)
+	var plan := weave_view.resolved_plan(layers)
+	archetype_executor.launches.bind(rack.active, plan, look)
+	if plan.is_empty() or is_same(plan, _audio_plans[rack.active]):
+		return
+	_audio_plans[rack.active] = plan
+	var combo := layers.combo()
+	archetype_executor.launches.select_combo(rack.active, combo.id if combo != null else &"")
+	var modifiers: Array[StringName] = []
+	for family in ["delivery", "movement", "transformation"]:
+		var id := StringName(plan.get(family, &""))
+		if id not in [&"", &"standard", &"none"]:
+			modifiers.append(id)
+	modifiers.append_array(plan.triggers)
+	archetype_executor.set_audio_metadata(rack.active, {"signature": plan.presentation_signature,
+		"element_ids": plan.elements, "modifier_ids": modifiers})
+
+
+static func primary_damage(weapon: WeaponDef) -> float:
+	if weapon.pattern != null and weapon.pattern.bullet != null:
+		return weapon.pattern.bullet.damage
+	return weapon.damage
+
+
+func note_native_primary(weapon: WeaponDef, multiplier: float = 1.0) -> void:
+	if rack == null or rack.current().archetype_id == &"":
+		return
+	var energy := weapon.kind in [WeaponDef.Kind.PROJECTILE, WeaponDef.Kind.RAIL]
+	archetype_executor.note_primary_fire(primary_damage(weapon) * multiplier, energy)
 
 
 func family_plan_input() -> Dictionary:
@@ -213,12 +281,17 @@ func on_archetype_projectile_hit(cause: Dictionary, hitbox: Hitbox, at: Vector2,
 
 
 func weapon_cause(weapon: WeaponDef) -> Dictionary:
-	return WeaponContactFacts.launch(archetype_executor, weapon)
+	var launch := WeaponContactFacts.launch(archetype_executor, weapon)
+	var plan := weave_view.resolved_plan(weave)
+	if not launch.is_empty() or not plan.triggers.is_empty() or plan.transformation == &"excess_to_delayed":
+		launch.ordinary = true
+		launch.plan = plan
+	return launch
 
 
 func apply_weapon_damage(world: WorldContext, hitbox: Hitbox, amount: float,
 		at: Vector2, cause: Dictionary) -> void:
-	WeaponContactFacts.apply(archetype_executor, world, hitbox, amount, at, cause)
+	WeaponContactFacts.apply(archetype_executor, world, hitbox, amount, at, cause, weave_sim)
 
 
 ## Fusion payloads ride on the gun in hand. They must not leave the player
@@ -249,26 +322,29 @@ func missile_weapon(bar: PowerBar) -> WeaponDef:
 func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar,
 		option_fire_angles: Array[float] = [], charge_held: bool = false,
 		auto_fire: bool = true, autopilot: bool = false) -> void:
-	if rack != null and horizontal_archetype != null:
-		if archetype_executor.space != horizontal_archetype:
-			archetype_executor.bind_space(horizontal_archetype)
-		archetype_executor.begin_tick(dt, rack.active)
+	if rack != null and horizontal_archetype != null and archetype_executor.space != horizontal_archetype:
+		archetype_executor.bind_space(horizontal_archetype)
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
 	_tick_spin_up(dt, firing, world)
-	_tick_ripples(dt, world)
+	if rack == null or rack.current().archetype_id == &"":
+		_tick_ripples(dt, world)
 	var main := main_weapon(bar)
 	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
 	if rack != null and fusion.revision != _rack_revision:
 		_rack_revision = fusion.revision
-		rack.note_fusion(fusion)
+		rack.current().note_bar(bar)
 	weave_view.update(self, world)
+	# Fusion may change the stack on this very tick. Publish the same resolved
+	# plan as launch before the executor emits the first build or attack fact.
+	if rack != null and horizontal_archetype != null:
+		sync_identity_audio(weave)
+		archetype_executor.begin_tick(dt, rack.active)
+	if rack != null and rack.current().archetype_id != &"":
+		_tick_ripples(dt, world)
 	var gun := _gun_that_fires(main)
-	if has_archetype_main():
-		var base_damage := gun.damage
-		if gun.pattern != null and gun.pattern.bullet != null:
-			base_damage = gun.pattern.bullet.damage
-		archetype_executor.set_fire_damage(base_damage)
+	if gun != null and has_archetype_main():
+		archetype_executor.set_fire_damage(primary_damage(gun))
 	payloads.tick(dt, world)
 	var dedicated := _intent_charge if _intent_context else charge_held
 	var auto_mode := _intent_auto_fire if _intent_context else auto_fire
@@ -280,14 +356,13 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		and not has_archetype_main()
 	if _charging and (gun == null or not legacy_charge or gun.id != _charge_weapon):
 		_cancel_charge()
-	if not bot:
-		var active_stages := stages if staged_weapon else ChargeWiring.DEFAULT_STAGES if auto_mode else null
-		var mode := ChargeStageModel.Mode.AUTO_FIRE if auto_mode else ChargeStageModel.Mode.MANUAL
-		var staged := charge_wiring.tick(dt, firing, dedicated, active_stages, mode,
-			auto_mode and not staged_weapon and not _consumes_solar_charge())
-		_release_staged(staged, gun, staged_weapon, world, origins, option_fire_angles)
-	elif charge_wiring.model.is_charging():
-		charge_wiring.cancel(&"autopilot")
+	var next_id := gun.id if gun != null else &""
+	if _staged_weapon_id != next_id and charge_wiring.model.is_charging():
+		cancel_charge(&"weapon")
+	_staged_weapon_id = next_id
+	var staged := tick_charge_input(charge_wiring, dt, firing, dedicated, auto_mode, bot,
+		stages if staged_weapon else null)
+	_release_staged(staged, gun, staged_weapon, world, origins, option_fire_angles)
 	var beam_active := false
 	var heat_ok := _heat_allows(world)
 	if firing and gun != null:
@@ -326,28 +401,22 @@ func _release_staged(payload: Dictionary, gun: WeaponDef, staged_weapon: bool,
 		return
 	last_staged_payload = payload
 	staged_releases += 1
-	if _consumes_solar_charge():
-		var allowed := true
-		if _staged_heat_spend.is_valid():
-			allowed = bool(_staged_heat_spend.call(payload, world.time))
-		else:
-			allowed = _heat_allows(world)
-		archetype_executor.release_charge(payload, allowed)
-		return
-	if has_archetype_main():
-		# Mirror keeps the ordinary volley, but a completed hold still ends at 0.
-		archetype_executor.release_charge(payload)
-	if staged_weapon:
-		if _staged_heat_spend.is_valid():
-			if not bool(_staged_heat_spend.call(payload, world.time)):
-				return
-		elif not _heat_allows(world):
+	if archetype_executor.consumes_charge() or staged_weapon:
+		var allowed := bool(_staged_heat_spend.call(payload, world.time)) \
+			if _staged_heat_spend.is_valid() else _heat_allows(world)
+		if archetype_executor.release_charge(payload, allowed) or not allowed:
 			return
 		WeaponSystemFire.fire_staged(self, gun, world, origins, payload, option_fire_angles)
+		note_native_primary(gun, float(payload.get("damage_mult", 1.0)))
 	elif _charge_volley_adapter.is_valid():
+		var allowed := _heat_allows(world)
 		_charge_volley_adapter.call(payload, origins[0], world.time)
-	elif gun != null and _heat_allows(world):
-		WeaponSystemFire.fire_staged(self, gun, world, origins, payload, option_fire_angles)
+		archetype_executor.release_charge(payload, allowed)
+	else:
+		var allowed := gun != null and _heat_allows(world)
+		archetype_executor.release_charge(payload, allowed)
+		if allowed:
+			WeaponSystemFire.fire_staged(self, gun, world, origins, payload, option_fire_angles)
 
 
 func stop_beams() -> void:
@@ -409,8 +478,12 @@ func _ready_to_fire(w: WeaponDef, world: WorldContext) -> bool:
 func _fire(w: WeaponDef, world: WorldContext, origins: Array[Vector2],
 		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0,
 		option_fire_angles: Array[float] = []) -> void:
+	var count := world.bullets.count(BulletField.Team.PLAYER) if world.bullets != null else 0
 	WeaponSystemFire.fire(self, w, world, origins, damage_scale, volleys, spin_step,
 		option_fire_angles)
+	if w.kind != WeaponDef.Kind.MISSILE and (w.kind != WeaponDef.Kind.PROJECTILE \
+			or (world.bullets != null and world.bullets.count(BulletField.Team.PLAYER) > count)):
+		note_native_primary(w, damage_scale)
 
 
 # --- Charge ----------------------------------------------------------------
@@ -544,6 +617,8 @@ func on_projectile_hit(hb: Hitbox, at: Vector2, damage: float) -> void:
 ## core. FusionPresenter picks the change up on the next update.
 func infuse(essence_id: StringName) -> void:
 	fusion.infuse(essence_id)
+	if rack != null:
+		rack.note_fusion(fusion)
 
 
 func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName) -> void:
@@ -552,10 +627,12 @@ func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName
 
 ## The core empties with the power bar unless keep_power_on_death holds.
 func on_power_lost(rules: RuleSet) -> void:
-	archetype_executor.park_active(&"death")
+	cancel_charge(&"death")
 	if rules != null and rules.b("keep_power_on_death"):
 		return
 	fusion.clear()
+	if rack != null:
+		rack.note_fusion(fusion)
 	payloads.clear()
 	weave_sim.reset()
 	weave_view.on_power_lost(false)

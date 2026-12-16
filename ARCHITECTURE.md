@@ -90,6 +90,12 @@ Some standalone modules (for example `EventLibrary` and
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
 pure `RefCounted`.
 
+WI-FINISH adds `EventBus.weapon_audio_requested(cue)` as the shared side/rail
+weapon semantic fact boundary into AudioDirector. The bounded cue carries an
+archetype/phase and optional slot/build revision, selected element/modifier ids
+and perfectness. Gameplay emits facts; the audio owner resolves authored layers,
+sustain lifecycle and existing protected voice budgets without gameplay feedback.
+
 **SPP-2 EventBus additions** (documented in `src/core/event_bus.gd`):
 `extend_granted` (ExtendRules extra lives), `fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
 (an Essence Orb entered the core), `run_options_changed` (title -> RunController:
@@ -217,9 +223,9 @@ docking flow does not hold boss guns or movement. Boss-phase typing retains its
 own triggers and hold logic. The timed segment becomes eligible after the boss
 retires, without consuming or reseeding its pending entry.
 
-### Weapon Lab and acquisition (integration in progress)
+### Weapon Lab and acquisition
 
-Classic runs (`variety_seed < 0`) exclude archetype cards before weighted draft
+Classic runs (`variety_seed < 0`) exclude archetype and transformation cards before weighted draft
 sampling, including rarity-boosted routes. This preserves their pre-identity
 seeded card sequence. Live campaigns use RunVariety's identity-capable pool.
 
@@ -241,7 +247,8 @@ catalog ids, including after swapping and tunnel return. Pending archetype
 definitions are not automatically eligible. Exact implementation leases and
 real-main acceptance checks are in `docs/integration/weapon_identity/`:
 `freeplay_contract.md`, `acquisition_contract.md`, `access_integration_notes.md`.
-These boundaries are specified; runtime acceptance remains pending.
+Runtime acquisition and isolated lab acceptance are recorded in WI-ACCESS;
+the expanded identity/evolution campaign gates are tracked in WI-FINISH.
 
 `WeaponAccessFlow` owns the acquisition modal and its single-use continuation.
 Its private policy streams leave draft RNG untouched. Optional `primary_id` and
@@ -258,7 +265,7 @@ the subsequent actual-keyboard/gamepad entry check passed 5 tests / 79 assertion
 The acquisition overlay has a separate layer above the sector banner. Rendered
 UI evidence and remaining acceptance gates are in `docs/progress/WI-ACCESS.md`.
 
-### Weapon Identity runtime boundary (integration in progress)
+### Weapon Identity runtime boundary
 
 `WeaponBuild` owns archetype/evolution identity, explicit modifier selections
 and serializable mechanic state. `WeaponRack` owns one monotonic mechanic clock,
@@ -277,11 +284,21 @@ state must cross JSON without numeric precision loss. A snapshot captures live
 mechanic state before serializing its slots. Replacing a build object is a
 separate lifecycle boundary from parking the same build during a swap.
 
+Optional per-slot power-bar inputs retain the observed main rule and main/missile
+levels independently of explicit catalog equipment. Continue restores those
+inputs, the saved deck and Fusion banks without replaying purchases; older rows
+default to base shot and no bar missile. Live and cold family reconstruction use
+the same draft/mod order and cap eviction. Cached family plans additionally
+validate their inventory/selection signature, so capsule or bank changes cannot
+leave a revision-matching but stale plan. Whole-campaign save checks compare
+both slots' complete selected families and exact per-id counts.
+
 `ArchetypeRuntimeCatalog` declares factories, evolution mode, charge ownership,
-event/output operations, reservation lifetime and semantic sound policy. Content
-admission remains separately gated to the verified first pair while adapter
-expansion is incomplete. A pending definition or a declared operation cannot
-silently enter a campaign. Unknown routes record an explicit refusal. Deferred
+event/output operations, reservation lifetime and semantic sound policy.
+`ArchetypeAdmission` checks the live definition and executable routes against
+the supported side/rail operation vocabulary. All twelve identities passed the
+operation gate and are admitted; an unknown definition or unsupported route
+cannot silently enter a campaign. Unknown routes record an explicit refusal. Deferred
 work is capped at 64; a cause retains its originating adapter through a weak
 reference so retirement cannot delete a new perspective's output.
 
@@ -291,8 +308,28 @@ entity; heal clamps Health without score/life grants; capture/intercept remove
 real hostile pool rows without cancellation rewards. Mover owns bounded external
 impulses consumed by its normal fixed-step tick. Near-miss facts are copied only
 from GameWorld's existing graze-marking boundary and exclude direct contact;
-resetting a perspective resets the previous-position sample. This expansion's
-tests and still-unimplemented routes are tracked in WI-EFFECT-AUTHORITY.
+resetting a perspective resets the previous-position sample. The rail adapter
+implements the same operations against CampaignFlight's damage/health and
+projectile pools; it preserves guardian weakpoint rejection and never invents
+reward events. Rail graze facts use lifetime ids and exclude direct hits.
+Operation/lifecycle evidence is indexed by WI-FINISH.
+
+Accepted side contacts also feed ArchetypeWeaponView's bounded cosmetic trace
+pool: real ray/region geometry and positive HP-loss positions distinguish
+compression, prism splits, lightning and shockwaves. These 16 traces (up to
+eight markers each) cannot consume gameplay/construct reservations or refuse
+damage. Existing view ticks age them; cause retirement and context clear remove
+them. Reduced motion and flash reduction freeze ornament motion and dim strokes.
+
+Real registry cards carry optional `UpgradeDef.evolution_id` and `modifier_id`.
+`ArchetypeEvolutionPolicy` checks the matching equipped identity and families
+selected by the shared resolved composition, rather than raw inventory.
+`WeaponBuild` owns installation and restores only valid, owned evolution cards;
+the old snapshot version still defaults missing fields safely. Lab configuration
+and campaign offers use this same policy. The draft picker tests the selected
+A/B slot before consuming a choice, so an evolution offered for B can be installed
+after switching from an ineligible A. Content is twelve identity cards, 24
+evolution cards and six transformation cards within the 158-card registry.
 
 Ordinary side weapons also carry immutable launch-slot/owner facts. PatternRunner
 uses the attributed BulletField entry points, including delayed generated shots;
@@ -309,14 +346,30 @@ caches use the same canonical selection key; in-flight shots retain immutable
 resolved plans. Accepted per-id element/trigger copy counts are separate from
 raw saved inventory, and side/rail effects read that same selection. Fusion
 damage, existing weave scale and the single rack swap bonus keep their own
-established ownership. Lethal-trigger attribution is separately gated until
-accepted-cause tests pass.
+established ownership. `IdentityLaunch` retains the frozen plan on native and
+archetype causes outside serialized EffectEvent state. Native side roots use
+WeaponContactFacts' accepted HP edge; native rail roots use RailWeapons.hurt.
+Generation-zero archetype lethals route through the cause's originating space
+exactly once; woven lethals retain their existing LayerSim/RailWeaponLayers edge.
+Delayed missiles, fragments and ripples keep their initiating plan after swaps.
+Pool acquisition and retirement clear composition metadata.
 
-First-proof audio consumes six accepted Mirror/Solar semantic hooks through
-the existing `sound_requested` signal and AudioDirector. Authored WAV profiles
-use the existing bounded voice budget; no new autoload or gameplay RNG is
-introduced. Loop lifetime and full twelve-family runtime support are separate
-acceptance steps. Contracts and current evidence live in
+Native pulse beams sample integrated primary damage once per accepted interval,
+before iterating origins. Perfect rail refunds consume deduplicated namespaced
+reflection facts after real projectile removal and preserve campaign rewards.
+A changed named combo announces one queued synergy fact after the active build
+audio edge; Overdrive's existing finish event owns its sole finale cue. See
+`docs/progress/WI-LIVE-SEAMS.md` for the accepted-root integration checks.
+
+AudioDirector now consumes the shared `weapon_audio_requested` facts for all
+twelve families. Build metadata carries slot/revision/signature plus selected
+element/modifier ids; charge facts own a cancellable sustain lease. Accepted
+attack/contact/reflection/evolution/synergy facts choose authored layers through
+the existing protected 24-voice budget. Legacy Mirror/Solar hooks are deduplicated
+against coincident semantic events. Cancellation retires loops without a release;
+old launch metadata prevents a shot from adopting a newly equipped sound profile.
+No audio randomness feeds gameplay. Runtime and audition coverage are separate
+from listening evidence. Contracts and current evidence live in
 `docs/integration/weapon_identity/{runtime_contract,composition_contract,SCORECARD}.md`.
 
 ## 4. Composition

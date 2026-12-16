@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_lqnya"]
+
+[resource]
+script = ExtResource("1_lqnya")
+id = &"archetype_phase_guillotine_aftercut"
+display_name = "Aftercut"
+description = "Repeat the cut in reverse. Requires Phase Guillotine with Trigger + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"phase_guillotine"
+evolution_id = &"aftercut"

@@ -1,0 +1,1273 @@
+{
+  "boss_damage": {
+    "Clot Colossus": 164.077921088,
+    "Core Warden": 354.407999999999,
+    "Dreadnought": 566.352470666663,
+    "Forge Core": 538.845648999999,
+    "Gatekeeper": 299.158308906665,
+    "Heart of the Vein": 653.299941899988,
+    "Hive Guardian": 146.3410664,
+    "Ink Tyrant": 594.757200399999,
+    "Windup Giant": 170.9976608
+  },
+  "boss_kills": [
+    "Gatekeeper",
+    "Core Warden",
+    "Gatekeeper",
+    "Dreadnought",
+    "Clot Colossus",
+    "Heart of the Vein",
+    "Windup Giant",
+    "Ink Tyrant",
+    "Hive Guardian",
+    "Forge Core"
+  ],
+  "charge_ticks": 101,
+  "charges": 1,
+  "checkpoint": [
+    [
+      "",
+      "",
+      "mirror_engine",
+      [
+        "parallax_choir"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ],
+    [
+      "rear_guard",
+      "",
+      "graviton_well",
+      [
+        "perihelion_engine"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ]
+  ],
+  "checkpoint_composition": [
+    {
+      "delivery": "spread",
+      "element_copy_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "elements": [
+        "burn",
+        "freeze",
+        "shock"
+      ],
+      "movement": "homing",
+      "presentation_signature": "spread:2+homing:1+explode:1+pierce:1+split:1+burn:1+freeze:1+boomerang:3+chain:3+shock:3+mark:3|sun_lance|active:delivery:chain|delivery:chain|delivery:chain|delivery:pierce|delivery:split|delivery:spread|delivery:spread|element:burn|element:freeze|element:shock|element:shock|element:shock|movement:boomerang|movement:boomerang|movement:boomerang|movement:homing|trigger:explode|trigger:mark|trigger:mark|trigger:mark",
+      "stack_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "transformation": "none",
+      "trigger_copy_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "triggers": [
+        "explode",
+        "mark"
+      ]
+    },
+    {
+      "delivery": "spread",
+      "element_copy_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "elements": [
+        "freeze",
+        "poison",
+        "shock"
+      ],
+      "movement": "homing",
+      "presentation_signature": "spread:2+bounce:1+split:3+homing:3+explode:1+pierce:1+poison:1+shock:1+beam:3+freeze:3|glacier_needle|active:delivery:beam|delivery:beam|delivery:beam|delivery:bounce|delivery:pierce|delivery:split|delivery:split|delivery:split|delivery:spread|delivery:spread|element:freeze|element:freeze|element:freeze|element:poison|element:shock|movement:homing|movement:homing|movement:homing|trigger:explode",
+      "stack_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "transformation": "none",
+      "trigger_copy_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "triggers": [
+        "explode"
+      ]
+    }
+  ],
+  "continues": 0,
+  "deaths": 6,
+  "end_boss_kills": 5,
+  "events": [
+    [
+      0,
+      1,
+      "weapon",
+      [
+        "double",
+        "split_beam",
+        "helix"
+      ],
+      0,
+      "helix",
+      [
+        [
+          "helix",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      2773,
+      1,
+      "kill",
+      "Gatekeeper",
+      7,
+      500.700333333334
+    ],
+    [
+      3455,
+      1,
+      "physical",
+      483.773193359375,
+      2
+    ],
+    [
+      6121,
+      1,
+      "enter",
+      [
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      9086,
+      1,
+      "return",
+      "upper_reef",
+      [
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      14957,
+      1,
+      "kill",
+      "Core Warden",
+      7,
+      1306.57499999998
+    ],
+    [
+      15120,
+      1,
+      "weapon",
+      [
+        "ripple"
+      ],
+      0,
+      "",
+      [
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      15121,
+      1,
+      "draft",
+      [
+        "archetype_void_anchors",
+        "archetype_mirror_engine",
+        "family_excess_to_delayed"
+      ],
+      0,
+      1,
+      [
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      15122,
+      1,
+      "route",
+      "c1_r0",
+      "hot_sector"
+    ],
+    [
+      15123,
+      2,
+      "shop",
+      [
+        "twin_cursor",
+        "rail_driver",
+        "rear_guard"
+      ],
+      372
+    ],
+    [
+      15123,
+      2,
+      "bought",
+      "twin_cursor",
+      346,
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element"
+          ]
+        ]
+      ]
+    ],
+    [
+      15225,
+      2,
+      "swap",
+      1
+    ],
+    [
+      18524,
+      2,
+      "enter",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      21489,
+      2,
+      "return",
+      "upper_reef",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      22337,
+      2,
+      "kill",
+      "Gatekeeper",
+      7,
+      1821.44542887329
+    ],
+    [
+      25604,
+      2,
+      "kill",
+      "Dreadnought",
+      7,
+      2537.41982087368
+    ],
+    [
+      26667,
+      2,
+      "weapon",
+      [
+        "rear_guard"
+      ],
+      1,
+      "rear_guard",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      26668,
+      2,
+      "draft",
+      [
+        "archetype_thunder_cathedral",
+        "archetype_solar_lance",
+        "archetype_mirror_engine_parallax_choir"
+      ],
+      0,
+      2,
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      26669,
+      2,
+      "route",
+      "c2_r0",
+      "hot_sector"
+    ],
+    [
+      30095,
+      3,
+      "enter",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      33060,
+      3,
+      "return",
+      "upper_reef",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      33924,
+      3,
+      "kill",
+      "Clot Colossus",
+      8,
+      3014.31877603655
+    ],
+    [
+      38659,
+      3,
+      "death",
+      7
+    ],
+    [
+      39529,
+      3,
+      "kill",
+      "Heart of the Vein",
+      7,
+      4046.58293552394
+    ],
+    [
+      39692,
+      3,
+      "weapon",
+      [
+        "missile_photon"
+      ],
+      1,
+      "",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      39693,
+      3,
+      "draft",
+      [
+        "hemostasis",
+        "archetype_graviton_well",
+        "family_reflect_to_charge"
+      ],
+      1,
+      1,
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      39694,
+      3,
+      "route",
+      "c3_r0",
+      "salvage_run"
+    ],
+    [
+      40572,
+      4,
+      "death",
+      6
+    ],
+    [
+      41547,
+      4,
+      "death",
+      5
+    ],
+    [
+      43529,
+      4,
+      "death",
+      4
+    ],
+    [
+      43860,
+      4,
+      "death",
+      3
+    ],
+    [
+      45242,
+      4,
+      "enter",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      48207,
+      4,
+      "return",
+      "upper_reef",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      50157,
+      4,
+      "kill",
+      "Windup Giant",
+      3,
+      4798.99973680382
+    ],
+    [
+      57179,
+      4,
+      "kill",
+      "Ink Tyrant",
+      3,
+      5716.97140676386
+    ],
+    [
+      57342,
+      4,
+      "weapon",
+      [
+        "scatter"
+      ],
+      1,
+      "",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      57343,
+      4,
+      "draft",
+      [
+        "combo_keeper",
+        "archetype_singularity_driver",
+        "archetype_graviton_well_perihelion_engine"
+      ],
+      1,
+      2,
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      57344,
+      4,
+      "route",
+      "c4_r0",
+      "salvage_run"
+    ],
+    [
+      57345,
+      5,
+      "swap",
+      0
+    ],
+    [
+      57373,
+      5,
+      "swap",
+      1
+    ],
+    [
+      58752,
+      5,
+      "death",
+      2
+    ],
+    [
+      62923,
+      5,
+      "enter",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [
+            "perihelion_engine"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      65888,
+      5,
+      "return",
+      "upper_reef",
+      [
+        [
+          "",
+          "",
+          "mirror_engine",
+          [
+            "parallax_choir"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ],
+        [
+          "rear_guard",
+          "",
+          "graviton_well",
+          [
+            "perihelion_engine"
+          ],
+          [
+            "delivery",
+            "movement",
+            "element",
+            "trigger"
+          ]
+        ]
+      ]
+    ],
+    [
+      71010,
+      5,
+      "kill",
+      "Hive Guardian",
+      2,
+      6865.75188236583
+    ],
+    [
+      74071,
+      5,
+      "kill",
+      "Forge Core",
+      2,
+      7435.31224536588
+    ]
+  ],
+  "evolved_crossings": 1,
+  "final": [
+    [
+      "",
+      "",
+      "mirror_engine",
+      [
+        "parallax_choir"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ],
+    [
+      "rear_guard",
+      "",
+      "graviton_well",
+      [
+        "perihelion_engine"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ]
+  ],
+  "forks": 1,
+  "lives": 2,
+  "opening": "helix",
+  "physical_routes": [
+    "upper_reef",
+    "upper_reef",
+    "upper_reef",
+    "upper_reef",
+    "upper_reef"
+  ],
+  "picks": [
+    "archetype_mirror_engine",
+    "archetype_mirror_engine_parallax_choir",
+    "archetype_graviton_well",
+    "archetype_graviton_well_perihelion_engine"
+  ],
+  "purchase": "twin_cursor",
+  "rail": 820.935163999982,
+  "reflects": 3,
+  "resume_sector": 4,
+  "resumed": [
+    [
+      "",
+      "",
+      "mirror_engine",
+      [
+        "parallax_choir"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ],
+    [
+      "rear_guard",
+      "",
+      "graviton_well",
+      [
+        "perihelion_engine"
+      ],
+      [
+        "delivery",
+        "movement",
+        "element",
+        "trigger"
+      ]
+    ]
+  ],
+  "resumed_cards": [
+    1,
+    [
+      "archetype_mirror_engine",
+      "twin_cursor",
+      "archetype_mirror_engine_parallax_choir"
+    ],
+    [
+      "archetype_graviton_well",
+      "archetype_graviton_well_perihelion_engine"
+    ]
+  ],
+  "resumed_composition": [
+    {
+      "delivery": "spread",
+      "element_copy_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "elements": [
+        "burn",
+        "freeze",
+        "shock"
+      ],
+      "movement": "homing",
+      "presentation_signature": "spread:2+homing:1+explode:1+pierce:1+split:1+burn:1+freeze:1+boomerang:3+chain:3+shock:3+mark:3|sun_lance|active:delivery:chain|delivery:chain|delivery:chain|delivery:pierce|delivery:split|delivery:spread|delivery:spread|element:burn|element:freeze|element:shock|element:shock|element:shock|movement:boomerang|movement:boomerang|movement:boomerang|movement:homing|trigger:explode|trigger:mark|trigger:mark|trigger:mark",
+      "stack_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "transformation": "none",
+      "trigger_copy_counts": {
+        "boomerang": 3,
+        "burn": 1,
+        "chain": 3,
+        "explode": 1,
+        "freeze": 1,
+        "homing": 1,
+        "mark": 3,
+        "pierce": 1,
+        "shock": 3,
+        "split": 1,
+        "spread": 2
+      },
+      "triggers": [
+        "explode",
+        "mark"
+      ]
+    },
+    {
+      "delivery": "spread",
+      "element_copy_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "elements": [
+        "freeze",
+        "poison",
+        "shock"
+      ],
+      "movement": "homing",
+      "presentation_signature": "spread:2+bounce:1+split:3+homing:3+explode:1+pierce:1+poison:1+shock:1+beam:3+freeze:3|glacier_needle|active:delivery:beam|delivery:beam|delivery:beam|delivery:bounce|delivery:pierce|delivery:split|delivery:split|delivery:split|delivery:spread|delivery:spread|element:freeze|element:freeze|element:freeze|element:poison|element:shock|movement:homing|movement:homing|movement:homing|trigger:explode",
+      "stack_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "transformation": "none",
+      "trigger_copy_counts": {
+        "beam": 3,
+        "bounce": 1,
+        "explode": 1,
+        "freeze": 3,
+        "homing": 3,
+        "pierce": 1,
+        "poison": 1,
+        "shock": 1,
+        "split": 3,
+        "spread": 2
+      },
+      "triggers": [
+        "explode"
+      ]
+    }
+  ],
+  "returns": 5,
+  "routes": [
+    "c1_r0",
+    "c2_r0",
+    "c3_r0",
+    "c4_r0"
+  ],
+  "saved_cards": [
+    1,
+    [
+      "archetype_mirror_engine",
+      "twin_cursor",
+      "archetype_mirror_engine_parallax_choir"
+    ],
+    [
+      "archetype_graviton_well",
+      "archetype_graviton_well_perihelion_engine"
+    ]
+  ],
+  "score": 1840057,
+  "seed": 40,
+  "side": 7435.31224536588,
+  "steps_us": 143829105,
+  "success": true,
+  "swaps": 3,
+  "ticks": 74234,
+  "words": 171,
+  "world_steps": 74220
+}

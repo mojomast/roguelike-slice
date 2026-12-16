@@ -30,7 +30,9 @@ static func roll_offer(run: RunState, registry: UpgradeRegistry) -> Array[Upgrad
 	for def in registry.all():
 		if registry.is_banished(def.id):
 			continue
-		if not def.stackable and owned.has(def.id):
+		if not _build_eligible(def, run):
+			continue
+		if not def.stackable and owned.has(def.id) and def.archetype_id == &"" and def.modifier_id == &"":
 			continue
 		pool.append(def)
 		weights.append(_weight(def, run, region, focus))
@@ -50,15 +52,54 @@ static func roll_offer(run: RunState, registry: UpgradeRegistry) -> Array[Upgrad
 		var pick: UpgradeDef = rng.weighted_pick(pool, weights)
 		_take(pool, weights, pick)
 		out.append(pick)
-	_inject(out, registry.get_def(showcase_id(registry, run.variety_seed, run.sector)))
-	if run.sector == 2:
-		_inject(out, registry.get_def(legendary_id(registry, run.variety_seed)))
-	# Reserve a separate slot from the rotating showcase; replacing the same
-	# card twice silently removed much of the catalog from seeded coverage.
+	var identity: UpgradeDef
 	if run.sector == 0:
-		_inject(out, registry.get_def(&"archetype_mirror_engine"), 1)
+		identity = registry.get_def(&"archetype_mirror_engine")
 	elif run.sector == 1:
-		_inject(out, registry.get_def(&"archetype_solar_lance"), 1)
+		identity = registry.get_def(&"archetype_solar_lance")
+	else:
+		var identities := ArchetypeAdmission.ids()
+		if not identities.is_empty():
+			var id := identities[posmod(run.variety_seed + run.sector * 5, identities.size())]
+			identity = registry.get_def(StringName("archetype_%s" % id))
+	# Reserve identity and showcase independently, even when the roller already
+	# picked one of them. Never inject a banished or unusable card.
+	if identity != null and not registry.is_banished(identity.id) and _build_eligible(identity, run):
+		_inject(out, identity, 1)
+	var feature := registry.get_def(legendary_id(registry, run.variety_seed) if run.sector == 2 \
+		else showcase_id(registry, run.variety_seed, run.sector))
+	if feature != null and not registry.is_banished(feature.id) and _build_eligible(feature, run) \
+			and (feature.stackable or not owned.has(feature.id)):
+		_inject(out, feature)
+	var evolution := ArchetypeEvolutionPolicy.offer(run, registry)
+	if evolution != null:
+		_inject(out, evolution)
+	else:
+		var opportunity := ArchetypeEvolutionPolicy.modifier_offer(run, registry)
+		if opportunity != null:
+			_inject(out, opportunity)
+	return out
+
+
+static func _build_eligible(card: UpgradeDef, run: RunState) -> bool:
+	if card.archetype_id != &"" or card.modifier_id != &"":
+		for build in run.rack.slots:
+			if build.can_install(card):
+				return true
+		return false
+	return true
+
+
+## Session balancing can replace a whole hand from the context-free registry.
+## Preserve the seeded identity opportunities and accept only ordinary swaps.
+static func balanced(rolled: Array[UpgradeDef], shaped: Array) -> Array[UpgradeDef]:
+	var out := rolled.duplicate()
+	for index in mini(shaped.size(), out.size()):
+		var card := shaped[index] as UpgradeDef
+		if card == null or card.archetype_id != &"" or card.modifier_id != &"" or out.has(card):
+			continue
+		if out[index].archetype_id == &"" and out[index].modifier_id == &"":
+			out[index] = card
 	return out
 
 
@@ -189,7 +230,7 @@ static func legendary_id(registry: UpgradeRegistry, seed: int) -> StringName:
 static func rare_ids(registry: UpgradeRegistry) -> Array[StringName]:
 	var texts: Array[String] = []
 	for def in registry.all():
-		if def.rarity == UpgradeDef.Rarity.RARE:
+		if def.rarity == UpgradeDef.Rarity.RARE and def.archetype_id == &"" and def.modifier_id == &"":
 			texts.append(String(def.id))
 	texts.sort()
 	return _as_names(texts)
@@ -198,6 +239,10 @@ static func rare_ids(registry: UpgradeRegistry) -> Array[StringName]:
 static func card_ids(registry: UpgradeRegistry) -> Array[StringName]:
 	var texts: Array[String] = []
 	for def in registry.all():
+		if def.evolution_id != &"":
+			continue
+		if def.archetype_id != &"" and not ArchetypeAdmission.permits(def.archetype_id):
+			continue
 		texts.append(String(def.id))
 	texts.sort()
 	return _as_names(texts)
@@ -248,10 +293,14 @@ static func _weight(def: UpgradeDef, run: RunState, region: int, focus: String) 
 static func _inject(offer: Array[UpgradeDef], def: UpgradeDef, slot: int = -1) -> void:
 	if def == null or offer.is_empty():
 		return
-	for have in offer:
-		if have.id == def.id:
+	var target := offer.size() - 1 if slot < 0 else mini(slot, offer.size() - 1)
+	for index in offer.size():
+		if offer[index].id == def.id:
+			if slot >= 0:
+				offer[index] = offer[target]
+				offer[target] = def
 			return
-	offer[offer.size() - 1 if slot < 0 else mini(slot, offer.size() - 1)] = def
+	offer[target] = def
 
 
 static func _take(pool: Array[UpgradeDef], weights: Array[float], pick: UpgradeDef) -> void:

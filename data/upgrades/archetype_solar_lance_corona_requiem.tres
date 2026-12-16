@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_e2hr3"]
+
+[resource]
+script = ExtResource("1_e2hr3")
+id = &"archetype_solar_lance_corona_requiem"
+display_name = "Corona Requiem"
+description = "Kills during full commitment widen the corona once, trading precise single-target output for a bounded crowd-clearing burn. Requires Solar Lance with Trigger + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"solar_lance"
+evolution_id = &"corona_requiem"

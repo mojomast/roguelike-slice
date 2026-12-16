@@ -150,6 +150,7 @@ func _ready() -> void:
 	EventBus.weapon_lab_requested.connect(start_weapon_lab)
 	EventBus.weapon_lab_edit_requested.connect(edit_weapon_lab)
 	EventBus.power_activated.connect(_on_equipment_purchase)
+	EventBus.power_bar_changed.connect(_on_weapon_levels_changed)
 	EventBus.weave_changed.connect(_on_weave_changed)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -354,6 +355,7 @@ func _start_resumed(resumed: RunState) -> void:
 	run_typing = options.typing
 	run_typing_difficulty = Settings.instance().typing_difficulty
 	run = resumed
+	select_starting_deck(run.deck_id)
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
@@ -382,6 +384,9 @@ func _start_resumed(resumed: RunState) -> void:
 	run.variety_seed = run.run_seed
 	EventBus.run_started.emit(run.run_seed)
 	_arm_variety()
+	var build := run.rack.current()
+	build.restore_bar(world.controller.receiver.bar)
+	world.controller.weapons.fusion.adopt(build.absorbed, build.infused)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
 
@@ -695,6 +700,7 @@ func _disarm_tutorial() -> void:
 func _arm_variety() -> void:
 	if run == null:
 		return
+	WeaveMods.ensure_listening()
 	BuildRecipe.stamp(run.rack, run.run_seed)
 	var live := run.rack.current()
 	if live.recipe.is_empty():
@@ -751,6 +757,13 @@ func _on_weapon_swap_requested() -> void:
 	EventBus.sound_requested.emit("power_up", 1.35)
 	EventBus.post_pulse_requested.emit(0.15, 0.35, 0.18)
 	run.rack.announce(1.0)
+
+
+func _on_weapon_levels_changed(_slots: Array, _levels: Dictionary, _cursor: int, _labels: PackedStringArray) -> void:
+	# setup_run announces the fresh empty bar before Continue has bound its rack.
+	if run == null or world == null or world.controller == null or world.weapon_rack != run.rack:
+		return
+	run.rack.current().note_bar(world.controller.receiver.bar)
 
 
 func _on_equipment_purchase(slot_id: StringName, _level: int, _at: Vector2) -> void:
@@ -878,18 +891,14 @@ func _show_draft() -> void:
 	if group != null and not _offer.is_empty():
 		var salt := SeededRng.derive(run.run_seed, "draft-balance:%d" % run.sector)
 		var shaped: Array = group.balance_offer(draft_registry, run.upgrade_ids, salt, _offer)
-		var next: Array[UpgradeDef] = []
-		for item in shaped:
-			if item is UpgradeDef:
-				next.append(item as UpgradeDef)
-		if not next.is_empty():
-			_offer = next
+		_offer = RunVariety.balanced(_offer, shaped)
 	if _offer.is_empty():
 		_offer_routes()
 		return
 	if _draft_picker:
 		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
 		_draft_picker.preview_rack = run.rack
+		_draft_picker.include_identities = run.variety_seed >= 0
 		_draft_picker.target_slot = run.rack.active if run.rack != null else 0
 		_draft_picker.legendary_id = RunVariety.legendary_id(draft_registry, run.variety_seed) if run.variety_seed >= 0 else &""
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
@@ -1040,17 +1049,17 @@ func _on_upgrade_chosen(id: StringName) -> void:
 	if _draft_picker != null:
 		slot = _draft_picker.target_slot
 	var gained := 0
-	if run.rack == null or slot == run.rack.active:
+	if run.rack == null:
 		gained = RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
-		for card in _offer:
-			if card.id == id and card.archetype_id != &"":
-				run.rack.current().set_archetype(card.archetype_id)
-				break
 	else:
+		var installed := false
 		for card in _offer:
 			if card.id == id and run.rack.install(slot, card):
 				gained = int(card.effects.get("extra_lives", 0))
+				installed = true
 				break
+		if not installed:
+			return
 	_offer = []
 	if gained > 0:
 		world.lives += gained
@@ -1586,7 +1595,10 @@ func _process(delta: float) -> void:
 			_tick_swap_demo(delta)
 		State.DRAFT:
 			if autoplay and _tick_timer(delta) and not _offer.is_empty():
-				EventBus.upgrade_chosen.emit(autoplay_pick(_offer).id)
+				var pick := autoplay_pick(_offer)
+				if _draft_picker != null and run.rack != null and not run.rack.current().can_install(pick):
+					_draft_picker.target_slot = 1 - run.rack.active
+				EventBus.upgrade_chosen.emit(pick.id)
 		State.ROUTE:
 			if autoplay and _tick_timer(delta) and not _route_offer.is_empty():
 				EventBus.route_chosen.emit(autoplay_pick_route(_route_offer).id)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_w7ta2"]
+
+[resource]
+script = ExtResource("1_w7ta2")
+id = &"family_projectiles_to_orbiters"
+display_name = "Projectiles to Orbiters"
+description = "Converts fired shots into short-lived orbiters around the ship. Replaces this gun's transformation slot."
+rarity = 1
+glyph = "TF"
+tags = PackedStringArray("weapon", "modifier", "transformation")
+modifier_id = &"projectiles_to_orbiters"

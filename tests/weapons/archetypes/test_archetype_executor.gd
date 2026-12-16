@@ -86,9 +86,10 @@ func _deferred_event(tick: int) -> EffectEvent:
 	return event
 
 
-func test_catalog_has_four_normal_and_eight_pending_definitions() -> void:
-	assert_eq(ArchetypeLibrary.load_dir().size(), 4)
-	assert_eq(ArchetypeLibrary.load_dir("res://data/archetypes_pending").size(), 8)
+func test_catalog_has_twelve_live_definitions_with_executable_admission() -> void:
+	assert_eq(ArchetypeLibrary.load_dir().size(), 12)
+	assert_eq(ArchetypeAdmission.ids().size(), 12)
+	assert_eq(ArchetypeLibrary.load_dir("res://data/archetypes_pending").size(), 0)
 
 
 func test_outputs_drain_or_clear_according_to_existing_behaviour_contract() -> void:

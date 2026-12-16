@@ -152,7 +152,7 @@ const shot = async (name) => {
 const CODES = { Enter: 13, ' ': 32, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39 };
 const keyEvent = (type, key) => send('Input.dispatchKeyEvent', {
   type, key,
-  code: key === ' ' ? 'Space' : key.startsWith('Arrow') || key === 'Enter' ? key : 'Key' + key.toUpperCase(),
+  code: key === ' ' ? 'Space' : /^[0-9]$/.test(key) ? 'Digit' + key : key.startsWith('Arrow') || key === 'Enter' ? key : 'Key' + key.toUpperCase(),
   windowsVirtualKeyCode: CODES[key] || key.toUpperCase().charCodeAt(0),
 });
 const tap = async (key) => { await keyEvent('keyDown', key); await sleep(80); await keyEvent('keyUp', key); };
@@ -166,8 +166,11 @@ await shot('1-intro');
 await tap('Enter'); await sleep(3000);
 await shot('2-title');
 await tap('Enter'); await sleep(6000);   // START RUN
+await tap('1'); await tap('Enter'); await sleep(3000); // select opening gun, then equip
 await keyEvent('keyDown', 'z');          // hold fire
 for (let i = 0; i < 4; i++) {
+  // Slow software-rendered startup may still be reaching the opening offer.
+  await tap('1'); await tap('Enter');
   await hold('ArrowRight', 1500); await hold('ArrowDown', 1000); await hold('ArrowLeft', 1500); await hold('ArrowUp', 1000);
   if (i === 1) await shot('3-gameplay');
 }

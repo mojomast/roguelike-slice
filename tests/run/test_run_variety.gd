@@ -43,7 +43,15 @@ func test_fifty_seeds_cover_every_card_mod_variant_and_capsule() -> void:
 		var named := stack.combo()
 		assert_not_null(named, "seed %d lights a combo" % seed)
 		assert_eq(named.id, combo.id, "seed %d features %s" % [seed, combo.id])
-	assert_eq(cards.size(), registry.size(), "every card appears across %d seeds" % SEEDS)
+	var conditional := 0
+	for def in registry.all():
+		if def.evolution_id != &"":
+			conditional += 1
+			assert_false(cards.has(def.id), "empty build cannot earn %s" % def.id)
+		else:
+			assert_has(cards, def.id, "every eligible base/modifier card across %d seeds" % SEEDS)
+	assert_eq(conditional, 24)
+	assert_eq(cards.size() + conditional, registry.size())
 	assert_eq(mods.size(), RunVariety.mod_ids().size(), "every weave mod is slotted")
 	assert_eq(variants.size(), RunVariety.variant_ids().size(), "every enemy variant is scheduled")
 	assert_eq(pickups.size(), RunVariety.PICKUP_TYPES.size(), "every capsule type is featured")
@@ -71,6 +79,39 @@ func test_classic_draft_ignores_variety() -> void:
 	assert_eq(a.size(), RunState.DRAFT_SIZE)
 	assert_eq(b.size(), RunState.DRAFT_SIZE)
 	assert_ne(str(_ids(a)), str(_ids(b)))
+
+
+func test_fixed_seeds_offer_all_24_evolution_cards_only_to_matching_selected_builds() -> void:
+	var registry := UpgradeRegistry.load_dir()
+	var seen := {}
+	for archetype in ArchetypeAdmission.ids():
+		var local := {}
+		for seed in SEEDS:
+			var run := RunState.new(seed)
+			run.variety_seed = seed
+			run.sector = 3
+			var slot := seed % 2
+			var build := run.rack.slots[slot]
+			build.from_capsules.assign([&"spread", &"homing", &"shock", &"explode"])
+			assert_true(build.install(registry.get_def(StringName("archetype_%s" % archetype))))
+			assert_true(build.install(registry.get_def(&"family_movement_to_energy")))
+			for card in run.roll_draft(registry):
+				if card.evolution_id == &"":
+					continue
+				assert_eq(card.archetype_id, archetype)
+				assert_true(build.can_install(card))
+				assert_false(run.rack.slots[1 - slot].can_install(card))
+				for family: StringName in ArchetypeAdmission.definition(archetype).evolution(card.evolution_id).requires:
+					assert_has(BuildFamilySelection.families(build), family)
+				local[card.id] = true
+				seen[card.id] = true
+			if local.size() == 2:
+				break
+		assert_eq(local.size(), 2, String(archetype))
+	assert_eq(seen.size(), 24)
+	for card in registry.all():
+		if card.evolution_id != &"":
+			assert_has(seen, card.id)
 
 
 func test_seeded_loadout_maps_onto_the_three_decks() -> void:
@@ -107,7 +148,7 @@ func _ids(offer: Array[UpgradeDef]) -> PackedStringArray:
 func _rare_count(registry: UpgradeRegistry) -> int:
 	var n := 0
 	for def in registry.all():
-		if def.rarity == UpgradeDef.Rarity.RARE:
+		if def.rarity == UpgradeDef.Rarity.RARE and def.evolution_id == &"":
 			n += 1
 	return n
 

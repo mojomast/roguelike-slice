@@ -661,7 +661,7 @@ func damage_boss_typing(e: Entity, amount: float) -> void:
 	_typing_damage_serial = -1
 
 
-func damage_archetype(hb: Hitbox, event: EffectEvent) -> Dictionary:
+func damage_archetype(hb: Hitbox, event: EffectEvent, launch_plan: Dictionary = {}) -> Dictionary:
 	if hb == null or event == null or not hb.is_damageable():
 		return {"accepted": false, "killed": false, "contact": false,
 			"damage": 0.0, "overkill": 0.0, "target_id": event.target_id if event != null else 0}
@@ -680,8 +680,13 @@ func damage_archetype(hb: Hitbox, event: EffectEvent) -> Dictionary:
 	var killed := e.dead
 	var remaining := 0.0 if killed else health.hp
 	var accepted := killed or remaining < before
+	if killed and before > 0.0 and event.generation == 0 and not launch_plan.is_empty() \
+			and controller != null:
+		controller.weapons.weave_sim.note_accepted_kill(ctx, at, launch_plan,
+			maxf(0.0, amount - before))
 	return {
 		"accepted": accepted,
+		"native_position": at,
 		"killed": killed,
 		"contact": accepted,
 		"damage": maxf(0.0, before - remaining) if accepted else 0.0,

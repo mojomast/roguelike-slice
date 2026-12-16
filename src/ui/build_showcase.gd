@@ -28,8 +28,14 @@ static func lines(rack: WeaponRack, relics: RelicInventory) -> PackedStringArray
 static func comparison(slot: WeaponBuild, card: UpgradeDef) -> String:
 	if not card.stackable and slot.upgrade_ids.has(card.id):
 		return "Already installed"
+	if card.evolution_id != &"":
+		var needs := ArchetypeEvolutionPolicy.missing(slot, card.archetype_id, card.evolution_id)
+		return "Ready to evolve · %s" % card.description if needs.is_empty() else " · ".join(needs)
+	if card.modifier_id != &"":
+		return card.description if not BuildFamilySelection.with_modifier(slot, card.modifier_id).is_empty() \
+			else "Incompatible with this build"
 	if card.archetype_id != &"":
-		var definition := ArchetypeLibrary.load_dir().get_def(card.archetype_id)
+		var definition := ArchetypeAdmission.definition(card.archetype_id)
 		if definition != null:
 			var before := "Stock gun" if slot.archetype_id == &"" else String(slot.archetype_id).capitalize()
 			return "%s → %s  ·  %s" % [before, definition.display_name, definition.mechanic_summary]

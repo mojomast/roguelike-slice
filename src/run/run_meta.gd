@@ -215,6 +215,8 @@ func buy(index: int, world: GameWorld) -> bool:
 	if index < 0 or index >= stock.size():
 		return false
 	var def := stock[index]
+	if def.modifier_id != &"" and not run.rack.current().can_install(def):
+		return false
 	var pre_scrap := scrap.scrap
 	if not scrap.buy(def.id, prices[index]):
 		return false
@@ -450,6 +452,9 @@ func _shop_pool() -> Array:
 		# First-proof identities enter through authored drafts; preserve the
 		# ordinary upgrade shop's seeded stock and economy.
 		if def.archetype_id != &"":
+			continue
+		# Classic shop draws retain their pre-identity pool, like classic drafts.
+		if run.variety_seed < 0 and def.modifier_id != &"":
 			continue
 		if def.id == &"" or run.upgrade_ids.has(def.id) or scrap.owns(def.id):
 			continue

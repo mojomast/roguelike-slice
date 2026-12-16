@@ -57,7 +57,10 @@ func configure(p_definition: ArchetypeDef = null, p_evolution_id: StringName = &
 
 
 func set_evolution(p_evolution_id: StringName) -> void:
-	evolution_id = _valid_evolution(p_evolution_id)
+	var next := _valid_evolution(p_evolution_id)
+	if next == evolution_id:
+		return
+	evolution_id = next
 	_reset()
 
 
@@ -143,6 +146,17 @@ func on_charge_stage(stage: int, _ctx: Dictionary) -> void:
 		_charge_stage = 0
 		return
 	_charge_stage = clampi(stage, 0, MAX_CHARGE_STAGE)
+
+
+func on_park(reason: StringName) -> void:
+	_outputs.clear()
+	_charge_stage = 0
+	if reason != &"swap":
+		_seen_ids.clear()
+
+
+func on_resume(_budget: EffectBudget) -> void:
+	on_park(&"restore")
 
 
 func on_swap(_in_or_out: bool) -> void:
@@ -256,7 +270,7 @@ func _capture_energy() -> float:
 func _context_budget(ctx: Dictionary) -> EffectBudget:
 	var budget := ctx.get("budget") as EffectBudget
 	if budget != null:
-		var tick := int(ctx.get("tick", budget.current_tick))
+		var tick := int(ctx.get("rack_tick", ctx.get("tick", budget.current_tick)))
 		if tick != budget.current_tick:
 			budget.begin_tick(tick)
 	return budget

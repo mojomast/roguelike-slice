@@ -1,9 +1,17 @@
 # Weapon Identity queue and file leases
 
-Latest owner direction: Astra performs remaining implementation/integration
-directly; no further model switching or worker dispatch. Completed handoffs are
-available in progress files. New Astra-authored code is not independently
-reviewed merely by running tests; that evidence remains separate.
+Latest owner direction: resume remaining implementation with Astra subagents and
+open a PR when finished; another agent owns merging earlier unmerged work.
+WI-FINISH's isolated leases are in `finish_contract.md`. Completed handoffs are
+available in progress files. All-Astra verification is not independent
+different-model review; that evidence remains separate.
+
+WI-FINISH implementation is integrated, including final live seams, P3/P4,
+six demonstrations, the uninterrupted evolved campaign, distinct presentation
+and complete-family save restoration. Parent's final acceptance passes 15/15
+(297 assertions); full-suite/platform results are recorded in the delivery PR.
+`docs/progress/WI-FINISH.md` is the evidence index; older dispatch notes below
+describe earlier phases. The prior delivery merged separately as #576.
 
 Delivery: WI-CONSOLIDATE's regression fixes and program commits are pushed to
 `gameplay/weapon-identity`. Full CI on `0bfdef8f` passed on Ubuntu and Windows:
@@ -158,11 +166,10 @@ core/equipment files now; runtime retains executor/test corrections, rail retain
 adapter/test corrections, composition retains its new differential test, and
 freeplay retains its session/config/tests until those regressions pass.
 
-Current superseding status: Astra completed the bounded corrections and live
+Earlier WI-ACCESS status: Astra completed the bounded corrections and live
 access integration. The affected run passed 1,437 tests / 88,782 assertions;
 actual keyboard/pad lab entry subsequently passed 5 tests / 79 assertions.
 Rendered opening/editor/range evidence is recorded in WI-ACCESS. Astra now owns
-the P1 effect-authority lease in `docs/progress/WI-EFFECT-AUTHORITY.md`; no
-worker dispatch or model switching is active. P2–P5 and broader modifier/audio
-acceptance remain queued, and the new implementation remains independent-review
-pending.
+the P1 effect-authority lease in `docs/progress/WI-EFFECT-AUTHORITY.md`. The
+superseding WI-FINISH leases above now cover P2–P5 and modifier/audio completion;
+new implementation remains independent-review pending.

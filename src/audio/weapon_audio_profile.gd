@@ -6,9 +6,8 @@ extends RefCounted
 ## audio RNG, never loads streams, and only exposes filenames present in the
 ## authored `assets/audio/weapons` contract. Cached plans are private; public
 ## APIs return deep-isolated copies so callers cannot mutate the cache or another
-## caller's plan. The six first-proof semantic hooks are pinned here; sustain
-## loops are declared but disabled until an authoritative build/charge
-## lifecycle owner exists.
+## caller's plan. Static profiles never grant a loop: only a live charge
+## lease in the director can enable the declared sustain.
 
 const MODEL_VERSION := 1
 const MAX_CACHE_ENTRIES := 48
@@ -16,6 +15,7 @@ const MAX_SIGNATURE_CHARS := 160
 const ASSET_DIR := "res://assets/audio/weapons"
 const LOOP_LAYER := &"charge_sustain"
 const PERFECT_CAPTURE_PITCH := 1.15
+const MANIFEST := preload("res://assets/audio/weapons/manifest.json")
 
 const ARCHETYPE_IDS := [
 	&"mirror_engine", &"solar_lance", &"graviton_well", &"chrono_fracture",
@@ -93,10 +93,30 @@ static func is_authored_layer(recipe_id: StringName, layer: StringName) -> bool:
 	return not authored_variations(recipe_id, layer).is_empty()
 
 
+## Python's resolve_modifier_cue accepts both catalog keys and recipe ids.
+static func accent_recipe(id: String) -> String:
+	var data: Dictionary = MANIFEST.data
+	for group: String in ["accent_recipes", "element_recipes"]:
+		if data[group].has(id):
+			return String(data[group][id]["recipe"])
+	if data.legacy_modifier_recipes.has(id):
+		return id
+	if id.begins_with("element_") and data.element_recipes.has(id.trim_prefix("element_")):
+		return id
+	return ""
+
+
 static func authored_variations(recipe_id: StringName, layer: StringName) -> Array[int]:
 	var recipe: StringName = canonical_archetype(recipe_id)
 	var empty: Array[int] = []
-	if recipe == &"" or not LAYER_NAMES.has(layer):
+	if recipe == &"":
+		var id := String(recipe_id)
+		if id != "" and accent_recipe(id) == id and (layer == &"accent" or (
+				layer == &"element" and id.begins_with("element_"))):
+			var both: Array[int] = [1, 2]
+			return both
+		return empty
+	if not LAYER_NAMES.has(layer):
 		return empty
 	var out: Array[int] = [1]
 	if V2_LAYERS.has(layer):
@@ -107,7 +127,7 @@ static func authored_variations(recipe_id: StringName, layer: StringName) -> Arr
 static func authored_path(recipe_id: StringName, layer: StringName, variation: int) -> String:
 	var recipe: StringName = canonical_archetype(recipe_id)
 	if recipe == &"":
-		return ""
+		recipe = recipe_id
 	var variations: Array[int] = authored_variations(recipe, layer)
 	if not variations.has(variation):
 		return ""

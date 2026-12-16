@@ -82,6 +82,12 @@ static func spawn_ripple(system: WeaponSystem, w: WeaponDef, o: Vector2, damage_
 
 static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: WeaponDef,
 		origins: Array[Vector2]) -> void:
+	var plan := system.weave_view.resolved_plan(system.weave)
+	var damage_dt := system.weave_sim.charge.beam_dt(plan, dt)
+	system._impact_timer -= dt
+	if damage_dt <= 0.0:
+		system.stop_beams()
+		return
 	if system._beam_weapon != w.id:
 		system.stop_beams()
 		system._beam_weapon = w.id
@@ -91,7 +97,8 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 		VFX.stop(system._beam_handles.pop_back())
 	var width := w.width * world.rules.f("laser_width_mult")
 	var cause := system.weapon_cause(w)
-	system._impact_timer -= dt
+	if not origins.is_empty():
+		system.archetype_executor.note_primary_fire(w.damage * damage_dt, true)
 	var spark := system._impact_timer <= 0.0
 	if spark:
 		system._impact_timer = 0.06
@@ -107,8 +114,8 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 			var at: Vector2 = o + Vector2(length, 0)
 			if hb.is_damageable():
 				system.apply_weapon_damage(world, hb,
-					w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
-				world.report_status(hb.entity(), w.essence, w.damage * dt)
+					w.damage * damage_dt * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
+				world.report_status(hb.entity(), w.essence, w.damage * damage_dt)
 				system.hits_landed += 1
 				if spark:
 					system.payloads.report(hb, at, w.damage * WeaponSystem.BEAM_PROC_SCALE, w.essence)

@@ -4,7 +4,6 @@ extends RefCounted
 ## mods, capsule grants and drafted layers, and announces it. The woven
 ## volley runs at LayerBalance.live_scale(), which is on in a normal run.
 
-static var _kill_bound := false
 static var _active: WeaponSystem
 static var _world: WorldContext
 
@@ -43,10 +42,15 @@ func refresh(system: WeaponSystem, world: WorldContext) -> void:
 	_system = system
 	_sync_family_input()
 	WeaveMods.ensure_listening()
-	_bind_kills(system, world)
+	# Playback reads these; deaths are attributed directly by the damage adapters.
+	_active = system
+	_world = world
 	_read_cli()
 	var mod_sig := _mod_signature()
 	if system.fusion.revision != _revision or mod_sig != _mod_sig:
+		# Catalog equips can refresh during hit-stop before WeaponSystem.update.
+		if system.rack != null and system.fusion.revision != _revision:
+			system.rack.note_fusion(system.fusion)
 		_revision = system.fusion.revision
 		_mod_sig = mod_sig
 		stack = _build(system.fusion)
@@ -71,8 +75,9 @@ func note_shot(system: WeaponSystem, weapon: WeaponDef, origin: Vector2) -> void
 	if scale <= 0.0 or weapon == null or _gap > 0.0:
 		return
 	var layers := system.weave if system.weave != null else stack
-	if layers == null or layers.is_empty():
+	if layers == null:
 		return
+	var plan := resolved_plan(layers)
 	var damage := weapon.damage
 	if _world != null and _world.rules != null:
 		damage *= _world.rules.f("damage_mult")
@@ -81,13 +86,13 @@ func note_shot(system: WeaponSystem, weapon: WeaponDef, origin: Vector2) -> void
 		boost = WeaponRack.ELEMENT_BOOST
 	system.weave_sim.element_boost = boost
 	var spawned := system.weave_sim.on_shot(
-		origin, layers, damage, scale, resolved_plan(layers))
+		origin, layers, damage, scale, plan)
 	system.weave_sim.element_boost = 1.0
 	if spawned <= 0:
 		return
 	if boost > 1.0:
 		system.swap_volleys -= 1
-	_gap = LayerBalance.VOLLEY_GAP
+	_gap = WeaveVolley.gap(plan)
 
 
 func set_family_selection(picks: Array[Dictionary], revision: int) -> void:
@@ -105,16 +110,17 @@ func resolved_plan(layers: LayerStack = null, revision: int = -1) -> Dictionary:
 	if source == null:
 		return {}
 	var effective_revision := _family_revision if revision < 0 else revision
+	var slot := _system.rack.active if _family_build != null else -1
 	var key := "%d|%s|%s" % [
 		effective_revision, source.signature(), _family_selection_key,
 	]
-	if key != _plan_key or _plan.is_empty():
+	if key != _plan_key or _plan.is_empty() or int(_plan.slot) != slot:
 		if _family_build != null and effective_revision == _family_build.revision:
 			var cached := _family_build.cached_family_plan()
 			if not cached.is_empty() and String(cached.get("resolution_key", "")) == key:
 				_plan = cached
-		if _plan.is_empty() or String(_plan.get("resolution_key", "")) != key:
-			_plan = WeaveVolley.resolve(source, _family_picks, effective_revision)
+		if _plan.is_empty() or String(_plan.get("resolution_key", "")) != key or int(_plan.slot) != slot:
+			_plan = WeaveVolley.resolve(source, _family_picks, effective_revision, slot)
 			if _family_build != null and effective_revision == _family_build.revision:
 				_family_build.cache_family_plan(_plan)
 		_plan_key = key
@@ -137,13 +143,6 @@ func _sync_family_input() -> void:
 	_family_serial += 1
 	_plan = {}
 	_plan_key = ""
-
-
-func note_kill(system: WeaponSystem, at: Vector2, world: WorldContext) -> void:
-	var scale := LayerBalance.live_scale()
-	if scale <= 0.0:
-		return
-	system.weave_sim.note_kill(at, world, scale)
 
 
 func on_power_lost(keep: bool) -> void:
@@ -179,43 +178,15 @@ func _mod_signature() -> String:
 
 
 func _build(core: FusionCore) -> LayerStack:
-	var built := LayerStack.new()
 	if _locked:
+		var built := LayerStack.new()
 		for id in _demo:
 			built.add_layer(StringName(id))
 		return built
 	if core == null:
-		return built
-	built.merge_weapon(core.primary)
-	for weapon_id in core.absorbed:
-		built.merge_weapon(weapon_id)
-	for essence_id in core.infused:
-		built.merge_essence(essence_id)
-	built.merge_weapon(core.missile)
-	for mod_id in WeaveMods.from_upgrades:
-		built.slot_mod(mod_id)
-	for mod_id in WeaveMods.manual:
-		built.slot_mod(mod_id)
-	for layer_id in WeaveMods.from_capsules:
-		built.add_layer(layer_id)
-	for layer_id in WeaveMods.from_drafts:
-		built.add_layer(layer_id)
-	return built
-
-
-func _bind_kills(system: WeaponSystem, world: WorldContext) -> void:
-	_active = system
-	_world = world
-	if _kill_bound:
-		return
-	_kill_bound = true
-	EventBus.enemy_destroyed.connect(_on_enemy_destroyed)
-
-
-static func _on_enemy_destroyed(_id: StringName, at: Vector2, _points: int) -> void:
-	if _active == null or not is_instance_valid(_active) or _world == null:
-		return
-	_active.weave_view.note_kill(_active, at, _world)
+		return LayerStack.new()
+	return WeaveMods.assemble(core.primary, core.absorbed, core.infused, core.missile,
+		WeaveMods.from_upgrades, WeaveMods.manual, WeaveMods.from_capsules, WeaveMods.from_drafts)
 
 
 func _read_cli() -> void:

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bjuc0"]
+
+[resource]
+script = ExtResource("1_bjuc0")
+id = &"archetype_prismatic_choir"
+display_name = "Prismatic Choir"
+description = "Deploy a temporary prism and fire through it to split a beam."
+rarity = 1
+glyph = "PR"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"prismatic_choir"

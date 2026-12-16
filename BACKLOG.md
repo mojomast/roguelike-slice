@@ -86,6 +86,19 @@ zero failures and four existing pending; static-site CI passed. Independent
 review and broader expansion acceptance remain open. Exact lease and checks:
 `docs/progress/WI-CONSOLIDATE.md`.
 
+### WI-FINISH · review · Astra (user reassignment, Astra subagents)
+
+Complete remaining identity lifecycle/rail parity, content/evolutions,
+transformative modifiers/audio and real campaign/demo acceptance. Another agent
+owns merging earlier work. Exact isolated worker leases and completion checks:
+`docs/integration/weapon_identity/finish_contract.md`.
+
+Implementation and real-input acceptance are integrated, including complete
+two-build save restoration. Parent's final combined acceptance passes 15/15
+(297 assertions), including the uninterrupted five-region evolved campaign.
+Full-suite/platform CI results are tracked in the PR; independent review and
+human listening/playtesting remain separate. Evidence: `docs/progress/WI-FINISH.md`.
+
 ### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5
 
 One integration ticket for live enemy sizes, boss geometry, continuous

@@ -50,6 +50,12 @@ func on_park(_reason: StringName) -> void:
 	pass
 
 
+## Reattach only durable state to a restored executor. Standalone behaviour
+## snapshots also support debugging mid-frame; those output queues are NOT live.
+func on_resume(_budget: EffectBudget) -> void:
+	pass
+
+
 ## True swaps the archetype in; false swaps it out. This remains a hard reset.
 func on_swap(_in_or_out: bool) -> void:
 	pass

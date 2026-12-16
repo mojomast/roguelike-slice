@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_8olgp"]
+
+[resource]
+script = ExtResource("1_8olgp")
+id = &"archetype_phase_guillotine"
+display_name = "Phase Guillotine"
+description = "Movement leaves planes that cut the recorded segment after a delay."
+rarity = 1
+glyph = "PH"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"phase_guillotine"

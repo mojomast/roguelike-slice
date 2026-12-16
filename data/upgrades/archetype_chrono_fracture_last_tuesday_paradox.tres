@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_s4t1j"]
+
+[resource]
+script = ExtResource("1_s4t1j")
+id = &"archetype_chrono_fracture_last_tuesday_paradox"
+display_name = "Last Tuesday Paradox"
+description = "A replay kill advances the oldest unplayed echo to the next tick, once per replay, without recursively recording that kill. Requires Chrono Fracture with Trigger + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"chrono_fracture"
+evolution_id = &"last_tuesday_paradox"

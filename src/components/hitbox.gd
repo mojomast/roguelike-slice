@@ -33,6 +33,8 @@ func detach() -> void:
 		_combat.free_area(area)
 		PhysicsServer2D.free_rid(_shape)
 	area = RID()
+	# free_rid does not clear the handle. Continue can resize before respawn.
+	_shape = RID()
 	_combat = null
 
 

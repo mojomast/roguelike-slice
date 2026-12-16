@@ -228,6 +228,18 @@ func on_park(_reason: StringName) -> void:
 	on_swap(false)
 
 
+func on_resume(budget: EffectBudget) -> void:
+	_budget_ref = budget
+	_charge_energy = 0
+	_outbox.clear()
+	# Pool serials are not persistent. Only existing fields reserve capacity.
+	_orbits.clear()
+	_reserved_secondaries = _wells.size()
+	for well in _wells:
+		_append_output({"kind": &"well_spawn", "id": well.id, "pos": well.pos,
+			"radius": well.radius, "ttl": well.ttl, "restored_view": true})
+
+
 func on_operation_result(request: Dictionary, accepted: bool) -> void:
 	if accepted:
 		return

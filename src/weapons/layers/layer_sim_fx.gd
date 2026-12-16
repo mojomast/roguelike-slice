@@ -22,9 +22,10 @@ func apply_elements(shot: WeaveShot, hb: Hitbox, serial: int, amount: float,
 		if def.mode == LayerDef.DOT:
 			var rack := _rack(serial)
 			rack[String(id)] = {"dps": scaled, "left": def.duration,
-				"hb": hb.get_instance_id(), "at": shot.pos, "composition": shot.composition}
+				"hb": hb.get_instance_id(), "at": shot.pos, "composition": shot.composition,
+				"root": shot.depth == 0}
 		else:
-			hurt(world, hb, scaled * amp, shot.pos, shot.composition)
+			hurt(world, hb, scaled * amp, shot.pos, shot.composition, shot.depth == 0)
 			if def.count > 0:
 				chain(shot.pos, serial, scaled, mini(def.count, LayerBalance.MAX_CHAIN),
 					shot.depth, world, shot.composition)
@@ -32,10 +33,10 @@ func apply_elements(shot: WeaveShot, hb: Hitbox, serial: int, amount: float,
 
 
 func trigger(def: LayerDef, at: Vector2, amount: float, depth: int,
-		world: WorldContext, composition: Dictionary = {}) -> void:
-	if sim._budget <= 0:
+		world: WorldContext, composition: Dictionary = {}, selected_id: StringName = &"") -> void:
+	if sim._budget <= 0 and not def.on_kill:
 		return
-	amount *= _copy_scale(def.id, composition)
+	amount *= _copy_scale(def.id if selected_id == &"" else selected_id, composition)
 	match def.mode:
 		LayerDef.EXPLODE:
 			explode(at, maxf(def.radius, 24.0), amount * maxf(def.damage_scale, 0.2),
@@ -66,6 +67,8 @@ func _copy_scale(id: StringName, composition: Dictionary = {}) -> float:
 
 func explode(at: Vector2, radius: float, amount: float, depth: int,
 		world: WorldContext, composition: Dictionary = {}) -> void:
+	if sim.fields.schedule(composition, at, radius, amount):
+		return
 	_hurt_circle(world, at, radius, amount, depth, composition)
 
 
@@ -128,13 +131,17 @@ func chain(from: Vector2, skip_serial: int, amount: float, hops: int, depth: int
 
 
 func hurt(world: WorldContext, hb: Hitbox, amount: float, at: Vector2,
-		composition: Dictionary = {}) -> void:
+		composition: Dictionary = {}, root: bool = false) -> void:
 	if hb == null or amount <= 0.0 or sim._budget <= 0:
 		return
 	sim._budget -= 1
 	sim.procs += 1
 	sim.damage_dealt += amount
+	var health := hb.health() if root else null
+	var before := health.hp if health != null and not health.is_dead else 0.0
 	world.damage(hb, amount, at)
+	if before > 0.0 and health.is_dead and health.hp < before:
+		sim.note_accepted_kill(world, at, composition, maxf(0.0, amount - before))
 	var entity := hb.entity()
 	if entity != null:
 		_rack(entity.serial)["touched"] = true
@@ -162,7 +169,7 @@ func tick_dots(dt: float, world: WorldContext) -> void:
 			if hb != null and hb.is_damageable():
 				var composition: Dictionary = dot.get("composition", {})
 				hurt(world, hb, float(dot.get("dps", 0.0)) * step * amp,
-					dot.get("at", Vector2.ZERO), composition)
+					dot.get("at", Vector2.ZERO), composition, bool(dot.get("root", false)))
 			dot["left"] = left - dt
 			rack[String(id)] = dot
 		for cd_key: Variant in rack.keys():
@@ -201,7 +208,7 @@ func _try_reaction(a: StringName, b: StringName, serial: int, amount: float,
 		return
 	rack[key] = 0.45
 	sim.reaction_ids.append(reaction.id)
-	_hurt_circle(world, at, reaction.radius, amount * reaction.damage_scale, depth, composition)
+	explode(at, reaction.radius, amount * reaction.damage_scale, depth, world, composition)
 	if reaction.spawn > 0 and depth < LayerBalance.MAX_RECURSION:
 		for i in mini(reaction.spawn, 4):
 			_spawn_dir(at, Vector2.from_angle(TAU * float(i) / float(reaction.spawn)),

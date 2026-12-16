@@ -121,12 +121,18 @@ func context_facts() -> Dictionary:
 
 
 func reset_context() -> void:
+	if _view != null:
+		_view.clear_contacts()
 	_has_previous = false
 	operations.grazes.clear()
+	_incoming.clear()
 
 
 func apply_region_damage(event: EffectEvent, shape: StringName) -> Array[Dictionary]:
-	return operations.region(event, shape, targets())
+	var outcomes := operations.region(event, shape, targets())
+	if _view != null:
+		_view.contacts.region(event, shape, outcomes)
+	return outcomes
 
 
 func heal_player(event: EffectEvent) -> Dictionary:
@@ -173,6 +179,7 @@ func spawn_output(output: Dictionary, event: EffectEvent, cause_id: int) -> bool
 		"archetype_id": event.archetype_id,
 		"effect_id": kind,
 	}
+	IdentityLaunch.attach(cause, output)
 	var definition := _lance_def if kind == &"mirror_lance" else _mirror_def
 	if kind == &"echo_shot":
 		definition = _echo_def
@@ -186,7 +193,16 @@ func apply_damage(event: EffectEvent) -> Dictionary:
 	if hitbox == null or not operations.owns_hitbox(hitbox):
 		return {"accepted": false, "killed": false, "contact": false,
 			"damage": 0.0, "overkill": 0.0, "target_id": event.target_id}
-	return _world.damage_archetype(hitbox, event)
+	var outcome := _world.damage_archetype(hitbox, event)
+	if _view != null:
+		_view.contacts.direct(event, outcome)
+	return outcome
+
+
+func note_root_kill(result: Dictionary, launch: Dictionary) -> void:
+	if _world != null and _world.controller != null:
+		_world.controller.weapons.weave_sim.note_accepted_kill(_world.ctx, result.native_position,
+			launch.plan, result.overkill)
 
 
 func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:
@@ -224,6 +240,7 @@ func close(_reason: StringName) -> void:
 	reset_context()
 	operations.clear()
 	_incoming.clear()
+	_incoming_ids.clear()
 	_capture_positions.clear()
 	if _view != null:
 		_view.clear()

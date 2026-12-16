@@ -1,4 +1,8 @@
 extends Node
+
+## Weapon runtime -> AudioDirector: immutable semantic build/weapon cue facts.
+## Audio owns voice/layer lifetime; this signal never changes gameplay state.
+signal weapon_audio_requested(cue: Dictionary)
 ## Global signal bus. The only autoload in the project. Holds no state.
 ##
 ## Systems emit and listen here instead of reaching into each other through

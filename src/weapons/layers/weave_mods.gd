@@ -135,30 +135,54 @@ static func _on_pickup(pickup_id: StringName, _at: Vector2) -> void:
 
 
 static func _on_upgrades(active: Array) -> void:
-	from_upgrades.clear()
-	from_drafts.clear()
+	resolve_cards(active, ladder, from_upgrades, from_drafts)
+
+
+## Cold builds supply local banks. Keep the same card order, ladder and caps as
+## the live listener without swapping the global banks during a draft or load.
+static func resolve_cards(active: Array, recipe: Array[StringName],
+		mods: Array[StringName], drafts: Array[StringName]) -> void:
+	mods.clear()
+	drafts.clear()
+	var pool := DRAFT_LAYERS if recipe.is_empty() else recipe
 	for item: Variant in active:
 		if not (item is UpgradeDef):
 			continue
 		var upgrade := item as UpgradeDef
 		var mod := LayerLibrary.mod_for_upgrade(upgrade.id)
 		if mod != null:
-			from_upgrades.append(mod.id)
+			mods.append(mod.id)
 		else:
-			var pool: Array[StringName] = DRAFT_LAYERS
-			if not ladder.is_empty():
-				pool = ladder
 			var layer := pool[_index(upgrade.id, pool.size())]
 			var cap := 1
 			var def := LayerLibrary.layer(layer)
 			if def != null:
 				cap = maxi(1, def.stack_cap)
-			var have := 0
-			for existing in from_drafts:
-				if existing == layer:
-					have += 1
-			if have < cap:
-				from_drafts.append(layer)
+			if drafts.count(layer) < cap:
+				drafts.append(layer)
+
+
+## LayerStack evicts at the kind cap, so even identical inputs must be merged
+## in exactly the same order for a parked build as for a live volley.
+static func assemble(primary: StringName, absorbed: Array[StringName], infused: Array[StringName],
+		secondary: StringName, mods: Array[StringName], slotted: Array[StringName],
+		capsules: Array[StringName], drafts: Array[StringName]) -> LayerStack:
+	var stack := LayerStack.new()
+	stack.merge_weapon(primary)
+	for id in absorbed:
+		stack.merge_weapon(id)
+	for id in infused:
+		stack.merge_essence(id)
+	stack.merge_weapon(secondary)
+	for id in mods:
+		stack.slot_mod(id)
+	for id in slotted:
+		stack.slot_mod(id)
+	for id in capsules:
+		stack.add_layer(id)
+	for id in drafts:
+		stack.add_layer(id)
+	return stack
 
 
 static func _mirror_out() -> void:

@@ -8,6 +8,9 @@ const MAX_ROWS := 64
 const MAX_INCOMING_IDS := 128
 
 var _r: RailWeapons
+var operations := RailArchetypeOperations.new()
+var _last_origin := Vector2.ZERO
+var _sampled := false
 var _incoming: Array[Dictionary] = []
 var _incoming_ids: Array[int] = []
 var _capture_positions: Dictionary = {}
@@ -25,9 +28,11 @@ var _beam_width := 0.0
 
 func setup(runtime: RailWeapons) -> void:
 	_r = runtime
-	# Rail entity ids restart with each tunnel; the suspended side tick keeps
-	# their executor-lifetime identities distinct across tunnel returns.
-	_reflection_namespace = maxi(0, _r.world.ctx.tick) * 1000000 if _r.world != null else 0
+	operations.setup(self, runtime)
+	# Keep even the very first tunnel disjoint from side projectile serials.
+	var rack := _r.world.weapon_rack
+	var epoch := rack.mechanic_tick if rack != null else _r.world.ctx.tick
+	_reflection_namespace = (1 << 48) + epoch * 1000000
 	_reference = _r.mode.player_position
 	_origin = _reference
 	_forward = _r.space.direction(_reference)
@@ -57,6 +62,67 @@ func source_id() -> int:
 
 func tick(_dt: float) -> void:
 	_refresh_origin()
+
+
+func context_facts() -> Dictionary:
+	if _r == null:
+		return {}
+	var at := origin()
+	var previous := _last_origin if _sampled else at
+	_last_origin = at
+	_sampled = true
+	var end := _origin + _r.space.direction(_origin) * 2000.0 * RailWeaponSpace.UNITS
+	var target := int(_r.space.first(_origin, end, 0.0, _r.space.empty, false, false).id)
+	return {"previous_position": previous, "hull_position": at, "dashing": _r.mode.dashing(),
+		"player_radius": RearViewMode.PLAYER_RADIUS / RailWeaponSpace.UNITS,
+		"target_id": maxi(0, target), "gore_enabled": Settings.instance().gore_intensity > 0}
+
+
+func reset_context() -> void:
+	_sampled = false
+	if _r != null and _r.mode != null:
+		_r.mode.grazes.drain()
+
+
+func projectiles() -> Array[Dictionary]:
+	return operations.projectiles()
+
+
+func take_graze_facts() -> Array[Dictionary]:
+	return operations.grazes()
+
+
+func apply_region_damage(event: EffectEvent, shape: StringName) -> Array[Dictionary]:
+	return operations.region(event, shape)
+
+
+func heal_player(event: EffectEvent) -> Dictionary:
+	return operations.heal(event)
+
+
+func apply_target_impulse(id: int, delta: Vector2) -> bool:
+	return operations.target_impulse(id, delta)
+
+
+func nudge_projectile(id: int, delta: Vector2) -> bool:
+	return operations.nudge(id, delta)
+
+
+func remove_projectile(id: int, _reason: StringName) -> bool:
+	return operations.remove(id)
+
+
+func capture_projectile(id: int, cause: Dictionary) -> bool:
+	return operations.capture(id, cause)
+
+
+func hold_projectile(id: int, at: Vector2) -> bool:
+	return operations.hold(id, at)
+
+
+func release_projectile(id: int, at: Vector2, velocity: Vector2,
+		damage: float, cause: Dictionary) -> bool:
+	return operations.release(id, at, velocity, damage, cause)
 
 
 ## Called after behaviour input and before the executor drains accepted events.
@@ -125,6 +191,8 @@ func record_reflection(fact: Dictionary) -> void:
 	_incoming_ids.append(projectile_id)
 	if _incoming_ids.size() > MAX_INCOMING_IDS:
 		_incoming_ids.pop_front()
+	if _r != null and RailWeaponFire.bank_reflection(_r, row):
+		return
 	_incoming.append(row)
 	_capture_positions[int(row["id"])] = row.get("pos", Vector2.ZERO)
 	if _capture_positions.size() > MAX_INCOMING_IDS:
@@ -144,9 +212,11 @@ func spawn_output(output: Dictionary, event: EffectEvent, cause_id: int) -> bool
 	var kind := StringName(String(output.get("kind", "")))
 	if kind == &"beam" or kind == &"sunline":
 		return _spawn_beam(output, event, cause_id, kind)
-	if kind != &"mirror_counter" and kind != &"mirror_echo" and kind != &"mirror_lance":
+	if kind == &"shockwave":
+		return sync_construct(cause_id, output)
+	if kind not in [&"mirror_counter", &"mirror_echo", &"mirror_lance", &"echo_shot"]:
 		return false
-	var at := _lift(output.get("pos", Vector2.ZERO) as Vector2)
+	var at := _mounted(output.get("pos", origin()) as Vector2)
 	var p := _r.bullets.acquire(&"bullet", at)
 	if p.is_empty():
 		return false
@@ -156,12 +226,12 @@ func spawn_output(output: Dictionary, event: EffectEvent, cause_id: int) -> bool
 	p.side = _lateral
 	p.up = _forward.cross(_lateral).normalized()
 	p.damage = maxf(0.0, float(output.get("damage", 0.0)))
-	p.life = maxf(0.0, float(output.get("ttl", 0.0)))
+	p.life = maxf(0.0, float(output.get("ttl", 1.5)))
 	p.pierce = int(output.get("pierce", 1000000 if bool(output.get("piercing", false)) else 0))
 	p.radius = maxf(5.0, float(output.get("width", 10.0)) * 0.5) * RailWeaponSpace.UNITS
 	p.size = Vector2(48, 14) * RailWeaponSpace.UNITS if kind == &"mirror_lance" \
 		else Vector2(22, 22) * RailWeaponSpace.UNITS
-	p.asset_key = ArchetypeWeaponView.MIRROR_SHARD_KEY
+	p.asset_key = CombatKit.PLAYER_SHOT.sprite_key if kind == &"echo_shot" else ArchetypeWeaponView.MIRROR_SHARD_KEY
 	p.color = Palette.GOLD if kind == &"mirror_lance" else Palette.PLAYER_ACCENT
 	p.cause = _cause(output, event, cause_id, kind)
 	return true
@@ -169,23 +239,66 @@ func spawn_output(output: Dictionary, event: EffectEvent, cause_id: int) -> bool
 
 func apply_damage(event: EffectEvent) -> Dictionary:
 	var rejected := _rejected(event.target_id)
-	if _r == null or _r.mode == null or _r.mode.flight == null or event.damage <= 0.0:
+	if _r == null or _r.mode == null or _r.mode.flight == null or event.damage <= 0.0 or event.cosmetic_only:
 		return rejected
 	var flight := _r.mode.flight
 	var id := event.target_id
-	if not _r.space.exists(id) or not flight.target_hp.has(id) \
+	if not _r.space.damageable(id) or not flight.target_hp.has(id) \
 			or not _native_geometry_accepts(event, id):
 		return rejected
 	var before := float(flight.target_hp[id])
+	var native_position := _r.space.position(id)
+	var position := _flatten(native_position)
 	var submitted := event.damage * _r.rules.f("damage_mult")
 	if not flight.damage_target(_r.mode, id, submitted):
 		return rejected
 	var after := float(flight.target_hp.get(id, 0.0))
 	var effective := maxf(0.0, before - after)
+	if effective <= 0.0:
+		return rejected
+	event.payload["position"] = position
+	event.payload["contact_pos"] = event.payload.get("contact", position)
+	event.payload["death_pos"] = position
 	_r.hits_landed += 1
 	_r.damage_dealt += effective
 	return {"accepted": true, "killed": after <= 0.0, "contact": true,
-		"damage": effective, "overkill": maxf(0.0, submitted - effective), "target_id": id}
+		"native_position": native_position,
+		"damage": effective, "overkill": maxf(0.0, submitted - before), "target_id": id}
+
+
+func note_root_kill(result: Dictionary, launch: Dictionary) -> void:
+	_r.layers.note_accepted_kill(_r, result.native_position, launch.plan, result.overkill,
+		launch.get("look", {}))
+
+
+func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:
+	if _r == null or cause_id <= 0:
+		return false
+	var index := _r.effects.construct_index(cause_id)
+	if bool(descriptor.get("retired", false)):
+		if index >= 0:
+			# Release transfers the cause to a real projectile. Retiring the
+			# orbit's visual must not also erase the freshly launched shot.
+			_r.effects.live[index].cause = {}
+			_r.effects.release(index)
+		return true
+	var kind := StringName(descriptor.get("kind", &""))
+	if kind not in [&"well_spawn", &"prism", &"anchor", &"orbit", &"orbital_construct", &"plane_telegraph", &"shockwave"]:
+		return false
+	var at := _mounted(HorizontalArchetypeOperations.vec(descriptor.get("pos")))
+	var p := _r.effects.live[index] if index >= 0 else _r.effects.acquire(&"construct", at)
+	if p.is_empty():
+		return false
+	if index < 0:
+		p.cause = {"cause_id": cause_id, "effect_id": kind}
+		p.life = INF # Only executor expiry/retirement owns these records.
+	p.position = at
+	p.from = at
+	p.to = _mounted(HorizontalArchetypeOperations.vec(descriptor.end)) if descriptor.has("end") else at
+	p.radius = maxf(1.0, float(descriptor.get("radius", 6.0))) * RailWeaponSpace.UNITS
+	p.width = maxf(1.0, float(descriptor.get("width", 3.0))) * RailWeaponSpace.UNITS
+	p.color = Palette.GOLD if kind in [&"prism", &"orbit", &"plane_telegraph"] else Palette.PLAYER_ACCENT
+	return true
 
 
 func present(event: EffectEvent) -> void:
@@ -203,8 +316,9 @@ func present(event: EffectEvent) -> void:
 
 
 func erase_output(cause_id: int, reason: StringName) -> void:
-	if _r == null:
+	if _r == null or cause_id <= 0:
 		return
+	operations.erase(cause_id)
 	for pool in [_r.bullets, _r.effects]:
 		for index in range(pool.live.size() - 1, -1, -1):
 			var cause: Dictionary = pool.live[index].get("cause", {})
@@ -212,7 +326,14 @@ func erase_output(cause_id: int, reason: StringName) -> void:
 				pool.release(index, reason)
 
 
-func close(_reason: StringName) -> void:
+func close(reason: StringName) -> void:
+	reset_context()
+	if _r != null:
+		for pool: RailWeaponPool in [_r.bullets, _r.effects]:
+			for i in range(pool.live.size() - 1, -1, -1):
+				if int(pool.live[i].cause.get("cause_id", 0)) > 0:
+					pool.release(i, reason)
+	operations.clear()
 	_incoming.clear()
 	_incoming_ids.clear()
 	_capture_positions.clear()
@@ -222,7 +343,7 @@ func close(_reason: StringName) -> void:
 
 func _spawn_beam(output: Dictionary, event: EffectEvent, cause_id: int,
 		kind: StringName) -> bool:
-	var at := _lift(output.get("pos", Vector2.ZERO) as Vector2)
+	var at := _mounted(output.get("pos", Vector2.ZERO) as Vector2)
 	var direction := output.get("direction", Vector2.RIGHT) as Vector2
 	var p := _r.effects.acquire(&"beam", at)
 	if p.is_empty():
@@ -281,9 +402,11 @@ func _cause(output: Dictionary, event: EffectEvent, cause_id: int,
 	var identity := event.archetype_id
 	if identity == &"" and kind in [&"beam", &"sunline"]:
 		identity = SolarLanceBehaviour.ARCHETYPE_ID
-	return {"cause_id": cause_id, "slot": int(event.payload.get("slot", 0)),
+	var cause := {"cause_id": cause_id, "slot": int(event.payload.get("slot", 0)),
 		"event": event, "archetype_id": identity, "effect_id": kind,
 		"source_id": int(output.get("source_id", source_id()))}
+	IdentityLaunch.attach(cause, output)
+	return cause
 
 
 func _refresh_origin() -> void:
@@ -301,6 +424,10 @@ func _flatten_vector(vector: Vector3) -> Vector2:
 
 func _lift(vector: Vector2) -> Vector3:
 	return _reference + _lift_vector(vector) * RailWeaponSpace.UNITS
+
+
+func _mounted(vector: Vector2) -> Vector3:
+	return _origin + _lift_vector(vector - _flatten(_origin)) * RailWeaponSpace.UNITS
 
 
 func _lift_vector(vector: Vector2) -> Vector3:

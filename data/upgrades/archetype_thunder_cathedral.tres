@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_fkwp3"]
+
+[resource]
+script = ExtResource("1_fkwp3")
+id = &"archetype_thunder_cathedral"
+display_name = "Thunder Cathedral"
+description = "Electrical hits bind a temporary choir. Each nearby conductor amplifies shared arcs."
+rarity = 1
+glyph = "TH"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"thunder_cathedral"

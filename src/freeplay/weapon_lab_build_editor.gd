@@ -344,7 +344,7 @@ func _field_help(field: StringName) -> String:
 		&"archetype":
 			return "Only live runtime-installed archetypes appear here; pending definitions are not playable."
 		&"evolution":
-			return "Choose evolutions advertised by the installed archetype."
+			return "Install a real evolution card. Add its selected Weave families and transformation card first."
 	return ""
 
 
@@ -385,6 +385,9 @@ func _entries_for(field: StringName) -> Array[Dictionary]:
 				})
 		&"upgrades":
 			for entry in WeaponLabConfig.upgrade_catalog():
+				# Identity and evolution choices have dedicated, gated fields.
+				if entry.archetype_id != &"":
+					continue
 				out.append({
 					"id": StringName(String(entry["id"])),
 					"text": "%s  [%s]" % [String(entry["display_name"]), String(entry["rarity_name"])],
@@ -399,18 +402,21 @@ func _entries_for(field: StringName) -> Array[Dictionary]:
 					"description": String(entry["description"]),
 				})
 		&"evolution":
+			out.append({"id": &"", "text": "None", "description": "Use the base identity."})
 			if draft != null and draft.archetype_id != &"":
 				var arch := WeaponLabConfig.archetype_entry(draft.archetype_id)
+				var prepared := WeaponLabConfig.build_from_config(draft, slot, false)
 				var rows: Array = arch.get("evolutions", [])
 				for row_value: Variant in rows:
 					if typeof(row_value) != TYPE_DICTIONARY:
 						continue
 					var row: Dictionary = row_value
 					var ev_id := StringName(String(row.get("id", "")))
+					var needs := ArchetypeEvolutionPolicy.missing(prepared, draft.archetype_id, ev_id)
 					out.append({
 						"id": ev_id,
-						"text": String(row.get("display_name", String(ev_id))),
-						"description": String(row.get("description", "")),
+						"text": String(row.get("display_name", String(ev_id))) + (" · Ready" if needs.is_empty() else " · Locked"),
+						"description": String(row.get("description", "")) + " " + ", ".join(needs),
 					})
 	return out
 
@@ -593,16 +599,21 @@ func activate_option(id: StringName) -> void:
 					kept.append(ev)
 			draft.evolution_ids.assign(kept)
 		&"evolution":
-			var arch2 := WeaponLabConfig.archetype_entry(draft.archetype_id)
-			var allowed2: Array[StringName] = []
-			var rows2: Array = arch2.get("evolutions", [])
-			for row_value2: Variant in rows2:
-				if typeof(row_value2) == TYPE_DICTIONARY:
-					allowed2.append(StringName(String((row_value2 as Dictionary).get("id", ""))))
-			if not allowed2.has(id):
-				_message = "Unknown evolution '%s'." % String(id)
-				return
-			draft.evolution_ids.assign([id])
+			if id == &"":
+				draft.evolution_ids.clear()
+			else:
+				var prepared := WeaponLabConfig.build_from_config(draft, slot, false)
+				var needs := ArchetypeEvolutionPolicy.missing(prepared, draft.archetype_id, id)
+				if not needs.is_empty():
+					_message = ", ".join(needs)
+					_dropdown_help.text = _message
+					return
+				if ArchetypeRuntimeCatalog.spec(draft.archetype_id).get("evolutions", &"") == &"single":
+					draft.evolution_ids.assign([id])
+				elif draft.evolution_ids.has(id):
+					draft.evolution_ids.erase(id)
+				else:
+					draft.evolution_ids.append(id)
 	var field := _open_field
 	close_dropdown()
 	_refresh_all_labels()
@@ -653,6 +664,10 @@ func _toggle_multi(field: StringName, id: StringName) -> String:
 				return "Unknown upgrade card '%s'." % String(id)
 			if not WeaponLabConfig.upgrade_supported(def):
 				return "Unsupported archetype card '%s'." % String(id)
+			if def.archetype_id != &"":
+				return "Select the archetype and evolution in their own fields."
+			if def.modifier_id != &"" and not WeaponLabConfig.build_from_config(draft, slot, false).can_install(def):
+				return "Modifier incompatible with this build."
 			if draft.upgrade_ids.size() >= WeaponLabConfig.MAX_UPGRADES:
 				return "Upgrade card cap reached (%d)." % WeaponLabConfig.MAX_UPGRADES
 			draft.upgrade_ids.append(id)
