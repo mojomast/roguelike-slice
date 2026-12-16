@@ -25,6 +25,9 @@ var handle_swap_requests := true
 var build_replaced_handler: Callable = Callable()
 var panel: WeaponLabPanel
 var targets: WeaponLabTargets
+var spawner: WeaponLabSpawner
+var damage_numbers: WeaponLabDamageNumbers
+var show_damage := true
 
 var _world: GameWorld
 var _run: RunState
@@ -262,6 +265,12 @@ func attach(world: GameWorld, run: RunState, host: Node = null) -> bool:
 	targets.setup(world)
 	if scenario != WeaponLabTargets.SCENARIO_DURABLE:
 		targets.set_scenario(scenario)
+	spawner = WeaponLabSpawner.new()
+	spawner.setup(world)
+	damage_numbers = WeaponLabDamageNumbers.new()
+	world.add_child(damage_numbers)
+	damage_numbers.set_enabled(show_damage)
+	damage_numbers.watch_world(world)
 	if EventBus.weapon_swap_requested.is_connected(_on_swap_requested):
 		EventBus.weapon_swap_requested.disconnect(_on_swap_requested)
 	EventBus.weapon_swap_requested.connect(_on_swap_requested)
@@ -280,6 +289,13 @@ func detach() -> void:
 	if not _attached and _world == null:
 		_free_panel()
 		return
+	if damage_numbers != null and is_instance_valid(damage_numbers):
+		damage_numbers.detach()
+		damage_numbers.queue_free()
+	damage_numbers = null
+	if spawner != null:
+		spawner.clear()
+	spawner = null
 	if targets != null:
 		targets.clear()
 	if _attached:
@@ -330,6 +346,7 @@ func open_editor() -> void:
 		_filter.blocked = true
 	if panel != null:
 		panel.open(config, _run.rack.active, scenario, safe_mode)
+	_sync_range_controls()
 	editor_opened.emit()
 
 
@@ -420,6 +437,10 @@ func reset_arena() -> void:
 	if not _attached or _world == null:
 		return
 	_cancel_charge(&"lab_reset")
+	if spawner != null:
+		spawner.clear()
+	if damage_numbers != null:
+		damage_numbers.clear()
 	if targets != null:
 		targets.clear()
 	_world.clear_field()
@@ -427,6 +448,9 @@ func reset_arena() -> void:
 	_reset_player_for_arena()
 	if targets != null:
 		targets.reset()
+	if damage_numbers != null:
+		damage_numbers.watch_world(_world)
+	_sync_range_controls()
 	arena_reset.emit()
 
 
@@ -434,8 +458,15 @@ func set_scenario(id: StringName) -> bool:
 	if not WeaponLabTargets.SCENARIOS.has(id):
 		return false
 	scenario = id
+	if spawner != null:
+		spawner.clear()
+	if damage_numbers != null:
+		damage_numbers.clear()
 	if targets != null:
 		targets.set_scenario(id)
+	if damage_numbers != null:
+		damage_numbers.watch_world(_world)
+	_sync_range_controls()
 	_sync_panel_live()
 	scenario_changed.emit(id)
 	return true
@@ -460,6 +491,50 @@ func targets_controller() -> WeaponLabTargets:
 	return targets
 
 
+func spawn_enemies(id: StringName, count: int, stationary: bool) -> int:
+	if not _attached or spawner == null:
+		return 0
+	var valid := false
+	for entry in WeaponLabSpawner.catalog():
+		if StringName(entry.id) == id:
+			valid = true
+			break
+	if not valid or count <= 0:
+		return 0
+	if scenario != WeaponLabTargets.SCENARIO_EMPTY:
+		set_scenario(WeaponLabTargets.SCENARIO_EMPTY)
+	var spawned := spawner.spawn(id, count, stationary)
+	if damage_numbers != null:
+		damage_numbers.watch_world(_world)
+	_sync_range_controls()
+	if panel != null:
+		panel.show_status("Spawned %d / %d enemies. Close the editor to fire." % [spawned, count]
+			if spawned > 0 else "Range full. Clear enemies before spawning more.")
+	return spawned
+
+
+func clear_enemies() -> void:
+	if not _attached:
+		return
+	set_scenario(WeaponLabTargets.SCENARIO_EMPTY)
+	_clear_transient_shots()
+	if panel != null:
+		panel.show_status("Range cleared. Select an enemy to spawn, or choose a range scenario.")
+
+
+func set_damage_numbers(enabled: bool) -> void:
+	show_damage = enabled
+	if damage_numbers != null:
+		damage_numbers.set_enabled(enabled)
+	_sync_range_controls()
+
+
+func _sync_range_controls() -> void:
+	if panel != null and panel.range_controls != null:
+		panel.range_controls.set_live_count(spawner.live_count() if spawner != null else 0)
+		panel.range_controls.set_damage_enabled(show_damage)
+
+
 # --- Internals -------------------------------------------------------------
 
 func _ensure_panel(host: Node) -> void:
@@ -475,6 +550,10 @@ func _ensure_panel(host: Node) -> void:
 	panel.safe_mode_changed.connect(_on_panel_safe)
 	panel.close_requested.connect(close_editor)
 	panel.exit_requested.connect(_on_panel_exit)
+	panel.spawn_requested.connect(spawn_enemies)
+	panel.clear_enemies_requested.connect(clear_enemies)
+	panel.damage_numbers_changed.connect(set_damage_numbers)
+	panel.set_random_seed(_run.run_seed)
 	var host_node: Node = host
 	if host_node == null:
 		host_node = get_parent() if get_parent() != null else self
@@ -630,6 +709,11 @@ func _on_world_step(dt: float, _alive: int) -> void:
 		return
 	if targets != null:
 		targets.tick(dt)
+	if spawner != null:
+		spawner.tick(dt)
+	if damage_numbers != null:
+		damage_numbers.watch_world(_world)
+		damage_numbers.tick(dt)
 
 
 func _on_swap_requested() -> void:
@@ -689,3 +773,4 @@ func _sync_panel_live() -> void:
 	if panel == null or not is_instance_valid(panel) or _run == null or _run.rack == null:
 		return
 	panel.set_live_state(_run.rack.active, scenario, safe_mode)
+	_sync_range_controls()

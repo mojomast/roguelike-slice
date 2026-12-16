@@ -12,6 +12,9 @@ signal scenario_changed(scenario_id: StringName)
 signal safe_mode_changed(enabled: bool)
 signal close_requested
 signal exit_requested
+signal spawn_requested(enemy_id: StringName, count: int, stationary: bool)
+signal clear_enemies_requested
+signal damage_numbers_changed(enabled: bool)
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const VIEW := Vector2(1280, 720)
@@ -21,9 +24,12 @@ const DETAIL_RECT := Rect2(548, 72, 716, 568)
 const FOOTER_RECT := Rect2(16, 648, 1248, 60)
 
 var editor: WeaponLabBuildEditor
+var range_controls: WeaponLabRangeControls
 
 var _catalog: WeaponLabConfig
 var _drafts: Array[WeaponLabConfig.BuildConfig] = []
+var _locks: Array[Dictionary] = [{}, {}]
+var _randoms: Array[SeededRng] = []
 var _edit_slot := 0
 var _active_slot := 0
 var _scenario: StringName = WeaponLabTargets.SCENARIO_DURABLE
@@ -88,6 +94,7 @@ func _ensure_ui() -> void:
 	editor.size = EDITOR_RECT.size
 	add_child(editor)
 	editor.changed.connect(_on_editor_changed)
+	editor.randomize_requested.connect(randomize_draft)
 	_build_detail()
 	_build_footer()
 
@@ -106,9 +113,19 @@ func _build_detail() -> void:
 	margin.add_theme_constant_override("margin_right", 14)
 	margin.add_theme_constant_override("margin_bottom", 12)
 	_detail_panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	range_controls = WeaponLabRangeControls.new()
+	column.add_child(range_controls)
+	range_controls.spawn_requested.connect(_request_spawn)
+	range_controls.clear_requested.connect(_request_clear_enemies)
+	range_controls.damage_numbers_changed.connect(_request_damage_numbers)
+	column.add_child(HSeparator.new())
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 7)
@@ -141,13 +158,13 @@ func _build_footer() -> void:
 	row.size = FOOTER_RECT.size
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
-	_add_footer_button(row, "apply", "APPLY", apply, 150)
-	_add_footer_button(row, "reset", "RESET ARENA", request_reset, 150)
-	_add_footer_button(row, "swap", "SWAP ACTIVE [Tab]", request_swap, 180)
-	_add_footer_button(row, "scenario", "SCENARIO", cycle_scenario, 220)
-	_add_footer_button(row, "safe", "SAFE MODE: ON", toggle_safe_mode, 170)
-	_add_footer_button(row, "close", "CLOSE (ESC)", request_close, 140)
-	_add_footer_button(row, "exit", "EXIT LAB", request_exit, 120)
+	_add_footer_button(row, "apply", "APPLY", apply, 110)
+	_add_footer_button(row, "reset", "RESET ARENA", request_reset, 132)
+	_add_footer_button(row, "swap", "SWAP ACTIVE", request_swap, 140)
+	_add_footer_button(row, "scenario", "SCENARIO", cycle_scenario, 250)
+	_add_footer_button(row, "safe", "SAFE MODE: ON", toggle_safe_mode, 150)
+	_add_footer_button(row, "close", "CLOSE (ESC)", request_close, 130)
+	_add_footer_button(row, "exit", "EXIT LAB", request_exit, 110)
 
 
 func _add_footer_button(parent: Node, key: String, text: String, callback: Callable, min_width: float) -> Button:
@@ -236,7 +253,10 @@ func configure(catalog: WeaponLabConfig, active_slot: int, scenario_id: StringNa
 	_scenario = scenario_id if WeaponLabTargets.SCENARIOS.has(scenario_id) else WeaponLabTargets.SCENARIO_DURABLE
 	_safe_mode = p_safe_mode
 	_status_override = ""
-	editor.setup(_drafts[_edit_slot], _edit_slot)
+	if _randoms.is_empty():
+		set_random_seed(4040404)
+	editor.setup(_drafts[_edit_slot], _edit_slot, _locks[_edit_slot])
+	_buttons["randomize"] = editor.randomize_button
 	_refresh_focusables()
 	_refresh_buttons()
 	_refresh_details()
@@ -245,6 +265,8 @@ func configure(catalog: WeaponLabConfig, active_slot: int, scenario_id: StringNa
 func close() -> void:
 	if editor != null:
 		editor.close_dropdown()
+	if range_controls != null:
+		range_controls.close_dropdown()
 	visible = false
 
 
@@ -299,6 +321,50 @@ func apply() -> void:
 	_refresh_details()
 	var copy := draft.duplicate_config()
 	apply_requested.emit(_edit_slot, copy)
+
+
+func set_random_seed(run_seed: int) -> void:
+	_randoms.clear()
+	for slot in WeaponLabConfig.SLOT_COUNT:
+		_randoms.append(SeededRng.new(SeededRng.derive(run_seed, "weapon-lab-roll:%d" % slot)))
+
+
+func randomize_draft() -> void:
+	if _guard_dropdown():
+		return
+	var current := current_draft()
+	if current == null:
+		return
+	var rolled := WeaponLabRandomizer.roll(current, _locks[_edit_slot], _randoms[_edit_slot])
+	if not WeaponLabConfig.validate_build(rolled).is_empty():
+		show_status("Fix the current build or unlock conflicting components before randomizing.")
+		editor.show_roll_message(_status_override)
+		return
+	var changed := rolled.to_dict() != current.to_dict()
+	current.copy_from(rolled)
+	editor.setup(current, _edit_slot, _locks[_edit_slot])
+	_refresh_focusables()
+	editor.randomize_button.grab_focus()
+	show_status("Randomized build %s. Locks kept; press APPLY to equip." % WeaponLabConfig.slot_label(_edit_slot)
+		if changed else "No change: unlock more components to allow another valid combination.")
+	editor.show_roll_message(_status_override)
+
+
+func _request_spawn(id: StringName, count: int, stationary: bool) -> void:
+	if not _guard_dropdown():
+		spawn_requested.emit(id, count, stationary)
+
+
+func _request_clear_enemies() -> void:
+	if not _guard_dropdown():
+		clear_enemies_requested.emit()
+
+
+func _request_damage_numbers(enabled: bool) -> void:
+	if _guard_dropdown():
+		range_controls.set_damage_enabled(not enabled)
+		return
+	damage_numbers_changed.emit(enabled)
 
 
 func request_reset() -> void:
@@ -369,7 +435,7 @@ func select_edit_slot(slot: int) -> void:
 		editor.close_dropdown()
 	_edit_slot = slot
 	_status_override = ""
-	editor.setup(_drafts[_edit_slot], _edit_slot)
+	editor.setup(_drafts[_edit_slot], _edit_slot, _locks[_edit_slot])
 	_refresh_focusables()
 	_refresh_buttons()
 	_refresh_details()
@@ -408,6 +474,9 @@ func _guard_dropdown() -> bool:
 	if dropdown_open():
 		editor.close_dropdown()
 		return true
+	if range_controls != null and range_controls.dropdown_open():
+		range_controls.close_dropdown()
+		return true
 	return false
 
 
@@ -437,6 +506,8 @@ func _refresh_buttons() -> void:
 
 static func _scenario_label(id: StringName) -> String:
 	match id:
+		WeaponLabTargets.SCENARIO_EMPTY:
+			return "Empty range"
 		WeaponLabTargets.SCENARIO_GROUP:
 			return "Respawn group"
 		WeaponLabTargets.SCENARIO_REFLECT:
@@ -575,8 +646,10 @@ func _refresh_focusables() -> void:
 		if header_button != null:
 			_focusables.append(header_button)
 	if editor != null:
-		for field_button in editor.field_buttons():
+		for field_button in editor.focus_buttons():
 			_focusables.append(field_button)
+	if range_controls != null:
+		_focusables.append_array(range_controls.focus_buttons())
 	for key in ["apply", "reset", "swap", "scenario", "safe", "close", "exit"]:
 		var footer_button := button(key)
 		if footer_button != null:
@@ -612,13 +685,19 @@ func _activate_focused() -> void:
 	if is_inside_tree():
 		focused = get_viewport().gui_get_focus_owner() as Button
 	if focused != null and _focusables.has(focused):
-		focused.pressed.emit()
+		if focused is OptionButton:
+			(focused as OptionButton).show_popup()
+		else:
+			focused.pressed.emit()
 	else:
 		_move_focus_to(0)
 
 
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	# The enemy popup owns its keyboard/pad navigation and cancellation.
+	if range_controls != null and range_controls.dropdown_open():
 		return
 	if event is InputEventJoypadMotion:
 		_consume_input()

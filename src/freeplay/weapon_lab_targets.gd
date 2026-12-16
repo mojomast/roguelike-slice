@@ -10,7 +10,8 @@ const ROUND: BulletDef = preload("res://data/bullets/enemy_round.tres")
 const SCENARIO_DURABLE := &"durable"
 const SCENARIO_GROUP := &"group"
 const SCENARIO_REFLECT := &"reflect"
-const SCENARIOS: Array[StringName] = [&"durable", &"group", &"reflect"]
+const SCENARIO_EMPTY := &"empty"
+const SCENARIOS: Array[StringName] = [SCENARIO_DURABLE, SCENARIO_GROUP, SCENARIO_REFLECT, SCENARIO_EMPTY]
 const TARGET_META := &"weapon_lab_target"
 
 const DURABLE_HP := 1200.0
@@ -57,6 +58,8 @@ func scenario_name(id: StringName) -> String:
 			return "Respawn group"
 		SCENARIO_REFLECT:
 			return "Reflect shots"
+		SCENARIO_EMPTY:
+			return "Empty range"
 		_:
 			return "Durable target"
 
@@ -117,6 +120,8 @@ func incoming_count() -> int:
 
 func _spawn_for_scenario(dt: float) -> void:
 	match scenario:
+		SCENARIO_EMPTY:
+			return
 		SCENARIO_GROUP:
 			_tick_group(dt)
 		SCENARIO_REFLECT:
