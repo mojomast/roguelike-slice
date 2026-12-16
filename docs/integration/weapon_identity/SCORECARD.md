@@ -32,7 +32,24 @@ campaign report tools disable typing and do not instantiate the real
 RunController campaign path; they cannot alone establish a post-Ballet baseline.
 Detailed subsystem audits and measured rows will replace U as evidence arrives.
 
-## Verified additions in the integration branch
+## WI-FINISH continuation
+
+The table above records the earlier reconciliation, before WI-FINISH. At
+`58aa3a03` all twelve definitions and identity cards are live. The shared
+side/rail operation gate passes 155/155 tests (13,450 assertions); real-card
+runtime creation, seeded identity offers and the lab admission gate pass 3/3
+(437 assertions). These checks do not establish uninterrupted campaign
+evolution or demonstration acceptance.
+
+Lifecycle, charge controls, rail operations, six transformations and all-family
+layered audio have been integrated. Parent fresh-profile audio/skins/upgrades
+verification passes 240/240 (11,328 assertions). Python audio checks pass 20/20;
+site checks pass 23/23 and the build/size guard passes. Listening and human
+playtesting remain U. Current lease/evidence index:
+`docs/progress/WI-FINISH.md`; final producer, acquisition and gameplay-demonstration
+workers are still active. Worker-local evidence is labeled separately there.
+
+## Verified additions in the earlier integration branch
 
 - **Audio production: T for all twelve families.** Independent source review
   and parent rerun: 14 Python tests pass; 374 WAVs and engine-generated import

@@ -51,6 +51,15 @@ Parent fresh-profile audio/skins/upgrades run also passes **240/240 tests,
 parse, compile or load diagnostics. Only baseline shutdown resource diagnostics
 remain. Static-site size guard passes (172 files, 23,539,041 bytes).
 
+Rendered lab evidence at `469b4dba`: real title keyboard entry, twelve-identity
+dropdown (13 rows including None), scroll/focus through Void Anchors, and locked
+Mirror evolution rows are readable at 1280x720. Captures are in
+`build/wi-captures/identity-{editor,catalog,catalog-end,evolution-locked}.png`.
+The local capture driver is `/tmp/opencode/wi-finish-lab-capture.gd`, running
+Compatibility under Xvfb/llvmpipe. This verifies layout/input visibility, not
+human playtesting or listening. No script/load diagnostics; fallback-renderer
+MSAA/VSync limitations and baseline shutdown diagnostics remain.
+
 ## Current acceptance leases
 
 At `869df1c9` four isolated Astra workers own the final live seams, real P3/P4

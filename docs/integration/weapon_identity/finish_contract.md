@@ -240,6 +240,19 @@ the contract unreachable, publish causal evidence and the exact producer hook
 needed rather than fabricating progress. Capture original baseline-compatible
 metrics separately. No production code/asset edits. Parent owns fixes/CI.
 
+### WI-CONTINUE-SHAPE — campaign-discovered lifetime correction
+
+The live-seams author owns `src/components/hitbox.gd`, new
+`tests/components/test_hitbox_retirement.gd` and UID, and
+`docs/progress/WI-CONTINUE-SHAPE.md`. Seed-40 campaign acceptance found Continue
+applying player radius to an already freed shape. Correct the bounded detach /
+resize / reattach lifetime without changing combat or campaign rules. Named
+tests must prove detach invalidates handles, resizing while detached is safe,
+and reattach creates a collidable shape with the latest radius. Reproduce the
+real death/Continue path if feasible using a new authored integration test;
+RunController and GameWorld remain read-only. Run components and relevant
+player/core/integration tests. No existing-test edits or hidden error suppression.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
