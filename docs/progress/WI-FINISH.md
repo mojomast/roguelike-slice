@@ -4,6 +4,33 @@ Base `9bfdddc7`; separate `astra/wi-finish` worktree. Another agent owns merging
 earlier work. Four user-requested Astra worker leases are in `finish_contract.md`.
 All-Astra implementation/testing remains independent-review pending.
 
+## Delivery — PR #577
+
+Implementation and integrated acceptance are complete. PR:
+https://github.com/mojomast/roguelike-slice/pull/577
+
+Verified implementation `00503eac98c1e5b853ce94b0266987d82b9e05e2`:
+Ubuntu and Windows each passed **2,735 tests / 151,081 assertions**, zero
+failures, with four existing pending tests. JUnit confirms all final campaign,
+restore, demonstration and presentation tests were collected on both platforms.
+No script/parse/compile/load or ignored-script diagnostics were found.
+
+- Tests/site: https://github.com/mojomast/roguelike-slice/actions/runs/49912046071
+- Linux/Web export and browser smoke: https://github.com/mojomast/roguelike-slice/actions/runs/49912045998
+- Windows executable build: https://github.com/mojomast/roguelike-slice/actions/runs/49912046145
+
+The final CI browser screenshots show flight, firing and score progression at
+`/play/`; zero fatal console diagnostics. Deployment/release-attachment jobs
+were correctly skipped for the PR. Human listening/playtesting and independent
+different-model/human review remain open evidence categories.
+
+The local full run hit a wall-clock level-3 budget assertion (23.1 s against
+20 s), then was stopped after both clean CI suites passed. The unchanged
+timing test subsequently passed alone: **1/1, two assertions, 10.117 s** for
+the entire targeted GUT run (`wi-finish-timing.log`). No timing assertion or
+gameplay value was weakened. This supersedes earlier pending-run notes below;
+the partial local full run is not counted as a pass.
+
 ## Parent acquisition/evolution work
 
 Added shared admission and selected-family evolution policy, real resource
@@ -164,7 +191,6 @@ results are recorded on the delivery PR; independent review and human evidence
 remain separate from author verification.
 
 The earlier branch was merged separately as PR #576; observed remote main is
-`d36069b4`. This continuation has not merged or published a release. Remaining:
-integrate the final leases, resolve concrete gameplay acceptance failures,
-capture demonstrations/baseline comparison, run full clean-profile checks and
-platform CI, then open the requested PR with exact evidence and review status.
+`d36069b4`. This continuation is delivered in PR #577 with green implementation
+CI and linked evidence. The new implementation remains independent-review
+pending. No release was published by this continuation.
