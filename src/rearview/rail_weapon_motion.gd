@@ -30,7 +30,7 @@ static func step(r: RailWeapons, dt: float) -> void:
 			if float(p.age) >= float(p.life) or outside:
 				if bool(p.mine):
 					r.layers.explode(r, p.position, float(p.radius) + 28.0 * r.UNITS,
-						float(p.damage), p.color, p.look)
+						float(p.damage), p.color, p.look, p.get("composition", {}))
 				alive = false
 			if not alive:
 				pool.release(i)
@@ -96,13 +96,18 @@ static func collide(r: RailWeapons, p: Dictionary) -> bool:
 				p.color, 0.18, &"burst", p.look)
 		else:
 			var damageable := r.space.damageable(id)
-			r.hurt(id, float(p.damage) * r.rules.f("damage_mult"), at, p.essence, 0)
+			_apply_root(r, p, id, at)
 			RailWeaponFire.burst(r, at, p.impact_vfx if damageable else &"armor_spark",
 				p.color, 0.18, &"burst", p.look)
 		if int(p.pierce) <= 0:
 			return false
 		p.pierce -= 1
 	return true
+
+
+static func _apply_root(r: RailWeapons, p: Dictionary, id: int, at: Vector3) -> bool:
+	return RailWeaponFire.apply_root(r, id, float(p.damage) * r.rules.f("damage_mult"),
+		at, p.essence, int(p.depth), p.get("weave_plan", {}), p.look)
 
 
 static func move_missile(r: RailWeapons, p: Dictionary, dt: float) -> void:
@@ -133,7 +138,7 @@ static func missile_contact(r: RailWeapons, p: Dictionary) -> bool:
 	var at: Vector3 = p.previous.lerp(p.position, float(hit.t))
 	if int(p.pierce) > 0:
 		p.pierce -= 1
-		if r.hurt(id, float(p.damage) * r.rules.f("damage_mult"), at, p.essence, 0):
+		if _apply_root(r, p, id, at):
 			r.statuses.note_hit(r, id, p.essence, float(p.damage))
 		return true
 	var w: WeaponDef = p.weapon
@@ -143,7 +148,7 @@ static func missile_contact(r: RailWeapons, p: Dictionary) -> bool:
 	for target in r.space.ids:
 		var nearby := r.space.overlaps(target, at, radius)
 		if target == id or nearby:
-			if r.hurt(target, float(p.damage) * r.rules.f("damage_mult"), at, p.essence, 0):
+			if _apply_root(r, p, target, at):
 				r.statuses.note_hit(r, target, p.essence, float(p.damage))
 	RailWeaponFire.burst(r, at, w.impact_vfx, p.color, radius, &"burst", p.look)
 	if MissileSwarm.pattern_for(w) == MissileSwarm.PATTERN_SPREAD and not bool(p.fragment):
@@ -152,7 +157,8 @@ static func missile_contact(r: RailWeapons, p: Dictionary) -> bool:
 		for i in MissileSwarm.FRAGMENT_COUNT:
 			RailWeaponFire.launch(r, w, at, forward, lateral,
 				TAU * i / MissileSwarm.FRAGMENT_COUNT,
-				float(p.damage) * MissileSwarm.FRAGMENT_DAMAGE_SCALE, true)
+				float(p.damage) * MissileSwarm.FRAGMENT_DAMAGE_SCALE, true,
+				p.get("weave_plan", {}), p.look)
 	return false
 
 
@@ -182,5 +188,5 @@ static func move_ring(r: RailWeapons, p: Dictionary, dt: float) -> void:
 		if radial.length() > float(p.radius) + r.space.radius(id):
 			continue
 		p.hit[id] = true
-		r.hurt(id, float(p.damage) * r.rules.f("damage_mult"), at, p.essence, int(p.depth))
+		_apply_root(r, p, id, at)
 		RailWeaponFire.burst(r, at, p.impact_vfx, p.color, 0.2, &"burst", p.look)

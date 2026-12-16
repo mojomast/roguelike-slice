@@ -4,6 +4,28 @@ extends RefCounted
 const BEAM_PROBE_OFFSETS: Array[float] = [-0.33, 0.0, 0.33]
 
 
+static func launch_cause(system: WeaponSystem, w: WeaponDef) -> Dictionary:
+	var cause := system.weapon_cause(w)
+	var plan := system.weave_view.resolved_plan(system.weave)
+	# Preserve untagged legacy BulletField subclasses unless a kill hook needs it.
+	if not plan.triggers.is_empty() or plan.transformation == &"excess_to_delayed":
+		cause["ordinary"] = true
+		cause["weave_plan"] = plan
+	return cause
+
+
+## Observe only the live-to-dead edge of the existing ordinary damage route.
+## Shared by immediate weapons and GameWorld's delayed projectile delivery.
+static func apply_root(system: WeaponSystem, world: WorldContext, hb: Hitbox,
+		amount: float, at: Vector2, cause: Dictionary) -> void:
+	var plan: Dictionary = cause.get("weave_plan", {})
+	var health := hb.health() if not plan.is_empty() and hb != null else null
+	var before := health.hp if health != null and not health.is_dead else 0.0
+	system.apply_weapon_damage(world, hb, amount, at, cause)
+	if before > 0.0 and health.is_dead and health.hp < before:
+		system.weave_sim.note_accepted_kill(world, at, plan, maxf(0.0, amount - before))
+
+
 static func fire_staged(system: WeaponSystem, w: WeaponDef, world: WorldContext,
 		origins: Array[Vector2], payload: Dictionary, option_fire_angles: Array[float] = []) -> void:
 	var scaled := w
@@ -23,7 +45,7 @@ static func fire(system: WeaponSystem, w: WeaponDef, world: WorldContext, origin
 		damage_scale: float = 1.0, volleys: int = 1, spin_step: float = 0.0,
 		option_fire_angles: Array[float] = []) -> void:
 	system.shots_fired += 1
-	var cause := system.weapon_cause(w)
+	var cause := launch_cause(system, w)
 	match w.kind:
 		WeaponDef.Kind.PROJECTILE:
 			for i in origins.size():
@@ -74,7 +96,7 @@ static func spawn_ripple(system: WeaponSystem, w: WeaponDef, o: Vector2, damage_
 	ring.lifetime = w.ripple_lifetime
 	ring.damage = w.damage * damage_scale
 	ring.impact_vfx = w.impact_vfx
-	ring.cause = system.weapon_cause(w)
+	ring.cause = launch_cause(system, w)
 	system.ripples.append(ring)
 	if w.beam_vfx != &"":
 		ring.vfx_handle = VFX.play(w.beam_vfx, o)
@@ -82,6 +104,12 @@ static func spawn_ripple(system: WeaponSystem, w: WeaponDef, o: Vector2, damage_
 
 static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: WeaponDef,
 		origins: Array[Vector2]) -> void:
+	var plan := system.weave_view.resolved_plan(system.weave)
+	var damage_dt := system.weave_sim.charge.beam_dt(plan, dt)
+	system._impact_timer -= dt
+	if damage_dt <= 0.0:
+		system.stop_beams()
+		return
 	if system._beam_weapon != w.id:
 		system.stop_beams()
 		system._beam_weapon = w.id
@@ -90,8 +118,7 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 	while system._beam_handles.size() > origins.size():
 		VFX.stop(system._beam_handles.pop_back())
 	var width := w.width * world.rules.f("laser_width_mult")
-	var cause := system.weapon_cause(w)
-	system._impact_timer -= dt
+	var cause := launch_cause(system, w)
 	var spark := system._impact_timer <= 0.0
 	if spark:
 		system._impact_timer = 0.06
@@ -106,9 +133,9 @@ static func tick_beam(system: WeaponSystem, dt: float, world: WorldContext, w: W
 			var hb: Hitbox = hit.hitbox
 			var at: Vector2 = o + Vector2(length, 0)
 			if hb.is_damageable():
-				system.apply_weapon_damage(world, hb,
-					w.damage * dt * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
-				world.report_status(hb.entity(), w.essence, w.damage * dt)
+				apply_root(system, world, hb,
+					w.damage * damage_dt * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
+				world.report_status(hb.entity(), w.essence, w.damage * damage_dt)
 				system.hits_landed += 1
 				if spark:
 					system.payloads.report(hb, at, w.damage * WeaponSystem.BEAM_PROC_SCALE, w.essence)
@@ -137,7 +164,7 @@ static func beam_probe(world: WorldContext, o: Vector2, reach: float, width: flo
 
 static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o: Vector2,
 		damage_scale: float = 1.0) -> void:
-	var cause := system.weapon_cause(w)
+	var cause := launch_cause(system, w)
 	var to := o + Vector2(w.max_range, 0)
 	var width := w.width * world.rules.f("laser_width_mult")
 	var hit_entities := {}
@@ -147,7 +174,7 @@ static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o
 			continue
 		hit_entities[hb.entity()] = true
 		var at := Vector2(hb.global_position.x, o.y)
-		system.apply_weapon_damage(world, hb,
+		apply_root(system, world, hb,
 			w.damage * damage_scale * world.rules.f("damage_mult") * hb.damage_mult, at, cause)
 		world.report_status(hb.entity(), w.essence, w.damage * damage_scale)
 		system.hits_landed += 1
@@ -159,7 +186,7 @@ static func fire_rail(system: WeaponSystem, w: WeaponDef, world: WorldContext, o
 
 static func fire_chain(system: WeaponSystem, w: WeaponDef, world: WorldContext, o: Vector2,
 		damage_scale: float = 1.0) -> void:
-	var cause := system.weapon_cause(w)
+	var cause := launch_cause(system, w)
 	var points := PackedVector2Array([o])
 	var visited := {}
 	var from := o
@@ -175,7 +202,7 @@ static func fire_chain(system: WeaponSystem, w: WeaponDef, world: WorldContext, 
 			break
 		visited[next.entity()] = true
 		points.append(next.global_position)
-		system.apply_weapon_damage(world, next,
+		apply_root(system, world, next,
 			w.damage * damage_scale * world.rules.f("damage_mult") * next.damage_mult,
 			next.global_position, cause)
 		world.report_status(next.entity(), w.essence, w.damage * damage_scale)

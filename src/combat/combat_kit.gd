@@ -156,11 +156,15 @@ func resolve_parry(origin: Vector2) -> bool:
 		"source_id": world.player.get_instance_id(),
 	}
 	pool.remove(best, &"parry")
+	var banked := false
 	if reflected:
 		last_parry["projectile"] = fact.duplicate(true)
-		if reflection_reported.is_valid():
+		if perfect and world.controller != null:
+			var system := world.controller.weapons
+			banked = system.weave_sim.charge.reflect(system.weave_view.resolved_plan(system.weave), fact)
+		if not banked and reflection_reported.is_valid():
 			reflection_reported.call(fact)
-	_reward_parry(kind, pos, vel, reflected, perfect)
+	_reward_parry(kind, pos, vel, reflected, perfect, banked)
 	return true
 
 
@@ -265,7 +269,7 @@ func _fire_locks(controller: PlayerController, ctx: WorldContext, living: Dictio
 
 
 func _reward_parry(kind: String, pos: Vector2, vel: Vector2, reflected: bool,
-		perfect: bool = false) -> void:
+		perfect: bool = false, banked: bool = false) -> void:
 	var ruled := present_cancel([{"kind": kind, "pos": pos}], "parry", world.score.chain)
 	var points := int(ruled.get("points", 0))
 	if points <= 0:
@@ -285,6 +289,8 @@ func _reward_parry(kind: String, pos: Vector2, vel: Vector2, reflected: bool,
 	var hitstop := int(payload.get("hitstop_frames", 0))
 	if hitstop > 0:
 		EventBus.hitstop_requested.emit(hitstop)
+	if banked:
+		return
 	var away := vel
 	if away.length_squared() < 1.0:
 		away = Vector2.LEFT
