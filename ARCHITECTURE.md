@@ -223,7 +223,7 @@ docking flow does not hold boss guns or movement. Boss-phase typing retains its
 own triggers and hold logic. The timed segment becomes eligible after the boss
 retires, without consuming or reseeding its pending entry.
 
-### Weapon Lab and acquisition (integration in progress)
+### Weapon Lab and acquisition
 
 Classic runs (`variety_seed < 0`) exclude archetype and transformation cards before weighted draft
 sampling, including rarity-boosted routes. This preserves their pre-identity
@@ -265,7 +265,7 @@ the subsequent actual-keyboard/gamepad entry check passed 5 tests / 79 assertion
 The acquisition overlay has a separate layer above the sector banner. Rendered
 UI evidence and remaining acceptance gates are in `docs/progress/WI-ACCESS.md`.
 
-### Weapon Identity runtime boundary (integration in progress)
+### Weapon Identity runtime boundary
 
 `WeaponBuild` owns archetype/evolution identity, explicit modifier selections
 and serializable mechanic state. `WeaponRack` owns one monotonic mechanic clock,
@@ -283,6 +283,15 @@ loadable. Runtime handles and scene references are excluded; random generator
 state must cross JSON without numeric precision loss. A snapshot captures live
 mechanic state before serializing its slots. Replacing a build object is a
 separate lifecycle boundary from parking the same build during a swap.
+
+Optional per-slot power-bar inputs retain the observed main rule and main/missile
+levels independently of explicit catalog equipment. Continue restores those
+inputs, the saved deck and Fusion banks without replaying purchases; older rows
+default to base shot and no bar missile. Live and cold family reconstruction use
+the same draft/mod order and cap eviction. Cached family plans additionally
+validate their inventory/selection signature, so capsule or bank changes cannot
+leave a revision-matching but stale plan. Whole-campaign save checks compare
+both slots' complete selected families and exact per-id counts.
 
 `ArchetypeRuntimeCatalog` declares factories, evolution mode, charge ownership,
 event/output operations, reservation lifetime and semantic sound policy.

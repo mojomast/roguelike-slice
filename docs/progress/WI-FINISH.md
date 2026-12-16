@@ -141,6 +141,28 @@ that worker adds full-family equality. Three unique stock-autoplay comparisons
 and the matching seed-7 repeat are committed in `finish_measurements.md` and
 its four raw reports. No balance data was retuned from this small batch.
 
+Full-family restore is integrated as `e598348a`. The missing trigger came from
+an acquired power-bar missile omitted by cold reconstruction; slot snapshots
+now retain those observed inputs and share the live draft/mod cap order.
+Worker checks passed 743/743 (31,821 assertions), including the strengthened
+seed-40 campaign with 42 assertions and unchanged victory metrics. Both slots
+now preserve complete families and exact element/trigger counts. The earlier
+full run was stopped after the final runtime change; its partial results are
+not reported as a pass. A fresh full run and combined final acceptance check
+are running against the final implementation.
+
+The final combined acceptance passed **15/15, 297 assertions**, 162.570 s,
+fresh profile (`wi-finish-acceptance.log`), with no script/parse/compile/load
+diagnostics. It combines full-family restore, the uninterrupted campaign,
+six demonstrations and accepted-effect presentation on the same revision.
+The committed final campaign report is `finish_campaign_seed40.json`, SHA-256
+`5def8f45b558923e2e38bf5c7c8e2adfff8e743abd2cfb0dfde4be7e7cd711a9`.
+The final six-demo report still hashes to
+`b5a8a07c5c3eb3a187b1607d8e6941f709011c176d61628a473fa82ee45f2a97`.
+No implementation acceptance blocker remains. Full-suite and platform CI
+results are recorded on the delivery PR; independent review and human evidence
+remain separate from author verification.
+
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:
 integrate the final leases, resolve concrete gameplay acceptance failures,

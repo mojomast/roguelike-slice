@@ -62,8 +62,8 @@ determinism also pass unchanged after the classic-shop regression correction.
 |---|---|---|
 | Six live demonstrations | I, 6/6 with 92 assertions; repeated JSON identical | Human experimentation remains U |
 | Distinct accepted effects | V, inspected before/after compression, wells, guards, prisms, rays and discharge | Not a visual audit of every possible build |
-| Uninterrupted seed-40 campaign | I: two real evolved identities, reflection/charge, physical fork, five tunnel returns, all ten bosses killed, zero Continues | Incidental trigger-family restore discrepancy is being corrected |
-| Save/resume | I for identities, cards, required families and active slot | Complete-family equality awaits that correction |
+| Uninterrupted seed-40 campaign | I: two real evolved identities, reflection/charge, physical fork, five tunnel returns, all ten bosses killed, zero Continues | Headless intentional-input evidence; human play remains U |
+| Save/resume | I for identities, cards, active slot, complete selected families and exact per-id counts on both builds | Older snapshots use documented defaults |
 | Production comparison | I: seeds 7/11/23 all clear; seed-7 repeat matches; seed 11 has one earlier boss escape | Three unique seeds are not statistical balance certification |
 | Linux export | Export plus headless autoplay smoke passed | Final platform CI pending |
 | Web export | V: Chromium at /play/, real opening equip, flight, firing and score progress; zero fatal console errors | Final platform CI pending |

@@ -6,12 +6,12 @@ WI-FINISH's isolated leases are in `finish_contract.md`. Completed handoffs are
 available in progress files. All-Astra verification is not independent
 different-model review; that evidence remains separate.
 
-Current WI-FINISH wave: first lifecycle/modifier/rail/audio deliveries and their
-producer wiring are integrated. Twelve identities are live at `58aa3a03` after
-the combined operation gate. At `869df1c9`, four Astra leases cover final live
-seams, P3/P4 acquisition/evolution, six demonstrations and campaign acceptance.
-`docs/progress/WI-FINISH.md` is the current evidence index; older dispatch notes
-below describe earlier phases. The prior delivery merged separately as #576.
+WI-FINISH implementation is integrated, including final live seams, P3/P4,
+six demonstrations, the uninterrupted evolved campaign, distinct presentation
+and complete-family save restoration. Parent's final acceptance passes 15/15
+(297 assertions); full-suite/platform results are recorded in the delivery PR.
+`docs/progress/WI-FINISH.md` is the evidence index; older dispatch notes below
+describe earlier phases. The prior delivery merged separately as #576.
 
 Delivery: WI-CONSOLIDATE's regression fixes and program commits are pushed to
 `gameplay/weapon-identity`. Full CI on `0bfdef8f` passed on Ubuntu and Windows:
