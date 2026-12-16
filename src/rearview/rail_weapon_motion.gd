@@ -11,6 +11,7 @@ static func step(r: RailWeapons, dt: float) -> void:
 				continue
 			p.previous = p.position
 			p.age += dt
+			r.motion_launch = p.launch
 			var alive := true
 			match p.kind:
 				&"bullet":
@@ -25,6 +26,7 @@ static func step(r: RailWeapons, dt: float) -> void:
 					alive = r.layers.move_shot(r, p, dt)
 					if alive:
 						alive = bounce(p) and collide(r, p)
+			r.motion_launch = {}
 			var at: Vector3 = p.position
 			var outside := at.z < 0.15 or at.z > 80.0 or absf(at.x) > 18.0 or absf(at.y) > 18.0
 			if float(p.age) >= float(p.life) or outside:
@@ -106,8 +108,8 @@ static func collide(r: RailWeapons, p: Dictionary) -> bool:
 
 
 static func _apply_root(r: RailWeapons, p: Dictionary, id: int, at: Vector3) -> bool:
-	return RailWeaponFire.apply_root(r, id, float(p.damage) * r.rules.f("damage_mult"),
-		at, p.essence, int(p.depth), p.get("weave_plan", {}), p.look)
+	return r.hurt(id, float(p.damage) * r.rules.f("damage_mult"), at, p.essence,
+		int(p.depth), p.launch)
 
 
 static func move_missile(r: RailWeapons, p: Dictionary, dt: float) -> void:
@@ -158,7 +160,7 @@ static func missile_contact(r: RailWeapons, p: Dictionary) -> bool:
 			RailWeaponFire.launch(r, w, at, forward, lateral,
 				TAU * i / MissileSwarm.FRAGMENT_COUNT,
 				float(p.damage) * MissileSwarm.FRAGMENT_DAMAGE_SCALE, true,
-				p.get("weave_plan", {}), p.look)
+				p.look)
 	return false
 
 

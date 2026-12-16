@@ -20,9 +20,9 @@ static func launch(executor: ArchetypeExecutor, weapon: WeaponDef) -> Dictionary
 
 
 static func apply(executor: ArchetypeExecutor, world: WorldContext, hitbox: Hitbox,
-		amount: float, at: Vector2, cause: Dictionary) -> void:
+		amount: float, at: Vector2, cause: Dictionary, weave: LayerSim = null) -> void:
 	var original := cause.get("event") as EffectEvent
-	if original == null:
+	if original == null and not cause.has("plan"):
 		world.damage(hitbox, amount, at)
 		return
 	var health := hitbox.health()
@@ -34,13 +34,18 @@ static func apply(executor: ArchetypeExecutor, world: WorldContext, hitbox: Hitb
 	var effective := maxf(0.0, before - health.hp)
 	if effective <= 0.0:
 		return
+	var killed := before > 0.0 and health.is_dead
+	var overkill := maxf(0.0, amount - before) if killed else 0.0
+	if killed and weave != null and cause.has("plan"):
+		weave.note_accepted_kill(world, at, cause.plan, overkill)
+	if original == null:
+		return
 	var event := EffectEvent.from_dict(original.to_dict())
 	event.target_id = hitbox.get_instance_id()
 	event.damage = amount
 	event.payload["position"] = position
 	event.payload["contact_pos"] = at
 	event.payload["death_pos"] = position
-	var killed := before > 0.0 and health.is_dead
 	executor.note_accepted_contact(int(cause.get("slot", 0)), event,
 		{"accepted": true, "damage": effective, "killed": killed,
-		"overkill": maxf(0.0, amount - before) if killed else 0.0})
+		"overkill": overkill})

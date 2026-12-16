@@ -51,6 +51,7 @@ func acquire(kind: StringName, at: Vector3) -> Dictionary:
 	p.stack = null
 	p.cause = {}
 	p.launch = launch_source.call() if launch_source.is_valid() else {}
+	p.composition = {}
 	p.age = 0.0
 	p.life = 1.0
 	p.delay = 0.0
@@ -100,6 +101,7 @@ func release(index: int, reason: StringName = &"expired") -> void:
 	p.bullet = null
 	p.cause = {}
 	p.launch = {}
+	p.composition = {}
 	idle.append(p)
 	if not retired.is_empty() and cause_retired.is_valid():
 		cause_retired.call(retired, reason)

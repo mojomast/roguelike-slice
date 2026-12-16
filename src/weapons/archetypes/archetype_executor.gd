@@ -29,6 +29,7 @@ var _release_tick := -1
 var _ages: Array[int] = [0, 0]
 var _seconds: Array[float] = [0.0, 0.0]
 var _audio := ArchetypeAudioFacts.new()
+var launches := IdentityLaunch.new()
 var _tick_slots: Dictionary = {}
 var _causes: Dictionary = {}
 var _next_cause := 1
@@ -87,6 +88,7 @@ func _reset_for_rack_bind() -> void:
 	_ages = [0, 0]
 	_seconds = [0.0, 0.0]
 	_audio = ArchetypeAudioFacts.new()
+	launches = IdentityLaunch.new()
 	_tick_slots.clear()
 	_causes.clear()
 	_next_cause = 1
@@ -133,6 +135,7 @@ func _retire_owner(slot: int) -> void:
 		_behaviours[slot].on_park(&"replace")
 	_behaviours[slot] = null
 	_audio.reset_slot(slot)
+	launches.reset(slot)
 	budget.retire_events(Callable(self, "_event_belongs_to_slot").bind(slot))
 	for cause_id in _causes.keys():
 		var cause := _causes[cause_id] as Dictionary
@@ -155,6 +158,7 @@ func begin_tick(dt: float, active_slot: int) -> void:
 	_ages[_active_slot] += 1
 	_seconds[_active_slot] += dt
 	_tick_slots[rack.mechanic_tick] = _active_slot
+	launches.ticks[rack.mechanic_tick] = launches.slots[_active_slot]
 	_owner_ticks[rack.mechanic_tick] = {_active_slot: _owner_serials[_active_slot]}
 	budget.owner_slot = _active_slot
 	budget.owner_serial = _owner_serials[_active_slot]
@@ -172,6 +176,7 @@ func begin_tick(dt: float, active_slot: int) -> void:
 	var behaviour := _behaviours[_active_slot]
 	if behaviour != null:
 		_audio.begin_tick(rack, _active_slot)
+		launches.announce(rack, _active_slot)
 		behaviour.on_tick(dt, context)
 		for fact in context["incoming"] as Array:
 			_note_reflection(fact as Dictionary, behaviour)
@@ -367,7 +372,7 @@ func note_projectile_contact(cause: Dictionary, hitbox: Hitbox, at: Vector2,
 	event.target_id = hitbox.get_instance_id()
 	event.payload["contact"] = at
 	var result := space.apply_damage(event)
-	note_accepted_contact(int(cause.get("slot", 0)), event, result)
+	note_accepted_contact(slot, event, result, cause)
 	return result
 
 
@@ -610,6 +615,11 @@ func _spawn(slot: int, output: Dictionary, original: EffectEvent = null) -> void
 	var expires := rack.mechanic_time + ttl if route["op"] == &"view" else INF
 	_causes[cause_id] = {"slot": slot, "release": release,
 		"expires": expires, "event": event, "space": weakref(space)}
+	var launch := launches.at_tick(slot, event.tick)
+	IdentityLaunch.attach(_causes[cause_id], launch)
+	if not launch.is_empty():
+		output = output.duplicate()
+		IdentityLaunch.attach(output, launch)
 	if not space.spawn_output(output, event, cause_id):
 		retire_cause(cause_id, &"spawn_refused")
 		return
@@ -651,14 +661,14 @@ func _route_event(event: EffectEvent) -> void:
 		return
 	if route["op"] == &"damage" and event.target_id > 0 and event.damage > 0.0:
 		var result := space.apply_damage(event)
-		note_accepted_contact(slot, event, result)
+		note_accepted_contact(slot, event, result, launches.at_tick(slot, event.tick))
 		return
 	match route["op"]:
 		&"region":
 			for result in space.apply_region_damage(event, StringName(route.get("shape", &""))):
 				var contact := result.get("event") as EffectEvent
 				if contact != null:
-					note_accepted_contact(slot, contact, result)
+					note_accepted_contact(slot, contact, result, launches.at_tick(slot, event.tick))
 			return
 		&"heal":
 			space.heal_player(event)
@@ -693,9 +703,12 @@ func _owner_event_is_current(slot: int, event: EffectEvent) -> bool:
 		or int(event.payload.get("owner", _owner_serials[slot])) == _owner_serials[slot]
 
 
-func note_accepted_contact(slot: int, event: EffectEvent, result: Dictionary) -> void:
+func note_accepted_contact(slot: int, event: EffectEvent, result: Dictionary,
+		launch: Dictionary = {}) -> void:
 	if slot < 0 or slot >= WeaponRack.COUNT or not _owner_event_is_current(slot, event):
 		return
+	if result.get("accepted", false) and float(result.get("damage", 0.0)) > 0.0:
+		IdentityLaunch.lethal(space, event, result, launch)
 	_note_contact(slot, event, result)
 
 
@@ -760,6 +773,7 @@ func _prune_ticks() -> void:
 		if int(tick) < rack.mechanic_tick - 128:
 			_tick_slots.erase(tick)
 			_owner_ticks.erase(tick)
+			launches.ticks.erase(tick)
 
 
 func _sound_once(keys: Dictionary, key: String, hook: String, pitch: float) -> void:

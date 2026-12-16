@@ -136,23 +136,35 @@ func test_projectile_kills_use_parked_launch_after_replacement_in_game_world_and
 	var plan := side.weave_view.resolved_plan(side.weave)
 	var pool := game.bullets.pools[BulletField.Team.PLAYER]
 	assert_eq(pool.count, 1)
-	assert_same(pool.causes[0].weave_plan, plan)
+	assert_same(pool.causes[0].plan, plan)
 	assert_true(plan.is_read_only())
 	_rail(0.1)
 	rail.weave_gap = 2.0
-	RailWeaponFire.fire(rail, SHOT)
-	var rail_plan: Dictionary = rail.bullets.live[0].weave_plan
+	rail.step(pilot.intent, DT) # Bind the actual native adapter before firing.
+	pilot.intent.fire = true
+	# A tunnel inherits the cooldown of the side shot just fired.
+	for i in 30:
+		rail.step(pilot.intent, DT)
+		if not rail.bullets.live.is_empty():
+			break
+	pilot.intent.fire = false
+	assert_eq(rail.bullets.live.size(), 1)
+	var rail_plan: Dictionary = rail.bullets.live[0].launch.plan
+	assert_same(rail.bullets.live[0].cause.plan, rail_plan)
+	assert_true(rail_plan.is_read_only())
 	assert_eq(rail_plan.slot, 0)
 	assert_true(game.weapon_rack.commit_swap(side.fusion, "A"))
 	game.weapon_rack.slots[0] = WeaponBuild.new()
 	_select(&"reflect_to_charge")
+	# Only one perspective owns the executor at a time. Finish the rail
+	# contact before unfreezing the side shot, as in a real tunnel.
 	for i in 24:
-		if not enemy.dead:
-			game.step(DT)
-		if mode.flight.kills == 0:
-			rail.layers.begin_tick(rail, DT)
-			RailWeaponMotion.step(rail, DT)
-		if enemy.dead and mode.flight.kills > 0:
+		rail.step(pilot.intent, DT)
+		if mode.flight.kills > 0:
+			break
+	for i in 24:
+		game.step(DT)
+		if enemy.dead:
 			break
 	assert_true(enemy.dead)
 	assert_eq(mode.flight.kills, 1)

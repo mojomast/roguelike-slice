@@ -81,6 +81,7 @@ func bind(next_world: GameWorld, next_mode: RearViewMode) -> void:
 	_closed = world == null or mode == null or world.controller == null
 	if _closed:
 		return
+	world.controller.weapons.weave_view._system = world.controller.weapons
 	clock = 0.0
 	tick = 0
 	shots_fired = 0
@@ -157,7 +158,7 @@ func step(intent: PlayerIntent, dt: float) -> void:
 	var executor := world.controller.weapons.archetype_executor
 	if executor.space != archetype:
 		executor.bind_space(archetype)
-	world.controller.weapons.sync_identity_audio(weave)
+	world.controller.weapons.sync_identity_audio(weave, style.weapon_look(self, main.id) if main != null else {})
 	executor.begin_tick(dt, world.weapon_rack.active if world.weapon_rack != null else 0)
 	RailWeaponMotion.step(self, dt)
 	_fire_intent(intent, dt)
@@ -335,8 +336,6 @@ func hurt(id: int, amount: float, at: Vector3, essence: StringName = &"", depth:
 	var effective := before - after
 	hits_landed += 1
 	damage_dealt += effective if before > 0.0 else amount
-	if launch.is_empty() and (depth == 0 or not _fire_launch.is_empty()):
-		launch = _launch_source()
 	var original := launch.get("event") as EffectEvent
 	if original != null and effective > 0.0:
 		var event := EffectEvent.from_dict(original.to_dict())
@@ -398,7 +397,7 @@ func archetype_contact(cause: Dictionary, target_id: int, at: Vector3) -> Dictio
 	event.target_id = target_id
 	event.payload["contact"] = archetype._flatten(at)
 	var result := archetype.apply_damage(event)
-	executor.note_accepted_contact(slot, event, result)
+	executor.note_accepted_contact(slot, event, result, cause)
 	return result
 
 

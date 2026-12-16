@@ -174,6 +174,7 @@ func spawn_output(output: Dictionary, event: EffectEvent, cause_id: int) -> bool
 		"archetype_id": event.archetype_id,
 		"effect_id": kind,
 	}
+	IdentityLaunch.attach(cause, output)
 	var definition := _lance_def if kind == &"mirror_lance" else _mirror_def
 	if kind == &"echo_shot":
 		definition = _echo_def
@@ -188,6 +189,12 @@ func apply_damage(event: EffectEvent) -> Dictionary:
 		return {"accepted": false, "killed": false, "contact": false,
 			"damage": 0.0, "overkill": 0.0, "target_id": event.target_id}
 	return _world.damage_archetype(hitbox, event)
+
+
+func note_root_kill(result: Dictionary, launch: Dictionary) -> void:
+	if _world != null and _world.controller != null:
+		_world.controller.weapons.weave_sim.note_accepted_kill(_world.ctx, result.native_position,
+			launch.plan, result.overkill)
 
 
 func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:

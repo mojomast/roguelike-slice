@@ -686,6 +686,7 @@ func damage_archetype(hb: Hitbox, event: EffectEvent, launch_plan: Dictionary = 
 			maxf(0.0, amount - before))
 	return {
 		"accepted": accepted,
+		"native_position": at,
 		"killed": killed,
 		"contact": accepted,
 		"damage": maxf(0.0, before - remaining) if accepted else 0.0,
@@ -921,7 +922,7 @@ func _resolve_player_shots() -> void:
 					continue
 				var cause: Dictionary = hit.get("cause", {})
 				if bool(cause.get("ordinary", false)) and controller != null:
-					WeaponSystemFire.apply_root(controller.weapons, ctx, hb,
+					controller.weapons.apply_weapon_damage(ctx, hb,
 						hit.damage * dmg_mult * hb.damage_mult, hit.position, cause)
 					controller.weapons.on_projectile_hit(hb, hit.position, hit.damage)
 				elif not cause.is_empty() and controller != null:

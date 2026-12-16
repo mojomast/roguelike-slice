@@ -76,6 +76,7 @@ static func _create(executor: ArchetypeExecutor, slot: int, output: Dictionary,
 	executor._causes[id] = {"slot": slot, "release": 0, "expires": expires,
 		"event": executor._output_event(slot, output), "space": weakref(executor.space),
 		"operation": op, "request_id": int(output.get("id", 0))}
+	IdentityLaunch.attach(executor._causes[id], executor.launches.slots[slot])
 	return id
 
 
@@ -94,8 +95,10 @@ static func _find(executor: ArchetypeExecutor, slot: int, request_id: int,
 static func _metadata(executor: ArchetypeExecutor, id: int) -> Dictionary:
 	var cause := executor._causes[id] as Dictionary
 	var event := cause["event"] as EffectEvent
-	return {"cause_id": id, "slot": int(cause["slot"]), "event": event,
+	var metadata := {"cause_id": id, "slot": int(cause["slot"]), "event": event,
 		"archetype_id": event.archetype_id, "effect_id": event.effect_id}
+	IdentityLaunch.attach(metadata, cause)
+	return metadata
 
 
 static func _orbit_view(output: Dictionary) -> Dictionary:

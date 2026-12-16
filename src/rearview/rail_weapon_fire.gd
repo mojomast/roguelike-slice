@@ -13,23 +13,10 @@ static func bank_reflection(r: RailWeapons, fact: Dictionary) -> bool:
 	return not plan.is_empty() and r.world.controller.weapons.weave_sim.charge.reflect(plan, fact)
 
 
-## Only ordinary root launches supply a plan. Fusion calls share the helpers
-## but have no launch plan and must keep their existing report depth.
-static func apply_root(r: RailWeapons, id: int, amount: float, at: Vector3,
-		essence: StringName, depth: int, plan: Dictionary, look: Dictionary) -> bool:
-	var before := 0.0
-	if not plan.is_empty() and r.mode.flight != null:
-		before = float(r.mode.flight.target_hp.get(id, 0.0))
-	var accepted := r.hurt(id, amount, at, essence, depth)
-	if accepted and before > 0.0 and not r.space.exists(id):
-		r.layers.note_accepted_kill(r, at, plan, maxf(0.0, amount - before), look)
-	return accepted
-
-
 static func fire(r: RailWeapons, w: WeaponDef, payload: Dictionary = {},
 		auxiliary: bool = false) -> void:
 	r.shots_fired += 1
-	var plan := launch_plan(r)
+	var launch := r._fire_launch
 	var damage := w.damage * float(payload.get("damage_mult", 1.0))
 	var count := 1 if auxiliary or not w.options_fire else r.origins.size()
 	for i in count:
@@ -38,7 +25,6 @@ static func fire(r: RailWeapons, w: WeaponDef, payload: Dictionary = {},
 		var lateral := RailWeaponSpace.side(forward)
 		match w.kind:
 			WeaponDef.Kind.PROJECTILE:
-				var first := r.bullets.live.size()
 				r.pattern.origin = origin
 				r.pattern.forward = forward
 				r.pattern.lateral = lateral
@@ -53,33 +39,30 @@ static func fire(r: RailWeapons, w: WeaponDef, payload: Dictionary = {},
 						spin += rad_to_deg(r.option_angles[i - 1])
 					PatternRunner.fire(w.pattern, r.pattern, BulletField.Team.PLAYER,
 						Vector2.ZERO, Vector2.RIGHT * 100.0, spin)
-				for index in range(first, r.bullets.live.size()):
-					r.bullets.live[index].weave_plan = plan
 			WeaponDef.Kind.RAIL:
 				ray(r, origin, origin + forward * w.max_range * r.UNITS,
 					w.width * r.rules.f("laser_width_mult") * r.UNITS, damage,
-					w.essence, w.beam_vfx, {}, 0, w, plan)
+					w.essence, w.beam_vfx, {}, 0, w, launch)
 			WeaponDef.Kind.CHAIN:
 				chain(r, origin, damage, w.chain_hops + 1, w.chain_range * r.UNITS,
-					w.essence, w.beam_vfx, {}, 0, 1.0, 1.8, w, plan)
+					w.essence, w.beam_vfx, {}, 0, 1.0, 1.8, w, launch)
 			WeaponDef.Kind.RIPPLE:
 				var ripple := ring(r, origin, forward, damage, w.ripple_speed * r.UNITS,
 					w.ripple_start_radius * r.UNITS, w.ripple_growth, w.ripple_lifetime,
 					w.essence, w.beam_vfx)
 				if not ripple.is_empty():
-					ripple.weave_plan = plan
 					ripple.impact_vfx = w.impact_vfx
 					ripple.weapon_id = w.id
 					ripple.look = r.style.weapon_look(r, w.id)
 			WeaponDef.Kind.MISSILE:
 				for k in clampi(r.rules.i("missile_count"), 1, MissileSwarm.POOL):
 					var spread := (k - (maxi(1, r.rules.i("missile_count")) - 1) * 0.5) * 0.35
-					launch(r, w, origin, forward, lateral, 0.6 + spread, damage, false, plan)
+					RailWeaponFire.launch(r, w, origin, forward, lateral, 0.6 + spread, damage)
 				break
 	burst(r, r.origins[0], w.muzzle_vfx, style_color(r, w.essence), 0.22, &"muzzle",
 		r.style.weapon_look(r, w.id))
 	r.style.firing_sound(w, r.clock, r.origins[0])
-	r.layers.volley(r, w, r.origins[0], plan)
+	r.layers.volley(r, w, r.origins[0], launch.get("plan", {}))
 
 
 static func style_color(r: RailWeapons, essence: StringName) -> Color:
@@ -98,24 +81,25 @@ static func charge_volley(r: RailWeapons, payload: Dictionary) -> void:
 	r.pattern.damage_scale = 1.0
 	r.pattern.radius_scale = 1.0
 	r.pattern.pierce_add = 0
-	var first := r.bullets.live.size()
 	for i in count:
 		if not r.heat.try_fire(r.clock):
 			break
 		var spread := (i - (count - 1) * 0.5) * CombatKit.CHARGE_SPREAD
 		r.pattern.spawn(CombatKit.PLAYER_SHOT, Vector2.ZERO,
 			Vector2.from_angle(spread) * CombatKit.SHOT_SPEED, BulletField.Team.PLAYER)
-	for index in range(first, r.bullets.live.size()):
-		r.bullets.live[index].weave_plan = {}
 
 
 static func beam(r: RailWeapons, w: WeaponDef, dt: float) -> void:
-	var plan := launch_plan(r)
+	var plan: Dictionary = r._fire_launch.get("plan", {})
+	if plan.is_empty():
+		plan = launch_plan(r)
 	var damage_dt := dt
 	if not plan.is_empty():
 		damage_dt = r.world.controller.weapons.weave_sim.charge.beam_dt(plan, dt)
 	if damage_dt <= 0.0:
 		return
+	if r.world != null and r.world.controller != null and not r.origins.is_empty():
+		r.world.controller.weapons.archetype_executor.note_primary_fire(w.damage * damage_dt, true)
 	var look := r.style.weapon_look(r, w.id)
 	r.style.firing_sound(w, r.clock, r.origins[0], true)
 	var spark := r.beam_gap <= 0.0
@@ -131,7 +115,7 @@ static func beam(r: RailWeapons, w: WeaponDef, dt: float) -> void:
 			end = origin.lerp(end, float(hit.t))
 			var amount := w.damage * damage_dt * r.rules.f("damage_mult")
 			var damageable := r.space.damageable(int(hit.id))
-			if apply_root(r, int(hit.id), amount, end, &"", -1, plan, look):
+			if r.hurt(int(hit.id), amount, end, &"", -1, r._fire_launch):
 				r.statuses.note_hit(r, int(hit.id), w.essence, w.damage * damage_dt)
 				if spark:
 					r.payloads.report(r, int(hit.id), end, w.damage * WeaponSystem.BEAM_PROC_SCALE, w.essence)
@@ -149,7 +133,7 @@ static func beam(r: RailWeapons, w: WeaponDef, dt: float) -> void:
 
 static func ray(r: RailWeapons, start: Vector3, end: Vector3, width: float,
 		damage: float, essence: StringName, vfx: StringName, visited: Dictionary, depth: int,
-		source: WeaponDef = null, plan: Dictionary = {}) -> void:
+		source: WeaponDef = null, attribution: Dictionary = {}) -> void:
 	var look := r.style.weapon_look(r, source.id) if source != null else {}
 	line(r, &"rail", start, end, width, vfx, style_color(r, essence), look)
 	for id in r.space.ids:
@@ -160,7 +144,7 @@ static func ray(r: RailWeapons, start: Vector3, end: Vector3, width: float,
 			continue
 		visited[id] = true
 		var at := start.lerp(end, t)
-		if apply_root(r, id, damage * r.rules.f("damage_mult"), at, essence, depth, plan, look) \
+		if r.hurt(id, damage * r.rules.f("damage_mult"), at, essence, depth, attribution) \
 				and source != null:
 			r.statuses.note_hit(r, id, essence, damage)
 			burst(r, at, source.impact_vfx, style_color(r, essence), 0.18, &"burst", look)
@@ -169,7 +153,7 @@ static func ray(r: RailWeapons, start: Vector3, end: Vector3, width: float,
 static func chain(r: RailWeapons, start: Vector3, damage: float, hops: int, reach: float,
 		essence: StringName, vfx: StringName, visited: Dictionary, depth: int,
 		decay: float = 1.0, first_scale: float = 1.0, source: WeaponDef = null,
-		plan: Dictionary = {}) -> void:
+		attribution: Dictionary = {}) -> void:
 	var look := r.style.weapon_look(r, source.id) if source != null else {}
 	var cursor := start
 	var points := PackedVector3Array([start])
@@ -180,7 +164,7 @@ static func chain(r: RailWeapons, start: Vector3, damage: float, hops: int, reac
 		visited[id] = true
 		cursor = r.space.position(id)
 		points.append(cursor)
-		if apply_root(r, id, damage * r.rules.f("damage_mult"), cursor, essence, depth, plan, look) \
+		if r.hurt(id, damage * r.rules.f("damage_mult"), cursor, essence, depth, attribution) \
 				and source != null:
 			r.statuses.note_hit(r, id, essence, damage)
 			burst(r, cursor, source.impact_vfx, style_color(r, essence), 0.18, &"burst", look)
@@ -246,14 +230,13 @@ static func ring(r: RailWeapons, at: Vector3, forward: Vector3, damage: float,
 	p.damage = damage
 	p.essence = essence
 	p.depth = depth
-	p.weave_plan = {}
 	r.style.apply(p, vfx, style_color(r, essence))
 	return p
 
 
 static func launch(r: RailWeapons, w: WeaponDef, at: Vector3, forward: Vector3,
 		lateral: Vector3, angle: float, damage: float, fragment: bool = false,
-		plan: Dictionary = {}, launch_look: Dictionary = {}) -> void:
+		launch_look: Dictionary = {}) -> void:
 	forward = forward.normalized()
 	lateral = (lateral - forward * lateral.dot(forward)).normalized()
 	if lateral.length_squared() < 0.000001:
@@ -277,7 +260,6 @@ static func launch(r: RailWeapons, w: WeaponDef, at: Vector3, forward: Vector3,
 		p.velocity = (forward * cos(heading) + lateral * sin(heading)).normalized() * \
 			w.missile_speed * r.UNITS * (MissileSwarm.FRAGMENT_SPEED_SCALE if fragment else 0.6)
 		p.fragment = fragment
-		p.weave_plan = plan
 		p.pierce = 1 if pattern == MissileSwarm.PATTERN_PHOTON else 0
 		p.life = w.missile_lifetime
 		r.style.apply(p, w.trail_vfx, style_color(r, w.essence))

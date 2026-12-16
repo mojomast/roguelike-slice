@@ -191,6 +191,8 @@ func record_reflection(fact: Dictionary) -> void:
 	_incoming_ids.append(projectile_id)
 	if _incoming_ids.size() > MAX_INCOMING_IDS:
 		_incoming_ids.pop_front()
+	if _r != null and RailWeaponFire.bank_reflection(_r, row):
+		return
 	_incoming.append(row)
 	_capture_positions[int(row["id"])] = row.get("pos", Vector2.ZERO)
 	if _capture_positions.size() > MAX_INCOMING_IDS:
@@ -245,7 +247,8 @@ func apply_damage(event: EffectEvent) -> Dictionary:
 			or not _native_geometry_accepts(event, id):
 		return rejected
 	var before := float(flight.target_hp[id])
-	var position := _flatten(_r.space.position(id))
+	var native_position := _r.space.position(id)
+	var position := _flatten(native_position)
 	var submitted := event.damage * _r.rules.f("damage_mult")
 	if not flight.damage_target(_r.mode, id, submitted):
 		return rejected
@@ -259,7 +262,13 @@ func apply_damage(event: EffectEvent) -> Dictionary:
 	_r.hits_landed += 1
 	_r.damage_dealt += effective
 	return {"accepted": true, "killed": after <= 0.0, "contact": true,
+		"native_position": native_position,
 		"damage": effective, "overkill": maxf(0.0, submitted - before), "target_id": id}
+
+
+func note_root_kill(result: Dictionary, launch: Dictionary) -> void:
+	_r.layers.note_accepted_kill(_r, result.native_position, launch.plan, result.overkill,
+		launch.get("look", {}))
 
 
 func sync_construct(cause_id: int, descriptor: Dictionary) -> bool:
@@ -393,9 +402,11 @@ func _cause(output: Dictionary, event: EffectEvent, cause_id: int,
 	var identity := event.archetype_id
 	if identity == &"" and kind in [&"beam", &"sunline"]:
 		identity = SolarLanceBehaviour.ARCHETYPE_ID
-	return {"cause_id": cause_id, "slot": int(event.payload.get("slot", 0)),
+	var cause := {"cause_id": cause_id, "slot": int(event.payload.get("slot", 0)),
 		"event": event, "archetype_id": identity, "effect_id": kind,
 		"source_id": int(output.get("source_id", source_id()))}
+	IdentityLaunch.attach(cause, output)
+	return cause
 
 
 func _refresh_origin() -> void:

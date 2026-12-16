@@ -217,15 +217,18 @@ func tick_charge_input(wiring: ChargeWiring, dt: float, firing: bool, dedicated:
 
 ## Always resolve through the same presenter as ordinary launch ownership.
 ## Rail can be entered before the first horizontal update has run.
-func sync_identity_audio(layers: LayerStack) -> void:
+func sync_identity_audio(layers: LayerStack, look: Dictionary = {}) -> void:
+	weave_view._system = self
 	if rack == null or rack.current().archetype_id == &"":
 		return
-	weave_view._system = self
 	archetype_executor._configure(rack.active)
 	var plan := weave_view.resolved_plan(layers)
+	archetype_executor.launches.bind(rack.active, plan, look)
 	if plan.is_empty() or is_same(plan, _audio_plans[rack.active]):
 		return
 	_audio_plans[rack.active] = plan
+	var combo := layers.combo()
+	archetype_executor.launches.select_combo(rack.active, combo.id if combo != null else &"")
 	var modifiers: Array[StringName] = []
 	for family in ["delivery", "movement", "transformation"]:
 		var id := StringName(plan.get(family, &""))
@@ -279,14 +282,16 @@ func on_archetype_projectile_hit(cause: Dictionary, hitbox: Hitbox, at: Vector2,
 
 func weapon_cause(weapon: WeaponDef) -> Dictionary:
 	var launch := WeaponContactFacts.launch(archetype_executor, weapon)
-	if not launch.is_empty():
-		launch.plan = weave_view.resolved_plan(weave)
+	var plan := weave_view.resolved_plan(weave)
+	if not launch.is_empty() or not plan.triggers.is_empty() or plan.transformation == &"excess_to_delayed":
+		launch.ordinary = true
+		launch.plan = plan
 	return launch
 
 
 func apply_weapon_damage(world: WorldContext, hitbox: Hitbox, amount: float,
 		at: Vector2, cause: Dictionary) -> void:
-	WeaponContactFacts.apply(archetype_executor, world, hitbox, amount, at, cause)
+	WeaponContactFacts.apply(archetype_executor, world, hitbox, amount, at, cause, weave_sim)
 
 
 ## Fusion payloads ride on the gun in hand. They must not leave the player
