@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_tmjiy"]
+
+[resource]
+script = ExtResource("1_tmjiy")
+id = &"archetype_singularity_driver"
+display_name = "Singularity Driver"
+description = "Accumulate charge stages and release stored energy along the aim line."
+rarity = 1
+glyph = "SI"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"singularity_driver"

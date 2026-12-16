@@ -120,6 +120,20 @@ or strengthening all underlying checks. Additional obsolete assertions require
 a written amendment before edits. New P3/P4/P5 tests are the filenames and
 behaviors in expansion_contract §§7 P3–P5.
 
+Parent content helpers additionally own `src/run/build_family_selection.gd`,
+`tools/finish_identity_content.gd` (+UIDs), six authored transformation upgrade
+cards, `tests/run/test_build_family_selection.gd`, and
+`tests/freeplay/test_identity_lab_evolutions.gd` (+UIDs). Transformation cards
+carry optional `UpgradeDef.modifier_id`; classic draft sampling excludes this
+new program content just as it excludes identities. Evolution choices install
+real cards only after actual selected-family eligibility, in both campaign and
+lab; synthetic/ineligible restore selections must not grant evolved mechanics.
+
+Parent also owns `src/ui/draft_picker.gd` for guarding an ineligible slot before
+the picker locks/closes, with new `tests/ui/test_evolution_draft_slots.gd` (+UID).
+The evolution offer may be eligible for B while A is selected; Tab must allow
+the valid install rather than consuming an invalid choice.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;

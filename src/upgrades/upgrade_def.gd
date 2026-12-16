@@ -21,6 +21,10 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var effects: Dictionary = {}
 ## Optional per-build mechanic identity. This is metadata, not a RuleSet key.
 @export var archetype_id: StringName = &""
+## Optional evolution of an already equipped matching identity.
+@export var evolution_id: StringName = &""
+## Optional authored family selection; never a raw RuleSet effect.
+@export var modifier_id: StringName = &""
 
 
 func rarity_weight() -> float:

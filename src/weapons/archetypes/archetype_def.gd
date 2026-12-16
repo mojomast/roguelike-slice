@@ -83,6 +83,13 @@ func is_compatible_with(other: ArchetypeDef) -> bool:
 	return not _conflicts_with(other) and not other._conflicts_with(self)
 
 
+func evolution(evolution_id: StringName) -> Dictionary:
+	for row in evolutions:
+		if StringName(row.get("id", &"")) == evolution_id:
+			return row.duplicate(true)
+	return {}
+
+
 func _conflicts_with(other: ArchetypeDef) -> bool:
 	for entry in incompatible_with:
 		if entry == other.id:

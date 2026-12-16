@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_wjckq"]
+
+[resource]
+script = ExtResource("1_wjckq")
+id = &"archetype_prismatic_choir_drifting_glass"
+display_name = "Drifting Glass"
+description = "Prisms travel along the deployment axis. Requires Prismatic Choir with Trigger + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"prismatic_choir"
+evolution_id = &"drifting_glass"

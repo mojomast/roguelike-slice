@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_aobto"]
+
+[resource]
+script = ExtResource("1_aobto")
+id = &"archetype_chrono_fracture_palimpsest_protocol"
+display_name = "Palimpsest Protocol"
+description = "One recorded charged attack is stamped over the next replay at reduced damage instead of extending the bounded history. Requires Chrono Fracture with Delivery + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"chrono_fracture"
+evolution_id = &"palimpsest_protocol"

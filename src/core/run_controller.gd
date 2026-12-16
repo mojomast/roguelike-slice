@@ -1040,17 +1040,17 @@ func _on_upgrade_chosen(id: StringName) -> void:
 	if _draft_picker != null:
 		slot = _draft_picker.target_slot
 	var gained := 0
-	if run.rack == null or slot == run.rack.active:
+	if run.rack == null:
 		gained = RunFlowHelpers.apply_upgrade_choice(run, _offer, id)
-		for card in _offer:
-			if card.id == id and card.archetype_id != &"":
-				run.rack.current().set_archetype(card.archetype_id)
-				break
 	else:
+		var installed := false
 		for card in _offer:
 			if card.id == id and run.rack.install(slot, card):
 				gained = int(card.effects.get("extra_lives", 0))
+				installed = true
 				break
+		if not installed:
+			return
 	_offer = []
 	if gained > 0:
 		world.lives += gained

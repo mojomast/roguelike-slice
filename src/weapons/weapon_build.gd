@@ -35,16 +35,47 @@ func install(def: UpgradeDef) -> bool:
 		return false
 	if not def.stackable and upgrade_ids.has(def.id):
 		return false
-	if def.archetype_id != &"" and not set_archetype(def.archetype_id):
+	if def.evolution_id != &"":
+		if not ArchetypeEvolutionPolicy.can_install(self, def):
+			return false
+		var selected := evolution_ids.duplicate()
+		if ArchetypeRuntimeCatalog.spec(archetype_id).get("evolutions", &"") == &"single":
+			selected.clear()
+		selected.append(def.evolution_id)
+		if not set_archetype(archetype_id, selected):
+			return false
+	elif def.archetype_id != &"" and not set_archetype(def.archetype_id):
 		return false
+	if def.modifier_id != &"":
+		var selected := BuildFamilySelection.with_modifier(self, def.modifier_id)
+		if selected.is_empty():
+			return false
+		set_modifier_picks(selected)
 	upgrade_ids.append(def.id)
 	upgrades.append(def)
+	revision += 1
+	_family_plan = {}
+	_family_plan_revision = -1
+	return true
+
+
+func can_install(def: UpgradeDef) -> bool:
+	if def == null or (not def.stackable and upgrade_ids.has(def.id)):
+		return false
+	if def.evolution_id != &"":
+		return ArchetypeEvolutionPolicy.can_install(self, def)
+	if def.archetype_id != &"":
+		return ArchetypeAdmission.permits(def.archetype_id)
+	if def.modifier_id != &"":
+		return not BuildFamilySelection.with_modifier(self, def.modifier_id).is_empty()
 	return true
 
 
 func set_archetype(id: StringName, evolutions: Array[StringName] = []) -> bool:
 	if id == archetype_id and evolutions == evolution_ids:
 		return true
+	if not ArchetypeAdmission.permits(id):
+		return false
 	var definition := ArchetypeLibrary.load_dir().get_def(id)
 	if definition == null:
 		return false
@@ -170,17 +201,18 @@ func from_dict(data: Dictionary, registry: UpgradeRegistry) -> void:
 	identity_revision = int(data.get("identity_revision", 0))
 	revision = int(data.get("revision", 0))
 	var saved_id := StringName(String(data.get("archetype_id", "")))
-	if saved_id != &"":
-		var saved_evolutions := _names(data.get("evolution_ids", []))
-		if set_archetype(saved_id, saved_evolutions):
-			var saved_state: Variant = data.get("mechanic_state", {})
-			if saved_state is Dictionary:
-				mechanic_state = (saved_state as Dictionary).duplicate(true)
 	var saved_picks: Variant = data.get("modifier_picks", [])
 	if saved_picks is Array:
 		for pick: Variant in saved_picks:
 			if pick is Dictionary:
 				modifier_picks.append((pick as Dictionary).duplicate(true))
+	if saved_id != &"":
+		var saved_evolutions := _names(data.get("evolution_ids", []))
+		if set_archetype(saved_id):
+			evolution_ids = ArchetypeEvolutionPolicy.restored(self, saved_evolutions, registry)
+			var saved_state: Variant = data.get("mechanic_state", {})
+			if saved_state is Dictionary:
+				mechanic_state = (saved_state as Dictionary).duplicate(true)
 	identity_revision = int(data.get("identity_revision", 0))
 	revision = int(data.get("revision", 0))
 	_family_plan = {}

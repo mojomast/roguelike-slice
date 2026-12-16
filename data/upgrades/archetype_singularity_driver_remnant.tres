@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_ehits"]
+
+[resource]
+script = ExtResource("1_ehits")
+id = &"archetype_singularity_driver_remnant"
+display_name = "Remnant"
+description = "Keep a quarter of released energy. Requires Singularity Driver with Trigger + Transformation."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"singularity_driver"
+evolution_id = &"remnant"

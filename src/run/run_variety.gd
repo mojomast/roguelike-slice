@@ -30,6 +30,8 @@ static func roll_offer(run: RunState, registry: UpgradeRegistry) -> Array[Upgrad
 	for def in registry.all():
 		if registry.is_banished(def.id):
 			continue
+		if not _build_eligible(def, run):
+			continue
 		if not def.stackable and owned.has(def.id):
 			continue
 		pool.append(def)
@@ -59,7 +61,33 @@ static func roll_offer(run: RunState, registry: UpgradeRegistry) -> Array[Upgrad
 		_inject(out, registry.get_def(&"archetype_mirror_engine"), 1)
 	elif run.sector == 1:
 		_inject(out, registry.get_def(&"archetype_solar_lance"), 1)
+	else:
+		var identities := ArchetypeAdmission.ids()
+		if not identities.is_empty():
+			var id := identities[posmod(run.variety_seed + run.sector * 5, identities.size())]
+			var card := registry.get_def(StringName("archetype_%s" % id))
+			if card != null and not registry.is_banished(card.id) and not owned.has(card.id):
+				_inject(out, card, 1)
+	var evolution := ArchetypeEvolutionPolicy.offer(run, registry)
+	if evolution != null:
+		_inject(out, evolution)
 	return out
+
+
+static func _build_eligible(card: UpgradeDef, run: RunState) -> bool:
+	if card.archetype_id != &"" and not ArchetypeAdmission.permits(card.archetype_id):
+		return false
+	if card.evolution_id != &"":
+		for build in run.rack.slots:
+			if ArchetypeEvolutionPolicy.can_install(build, card):
+				return true
+		return false
+	if card.modifier_id != &"":
+		for build in run.rack.slots:
+			if not BuildFamilySelection.with_modifier(build, card.modifier_id).is_empty():
+				return true
+		return false
+	return true
 
 
 static func simulate(seed: int, registry: UpgradeRegistry) -> Dictionary:
@@ -189,7 +217,7 @@ static func legendary_id(registry: UpgradeRegistry, seed: int) -> StringName:
 static func rare_ids(registry: UpgradeRegistry) -> Array[StringName]:
 	var texts: Array[String] = []
 	for def in registry.all():
-		if def.rarity == UpgradeDef.Rarity.RARE:
+		if def.rarity == UpgradeDef.Rarity.RARE and def.archetype_id == &"" and def.modifier_id == &"":
 			texts.append(String(def.id))
 	texts.sort()
 	return _as_names(texts)
@@ -198,6 +226,10 @@ static func rare_ids(registry: UpgradeRegistry) -> Array[StringName]:
 static func card_ids(registry: UpgradeRegistry) -> Array[StringName]:
 	var texts: Array[String] = []
 	for def in registry.all():
+		if def.evolution_id != &"" or def.modifier_id != &"":
+			continue
+		if def.archetype_id != &"" and not ArchetypeAdmission.permits(def.archetype_id):
+			continue
 		texts.append(String(def.id))
 	texts.sort()
 	return _as_names(texts)

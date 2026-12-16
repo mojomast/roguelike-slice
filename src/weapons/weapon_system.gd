@@ -106,7 +106,7 @@ static func supported_archetypes() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var library := ArchetypeLibrary.load_dir()
 	for id: StringName in ArchetypeRuntimeCatalog.DEFINITIONS:
-		if not ArchetypeRuntimeCatalog.admitted(id):
+		if not ArchetypeAdmission.permits(id):
 			continue
 		var definition := library.get_def(id)
 		if definition != null:

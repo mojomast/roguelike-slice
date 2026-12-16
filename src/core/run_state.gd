@@ -192,7 +192,7 @@ func _roll_boosted_draft(registry: UpgradeRegistry, require_tag: String,
 	var pool: Array[UpgradeDef] = []
 	var weights: Array[float] = []
 	for def in registry.all():
-		if def.archetype_id != &"":
+		if def.archetype_id != &"" or def.modifier_id != &"":
 			continue
 		if registry.is_banished(def.id):
 			continue
@@ -224,6 +224,9 @@ func _roll_boosted_draft(registry: UpgradeRegistry, require_tag: String,
 
 
 func add_upgrade(def: UpgradeDef) -> void:
+	if def.archetype_id != &"" or def.modifier_id != &"":
+		rack.current().install(def)
+		return
 	upgrade_ids.append(def.id)
 	upgrades.append(def)
 

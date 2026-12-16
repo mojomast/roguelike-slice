@@ -96,7 +96,12 @@ func _draw(rng: SeededRng, owned: Array, count: int, require_tag: String,
 	var pool: Array = []
 	var weights: Array = []
 	for def in all():
-		if not include_archetypes and def.archetype_id != &"":
+		if not include_archetypes and (def.archetype_id != &"" or def.modifier_id != &""):
+			continue
+		# Context-free draws cannot know a build's evolution prerequisites.
+		if def.evolution_id != &"":
+			continue
+		if def.archetype_id != &"" and not ArchetypeAdmission.permits(def.archetype_id):
 			continue
 		if is_banished(def.id):
 			continue

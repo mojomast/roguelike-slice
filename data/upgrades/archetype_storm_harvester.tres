@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_0qsen"]
+
+[resource]
+script = ExtResource("1_0qsen")
+id = &"archetype_storm_harvester"
+display_name = "Storm Harvester"
+description = "Near misses build energy for automatic lightning."
+rarity = 1
+glyph = "ST"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"storm_harvester"

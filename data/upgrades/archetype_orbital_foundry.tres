@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_d450u"]
+
+[resource]
+script = ExtResource("1_d450u")
+id = &"archetype_orbital_foundry"
+display_name = "Orbital Foundry"
+description = "Combat hits assemble orbiting constructs that strike nearby targets automatically."
+rarity = 1
+glyph = "OR"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"orbital_foundry"

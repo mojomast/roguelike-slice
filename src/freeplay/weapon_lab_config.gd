@@ -140,25 +140,38 @@ static func slot_label(slot: int) -> String:
 
 ## Builds a fresh rack slot from validated config. Shared UpgradeDef resources
 ## are referenced read-only; the build owns copies of every id array.
-static func build_from_config(cfg: BuildConfig, slot: int) -> WeaponBuild:
+static func build_from_config(cfg: BuildConfig, slot: int, include_evolutions: bool = true) -> WeaponBuild:
 	var build := WeaponBuild.new()
 	build.label = slot_label(slot)
 	if cfg == null:
 		return build
-	for id in cfg.upgrade_ids:
-		var def := registry().get_def(id)
-		if def != null and upgrade_supported(def):
-			build.install(def)
 	build.absorbed.assign(cfg.absorbed)
 	build.infused.assign(cfg.infused)
 	build.from_capsules.assign(cfg.weave_layers)
 	build.recipe.assign(cfg.weave_layers)
+	build.primary_id = cfg.primary
+	build.secondary_id = cfg.missile
 	build.manual.clear()
 	build.summary = summary_label(cfg)
+	for id in cfg.upgrade_ids:
+		var def := registry().get_def(id)
+		if def != null and upgrade_supported(def) and def.evolution_id == &"" and def.modifier_id == &"":
+			build.install(def)
 	if cfg.archetype_id != &"" and archetype_supported(cfg.archetype_id):
-		var evolutions: Array[StringName] = []
-		evolutions.assign(cfg.evolution_ids)
-		build.set_archetype(cfg.archetype_id, evolutions)
+		var identity := registry().get_def(StringName("archetype_%s" % cfg.archetype_id))
+		if identity != null:
+			build.install(identity)
+	for id in cfg.upgrade_ids:
+		var def := registry().get_def(id)
+		if def != null and def.modifier_id != &"":
+			build.install(def)
+	if include_evolutions:
+		for id in cfg.upgrade_ids:
+			var def := registry().get_def(id)
+			if def != null and def.evolution_id != &"":
+				build.install(def)
+		for evolution in cfg.evolution_ids:
+			build.install(registry().get_def(ArchetypeEvolutionPolicy.card_id(build.archetype_id, evolution)))
 	return build
 
 
@@ -191,7 +204,7 @@ static func archetype_catalog() -> Array[Dictionary]:
 			continue
 		var row: Dictionary = row_value
 		var id := StringName(String(row.get("id", "")))
-		if id == &"" or seen.has(id):
+		if id == &"" or seen.has(id) or not ArchetypeAdmission.permits(id):
 			continue
 		var display := String(row.get("display_name", ""))
 		if display.strip_edges() == "":
@@ -213,6 +226,7 @@ static func archetype_catalog() -> Array[Dictionary]:
 					"id": ev_id,
 					"display_name": ev_name,
 					"description": String(ev.get("description", ev.get("effect_summary", ""))),
+					"requires": ev.get("requires", []).duplicate(),
 				})
 		seen[id] = true
 		out.append({
@@ -469,6 +483,20 @@ static func validate_build(cfg: BuildConfig) -> Array[String]:
 	if cfg.weave_layers.size() > MAX_WEAVE_EXPLICIT:
 		errors.append("too many explicit weave layers: %d / %d" % [cfg.weave_layers.size(), MAX_WEAVE_EXPLICIT])
 	errors.append_array(validate_weave_layers(cfg, upgrade_defs))
+	var prepared := build_from_config(cfg, SLOT_A, false)
+	for card in upgrade_defs:
+		if card.modifier_id != &"" and not prepared.upgrade_ids.has(card.id):
+			errors.append("incompatible modifier '%s'" % card.modifier_id)
+		if card.evolution_id != &"" and not ArchetypeEvolutionPolicy.can_install(prepared, card):
+			errors.append("evolution '%s': %s" % [card.evolution_id,
+				", ".join(ArchetypeEvolutionPolicy.missing(prepared, card.archetype_id, card.evolution_id))])
+	for evolution in cfg.evolution_ids:
+		var card := registry().get_def(ArchetypeEvolutionPolicy.card_id(cfg.archetype_id, evolution))
+		if card == null:
+			errors.append("unknown evolution '%s'" % evolution)
+		elif not ArchetypeEvolutionPolicy.can_install(prepared, card):
+			errors.append("evolution '%s': %s" % [evolution,
+				", ".join(ArchetypeEvolutionPolicy.missing(prepared, cfg.archetype_id, evolution))])
 	return errors
 
 

@@ -125,6 +125,8 @@ func _deal_face_down(card: Button, back: Dictionary, flip_at: float) -> void:
 func choose(index: int) -> void:
 	if _locked or index < 0 or index >= _offer.size():
 		return
+	if preview_rack != null and not preview_rack.slots[target_slot].can_install(_offer[index]):
+		return
 	EventBus.upgrade_chosen.emit(_offer[index].id)
 
 
@@ -307,6 +309,7 @@ func _update_previews() -> void:
 		var text := BuildShowcase.comparison(preview_rack.slots[target_slot], _offer[i])
 		var desc := _cards[i].get_meta("description") as Label
 		var def := _offer[i] as UpgradeDef
+		_cards[i].disabled = not preview_rack.slots[target_slot].can_install(def)
 		var full := def.description + ("\n" + text if not text.is_empty() else "")
 		_cards[i].tooltip_text = full
 		desc.text = full

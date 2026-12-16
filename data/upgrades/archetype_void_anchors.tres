@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_21gd7"]
+
+[resource]
+script = ExtResource("1_21gd7")
+id = &"archetype_void_anchors"
+display_name = "Void Anchors"
+description = "Place temporary anchors that pulse damage along connecting lines."
+rarity = 1
+glyph = "VO"
+tags = PackedStringArray("weapon", "archetype")
+archetype_id = &"void_anchors"

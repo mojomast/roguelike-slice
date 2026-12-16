@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDef" format=3]
+
+[ext_resource type="Script" path="res://src/upgrades/upgrade_def.gd" id="1_bh2wy"]
+
+[resource]
+script = ExtResource("1_bh2wy")
+id = &"archetype_graviton_well_perihelion_engine"
+display_name = "Perihelion Engine"
+description = "Captured light projectiles orbit the anomaly once before release, extending control without exceeding the secondary cap. Requires Graviton Well with Movement + Element."
+rarity = 2
+glyph = "EV"
+tags = PackedStringArray("weapon", "archetype", "evolution")
+archetype_id = &"graviton_well"
+evolution_id = &"perihelion_engine"
