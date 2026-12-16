@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"void_anchors"
+display_name = "Void Anchors"
+mechanic_summary = "Place temporary anchors that pulse damage along connecting lines."
+positioning_incentive = "Bracket a spawn lane."
+weakness = "One anchor alone is inert."
+skill_opportunity = "Close a circuit as enemies arrive."
+element = &"void"
+delivery = &"field"
+silhouette_key = &"archetype_void_anchors"
+audio_recipe = &"archetype_void_anchors"
+charge_affinity = 0
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"triangulation",
+"name": "Triangulation",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Connect the last anchor back to the first.",
+"params": {"close_loop": 1}
+}, {
+"id": &"implosion",
+"name": "Implosion",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Collapse the network on command for radial damage.",
+"params": {"collapse_radius": 84}
+}])

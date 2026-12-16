@@ -28,6 +28,10 @@ var lock_shots := 0
 var last_cancel: Dictionary = {}
 var last_parry: Dictionary = {}
 var last_reflect: Dictionary = {}
+var last_charge_payload: Dictionary = {}
+var last_charge_cancel: Dictionary = {}
+var charge_heat_calls := 0
+var staged_heat_calls := 0
 
 var _lock_held := false
 ## Absolute time the current parry press stays open. Negative means idle, so
@@ -75,7 +79,38 @@ func note_intent(controller: PlayerController, intent: PlayerIntent, ctx: WorldC
 	if intent.parry and parry.press(ctx.time):
 		_parry_until = ctx.time + ParryWindow.WINDOW_S
 	_tick_lock(controller, intent.lock_on, ctx)
-	_tick_charge(controller, intent.charge, ctx)
+	if controller.weapons != null:
+		controller.weapons.note_charge_intent(intent.charge,
+			ChargeWiring.intent_auto_fire(controller.intent_source), controller.intent_source is Autopilot,
+			Callable(self, "_spawn_charge_payload"), Callable(self, "try_staged_heat"))
+	else:
+		_tick_charge(controller, intent.charge, ctx)
+
+
+func cancel_charge(reason: StringName) -> Dictionary:
+	hold = HoldAction.new()
+	if world != null and world.controller != null and world.controller.weapons != null:
+		last_charge_cancel = world.controller.weapons.cancel_charge(reason)
+	else:
+		last_charge_cancel = {
+			"type": &"charge_cancelled",
+			"cancelled": false,
+			"reason": reason,
+			"stage": 0,
+		}
+	return last_charge_cancel
+
+
+func try_staged_heat(payload: Dictionary, now_s: float) -> bool:
+	var cost := maxf(0.0, float(payload.get("heat_cost", 0.0)))
+	if cost <= 0.0:
+		return primary_allowed(now_s)
+	var normal_cost := heat.heat_per_shot
+	heat.heat_per_shot = cost
+	var allowed := heat.try_fire(now_s)
+	heat.heat_per_shot = normal_cost
+	staged_heat_calls += 1
+	return allowed
 
 
 ## Cancels the closest enemy bullet inside the parry reach when a press is
@@ -149,14 +184,23 @@ func _tick_charge(controller: PlayerController, pressed: bool, ctx: WorldContext
 
 
 func _spawn_charge(controller: PlayerController, now_s: float) -> void:
+	if controller == null:
+		return
+	_spawn_charge_payload({"projectile_mult": CHARGE_SHOTS},
+		controller.body.global_position + Vector2(26, 0), now_s)
+
+
+func _spawn_charge_payload(payload: Dictionary, origin: Vector2, now_s: float) -> void:
+	last_charge_payload = payload
 	if world == null:
 		return
-	var origin := controller.body.global_position + Vector2(26, 0)
+	var count := maxi(0, int(payload.get("projectile_mult", CHARGE_SHOTS)))
 	var spawned := 0
-	for i in CHARGE_SHOTS:
+	for i in count:
+		charge_heat_calls += 1
 		if not heat.try_fire(now_s):
 			break
-		var spread := (float(i) - 1.0) * CHARGE_SPREAD
+		var spread := (float(i) - float(count - 1) * 0.5) * CHARGE_SPREAD
 		var dir := Vector2.from_angle(spread)
 		world.bullets.spawn(PLAYER_SHOT, origin, dir * SHOT_SPEED, BulletField.Team.PLAYER)
 		spawned += 1

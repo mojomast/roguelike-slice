@@ -15,6 +15,7 @@ var active := 0
 var cooldown := 0.0
 var anim := 0.0
 var bonus_volleys := 0
+var charge_cancel: Callable = Callable()
 
 
 func _init() -> void:
@@ -43,6 +44,8 @@ func can_swap() -> bool:
 func commit_swap(core: FusionCore, weave_summary: String) -> bool:
 	if core == null or not can_swap():
 		return false
+	if charge_cancel.is_valid():
+		charge_cancel.call()
 	var leaving := current()
 	if weave_summary != "":
 		leaving.summary = weave_summary

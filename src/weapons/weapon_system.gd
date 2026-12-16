@@ -45,6 +45,10 @@ var last_accent_payload: Dictionary = {}
 ## Mirrors a real charge_time weapon. The shot still uses WeaponDef.charge_damage_mult.
 var charge_model := ChargeShotModel.new()
 var last_charge_payload: Dictionary = {}
+var charge_wiring := ChargeWiring.new()
+var last_staged_payload: Dictionary = {}
+var last_charge_cancel: Dictionary = {}
+var staged_releases := 0
 ## Live rings, oldest first. Read by tests and the HUD; gameplay owns them.
 var ripples: Array[RippleRing] = []
 var fusion := FusionCore.new()
@@ -75,11 +79,40 @@ var _accent_handle := 0
 ## Optional (now_s) -> bool. A false result refuses the next shot. Unset means
 ## the gun is not heat-gated.
 var heat_check: Callable = Callable()
+var _intent_context := false
+var _intent_charge := false
+var _intent_auto_fire := true
+var _intent_autopilot := false
+var _charge_volley_adapter: Callable = Callable()
+var _staged_heat_spend: Callable = Callable()
 
 
 func bind_rack(next: WeaponRack) -> void:
 	rack = next
 	_rack_revision = -1
+	if rack != null:
+		rack.charge_cancel = Callable(self, "cancel_charge").bind(&"swap")
+
+
+func set_charge_stages(weapon_id: StringName, definition: ChargeStageDef) -> void:
+	charge_wiring.set_weapon_stages(weapon_id, definition)
+
+
+func note_charge_intent(charge_held: bool, auto_fire: bool, autopilot: bool,
+		volley_adapter: Callable = Callable(), heat_spend: Callable = Callable()) -> void:
+	_intent_context = true
+	_intent_charge = charge_held
+	_intent_auto_fire = auto_fire
+	_intent_autopilot = autopilot
+	_charge_volley_adapter = volley_adapter
+	_staged_heat_spend = heat_spend
+
+
+func cancel_charge(reason: StringName) -> Dictionary:
+	last_charge_cancel = charge_wiring.cancel(reason)
+	_cancel_charge()
+	_drop_accent()
+	return last_charge_cancel
 
 
 func setup(spawn_root: Node2D) -> void:
@@ -117,7 +150,8 @@ func missile_weapon(bar: PowerBar) -> WeaponDef:
 
 
 func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2], bar: PowerBar,
-		option_fire_angles: Array[float] = []) -> void:
+		option_fire_angles: Array[float] = [], charge_held: bool = false,
+		auto_fire: bool = true, autopilot: bool = false) -> void:
 	for id in _cooldowns:
 		_cooldowns[id] = float(_cooldowns[id]) - dt
 	_tick_spin_up(dt, firing, world)
@@ -130,8 +164,23 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	weave_view.update(self, world)
 	var gun := _gun_that_fires(main)
 	payloads.tick(dt, world)
-	if _charging and (gun == null or not _supports_charge(gun) or gun.id != _charge_weapon):
+	var dedicated := _intent_charge if _intent_context else charge_held
+	var auto_mode := _intent_auto_fire if _intent_context else auto_fire
+	var bot := _intent_autopilot if _intent_context else autopilot
+	_intent_context = false
+	var stages := charge_wiring.stages_for(gun)
+	var staged_weapon := not bot and stages != null and gun.kind != WeaponDef.Kind.BEAM
+	var legacy_charge := gun != null and _supports_charge(gun) and not staged_weapon
+	if _charging and (gun == null or not legacy_charge or gun.id != _charge_weapon):
 		_cancel_charge()
+	if not bot:
+		var active_stages := stages if staged_weapon else ChargeWiring.DEFAULT_STAGES if auto_mode else null
+		var mode := ChargeStageModel.Mode.AUTO_FIRE if auto_mode else ChargeStageModel.Mode.MANUAL
+		var staged := charge_wiring.tick(dt, firing, dedicated, active_stages, mode,
+			auto_mode and not staged_weapon)
+		_release_staged(staged, gun, staged_weapon, world, origins, option_fire_angles)
+	elif charge_wiring.model.is_charging():
+		charge_wiring.cancel(&"autopilot")
 	var beam_active := false
 	var heat_ok := _heat_allows(world)
 	if firing and gun != null:
@@ -139,10 +188,11 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 			if heat_ok:
 				beam_active = true
 				_tick_beam(dt, world, gun, _origins_for(gun, origins))
-		elif _supports_charge(gun):
+		elif legacy_charge:
 			_tick_charge(dt, gun, _origins_for(gun, origins))
-		elif heat_ok and _ready_to_fire(gun, world):
-			_fire(gun, world, _origins_for(gun, origins), 1.0, 1, 0.0, option_fire_angles)
+		elif not staged_weapon or auto_mode:
+			if heat_ok and _ready_to_fire(gun, world):
+				_fire(gun, world, _origins_for(gun, origins), 1.0, 1, 0.0, option_fire_angles)
 		var missile := missile_weapon(bar)
 		if missile and heat_ok and _ready_to_fire(missile, world):
 			_fire(missile, world, [origins[0]])
@@ -152,8 +202,27 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 		stop_beams()
 	if missiles:
 		missiles.tick(dt, world)
-	_tick_accent(dt, firing, gun, origins)
+	_tick_accent(dt, firing, gun, origins, staged_weapon)
 	payloads.flush(world)
+
+
+func _release_staged(payload: Dictionary, gun: WeaponDef, staged_weapon: bool,
+		world: WorldContext, origins: Array[Vector2], option_fire_angles: Array[float]) -> void:
+	if not bool(payload.get("fire", false)):
+		return
+	last_staged_payload = payload
+	staged_releases += 1
+	if staged_weapon:
+		if _staged_heat_spend.is_valid():
+			if not bool(_staged_heat_spend.call(payload, world.time)):
+				return
+		elif not _heat_allows(world):
+			return
+		WeaponSystemFire.fire_staged(self, gun, world, origins, payload, option_fire_angles)
+	elif _charge_volley_adapter.is_valid():
+		_charge_volley_adapter.call(payload, origins[0], world.time)
+	elif gun != null and _heat_allows(world):
+		WeaponSystemFire.fire_staged(self, gun, world, origins, payload, option_fire_angles)
 
 
 func stop_beams() -> void:
@@ -263,8 +332,9 @@ func _cancel_charge() -> void:
 
 
 ## A full accent orb on a normal gun. Releasing it never increments shots_fired.
-func _tick_accent(dt: float, firing: bool, w: WeaponDef, origins: Array[Vector2]) -> void:
-	if w == null or w.kind == WeaponDef.Kind.BEAM or _supports_charge(w) or not firing:
+func _tick_accent(dt: float, firing: bool, w: WeaponDef, origins: Array[Vector2],
+		staged_weapon: bool = false) -> void:
+	if staged_weapon or w == null or w.kind == WeaponDef.Kind.BEAM or _supports_charge(w) or not firing:
 		_drop_accent()
 		return
 	accent_model.hold(dt)
@@ -365,6 +435,7 @@ func on_power_lost(rules: RuleSet) -> void:
 
 
 func _exit_tree() -> void:
+	charge_wiring.cancel(&"exit")
 	_cancel_charge()
 	_drop_accent()
 	stop_beams()

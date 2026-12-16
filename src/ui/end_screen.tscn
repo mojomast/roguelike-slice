@@ -142,3 +142,4 @@ text = "RETRY SEED (R)"
 unique_name_in_owner = true
 layout_mode = 2
 text = "NEW RUN (ENTER)"
+theme_type_variation = &"LaunchButton"

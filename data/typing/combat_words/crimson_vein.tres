@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WordBankDef" format=3]
+
+[ext_resource type="Script" path="res://src/typing/word_bank_def.gd" id="1_wbd"]
+
+[resource]
+script = ExtResource("1_wbd")
+id = &"crimson_vein_combat"
+theme = "crimson vein combat"
+words = PackedStringArray("antibody", "bind", "repel", "deflect", "shell", "ward", "charge", "feed", "incubate", "kindle", "pulse", "seed", "acute", "first", "isolate", "urgent", "chain", "infect", "spread", "vector", "lesion", "node", "wound", "nucleus", "fork", "mutate", "route", "diverge", "calm", "heal", "rest", "serum", "soothe")
+phrases = PackedStringArray("Bind the inbound strain.", "Repel then reverse.", "Incubate the charged pulse.", "Isolate the acute vector.", "Break the infection chain.", "Find the lesion node.", "Mutate at the fork.", "Heal and rest quietly.")
+ability_words = PackedStringArray()
+metadata/typing_combat_sets = {
+"REFLECT": PackedStringArray("antibody", "bind", "repel", "deflect", "shell", "ward"),
+"CHARGE": PackedStringArray("charge", "feed", "incubate", "kindle", "pulse", "seed"),
+"PRIORITY": PackedStringArray("acute", "first", "isolate", "urgent"),
+"CHAIN": PackedStringArray("chain", "infect", "spread", "vector"),
+"WEAKPOINT": PackedStringArray("lesion", "node", "wound", "nucleus"),
+"BRANCH": PackedStringArray("fork", "mutate", "route", "diverge"),
+"RECOVERY": PackedStringArray("calm", "heal", "rest", "serum", "soothe")
+}

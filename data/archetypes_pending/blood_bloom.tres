@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://src/weapons/archetypes/archetype_def.gd" id="1_arch"]
+
+[resource]
+script = ExtResource("1_arch")
+id = &"blood_bloom"
+display_name = "Blood Bloom"
+mechanic_summary = "Marks stack on hit and spread from defeated hosts."
+positioning_incentive = "Seed a host in the middle of a pack."
+weakness = "Spread stops across wide gaps."
+skill_opportunity = "Finish heavily marked hosts first."
+element = &"biological"
+delivery = &"mark"
+silhouette_key = &"archetype_blood_bloom"
+audio_recipe = &"archetype_blood_bloom"
+charge_affinity = 0
+reflect_affinity = 0
+compatible_families = Array[StringName]([&"element", &"trigger", &"transformation"])
+incompatible_with = Array[StringName]([])
+evolutions = Array[Dictionary]([{
+"id": &"pollen_front",
+"name": "Pollen Front",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "Extend the infection radius.",
+"params": {"radius_bonus": 90}
+}, {
+"id": &"nectar",
+"name": "Nectar",
+"requires": Array[StringName]([&"trigger", &"transformation"]),
+"effect_summary": "A marked death restores health.",
+"params": {"heal": 2}
+}])

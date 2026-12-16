@@ -6,10 +6,10 @@ extends RefCounted
 
 const DISPLAY_FONT := preload("res://assets/fonts/Bungee-Regular.ttf")
 const BODY_FONT := preload("res://assets/fonts/ChakraPetch-SemiBold.ttf")
-const CYAN := Color(0.45, 1.0, 1.05)
-const MAGENTA := Color(1.0, 0.38, 0.78)
+const CYAN := LaunchLogo.ICE
+const MAGENTA := LaunchLogo.ROSE
 const GOLD := Color(1.0, 0.82, 0.24)
-const INK := Color(0.03, 0.02, 0.07, 0.94)
+const INK := Color("080c1b")
 
 static var _thumbs: Dictionary = {}
 
@@ -28,8 +28,13 @@ static func thumb(card: StageDossier) -> Texture2D:
 
 static func paint(canvas: CanvasItem, view: Vector2, time: float, stars: PackedVector2Array,
 		layout: Dictionary, dossiers: Array[StageDossier], index: int, deny: float) -> void:
-	canvas.draw_rect(Rect2(Vector2.ZERO, view), Color(0.015, 0.01, 0.04))
-	canvas.draw_rect(Rect2(0, 0, view.x, view.y * 0.72), Color(0.07, 0.02, 0.12, 0.55))
+	canvas.draw_rect(Rect2(Vector2.ZERO, view), INK)
+	if index >= 0 and index < dossiers.size() and dossiers[index].selectable:
+		var sky := thumb(dossiers[index])
+		if sky != null:
+			canvas.draw_texture_rect(sky, Rect2(Vector2.ZERO, view), false, Color(1, 1, 1, 0.24))
+	if Settings.reduced_motion():
+		time = 0.0
 	for i in stars.size():
 		var s := stars[i]
 		var tw := 0.35 + 0.65 * absf(sin(time * 1.7 + float(i)))
@@ -72,10 +77,9 @@ static func _rect(layout: Dictionary, key: String) -> Rect2:
 static func _panel(canvas: CanvasItem, rect: Rect2) -> void:
 	if rect.size.x < 4.0:
 		return
-	canvas.draw_rect(rect, Color(INK, 0.88))
-	canvas.draw_rect(rect.grow(-1), Color(CYAN, 0.55), false, 1.5)
-	canvas.draw_rect(Rect2(rect.position + Vector2(3, 2), rect.size), Color(MAGENTA, 0.18), false, 1.0)
-	_corners(canvas, rect, CYAN, 14.0)
+	canvas.draw_rect(rect, Color(INK, 0.94))
+	canvas.draw_rect(rect.grow(-1), Color("405678"), false, 1.0)
+	canvas.draw_rect(Rect2(rect.position + Vector2(12, 0), Vector2(60, 2)), CYAN)
 
 
 static func _card(canvas: CanvasItem, rect: Rect2, dossiers: Array[StageDossier], index: int,
@@ -90,7 +94,7 @@ static func _card(canvas: CanvasItem, rect: Rect2, dossiers: Array[StageDossier]
 		canvas.draw_rect(rect.grow(3), Color(card.accent, 0.18 * pulse))
 	canvas.draw_rect(rect, Color(0.03, 0.035, 0.07, 0.94))
 	if selected:
-		canvas.draw_rect(rect.grow(2), Color(MAGENTA, 0.45 * pulse), false, 2.0)
+		canvas.draw_rect(Rect2(rect.position, Vector2(4, rect.size.y)), CYAN)
 		canvas.draw_rect(rect, Color(CYAN, 0.9), false, 2.0)
 		_scanlines(canvas, rect, time, card.accent)
 	else:
