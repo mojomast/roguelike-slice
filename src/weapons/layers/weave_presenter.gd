@@ -48,6 +48,9 @@ func refresh(system: WeaponSystem, world: WorldContext) -> void:
 	_read_cli()
 	var mod_sig := _mod_signature()
 	if system.fusion.revision != _revision or mod_sig != _mod_sig:
+		# Catalog equips can refresh during hit-stop before WeaponSystem.update.
+		if system.rack != null and system.fusion.revision != _revision:
+			system.rack.note_fusion(system.fusion)
 		_revision = system.fusion.revision
 		_mod_sig = mod_sig
 		stack = _build(system.fusion)
@@ -175,28 +178,15 @@ func _mod_signature() -> String:
 
 
 func _build(core: FusionCore) -> LayerStack:
-	var built := LayerStack.new()
 	if _locked:
+		var built := LayerStack.new()
 		for id in _demo:
 			built.add_layer(StringName(id))
 		return built
 	if core == null:
-		return built
-	built.merge_weapon(core.primary)
-	for weapon_id in core.absorbed:
-		built.merge_weapon(weapon_id)
-	for essence_id in core.infused:
-		built.merge_essence(essence_id)
-	built.merge_weapon(core.missile)
-	for mod_id in WeaveMods.from_upgrades:
-		built.slot_mod(mod_id)
-	for mod_id in WeaveMods.manual:
-		built.slot_mod(mod_id)
-	for layer_id in WeaveMods.from_capsules:
-		built.add_layer(layer_id)
-	for layer_id in WeaveMods.from_drafts:
-		built.add_layer(layer_id)
-	return built
+		return LayerStack.new()
+	return WeaveMods.assemble(core.primary, core.absorbed, core.infused, core.missile,
+		WeaveMods.from_upgrades, WeaveMods.manual, WeaveMods.from_capsules, WeaveMods.from_drafts)
 
 
 func _read_cli() -> void:

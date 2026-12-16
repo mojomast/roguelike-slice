@@ -333,7 +333,7 @@ func update(dt: float, world: WorldContext, firing: bool, origins: Array[Vector2
 	fusion_view.update(fusion, payloads, world, main, missile_weapon(bar), get_parent() as Node2D)
 	if rack != null and fusion.revision != _rack_revision:
 		_rack_revision = fusion.revision
-		rack.note_fusion(fusion)
+		rack.current().note_bar(bar)
 	weave_view.update(self, world)
 	# Fusion may change the stack on this very tick. Publish the same resolved
 	# plan as launch before the executor emits the first build or attack fact.
@@ -617,6 +617,8 @@ func on_projectile_hit(hb: Hitbox, at: Vector2, damage: float) -> void:
 ## core. FusionPresenter picks the change up on the next update.
 func infuse(essence_id: StringName) -> void:
 	fusion.infuse(essence_id)
+	if rack != null:
+		rack.note_fusion(fusion)
 
 
 func _on_missile_hit(hb: Hitbox, at: Vector2, damage: float, essence: StringName) -> void:
@@ -629,6 +631,8 @@ func on_power_lost(rules: RuleSet) -> void:
 	if rules != null and rules.b("keep_power_on_death"):
 		return
 	fusion.clear()
+	if rack != null:
+		rack.note_fusion(fusion)
 	payloads.clear()
 	weave_sim.reset()
 	weave_view.on_power_lost(false)

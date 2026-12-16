@@ -129,6 +129,7 @@ func play(run_seed: int) -> Dictionary:
 		rc.resume_state = saved
 		rc.start_run()
 		report.resumed = _builds()
+		report.resumed_composition = _composition(false)
 		report.resumed_cards = _cards()
 		report.resume_sector = rc.run.sector
 		rc.return_to_title()
@@ -151,6 +152,20 @@ func _builds() -> Array:
 	for build in rc.run.rack.slots:
 		out.append([build.primary_id, build.secondary_id, build.archetype_id,
 			build.evolution_ids.duplicate(), BuildFamilySelection.families(build)])
+	return out
+
+
+## Compare the last actual volleys (including the parked gun's) to the cold
+## reconstruction, before a resumed simulation tick can populate either cache.
+func _composition(live: bool) -> Array:
+	var out := []
+	for build in rc.run.rack.slots:
+		var plan := build.cached_family_plan() if live else BuildFamilySelection.plan(build)
+		var selected := {}
+		for key in ["presentation_signature", "stack_counts", "element_copy_counts", "trigger_copy_counts",
+				"delivery", "movement", "transformation", "elements", "triggers"]:
+			selected[key] = plan.get(key)
+		out.append(selected.duplicate(true))
 	return out
 
 
@@ -252,6 +267,7 @@ func _step() -> void:
 	if rc.run.sector == 4 and saved == null and mode != null and world.tunnel.mode == null:
 		var path := "user://identity_campaign_test.json"
 		report.checkpoint = _builds()
+		report.checkpoint_composition = _composition(true)
 		report.saved_cards = _cards()
 		if RunSnapshot.save(rc.run, path) == OK:
 			saved = RunSnapshot.load(path)

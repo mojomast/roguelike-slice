@@ -37,6 +37,10 @@ func test_uninterrupted_campaign_acquires_two_evolved_archetypes_through_route_t
 		var original: Array = result.checkpoint[slot]
 		assert_eq(restored.slice(0, 4), original.slice(0, 4), "guns, identities and earned evolutions")
 		assert_eq(original.slice(0, 4), result.final[slot].slice(0, 4))
+		assert_eq(restored[4], original[4], "all selected families in slot %d" % slot)
+		assert_has(original[4], &"trigger", "preserve incidental trigger coverage")
+		assert_eq(result.resumed_composition[slot], result.checkpoint_composition[slot],
+			"live selected ids and per-id counts in slot %d" % slot)
 		var required := [&"movement", &"trigger" if slot == 0 else &"element"]
 		for family in required:
 			assert_has(original[4], family)

@@ -19,6 +19,11 @@ var summary := ""
 ## Explicit catalog equipment. Empty preserves the legacy power-bar wiring.
 var primary_id: StringName = &""
 var secondary_id: StringName = &""
+## Last live power-bar inputs, separate from explicit catalog overrides. A
+## parked build keeps its own observation until it re-enters the shared bar.
+var bar_main_rule := "shot_weapon"
+var bar_main_level := 0
+var bar_missile_level := 0
 ## Mechanic identity is per gun, never a global rule. Empty means the stock gun.
 var archetype_id: StringName = &""
 var evolution_ids: Array[StringName] = []
@@ -150,6 +155,27 @@ func cached_family_plan() -> Dictionary:
 	return _family_plan if _family_plan_revision == revision else {}
 
 
+func note_bar(bar: PowerBar) -> void:
+	bar_main_rule = "shot_weapon"
+	bar_main_level = 0
+	bar_missile_level = bar.level(&"missile")
+	for slot in bar.layout.slots:
+		if slot.exclusive_group == &"main" and slot.weapon_rule != "" and bar.level(slot.id) > 0:
+			bar_main_rule = slot.weapon_rule
+			bar_main_level = bar.level(slot.id)
+			break
+
+
+## Continue starts with a new bar. Restore only its weapon inputs; buying the
+## slots again would emit purchase events and clear acquired identities.
+func restore_bar(bar: PowerBar) -> void:
+	for slot in bar.layout.slots:
+		if slot.id == &"missile":
+			bar.levels[slot.id] = clampi(bar_missile_level, 0, bar.max_level(slot.id))
+		elif slot.exclusive_group == &"main" and slot.weapon_rule == bar_main_rule:
+			bar.levels[slot.id] = clampi(bar_main_level, 0, bar.max_level(slot.id))
+
+
 func to_dict() -> Dictionary:
 	return {
 		"label": label,
@@ -164,6 +190,9 @@ func to_dict() -> Dictionary:
 		"summary": summary,
 		"primary_id": String(primary_id),
 		"secondary_id": String(secondary_id),
+		"bar_main_rule": bar_main_rule,
+		"bar_main_level": bar_main_level,
+		"bar_missile_level": bar_missile_level,
 		"archetype_id": String(archetype_id),
 		"evolution_ids": _strings(evolution_ids),
 		"modifier_picks": modifier_picks.duplicate(true),
@@ -192,6 +221,12 @@ func from_dict(data: Dictionary, registry: UpgradeRegistry) -> void:
 	summary = String(data.get("summary", ""))
 	primary_id = _equipment_id(data.get("primary_id", ""), &"primary")
 	secondary_id = _equipment_id(data.get("secondary_id", ""), &"secondary")
+	bar_main_level = maxi(0, int(data.get("bar_main_level", 0)))
+	bar_missile_level = maxi(0, int(data.get("bar_missile_level", 0)))
+	bar_main_rule = String(data.get("bar_main_rule", "shot_weapon"))
+	if bar_main_level == 0 or bar_main_rule not in ["double_weapon", "laser_weapon"]:
+		bar_main_rule = "shot_weapon"
+		bar_main_level = 0
 	archetype_id = &""
 	evolution_ids.clear()
 	modifier_picks.clear()

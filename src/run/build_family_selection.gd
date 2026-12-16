@@ -7,42 +7,32 @@ static var _catalog: ModifierCatalog
 
 
 static func inventory(build: WeaponBuild) -> LayerStack:
-	var stack := LayerStack.new()
 	if build == null:
-		return stack
+		return LayerStack.new()
 	var rules := RuleSet.from_upgrades(build.upgrades)
-	stack.merge_weapon(build.primary_id if build.primary_id != &"" else StringName(rules.s("shot_weapon")))
-	for id in build.absorbed:
-		stack.merge_weapon(id)
-	for id in build.infused:
-		stack.merge_essence(id)
-	if build.secondary_id != &"":
-		stack.merge_weapon(build.secondary_id)
-	for id in build.manual:
-		stack.slot_mod(id)
-	for id in build.from_capsules:
-		stack.add_layer(id)
-	var draft_counts: Dictionary = {}
-	for card in build.upgrades:
-		var mod := LayerLibrary.mod_for_upgrade(card.id)
-		if mod != null:
-			stack.slot_mod(mod.id)
-		else:
-			var pool: Array[StringName] = build.recipe if not build.recipe.is_empty() else WeaveMods.DRAFT_LAYERS
-			var id := pool[WeaveMods._index(card.id, pool.size())]
-			var definition := LayerLibrary.layer(id)
-			var cap := maxi(1, definition.stack_cap) if definition != null else 1
-			if int(draft_counts.get(id, 0)) < cap:
-				stack.add_layer(id)
-				draft_counts[id] = int(draft_counts.get(id, 0)) + 1
-	return stack
+	var primary := build.primary_id
+	if primary == &"":
+		primary = StringName(rules.s(build.bar_main_rule))
+	var secondary := build.secondary_id
+	if secondary == &"" and build.bar_missile_level > 0:
+		secondary = StringName(rules.s("missile_weapon"))
+	var mods: Array[StringName] = []
+	var drafts: Array[StringName] = []
+	WeaveMods.resolve_cards(build.upgrades, build.recipe, mods, drafts)
+	return WeaveMods.assemble(primary, build.absorbed, build.infused, secondary,
+		mods, build.manual, build.from_capsules, drafts)
 
 
 static func plan(build: WeaponBuild) -> Dictionary:
 	if build == null:
 		return {}
+	# Power, fusion and capsule banks can change without a card revision.
+	var stack := inventory(build)
 	var cached := build.cached_family_plan()
-	return cached if not cached.is_empty() else WeaveVolley.resolve(inventory(build), build.modifier_picks, build.revision)
+	if not cached.is_empty() and cached.get("resolution_key") == "%d|%s|%s" % [
+			build.revision, stack.signature(), WeaveVolley.selection_key(build.modifier_picks)]:
+		return cached
+	return WeaveVolley.resolve(stack, build.modifier_picks, build.revision)
 
 
 static func families(build: WeaponBuild) -> Array[StringName]:

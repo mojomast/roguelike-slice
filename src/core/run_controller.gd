@@ -150,6 +150,7 @@ func _ready() -> void:
 	EventBus.weapon_lab_requested.connect(start_weapon_lab)
 	EventBus.weapon_lab_edit_requested.connect(edit_weapon_lab)
 	EventBus.power_activated.connect(_on_equipment_purchase)
+	EventBus.power_bar_changed.connect(_on_weapon_levels_changed)
 	EventBus.weave_changed.connect(_on_weave_changed)
 	world.sector_finished.connect(_on_sector_finished)
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -354,6 +355,7 @@ func _start_resumed(resumed: RunState) -> void:
 	run_typing = options.typing
 	run_typing_difficulty = Settings.instance().typing_difficulty
 	run = resumed
+	select_starting_deck(run.deck_id)
 	_run_discoveries.clear()
 	_offer = []
 	_route_offer = []
@@ -382,6 +384,9 @@ func _start_resumed(resumed: RunState) -> void:
 	run.variety_seed = run.run_seed
 	EventBus.run_started.emit(run.run_seed)
 	_arm_variety()
+	var build := run.rack.current()
+	build.restore_bar(world.controller.receiver.bar)
+	world.controller.weapons.fusion.adopt(build.absorbed, build.infused)
 	EventBus.upgrades_changed.emit(run.upgrades.duplicate())
 	_begin_sector()
 
@@ -695,6 +700,7 @@ func _disarm_tutorial() -> void:
 func _arm_variety() -> void:
 	if run == null:
 		return
+	WeaveMods.ensure_listening()
 	BuildRecipe.stamp(run.rack, run.run_seed)
 	var live := run.rack.current()
 	if live.recipe.is_empty():
@@ -751,6 +757,13 @@ func _on_weapon_swap_requested() -> void:
 	EventBus.sound_requested.emit("power_up", 1.35)
 	EventBus.post_pulse_requested.emit(0.15, 0.35, 0.18)
 	run.rack.announce(1.0)
+
+
+func _on_weapon_levels_changed(_slots: Array, _levels: Dictionary, _cursor: int, _labels: PackedStringArray) -> void:
+	# setup_run announces the fresh empty bar before Continue has bound its rack.
+	if run == null or world == null or world.controller == null or world.weapon_rack != run.rack:
+		return
+	run.rack.current().note_bar(world.controller.receiver.bar)
 
 
 func _on_equipment_purchase(slot_id: StringName, _level: int, _at: Vector2) -> void:
