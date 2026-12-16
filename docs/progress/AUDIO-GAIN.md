@@ -62,5 +62,21 @@ headless using an isolated profile. No script/parse/compile/load, ignored-script
 or failing-test diagnostics. The existing shutdown ObjectDB/resource warnings
 remain. Log: `/tmp/opencode/music-gain-folders.log`.
 
-The Astra regression worker is reproducing the old code's failure separately;
-the new regression suite still needs to be integrated and run on this fix.
+The Astra regression worker reproduced the old-code failure in `a29931f1`
+(integrated as `ecc2c07d`): 1/10 passed, nine expected failures. At a 50% volume
+setting (-6.021 dB), reapplying settings during a stinger caused release to land
+at +2.979 dB (9 dB too loud); two death-first overlaps accumulated +18 dB over
+the base. Typing cues alone did not change gain. The real PauseMenu typing-speed
+slider triggered the settings reapplication case. Full baseline measurements
+are in `docs/progress/AUDIO-GAIN-TESTS.md`.
+
+With the fix, the unchanged regression passes **10/10 tests, 128 assertions**
+(4.784 s). The final complete audio folder passes **122/122, 5,521 assertions**
+across 22 scripts (20.808 s); JUnit confirms zero failures/skips, including all
+ten new regressions. No script diagnostics. Logs:
+`/tmp/opencode/music-gain-regression.log`,
+`/tmp/opencode/music-gain-audio-final.log`.
+
+All named local contract checks pass. Platform CI and independent review remain
+pending. These are measured bus-gain and lifecycle checks; no human listening
+session is claimed. Existing tests were not modified.

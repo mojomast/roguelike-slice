@@ -46,7 +46,7 @@ Ballet. Program, exact worker leases and evidence scorecard:
 Completed audits: WI-RUNTIME-AUDIT, WI-MOD-AUDIT, WI-AUDIO-AUDIT. Active leases
 and review gates are maintained in QUEUE.md; no concurrent shared-runtime edits.
 
-### AUDIO-GAIN · in-progress · Astra (user continuation)
+### AUDIO-GAIN · review · Astra (user continuation)
 
 Fix intermittent music volume drift reported after typing sessions. Own the
 audio gain composition boundary and regression checks for overlapping ducks,
