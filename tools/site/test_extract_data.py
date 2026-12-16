@@ -131,10 +131,21 @@ class ExtractDataTest(unittest.TestCase):
 		self.assertEqual(balance[0]["level"], "1: Neon Reef")
 		self.assertEqual(balance[0]["clear"], "8/8 (100.00%)")
 		upgrades = table(self.manual, "upgrades", "Upgrades")
-		self.assertEqual(len(upgrades), 118)
-		identities = {row["name"]: row for row in upgrades if "archetype" in row["tags"]}
-		self.assertEqual(set(identities), {"Mirror Engine", "Solar Lance"})
-		for name, card in identities.items():
+		self.assertEqual(len(upgrades), 158)
+		identities = {row["name"]: row for row in upgrades
+			if "archetype" in row["tags"] and "evolution" not in row["tags"]}
+		self.assertEqual(set(identities), {
+			"Mirror Engine", "Solar Lance", "Graviton Well", "Chrono Fracture",
+			"Thunder Cathedral", "Blood Bloom", "Orbital Foundry", "Phase Guillotine",
+			"Singularity Driver", "Storm Harvester", "Prismatic Choir", "Void Anchors",
+		})
+		evolutions = {row["name"]: row for row in upgrades if "evolution" in row["tags"]}
+		self.assertEqual(len(evolutions), 24)
+		for card in evolutions.values():
+			self.assertIn("Requires ", card["description"])
+			self.assertTrue(any(name in card["description"] for name in identities),
+				"each evolution explains which equipped identity it needs")
+		for name, card in (identities | evolutions).items():
 			self.assertEqual(card["stackable"], "no", name)
 			self.assertTrue(card["description"], name)
 

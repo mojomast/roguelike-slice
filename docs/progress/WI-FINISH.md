@@ -8,8 +8,8 @@ All-Astra implementation/testing remains independent-review pending.
 
 Added shared admission and selected-family evolution policy, real resource
 generation for ten identity cards, 24 evolutions and six transformation cards.
-New content is gated by runtime admission; the ten pending identities remain
-unavailable until side/rail integration is verified. Legacy draft sampling
+New content is gated by runtime admission; all twelve were admitted at
+`58aa3a03` after the combined side/rail operation checks passed. Legacy draft sampling
 excludes new identity/modifier cards before draws. Evolved saves validate actual
 card ownership and accepted family selections. Lab installs use the same real
 cards/requirements; ineligible slot choices cannot consume/close a draft.
@@ -21,12 +21,46 @@ policy before autoload registration; generator now constructs its deterministic
 card id locally and the corrected invocation has no script errors. Baseline
 shutdown resource diagnostic remains. All broader checks remain pending.
 
-## Worker handoffs
+## Integrated worker handoffs
 
-WI-MODIFIER-COMPLETE delivered `6ba63224`: 330/330 weapon/rearview tests,
-17,715 assertions. Its note names upstream lethal/beam/reflection hooks still
-requiring integration. Lifecycle, rail and audio workers continue independently.
+| Work | Integrated commit | Worker-local evidence |
+|---|---|---|
+| Transformations / frozen lethal plans | `e2971c7b` | 330/330, 17,715 assertions |
+| Executor lifecycle and contextual controls | `052652f4` | 163/163, 7,778 assertions |
+| Rail operation authority | `31b89ae6`, `e99e336e` | 79/79, 6,396 assertions |
+| All-family layered audio | `0660abc3` | 112/112, 5,393 assertions |
+| Modifier producer wiring | `c10e5841`, `b3725daf` | 666/666, 24,442 assertions |
+| Side/rail charge and build metadata | `446ff6ad` | 441/441, 18,830 assertions |
 
-Remaining: integrate worker changes, real content admission and offer coverage,
-UI/art aliases, full P3/P4 tests, P5 demos/campaign, source/render/audio/balance
-evidence and full platform CI; open PR with exact evidence/status.
+Parent combined archetype/rearview operation run: **155/155, 13,450 assertions**,
+31 scripts, no script diagnostics (`wi-finish-parity.log`). Admission subsequently
+moved eight definitions into the live directory and enabled the ten remaining
+identities. The new real-card/runtime/seeded-offer/lab-gate admission check passes
+3/3 (`wi-admission-target.log`). Initial broad admission verification exposed the
+obsolete two-admitted catalog assertion and exceeded 180 seconds in RunVariety's
+seed sweep. The assertion's explicit contract amendment preserves route and
+unknown-refusal checks; policy catalog caching avoids repeated resource walks.
+
+The 40 new cards have shipped-art aliases: ten identities, 24 evolutions and six
+transformations, bringing the registry to **158**. Parent static-site checks now
+validate the twelve named identity rows and 24 non-stackable evolution rows with
+prerequisite descriptions. **23/23 site tests and site build pass.** Audio Python
+verification passes **20/20**. These are content/tool checks, not listening.
+Parent fresh-profile audio/skins/upgrades run also passes **240/240 tests,
+11,328 assertions across 61 scripts** (`wi-finish-content.log`), with no script,
+parse, compile or load diagnostics. Only baseline shutdown resource diagnostics
+remain. Static-site size guard passes (172 files, 23,539,041 bytes).
+
+## Current acceptance leases
+
+At `869df1c9` four isolated Astra workers own the final live seams, real P3/P4
+acquisition/evolution checks, six live demonstrations and uninterrupted campaign
+evidence. Exact files and tests are in `finish_contract.md`. No worker edits the
+frozen baseline. Parent owns docs/site, subsequent integrated verification,
+rendered evidence, comparison metrics, platform CI and PR delivery.
+
+The earlier branch was merged separately as PR #576; observed remote main is
+`d36069b4`. This continuation has not merged or published a release. Remaining:
+integrate the final leases, resolve concrete gameplay acceptance failures,
+capture demonstrations/baseline comparison, run full clean-profile checks and
+platform CI, then open the requested PR with exact evidence and review status.

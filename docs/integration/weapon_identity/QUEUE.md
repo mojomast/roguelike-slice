@@ -6,6 +6,13 @@ WI-FINISH's isolated leases are in `finish_contract.md`. Completed handoffs are
 available in progress files. All-Astra verification is not independent
 different-model review; that evidence remains separate.
 
+Current WI-FINISH wave: first lifecycle/modifier/rail/audio deliveries and their
+producer wiring are integrated. Twelve identities are live at `58aa3a03` after
+the combined operation gate. At `869df1c9`, four Astra leases cover final live
+seams, P3/P4 acquisition/evolution, six demonstrations and campaign acceptance.
+`docs/progress/WI-FINISH.md` is the current evidence index; older dispatch notes
+below describe earlier phases. The prior delivery merged separately as #576.
+
 Delivery: WI-CONSOLIDATE's regression fixes and program commits are pushed to
 `gameplay/weapon-identity`. Full CI on `0bfdef8f` passed on Ubuntu and Windows:
 2,643 tests / 144,755 assertions per platform, four existing pending; site checks
@@ -159,11 +166,10 @@ core/equipment files now; runtime retains executor/test corrections, rail retain
 adapter/test corrections, composition retains its new differential test, and
 freeplay retains its session/config/tests until those regressions pass.
 
-Current superseding status: Astra completed the bounded corrections and live
+Earlier WI-ACCESS status: Astra completed the bounded corrections and live
 access integration. The affected run passed 1,437 tests / 88,782 assertions;
 actual keyboard/pad lab entry subsequently passed 5 tests / 79 assertions.
 Rendered opening/editor/range evidence is recorded in WI-ACCESS. Astra now owns
-the P1 effect-authority lease in `docs/progress/WI-EFFECT-AUTHORITY.md`; no
-worker dispatch or model switching is active. P2–P5 and broader modifier/audio
-acceptance remain queued, and the new implementation remains independent-review
-pending.
+the P1 effect-authority lease in `docs/progress/WI-EFFECT-AUTHORITY.md`. The
+superseding WI-FINISH leases above now cover P2–P5 and modifier/audio completion;
+new implementation remains independent-review pending.

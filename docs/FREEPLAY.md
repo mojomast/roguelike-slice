@@ -145,9 +145,9 @@ Apply keeps the active gun/bullets and drops live charge before resuming.
 
 ## Available mechanic identities
 
-Current legacy `WeaponDef`s are executable now and all are catalogued. Pending
-`data/archetypes_pending` definitions are never loaded or offered as playable.
-The lab exposes:
+All 28 production `WeaponDef`s and twelve mechanic identities are available.
+The lab and campaign share the same admission gate: a live definition, executable
+routes, and supported side/rail operations are required. The lab exposes:
 
 ```gdscript
 WeaponLabConfig.set_archetype_provider(func() -> Array[Dictionary]:
@@ -156,8 +156,30 @@ WeaponLabConfig.set_archetype_provider(func() -> Array[Dictionary]:
 ```
 
 RunController supplies `WeaponSystem.supported_archetypes` as this provider.
-**Mirror Engine** and **Solar Lance** are currently admitted in both the lab
-and campaign drafts. The other ten mechanic identities remain gated pending
-lifecycle and tunnel-parity acceptance. An unknown or unsupported identity is
-rejected by validation. Ordinary primary/missile guns remain available through
-the full production WeaponDef catalog.
+The admitted identities are **Mirror Engine, Solar Lance, Graviton Well,
+Chrono Fracture, Thunder Cathedral, Blood Bloom, Orbital Foundry, Phase Guillotine,
+Singularity Driver, Storm Harvester, Prismatic Choir, and Void Anchors**.
+Unknown or unrouted identities are rejected by validation.
+
+Each identity has two authored evolutions. Evolution selections install real
+registry cards and require the matching equipped identity plus the families
+actually selected in its resolved build. Having a family somewhere in raw
+inventory is insufficient if composition caps excluded it. The same policy
+checks campaign offers, lab selections and restored saves; an unearned saved
+evolution id cannot activate its mechanic.
+
+### Contextual charge controls
+
+- Hold **F / left trigger** and release for Solar, Graviton and Singularity
+  charge actions. Short taps and cancelled holds do not create a charged attack.
+- **Prismatic Choir:** hold through stage 1 and release to place a prism, then
+  back up and fire energy shots through it. Split children cannot split again.
+- **Void Anchors:** hold through stage 1 and release to place an anchor. With
+  **Implosion** installed, stage-2-or-higher release collapses the anchors.
+- Choir, Anchors and Driver keep their ordinary primary firing while their
+  dedicated charge action is held. Identity charge consumption is independent
+  of whether an identity replaces ordinary primary fire.
+
+Swap, pause, edit, typing, tunnel transitions and death cancel live charge
+without releasing an attack. Parked behavior clocks stay frozen until that
+build is active again.
