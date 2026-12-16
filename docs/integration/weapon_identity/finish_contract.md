@@ -264,6 +264,13 @@ classic seeded stock/prices/rerolls match the pre-transformation catalog. Named
 checks compare actual generated offers and rerolls against that catalog, then
 rerun the unchanged autopilot seed sweep. No existing-test assertion changes.
 
+Parent also owns new comparison artifacts
+`docs/integration/weapon_identity/finish_seed{7,7_repeat,11,23}.json` and
+`finish_measurements.md`. Run the unchanged observer on the integrated branch
+with fresh profiles and compare the frozen reports without rewriting them.
+Keep stock-autoplay coverage limits, rail overkill bounds and host timing caveats
+explicit; distinguish this from the evolved intentional-player campaign.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;

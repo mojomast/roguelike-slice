@@ -330,8 +330,20 @@ caches use the same canonical selection key; in-flight shots retain immutable
 resolved plans. Accepted per-id element/trigger copy counts are separate from
 raw saved inventory, and side/rail effects read that same selection. Fusion
 damage, existing weave scale and the single rack swap bonus keep their own
-established ownership. Lethal-trigger attribution is separately gated until
-accepted-cause tests pass.
+established ownership. `IdentityLaunch` retains the frozen plan on native and
+archetype causes outside serialized EffectEvent state. Native side roots use
+WeaponContactFacts' accepted HP edge; native rail roots use RailWeapons.hurt.
+Generation-zero archetype lethals route through the cause's originating space
+exactly once; woven lethals retain their existing LayerSim/RailWeaponLayers edge.
+Delayed missiles, fragments and ripples keep their initiating plan after swaps.
+Pool acquisition and retirement clear composition metadata.
+
+Native pulse beams sample integrated primary damage once per accepted interval,
+before iterating origins. Perfect rail refunds consume deduplicated namespaced
+reflection facts after real projectile removal and preserve campaign rewards.
+A changed named combo announces one queued synergy fact after the active build
+audio edge; Overdrive's existing finish event owns its sole finale cue. See
+`docs/progress/WI-LIVE-SEAMS.md` for the accepted-root integration checks.
 
 AudioDirector now consumes the shared `weapon_audio_requested` facts for all
 twelve families. Build metadata carries slot/revision/signature plus selected
