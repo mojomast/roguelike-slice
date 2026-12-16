@@ -19,7 +19,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import build_site
 
@@ -132,6 +132,25 @@ class SiteUiTest(unittest.TestCase):
 		for path in [*self.out.glob("*.html"), *self.out.glob("css/*.css")]:
 			for url in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", path.read_text()):
 				self.assertTrue((path.parent / url).is_file(), f"missing CSS asset {url}")
+
+	def test_sprite_background_urls_are_concrete_and_document_relative_under_project_subpaths(self) -> None:
+		expected = [row["sprite"]["src"] for section in self.manual["sections"] for table in section.get("tables", []) for row in table["rows"] if row.get("sprite")]
+		sprites = self.pages["manual.html"].all("span", "sprite")
+		self.assertTrue(sprites, "manual must exercise real sprite backgrounds")
+		self.assertEqual(len(sprites), len(expected))
+		for sprite, source in zip(sprites, expected):
+			declarations = dict(part.split(":", 1) for part in sprite.attrs["style"].split(";") if ":" in part)
+			# Checking that a URL exists somewhere in HTML misses custom-property
+			# substitution, where the consuming external stylesheet changes its base.
+			background = declarations.get("background-image", "").strip()
+			match = re.fullmatch(r"url\(['\"]?([^'\")]+)['\"]?\)", background)
+			self.assertIsNotNone(match, "sprite URL must be a concrete inline background-image")
+			self.assertFalse(any(key.startswith("--") and "url(" in value for key, value in declarations.items()))
+			self.assertEqual(match.group(1), source)
+			for prefix in ("/", "/project/release/"):
+				requested = urlsplit(urljoin(prefix + "manual.html", match.group(1))).path
+				self.assertEqual(requested, prefix + source, "sprite must resolve from the page, not css/")
+				self.assertTrue((self.out / unquote(requested.removeprefix(prefix))).is_file(), requested)
 
 	def test_play_and_download_targets_preserve_same_build_contract(self) -> None:
 		page = self.pages["index.html"]

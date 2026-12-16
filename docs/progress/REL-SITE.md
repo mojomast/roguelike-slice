@@ -138,3 +138,30 @@ Final correction checks: static build **PASS** (`build/site/` refreshed), owned
 frontend contracts **14/14 PASS**, unchanged extractor **8/8 PASS**, syntax checks
 for the manual/build scripts **PASS**, and `git diff --check` **PASS**. No engine
 runs, commits, or pushes. Ready for the parent's focused browser/reviewer recheck.
+
+## Integrated sprite URL correction — 2026-12-16
+
+Parent HTTP verification found manual sprites requesting `css/sprites/...` and
+returning 404. The URL had been stored in an inline custom property but consumed
+as `background-image: var(--img)` in `css/manual.css`; that consumption resolved
+the relative URL against the external stylesheet. The earlier link test found
+the literal URL in HTML and therefore missed the effective request base.
+
+- `sprite_html()` now writes a concrete inline
+  `background-image:url('sprites/...')`, resolved against `manual.html`.
+  Removed the external stylesheet's `var(--img)` consumer. Numeric sizing/frame
+  properties remain CSS variables.
+- Added `test_sprite_background_urls_are_concrete_and_document_relative_under_project_subpaths`.
+  It checks every rendered sprite against extracted sprite metadata, requires
+  a concrete inline background URL rather than a deferred URL custom property,
+  resolves it at both `/manual.html` and `/project/release/manual.html`, and
+  verifies each resulting request maps to an existing built asset.
+- Changed the hero edition label to **BULLET BALLET / v{{version}}**. The version
+  remains project-derived; this worktree's project metadata was not edited.
+
+Rebuilt `build/site/`: **99 rendered sprite backgrounds**, zero obsolete
+`--img:` declarations. Static build **PASS**, frontend contracts **15/15 PASS**,
+unchanged extractor **8/8 PASS**, `git diff --check` **PASS**. Parent owns HTTP
+verification of rendered backgrounds on the integrated release and the focused
+reviewer recheck. This is a fresh uncommitted delta after the parent's approved
+commit; no amendments, commits, pushes, or engine runs were performed.
