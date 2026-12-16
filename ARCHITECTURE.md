@@ -90,6 +90,12 @@ Some standalone modules (for example `EventLibrary` and
 There are two autoloads, `EventBus` and `VFX`. Everything else is a scene node or a
 pure `RefCounted`.
 
+WI-FINISH adds `EventBus.weapon_audio_requested(cue)` as the shared side/rail
+weapon semantic fact boundary into AudioDirector. The bounded cue carries an
+archetype/phase and optional slot/build revision, selected element/modifier ids
+and perfectness. Gameplay emits facts; the audio owner resolves authored layers,
+sustain lifecycle and existing protected voice budgets without gameplay feedback.
+
 **SPP-2 EventBus additions** (documented in `src/core/event_bus.gd`):
 `extend_granted` (ExtendRules extra lives), `fusion_discovered` (Profile, first-ever ignition of a recipe), `essence_infused`
 (an Essence Orb entered the core), `run_options_changed` (title -> RunController:

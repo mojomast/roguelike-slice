@@ -1,9 +1,10 @@
 # Weapon Identity queue and file leases
 
-Latest owner direction: Astra performs remaining implementation/integration
-directly; no further model switching or worker dispatch. Completed handoffs are
-available in progress files. New Astra-authored code is not independently
-reviewed merely by running tests; that evidence remains separate.
+Latest owner direction: resume remaining implementation with Astra subagents and
+open a PR when finished; another agent owns merging earlier unmerged work.
+WI-FINISH's isolated leases are in `finish_contract.md`. Completed handoffs are
+available in progress files. All-Astra verification is not independent
+different-model review; that evidence remains separate.
 
 Delivery: WI-CONSOLIDATE's regression fixes and program commits are pushed to
 `gameplay/weapon-identity`. Full CI on `0bfdef8f` passed on Ubuntu and Windows:

@@ -1,0 +1,133 @@
+# WI-FINISH — complete the playable identity program
+
+Owner authorization: 2026-12-16, use Astra subagents, finish remaining work and
+open a PR. Another agent owns merging previously unmerged branches. This program
+starts from verified `9bfdddc7` in a separate worktree/branch; it does not perform
+that merge. The previous no-dispatch direction is superseded for this work.
+
+The expansion contract remains the design, with current implementation evidence
+in SCORECARD and WI-EFFECT-AUTHORITY. Preserve classic seeded runs, immutable
+launch ownership, existing damage/reward authorities, one executor/composer,
+save defaults, 1.65 swap bonus, bounded pools, typing/tunnel/accessibility, and
+all platform support. No bulk admission until side/rail capability checks pass.
+
+## Work ownership
+
+Each worker uses an isolated worktree and commits only its owned files. No worker
+pushes, merges main, dispatches more workers or edits another lease. Handoffs go
+in the named progress note with exact tests/results and integration requirements.
+All authors are Astra per the user; tests are verification, not independent
+different-model review. Review status must remain explicit in the PR.
+
+### WI-LIFECYCLE — shared runtime and behavior completion
+
+Own `src/weapons/archetypes/` except `archetype_def.gd` and
+`archetype_library.gd`; owns all twelve behavior files and `pending_behaviour.gd`.
+May add helper scripts/UIDs in that folder. Own new
+`tests/weapons/archetypes/test_identity_lifecycle.gd`, new
+`tests/integration/test_identity_context_controls.gd`, and
+`docs/progress/WI-LIFECYCLE.md`. Existing tests stay read-only.
+
+Finish parked timers, restore/reservation reconciliation, transition/death/close
+cleanup and cancellation, and real contextual prism deploy/split and anchor
+deploy/collapse controls through existing charge/fire APIs. A restored behavior
+must neither replay damage nor silently lose legitimate stored state. Use one
+clear player control convention, documented in the handoff. Every identity must
+produce real useful behavior through shared executor routes; passive identities
+must keep ordinary weapons firing. Catalog admission flags remain off until the
+parent integrates P2. Publish all adapter additions in the progress note before
+depending on them. Named checks include every identity park/restore/transition,
+no stale-output/release replay, contextual real fire/charge input and bounded
+damage. Run archetype tests and integration tests.
+
+### WI-RAIL-EXPANSION — matching rail authority
+
+Own `src/rearview/{rail_archetype_space,rail_weapons,rail_weapon_space,
+campaign_flight,rear_view_mode,rail_weapon_pool,rail_arsenal_view}.gd`, new
+`src/rearview/rail_archetype_operations.gd`, `rail_graze_model.gd` and UIDs,
+new `tests/rearview/test_archetype_rail_operations.gd` (+UID), and
+`docs/progress/WI-RAIL-EXPANSION.md`. Existing tests stay read-only.
+
+Implement the existing ArchetypeSpace operation/fact contract with real rail
+pools, damage, movement, healing, capture/hold/release, unique hostile grazes,
+region queries and cause-owned presentation. Reuse shared behaviors; no second
+mechanic clock. Preserve weakpoint windows, reflect semantics, immutable launch
+ownership and stock gun continuity. All eight P2 named checks in
+`expansion_contract.md` apply; run the complete rearview folder. Do not admit
+identities or modify the shared catalog. Lifecycle owner may publish additive
+API requests; communicate through progress files and parent integration.
+
+### WI-AUDIO-COMPLETE — all-family live layered audio
+
+Own `src/audio/weapon_audio_profile.gd`, `audio_director.gd`, `sfx_mix.gd`, new
+audio helper scripts/UIDs, `src/audio/audition/`, new
+`tests/audio/test_identity_audio_lifecycle.gd` (+UID), and
+`docs/progress/WI-AUDIO-COMPLETE.md`. May amend
+`tests/audio/test_audition_plan.gd` only for authored variation/layer vocabulary
+parity; retain coverage/strength. Other existing tests stay read-only.
+
+Consume the parent-approved EventBus `weapon_audio_requested(cue: Dictionary)`
+fact. Required fields: `archetype_id`, `phase`; optional `slot`, `revision`,
+`signature`, `perfect`, `element_ids`, `modifier_ids`. Phases include build,
+attack, impact, charge_start, charge_sustain, charge_threshold, release, cancel,
+reflect, evolution, synergy and overdrive. No gameplay mutation/RNG in audio.
+Resolve actual authored files, mix bounded layers through the existing global
+24-voice budget/protected warning tiers, own charge sustain until explicit
+cancel/release or existing lifecycle boundaries, deduplicate stage events,
+and preserve accepted one-shot pitch/variation determinism. Full live build
+metadata and executor emission belong to runtime/parent. Add GDScript audition
+parity with corrected Python recipes. Named checks: all twelve live cues load,
+real director layered mix stays bounded/protects warnings, sustain stops at all
+boundaries without release, denied cues do not advance randomness, variations
+and layer mappings match authored manifest. Run complete audio tests. Record
+listening separately; metadata/tests do not establish human listening.
+
+### WI-MODIFIER-COMPLETE — transformative composition and lethal ownership
+
+Own `src/weapons/modifiers/`, `src/weapons/layers/`,
+`src/rearview/rail_weapon_layers.gd`, `rail_weapon_layer_fx.gd`, new
+`tests/weapons/modifiers/test_identity_transformations.gd`, new
+`tests/rearview/test_modifier_lethal_ownership.gd` (+UIDs), and
+`docs/progress/WI-MODIFIER-COMPLETE.md`. Existing tests stay read-only.
+
+Complete authored family transformation execution and immutable old-slot lethal
+trigger ownership in side/rail using accepted real contacts, not global death
+signals. Preserve raw inventory, selected caps/tradeoffs and per-ID authored
+effects. Publish narrow executor/WeaponSystem/GameWorld hooks for parent to
+connect; do not edit shared files. Prove selected transformations change
+observable firing/geometry/damage behavior in both spaces, parked/replaced shots
+retain launch plan, and lethal triggers apply exactly once with no additional
+Fusion or 1.65 grant. Run modifier/layer and relevant rearview checks. Document
+remaining integration calls explicitly.
+
+## Parent integration and next wave
+
+Parent owns ARCHITECTURE, BACKLOG, program/QUEUE/SCORECARD, FREEPLAY and finish
+progress; shared `event_bus.gd`, `game_world.gd`, `run_controller.gd`,
+`run_state.gd`, `world_context.gd`, WeaponSystem/Fire/Build/Rack, upgrade defs/
+registry, archetype def/library, acquisition/evolution policy, data definitions/
+cards, lab configuration/editor, run variety, UI showcase, art key aliases and
+site content counts. Parent wires narrow worker hooks and authorizes further
+leases in this contract before edits. P3/P4 and P5 follow successful side/rail
+integration; no fake fixture-only acquisition as completion.
+
+Parent may amend exact catalog/admission assumptions in
+`tests/weapons/archetypes/test_archetype_executor.gd`,
+`tests/weapons/archetypes/test_archetype_library.gd`,
+`tests/freeplay/test_weapon_lab_config.gd`, and
+`tools/site/test_extract_data.py` for intentionally admitted content, preserving
+or strengthening all underlying checks. Additional obsolete assertions require
+a written amendment before edits. New P3/P4/P5 tests are the filenames and
+behaviors in expansion_contract §§7 P3–P5.
+
+## Completion
+
+All twelve identities and authored evolutions obtainable in campaign/lab;
+side/rail operational parity; contextual controls, transformative modifiers and
+audio lifecycle wired; six reproducible real-input demos and an uninterrupted
+campaign with acquisition/evolution/tunnel/boss/save evidence. Record rendered,
+audio-listening, simulation and human evidence distinctly. Run targeted/touched
+folders then full clean-profile GUT, audio/site tools and platform CI. Compare
+the frozen baseline with reproducible final-run measurements before balance
+changes. Open a PR against main with exact evidence and honest review/human
+status; do not publish the release draft or merge another agent's work.
