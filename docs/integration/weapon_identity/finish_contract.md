@@ -195,6 +195,51 @@ parent producer/audio and old-slot root checks. Progress: WI-LIVE-SEAMS.md.
 No data/admission/UI/policy changes; parent owns those. ARCHITECTURE receives
 the final API summary from this author before PR.
 
+### WI-ACQUISITION-FINAL — real cards, lab and evolution acceptance
+
+Lifecycle author next owns parent-created `src/run/{archetype_admission,
+archetype_evolution_policy,build_family_selection,run_variety}.gd`,
+`src/weapons/weapon_build.gd`, `src/upgrades/{upgrade_def,upgrade_registry}.gd`,
+`src/core/{run_state,run_controller}.gd`, lab config/build editor, BuildShowcase
+and DraftPicker. Parent pauses these files. Own all new P3/P4 tests named in the
+expansion contract plus `test_identity_lab_evolutions.gd`,
+`test_evolution_draft_slots.gd` and WI-ACQUISITION-FINAL.md. Fix actual acquisition
+gaps; no synthetic evolved builds as evidence. Old RunVariety's empty-build
+coverage test may be amended to count every eligible base/modifier card, with
+an additional fixed-seed eligibility matrix proving every evolution appears
+only for a correctly equipped selected-family build. Existing non-content
+assertions remain. The previously named catalog/lab test amendments remain
+authorized. Do not edit shared live-seam files or balance data.
+
+### WI-DEMOS — six reproducible live identity demonstrations
+
+Rail author next owns new `tests/integration/test_six_identity_demonstrations.gd`,
+new reusable `tools/weapon_identity_demonstrations.gd` (+UIDs), optional helper
+scripts under `tests/helpers/identity_demo*` (+UIDs), and
+`docs/progress/WI-DEMOS.md`. Use real admitted lab/config/cards and player intent,
+real targets/projectile/reflection/damage authority, no injected behavior or
+unearned evolution flags. Six P5 recipes in expansion_contract apply. Record
+seed/control/acquisition/effect evidence, including side and rail at least once.
+Produce deterministic machine-readable reports and a reusable rendered-demo
+entry if practical. Source/runtime bugs outside lease go to parent with a
+minimal reproduction. Headless demonstrations do not claim human playtesting.
+
+### WI-CAMPAIGN — uninterrupted acquired/evolved campaign evidence
+
+Audio author next owns new
+`tests/integration/test_uninterrupted_evolved_campaign.gd`, helper/scripts
+`tools/weapon_identity_campaign_acceptance*.gd` (+UIDs), optional
+`tests/helpers/identity_campaign*` (+UIDs), and `docs/progress/WI-CAMPAIGN.md`.
+Drive the real main/RunController offers, input, route, tunnel, typing and boss
+path using a deterministic pilot. No scripted wins, injected offer/cards,
+invulnerability, direct damage or extra starting upgrades. Obtain two evolved
+identities in normal play, preserve them through tunnel/swap/save/restore, and
+record real boss victory; endless continuation is allowed when more draft
+opportunities are required. If a real acquisition/progression bottleneck makes
+the contract unreachable, publish causal evidence and the exact producer hook
+needed rather than fabricating progress. Capture original baseline-compatible
+metrics separately. No production code/asset edits. Parent owns fixes/CI.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;
