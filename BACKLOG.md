@@ -46,6 +46,13 @@ Ballet. Program, exact worker leases and evidence scorecard:
 Completed audits: WI-RUNTIME-AUDIT, WI-MOD-AUDIT, WI-AUDIO-AUDIT. Active leases
 and review gates are maintained in QUEUE.md; no concurrent shared-runtime edits.
 
+### AUDIO-GAIN · in-progress · Astra (user continuation)
+
+Fix intermittent music volume drift reported after typing sessions. Own the
+audio gain composition boundary and regression checks for overlapping ducks,
+settings changes and repeated typing transitions. Exact files and checks:
+`docs/progress/AUDIO-GAIN.md`.
+
 ### LAB-TOOLS · review · Astra (user continuation)
 
 Add lock-aware random builds, visible damage numbers, and manual enemy spawning
