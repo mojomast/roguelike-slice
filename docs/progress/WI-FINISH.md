@@ -93,6 +93,29 @@ The combined weapons/rearview/integration/run/freeplay/audio check passed
 440.999 s (`wi-finish-combined.log`). No script/parse/compile/load diagnostics;
 only the known shutdown resource diagnostics remain. This includes real P3/P4,
 the six live-input demos, final lethal/beam/audio seams and the shop regression.
+The unchanged autopilot sweep now passes **3/3, 12 assertions**, including
+all seeds 0–7 clearing and the repeated-seed determinism check
+(`wi-finish-autopilot.log`). This confirms the classic-shop correction fixes
+the earlier seed-1 loss without weakening the sim contract or tuning combat.
+
+Linux and Web exports succeeded at `8c45fe89`. Linux's exported headless
+autoplay smoke passed with no diagnostics. The Web directory is 84,159,951 bytes
+(PCK 51,811,568), below the 100 MiB guard. Browser execution is being checked
+separately with a locally installed Chromium because this session has no
+connected desktop browser and no system Chrome binary.
+
+Continue's freed-shape correction is integrated as `a5d5f9aa`. The worker
+reproduced it through real last-life death and Continue, then passed 381 tests.
+Parent's combined follow-up checks pass **5/5, 545 assertions**, including
+real shop transformation installation and stale duplicate rejection before
+payment. The latter reproduced a lost-scrap bug before the purchase guard.
+RunState's upgrade arrays alias the active build, so the purchase test checks
+the parked build for isolation rather than treating the alias as global storage.
+
+Six demonstrations were rendered and encoded; hashes, timing, audio numerical
+QA and frame observations are in WI-DEMOS. Parent inspected the contact sheet.
+It exposes insufficient distinction for compression, prism and side discharge
+effects, now leased to WI-IDENTITY-VISUAL. Gameplay metrics stay frozen.
 
 The earlier branch was merged separately as PR #576; observed remote main is
 `d36069b4`. This continuation has not merged or published a release. Remaining:

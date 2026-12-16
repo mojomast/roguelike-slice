@@ -215,6 +215,8 @@ func buy(index: int, world: GameWorld) -> bool:
 	if index < 0 or index >= stock.size():
 		return false
 	var def := stock[index]
+	if def.modifier_id != &"" and not run.rack.current().can_install(def):
+		return false
 	var pre_scrap := scrap.scrap
 	if not scrap.buy(def.id, prices[index]):
 		return false

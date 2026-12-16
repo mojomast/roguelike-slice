@@ -54,3 +54,36 @@ func test_live_campaign_shops_offer_all_six_transformations_across_fixed_seeds()
 			count += 1
 			assert_has(seen, card.modifier_id)
 	assert_eq(count, 6)
+
+
+func test_transformations_install_on_active_build_and_reject_stale_duplicates_without_payment() -> void:
+	var registry := UpgradeRegistry.load_dir()
+	var purchased := false
+	for seed_value in 64:
+		var meta := _shop(seed_value, 2, registry, true)
+		for index in meta.stock.size():
+			var card := meta.stock[index]
+			if card.modifier_id == &"":
+				continue
+			var wallet := meta.scrap.scrap
+			var price := meta.prices[index]
+			assert_true(meta.buy(index, null))
+			assert_has(meta.run.rack.current().upgrade_ids, card.id)
+			assert_false(meta.run.rack.slots[1].upgrade_ids.has(card.id), "purchase does not install on the parked build")
+			assert_eq(meta.scrap.scrap, wallet - price)
+			var stale := _shop(seed_value, 2, registry, true)
+			assert_true(stale.run.rack.current().install(card))
+			var stock_before := _ids(stale)
+			var wallet_before := stale.scrap.scrap
+			assert_false(stale.buy(index, null), "an already-owned build card cannot be charged twice")
+			assert_eq(stale.scrap.scrap, wallet_before)
+			assert_eq(_ids(stale), stock_before)
+			assert_false(stale.scrap.owns(card.id))
+			stale.prepare_shop()
+			for entry: Dictionary in stale._shop_pool():
+				assert_ne(StringName(entry.id), card.id, "owned non-stackable build cards leave the shop pool")
+			purchased = true
+			break
+		if purchased:
+			break
+	assert_true(purchased, "the fixed seed batch contains a real purchasable transformation")

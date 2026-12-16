@@ -263,6 +263,9 @@ classic drafts exclude them. Keep live campaign transformations available while
 classic seeded stock/prices/rerolls match the pre-transformation catalog. Named
 checks compare actual generated offers and rerolls against that catalog, then
 rerun the unchanged autopilot seed sweep. No existing-test assertion changes.
+The same parent shop lease covers real transformation purchase installation and
+duplicate/stale-offer rejection before spending scrap: RunState's build install
+can reject a card, so shop payment must validate the active slot first.
 
 Parent also owns new comparison artifacts
 `docs/integration/weapon_identity/finish_seed{7,7_repeat,11,23}.json` and
@@ -270,6 +273,21 @@ Parent also owns new comparison artifacts
 with fresh profiles and compare the frozen reports without rewriting them.
 Keep stock-autoplay coverage limits, rail overkill bounds and host timing caveats
 explicit; distinguish this from the evolved intentional-player campaign.
+
+### WI-IDENTITY-VISUAL — close demonstrated presentation gaps
+
+The demonstration author owns `src/vfx/archetype_weapon_view.gd`, new helpers
+under `src/vfx/archetype_*` (+UIDs), the presentation calls only in
+`src/weapons/archetypes/horizontal_archetype_space.gd`, new
+`tests/vfx/test_identity_effect_presentation.gd` (+UID), and
+`docs/progress/WI-IDENTITY-VISUAL.md`. Rendered demos exposed compression,
+prism rays and side discharges with insufficient visible identity. Draw bounded,
+cause-owned geometry from accepted events, preserving true regions and target
+positions. Improve distinguishing constructs where the same primitive hides
+their function. No gameplay, damage, clock, audio, asset-folder or seed changes.
+Respect Palette, reduced motion and flash reduction. Named checks cover bounded
+records, accepted geometry, retirement and accessibility; rerun the six demos
+and compare metrics byte-for-byte, then render representative frames.
 
 ## Completion
 
