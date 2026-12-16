@@ -85,7 +85,11 @@ Detailed subsystem audits and measured rows will replace U as evidence arrives.
   failure and four pending. Resume replaced the controlled test pilot with live
   auto-fire input; the isolated fixture correction preserves all assertions and
   adds explicit idle/fire/duplicate checks. All 86 integration tests now pass
-  with a fresh profile; full CI rerun remains pending. Exact evidence and
+  with a fresh profile. Final CI on `0bfdef8f` is green: **2,643 passing,
+  zero failing, four existing pending / 144,755 assertions on each of Ubuntu
+  and Windows**, plus all 23 static-site tests and site build. Run:
+  https://github.com/mojomast/roguelike-slice/actions/runs/49808869450
+  Exact evidence and
   independent-review-pending status: `docs/progress/WI-CONSOLIDATE.md` and
   `docs/progress/WI-EFFECT-AUTHORITY.md`.
 

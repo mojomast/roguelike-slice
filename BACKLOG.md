@@ -72,10 +72,12 @@ following the verified Mirror/Solar/live-access proof. Exact files and named
 checks: `docs/progress/WI-EFFECT-AUTHORITY.md` and expansion contract P1. Pending
 identities are admitted only after rail capability parity and real acquisition.
 
-### WI-CONSOLIDATE · in-progress · Astra (user reassignment)
+### WI-CONSOLIDATE · delivered / review-pending · Astra (user reassignment)
 
-Fix outstanding integrated regressions, verify the complete suite, and commit
-and push the WI program branch. Exact lease and named checks:
+Integrated regressions fixed; WI program branch committed and pushed. Full
+Ubuntu/Windows CI on `0bfdef8f`: 2,643 passing / 144,755 assertions per platform,
+zero failures and four existing pending; static-site CI passed. Independent
+review and broader expansion acceptance remain open. Exact lease and checks:
 `docs/progress/WI-CONSOLIDATE.md`.
 
 ### LIVE-ENCOUNTERS · verify · Claude Sonnet 5.5

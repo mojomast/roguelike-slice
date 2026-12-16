@@ -2,6 +2,7 @@
 
 Owner: Astra, direct implementation per user. Independent review pending.
 Request: fix the outstanding failures, commit and push the program branch.
+Status: regression delivery verified and pushed; Ubuntu/Windows CI green.
 
 ## Contract
 
@@ -11,7 +12,8 @@ Owns regression corrections in `src/upgrades/upgrade_registry.gd`,
 and (if causal diagnosis requires it) `src/player/autopilot.gd` and
 `src/weapons/modifiers/legacy_layer_bridge.gd`. Shared contract changes are
 documented in ARCHITECTURE.md. Owns this note, the BACKLOG entry,
-`docs/FREEPLAY.md` and the program QUEUE/SCORECARD delivery reconciliation.
+`docs/FREEPLAY.md`, the program QUEUE/SCORECARD delivery reconciliation and the
+final regression-status reconciliation in `docs/progress/WI-EFFECT-AUTHORITY.md`.
 
 Named unchanged checks: `tests/levels/test_level_one_art.gd`,
 `tests/player/test_autopilot_v2.gd`, `tests/sim/test_level2_autopilot.gd`,
@@ -83,9 +85,9 @@ build and Pages-size guard. The 15 existing site UI checks already passed.
   reports the two-instance / one-resource shutdown diagnostic also seen in the
   unchanged baseline probe.
 
-The final full-suite run is executing against the source tree itself, with
-all baseline tools present (`wi-consolidate-full-final.log`). CI and independent
-review remain pending until explicitly recorded otherwise.
+The complete local run used the source tree itself with all baseline tools
+present (`wi-consolidate-full-final.log`). Its result and the subsequent CI
+corrections are recorded below.
 
 ## Boss-typing transition regression amendment
 
@@ -117,8 +119,8 @@ Warden with **3 lives, 0 deaths, 184 kills**, ending at tick 11,290
 (`wi-level1-deferred.log`). The unchanged eight-seed Neon Reef rerun now passes
 **2/2 tests / 2 aggregate assertions** in **165.403 s**: every seed survives and
 defeats both bosses (`wi-level1-deferral.log`).
-The final whole-suite result for this last transition fix remains a CI gate;
-the earlier complete run is not represented as green.
+The final whole-suite result for this transition fix was deferred to CI;
+the earlier failing complete run is not represented as green.
 
 ## Branch delivery
 
@@ -161,3 +163,24 @@ Fresh-profile verification after the fixture correction: **86/86 integration
 tests / 733 assertions** across 15 scripts in 16.973 s, with no script/parse/
 compile/load or assertion diagnostics (`wi-ci-integration-final.log`). The
 baseline shutdown resource diagnostic remains. Full CI rerun follows the push.
+
+## Final CI acceptance — 2026-12-16
+
+Commit `0bfdef8f63db53f68128cfe3e98e28fd7540b23b` is pushed to
+`origin/gameplay/weapon-identity`. Full CI succeeded:
+https://github.com/mojomast/roguelike-slice/actions/runs/49808869450
+
+| Job | Result |
+|---|---|
+| Ubuntu GUT | 616 scripts, 2,643 passing, 0 failing, 4 pending; 144,755 assertions; 911.987 s |
+| Windows GUT | 616 scripts, 2,643 passing, 0 failing, 4 pending; 144,755 assertions; 1,821.671 s |
+| Static site | 8 extractor + 15 UI tests and site build passed |
+
+Complete job logs contain no script/parse/compile/load or failed-assertion
+diagnostics (`wi-consolidate-ci-final.log`). The four existing pending tests are
+three GPU RenderingDevice checks unavailable headless and the documented stage-3
+wave-order check. All diagnosed consolidation regressions are resolved.
+
+The source tree was clean after generated-import cleanup. This final handoff
+changes documentation only. Independent review, P1–P5 expansion acceptance,
+listening and human playtesting remain pending under their existing contracts.

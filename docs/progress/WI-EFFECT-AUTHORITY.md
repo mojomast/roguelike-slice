@@ -173,10 +173,13 @@ admission, P4 real evolution acquisition, broader modifiers/audio and P5 demos
 remain outstanding. Only Mirror/Solar are publicly admitted. New code is still
 independent-review pending.
 
-Full-suite blockers remain distinct from the affected pass. The two old
-replacement assertions are fixed and passing unchanged. The earlier art-key
-failures are not yet diagnosed: a source-to-snapshot missing-file comparison
-found no missing level-1 files, so the previous cache-art explanation is unproven
-(the new identity-card icon requests need checking). Seed-1 autopilot, the two
-seed-7 Dreadnought assertions, and the first-draft expectation also need separate
-regression isolation. Those existing tests were not edited.
+Full-suite reconciliation (WI-CONSOLIDATE, 2026-12-16): the art-key failures were
+missing Mirror/Solar card aliases, not missing copied assets. Classic draft
+sampling, dead-part targeting and timed typing under a live boss were corrected.
+A resumed snapshot fixture now restores controlled input rather than reading
+saved auto-fire settings, retaining every original assertion and adding
+idle/explicit-fire/no-duplicate checks. Full CI on pushed commit `0bfdef8f`
+passes **2,643 tests / 144,755 assertions on both Ubuntu and Windows**, with
+zero failures and four existing pending tests; the static-site job also passes.
+Exact history and evidence: `docs/progress/WI-CONSOLIDATE.md`. The P1–P5 and
+independent-review gates above remain open.

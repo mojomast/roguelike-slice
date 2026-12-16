@@ -5,10 +5,11 @@ directly; no further model switching or worker dispatch. Completed handoffs are
 available in progress files. New Astra-authored code is not independently
 reviewed merely by running tests; that evidence remains separate.
 
-Delivery continuation: WI-CONSOLIDATE owns the outstanding regression fixes
-and requested branch commit/push. Its progress note records the complete-suite
-result, final typing-transition correction and CI status. This delivery does
-not change the expansion contract's pending P1–P5 admission/evidence gates.
+Delivery: WI-CONSOLIDATE's regression fixes and program commits are pushed to
+`gameplay/weapon-identity`. Full CI on `0bfdef8f` passed on Ubuntu and Windows:
+2,643 tests / 144,755 assertions per platform, four existing pending; site checks
+also passed. Exact evidence is in `docs/progress/WI-CONSOLIDATE.md`. Independent
+review and the expansion contract's P1–P5 admission/evidence gates remain pending.
 
 Owner routing amendment (2026-12-16): OpenCode Go workers use DeepSeek Flash
 only. Never route Claude Sonnet through OpenCode Go. The existing Kimi workers
