@@ -21,6 +21,8 @@ var leech := 0.0
 var reaction_ids: Array[StringName] = []
 
 var fx: LayerSimFx
+var charge := WeaveCharge.new()
+var fields := WeaveFields.new()
 var _pool: Array[WeaveShot] = []
 var _tick_ids: Array[int] = []
 var _budget := 0
@@ -38,6 +40,8 @@ func _init() -> void:
 
 
 func reset() -> void:
+	charge.clear()
+	fields.clear()
 	for shot in _pool:
 		shot.alive = false
 		shot.hit.clear()
@@ -63,7 +67,7 @@ func first_element_scale() -> float:
 
 func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float,
 		resolved: Dictionary = {}) -> int:
-	if scale <= 0.0 or stack == null or stack.is_empty():
+	if scale <= 0.0 or stack == null or (stack.is_empty() and not resolved.get("explicit", false)):
 		return 0
 	_stack = stack
 	_plan = resolved if not resolved.is_empty() else WeaveVolley.plan(stack)
@@ -74,29 +78,39 @@ func on_shot(origin: Vector2, stack: LayerStack, damage: float, scale: float,
 		var shot := _alloc()
 		if shot == null:
 			break
+		if spawned == 0:
+			shot_damage *= charge.spend(_plan)
 		WeaveVolley.arm(self, shot, origin, _plan, i, count, shot_damage, 0)
 		shot.element_scale = element_boost
 		spawned += 1
 	return spawned
 
 
-func note_kill(at: Vector2, world: WorldContext, scale: float) -> void:
-	if scale <= 0.0 or _plan.is_empty():
+func note_accepted_kill(world: WorldContext, at: Vector2, plan: Dictionary,
+		overkill: float = 0.0) -> void:
+	var scale := LayerBalance.live_scale()
+	if scale <= 0.0 or plan.is_empty():
 		return
-	_budget = LayerBalance.MAX_PROCS_PER_TICK
-	var trigger_ids: Variant = _plan.get("triggers", [])
-	if typeof(trigger_ids) != TYPE_ARRAY:
-		return
-	for raw_id: Variant in trigger_ids:
-		var def := LayerLibrary.layer(StringName(raw_id))
-		if def != null and def.on_kill:
-			fx.trigger(def, at, 4.0 * scale, 1, world, _plan)
+	fields.schedule(plan, at, LayerLibrary.layer(&"explode").radius, overkill, true)
+	for id: StringName in plan.triggers:
+		var def := WeaveVolley.kill_trigger(id)
+		if def != null:
+			fx.trigger(def, at, 4.0 * scale, 1, world, plan, id)
+
+
+func _pulse(field: Dictionary, world: WorldContext) -> bool:
+	if _budget <= 0:
+		return false
+	fx._hurt_circle(world, field.at, field.radius, field.amount, 1, field.plan)
+	return true
 
 
 func tick(dt: float, world: WorldContext, scale: float) -> void:
 	if scale <= 0.0:
 		return
 	_budget = LayerBalance.MAX_PROCS_PER_TICK
+	if fields.has_pending():
+		fields.tick(dt, _pulse.bind(world))
 	fx.tick_dots(dt, world)
 	_tick_ids.clear()
 	for i in _pool.size():
@@ -111,10 +125,14 @@ func tick(dt: float, world: WorldContext, scale: float) -> void:
 
 
 func _move(shot: WeaveShot, dt: float, world: WorldContext) -> void:
+	var previous := shot.pos
 	shot.age += dt
 	if shot.orbit != 0.0:
 		shot.orbit_angle += shot.orbit * dt
-		shot.travel += shot.speed * 0.35 * dt
+		if shot.composition.transformation == &"projectiles_to_orbiters":
+			shot.origin = world.player_pos
+		else:
+			shot.travel += shot.speed * 0.35 * dt
 		shot.pos = shot.origin + Vector2(shot.travel, 0.0) + \
 			Vector2.from_angle(shot.orbit_angle) * shot.orbit_arm
 	else:
@@ -135,6 +153,8 @@ func _move(shot: WeaveShot, dt: float, world: WorldContext) -> void:
 		if shot.helix > 0.0 and shot.vel.length() > 1.0:
 			var side := Vector2(-shot.dir.y, shot.dir.x)
 			shot.pos += side * sin(shot.travel * 0.05) * shot.helix * dt
+	if shot.depth == 0 and shot.composition.get("transformation") == &"movement_to_energy":
+		charge.travel(shot.composition, previous.distance_to(shot.pos))
 	if shot.age >= shot.life or not world.on_screen(shot.pos, 80.0):
 		if shot.mine:
 			fx.explode(shot.pos, shot.radius + 28.0, shot.damage, shot.depth, world,
@@ -189,7 +209,7 @@ func _impact(shot: WeaveShot, hb: Hitbox, serial: int, world: WorldContext) -> v
 	if _marked.has(serial):
 		amount *= 1.0 + float(_marked[serial])
 		_marked.erase(serial)
-	fx.hurt(world, hb, amount, shot.pos, shot.composition)
+	fx.hurt(world, hb, amount, shot.pos, shot.composition, shot.depth == 0)
 	fx.apply_elements(shot, hb, serial, amount, world)
 	if shot.chain > 0:
 		fx.chain(shot.pos, serial, amount * 0.7, shot.chain, shot.depth, world,
@@ -198,9 +218,9 @@ func _impact(shot: WeaveShot, hb: Hitbox, serial: int, world: WorldContext) -> v
 		fx.child(shot, shot.vel.rotated(0.55), shot.split - 1)
 		fx.child(shot, shot.vel.rotated(-0.55), shot.split - 1)
 	for id in shot.triggers:
-		var def := LayerLibrary.layer(id)
+		var def := WeaveVolley.impact_trigger(id, shot.composition)
 		if def != null:
-			fx.trigger(def, shot.pos, amount, shot.depth, world, shot.composition)
+			fx.trigger(def, shot.pos, amount, shot.depth, world, shot.composition, id)
 
 
 func _nearest_point(world: WorldContext, from: Vector2) -> Vector2:

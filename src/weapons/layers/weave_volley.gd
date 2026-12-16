@@ -5,7 +5,7 @@ extends RefCounted
 
 
 static func resolve(stack: LayerStack, picks: Array[Dictionary] = [],
-		revision: int = -1) -> Dictionary:
+		revision: int = -1, slot: int = -1) -> Dictionary:
 	var raw_counts: Dictionary = {}
 	var raw_signature := "empty|"
 	if stack != null:
@@ -45,6 +45,8 @@ static func resolve(stack: LayerStack, picks: Array[Dictionary] = [],
 		plan["element_copy_counts"] = (plan["element_stacks"] as Dictionary).duplicate()
 		plan["trigger_copy_counts"] = (plan["trigger_stacks"] as Dictionary).duplicate()
 	plan["revision"] = revision
+	plan["slot"] = slot
+	plan["explicit"] = not picks.is_empty()
 	plan["resolution_key"] = "%d|%s|%s" % [
 		revision, raw_signature, selection_key(picks),
 	]
@@ -64,6 +66,23 @@ static func selection_key(picks: Array[Dictionary]) -> String:
 
 static func plan(stack: LayerStack) -> Dictionary:
 	return resolve(stack)
+
+
+static func gap(composition: Dictionary) -> float:
+	return LayerBalance.VOLLEY_GAP * (2 if composition.transformation == &"beam_to_pulses" else 1)
+
+
+static func kill_trigger(id: StringName) -> LayerDef:
+	# Destruction is the catalog name for the authored kill ring.
+	var definition := LayerLibrary.layer(&"nova" if id == &"on_destruction" else id)
+	return definition if definition != null and definition.on_kill else null
+
+
+static func impact_trigger(id: StringName, composition: Dictionary) -> LayerDef:
+	# Catalog builds can attach a field to on_hit without a legacy explode pick.
+	if id == &"on_hit" and composition.get("transformation") == &"explosions_to_fields":
+		return LayerLibrary.layer(&"explode")
+	return LayerLibrary.layer(id)
 
 
 static func summary(stack: LayerStack, resolved: Dictionary) -> String:
@@ -95,7 +114,8 @@ static func arm(sim: LayerSim, shot: WeaveShot, origin: Vector2, plan: Dictionar
 	shot.dir = dir
 	shot.speed = float(plan.speed)
 	shot.vel = dir * shot.speed
-	shot.damage = damage
+	# Pulses trade frequency for impulse without adding another damage stream.
+	shot.damage = damage * 2.0 if plan.transformation == &"beam_to_pulses" else damage
 	shot.radius = float(plan.radius)
 	shot.life = float(plan.life)
 	shot.age = 0.0
@@ -112,6 +132,9 @@ static func arm(sim: LayerSim, shot: WeaveShot, origin: Vector2, plan: Dictionar
 	shot.phased = false
 	shot.mine = (motion & LayerDef.MOTION_MINE) != 0
 	shot.orbit = 3.2 if (motion & LayerDef.MOTION_ORBIT) != 0 else 0.0
+	if plan.transformation == &"projectiles_to_orbiters":
+		shot.orbit = TAU / shot.life
+		shot.mine = false
 	shot.orbit_arm = 34.0 if shot.orbit != 0.0 else 0.0
 	shot.orbit_angle = TAU * float(index) / float(maxi(count, 1))
 	shot.composition = plan
@@ -125,7 +148,7 @@ static func arm(sim: LayerSim, shot: WeaveShot, origin: Vector2, plan: Dictionar
 	if typeof(trigger_ids) == TYPE_ARRAY:
 		for raw_id: Variant in trigger_ids:
 			var id := StringName(raw_id)
-			var definition := LayerLibrary.layer(id)
+			var definition := impact_trigger(id, plan)
 			if definition != null and not definition.on_kill:
 				shot.triggers.append(id)
 	sim.max_depth_seen = maxi(sim.max_depth_seen, depth)
