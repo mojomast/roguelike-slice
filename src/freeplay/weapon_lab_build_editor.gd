@@ -385,6 +385,9 @@ func _entries_for(field: StringName) -> Array[Dictionary]:
 				})
 		&"upgrades":
 			for entry in WeaponLabConfig.upgrade_catalog():
+				# Identity and evolution choices have dedicated, gated fields.
+				if entry.archetype_id != &"":
+					continue
 				out.append({
 					"id": StringName(String(entry["id"])),
 					"text": "%s  [%s]" % [String(entry["display_name"]), String(entry["rarity_name"])],
@@ -661,6 +664,10 @@ func _toggle_multi(field: StringName, id: StringName) -> String:
 				return "Unknown upgrade card '%s'." % String(id)
 			if not WeaponLabConfig.upgrade_supported(def):
 				return "Unsupported archetype card '%s'." % String(id)
+			if def.archetype_id != &"":
+				return "Select the archetype and evolution in their own fields."
+			if def.modifier_id != &"" and not WeaponLabConfig.build_from_config(draft, slot, false).can_install(def):
+				return "Modifier incompatible with this build."
 			if draft.upgrade_ids.size() >= WeaponLabConfig.MAX_UPGRADES:
 				return "Upgrade card cap reached (%d)." % WeaponLabConfig.MAX_UPGRADES
 			draft.upgrade_ids.append(id)

@@ -35,7 +35,7 @@ static func comparison(slot: WeaponBuild, card: UpgradeDef) -> String:
 		return card.description if not BuildFamilySelection.with_modifier(slot, card.modifier_id).is_empty() \
 			else "Incompatible with this build"
 	if card.archetype_id != &"":
-		var definition := ArchetypeLibrary.load_dir().get_def(card.archetype_id)
+		var definition := ArchetypeAdmission.definition(card.archetype_id)
 		if definition != null:
 			var before := "Stock gun" if slot.archetype_id == &"" else String(slot.archetype_id).capitalize()
 			return "%s → %s  ·  %s" % [before, definition.display_name, definition.mechanic_summary]

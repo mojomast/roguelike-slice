@@ -66,7 +66,7 @@ static func with_modifier(build: WeaponBuild, id: StringName) -> Array[Dictionar
 	var family := catalog.family_of(id)
 	if family == &"":
 		return []
-	var definition := ArchetypeLibrary.load_dir().get_def(build.archetype_id)
+	var definition := ArchetypeAdmission.definition(build.archetype_id)
 	if definition != null and not catalog.compatible_with_archetype(definition, id):
 		return []
 	var picks := build.modifier_picks.duplicate(true)

@@ -72,13 +72,13 @@ func roll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: Strin
 ## Draws a fresh offer from `rng`, preferring cards that were not in the last
 ## offer (or in `exclude`, as ids or UpgradeDefs) when there are alternatives.
 func reroll_offer(rng: SeededRng, owned: Array, count: int = 3, require_tag: String = "",
-		exclude: Array = []) -> Array[UpgradeDef]:
+		exclude: Array = [], include_archetypes: bool = true) -> Array[UpgradeDef]:
 	var current: Array = exclude
 	if current.is_empty():
 		current = _last_offer.duplicate()
-	var out := _draw(rng, owned, count, require_tag, current)
+	var out := _draw(rng, owned, count, require_tag, current, include_archetypes)
 	if out.size() < count and not current.is_empty():
-		var broad := _draw(rng, owned, count, require_tag, [])
+		var broad := _draw(rng, owned, count, require_tag, [], include_archetypes)
 		if broad.size() > out.size():
 			out = broad
 	_remember(out)

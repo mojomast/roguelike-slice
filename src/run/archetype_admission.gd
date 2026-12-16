@@ -8,13 +8,27 @@ const REQUEST_OPS := [&"projectile", &"view", &"construct", &"erase_construct",
 	&"target_impulse", &"projectile_impulse", &"capture", &"hold", &"release"]
 
 static var _library: ArchetypeLibrary
+static var _admitted: Array[StringName] = []
 
 
 static func permits(id: StringName) -> bool:
-	if not ArchetypeRuntimeCatalog.admitted(id):
-		return false
+	_load_catalog()
+	return _admitted.has(id)
+
+
+static func definition(id: StringName) -> ArchetypeDef:
+	return _library.get_def(id) if permits(id) else null
+
+
+static func _load_catalog() -> void:
 	if _library == null:
 		_library = ArchetypeLibrary.load_dir()
+		for id in _library.ids():
+			if ArchetypeRuntimeCatalog.admitted(id) and _valid(id):
+				_admitted.append(id)
+
+
+static func _valid(id: StringName) -> bool:
 	var definition := _library.get_def(id)
 	if definition == null or not definition.validate().is_empty():
 		return false
@@ -33,8 +47,5 @@ static func permits(id: StringName) -> bool:
 
 
 static func ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for id in ArchetypeLibrary.load_dir().ids():
-		if permits(id):
-			out.append(id)
-	return out
+	_load_catalog()
+	return _admitted.duplicate()

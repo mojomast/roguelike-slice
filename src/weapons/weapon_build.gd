@@ -74,9 +74,7 @@ func can_install(def: UpgradeDef) -> bool:
 func set_archetype(id: StringName, evolutions: Array[StringName] = []) -> bool:
 	if id == archetype_id and evolutions == evolution_ids:
 		return true
-	if not ArchetypeAdmission.permits(id):
-		return false
-	var definition := ArchetypeLibrary.load_dir().get_def(id)
+	var definition := ArchetypeAdmission.definition(id)
 	if definition == null:
 		return false
 	for evolution_id in evolutions:

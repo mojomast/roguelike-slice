@@ -27,6 +27,7 @@ const SHARDS_PER_SHIP := 3
 var shards := 0
 ## Which gun receives the card. 0 is slot A. Tab / L3 toggles it.
 var target_slot := 0
+var include_identities := true
 var preview_rack: WeaponRack
 ## When the offer contains this id, the card reads as a legendary roll.
 var legendary_id: StringName = &""
@@ -139,7 +140,7 @@ func reroll() -> void:
 	var exclude: Array = []
 	for def in _offer:
 		exclude.append(def.id)
-	var fresh := _registry.reroll_offer(_rng, _owned, _offer.size(), "", exclude)
+	var fresh := _registry.reroll_offer(_rng, _owned, _offer.size(), "", exclude, include_identities)
 	fresh = _shape_offer(fresh)
 	if not fresh.is_empty():
 		_offer = fresh
@@ -179,7 +180,7 @@ func banish(index: int) -> void:
 		var exclude: Array = []
 		for other in _offer:
 			exclude.append(other.id)
-		var replacement := _registry.reroll_offer(_rng, _owned, 1, "", exclude)
+		var replacement := _registry.reroll_offer(_rng, _owned, 1, "", exclude, include_identities)
 		if not replacement.is_empty():
 			_offer.append(replacement[0])
 	_rebuild_cards()
@@ -204,11 +205,7 @@ func _shape_offer(offer: Array) -> Array[UpgradeDef]:
 	if shell == null or shell.group == null:
 		return unchanged
 	var shaped: Array = shell.group.balance_offer(_registry, _owned, shell.group.next_salt(), unchanged)
-	var out: Array[UpgradeDef] = []
-	for item in shaped:
-		if item is UpgradeDef:
-			out.append(item as UpgradeDef)
-	return out if not out.is_empty() else unchanged
+	return RunVariety.balanced(unchanged, shaped)
 
 
 func _on_skip_pressed() -> void:

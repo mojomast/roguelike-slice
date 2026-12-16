@@ -85,3 +85,36 @@ func test_old_save_without_evolution_metadata_keeps_base_identity() -> void:
 	restored.from_dict(data, registry)
 	assert_eq(restored.archetype_id, &"solar_lance")
 	assert_true(restored.evolution_ids.is_empty())
+
+
+func test_classic_and_rare_boosted_drafts_exclude_all_identity_content() -> void:
+	for n in 30:
+		var run := RunState.new(n)
+		if n % 2 == 0:
+			run.active_route = RunState.RouteNode.new()
+			run.active_route.rarity_bonus = 2.0
+		for card in run.roll_draft(registry):
+			assert_eq(card.archetype_id, &"")
+			assert_eq(card.modifier_id, &"")
+
+
+func test_real_card_gate_rejects_forged_key_and_unselected_trigger_on_parked_build() -> void:
+	var run := RunState.new(13)
+	var build := run.rack.slots[1]
+	var card := registry.get_def(&"archetype_mirror_engine_parallax_choir")
+	build.from_capsules.assign([&"homing", &"explode"])
+	assert_false(build.install(card))
+	assert_true(build.install(registry.get_def(&"archetype_mirror_engine")))
+	assert_true(ArchetypeEvolutionPolicy.eligible(run, registry).has(card))
+	build.set_modifier_picks([{"family": &"movement", "id": &"homing"}])
+	assert_false(build.can_install(card), "unselected raw trigger is insufficient")
+	assert_false(ArchetypeEvolutionPolicy.eligible(run, registry).has(card))
+	assert_true(BuildShowcase.comparison(build, card).contains("Trigger"))
+	build.set_modifier_picks([])
+	assert_true(build.can_install(card))
+	var forged := card.duplicate() as UpgradeDef
+	forged.id = &"not_a_card"
+	assert_false(build.install(forged))
+	assert_true(build.install(card))
+	assert_false(build.install(card))
+	assert_false(ArchetypeEvolutionPolicy.eligible(run, registry).has(card))

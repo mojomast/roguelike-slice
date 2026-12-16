@@ -878,18 +878,14 @@ func _show_draft() -> void:
 	if group != null and not _offer.is_empty():
 		var salt := SeededRng.derive(run.run_seed, "draft-balance:%d" % run.sector)
 		var shaped: Array = group.balance_offer(draft_registry, run.upgrade_ids, salt, _offer)
-		var next: Array[UpgradeDef] = []
-		for item in shaped:
-			if item is UpgradeDef:
-				next.append(item as UpgradeDef)
-		if not next.is_empty():
-			_offer = next
+		_offer = RunVariety.balanced(_offer, shaped)
 	if _offer.is_empty():
 		_offer_routes()
 		return
 	if _draft_picker:
 		_draft_picker.setup(draft_registry, run._draft_rng, run.upgrade_ids)
 		_draft_picker.preview_rack = run.rack
+		_draft_picker.include_identities = run.variety_seed >= 0
 		_draft_picker.target_slot = run.rack.active if run.rack != null else 0
 		_draft_picker.legendary_id = RunVariety.legendary_id(draft_registry, run.variety_seed) if run.variety_seed >= 0 else &""
 	_set_state(State.DRAFT, AUTOPLAY_PICK_DELAY)
@@ -1586,7 +1582,10 @@ func _process(delta: float) -> void:
 			_tick_swap_demo(delta)
 		State.DRAFT:
 			if autoplay and _tick_timer(delta) and not _offer.is_empty():
-				EventBus.upgrade_chosen.emit(autoplay_pick(_offer).id)
+				var pick := autoplay_pick(_offer)
+				if _draft_picker != null and run.rack != null and not run.rack.current().can_install(pick):
+					_draft_picker.target_slot = 1 - run.rack.active
+				EventBus.upgrade_chosen.emit(pick.id)
 		State.ROUTE:
 			if autoplay and _tick_timer(delta) and not _route_offer.is_empty():
 				EventBus.route_chosen.emit(autoplay_pick_route(_route_offer).id)
