@@ -166,6 +166,35 @@ New tests drive the real PlayerIntent/WeaponSystem path through charge, short
 tap, heat denial, modal cancellation and passive ordinary fire. Pending content
 may be injected only to test the upstream seam; parent reruns with admission.
 
+Admission verification passed before enabling content: combined archetype/rail
+checks **155/155, 13,450 assertions** (`wi-finish-parity.log`). Parent now owns
+the catalog's admission flags and moving the eight pending definitions to the
+live directory. Authorized existing-test amendments additionally include the
+literal Blood Bloom resource path in
+`tests/integration/test_weapon_contact_facts.gd`; catalog and lab tests named
+above now assert twelve live/zero pending definitions and real eligible
+evolution cards rather than the former synthetic provider examples. Their
+behavioral assertions remain intact or stronger.
+
+The existing `test_archetype_effect_authority.gd` catalog assertion is also
+authorized to move from two admitted to twelve after the P1/P2 pass; preserve
+all route/operation/unknown-refusal coverage. Initial expanded verification
+exposed only this obsolete admission assertion before timing out during the
+large RunVariety seed sweep; repeated immutable catalog loads are now cached.
+
+### WI-LIVE-SEAMS — final upstream integration
+
+The modifier author may now integrate its handoff across WeaponSystem/Fire,
+WeaponContactFacts, ArchetypeExecutor/Requests, both ArchetypeSpace adapters,
+RailWeapons/Fire/Motion/Pool, CombatKit and GameWorld. Other authors have handed
+off these files and parent pauses them. Preserve one frozen launch-plan field,
+one accepted lethal edge per root, real beam cadence, namespaced reflection
+banking and native motion ownership. Update the existing authored live-modifier
+tests and add `tests/integration/test_identity_live_seams.gd` (+UID), with real
+parent producer/audio and old-slot root checks. Progress: WI-LIVE-SEAMS.md.
+No data/admission/UI/policy changes; parent owns those. ARCHITECTURE receives
+the final API summary from this author before PR.
+
 ## Completion
 
 All twelve identities and authored evolutions obtainable in campaign/lab;

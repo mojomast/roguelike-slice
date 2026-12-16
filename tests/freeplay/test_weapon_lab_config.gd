@@ -65,13 +65,13 @@ func test_pending_and_uninstalled_archetypes_are_never_offered() -> void:
 	assert_false(upgrades.has(&"archetype_mirror_engine"), "admitted but not runtime-installed is not playable")
 	assert_false(upgrades.has(&"archetype_solar_lance"), "archetype card is hidden until installed")
 	var pending := ArchetypeLibrary.load_dir("res://data/archetypes_pending")
-	assert_gt(pending.size(), 0)
+	assert_eq(pending.size(), 0, "all twelve shipped identities completed admission")
 	var offered := _ids(WeaponLabConfig.archetype_catalog())
 	for id in pending.ids():
 		assert_false(offered.has(id), "pending archetype %s is not offered" % id)
 	var cfg := WeaponLabConfig.BuildConfig.new()
 	cfg.primary = &"rail"
-	cfg.archetype_id = pending.ids()[0]
+	cfg.archetype_id = &"not_an_admitted_identity"
 	var errors := WeaponLabConfig.validate_build(cfg)
 	assert_true(errors.size() > 0)
 	assert_true(_joined(errors).contains("unsupported archetype"))
@@ -90,8 +90,8 @@ func provider_rows() -> Array[Dictionary]:
 		"display_name": "Mirror Engine",
 		"description": "Installed runtime archetype.",
 		"evolutions": [
-			{"id": &"mirror_store", "display_name": "Deep Store", "description": "More storage."},
-			{"id": &"mirror_lance", "display_name": "Twin Lance", "description": "Wider counter."},
+			{"id": &"parallax_choir", "display_name": "Parallax Choir", "description": "Family echoes."},
+			{"id": &"silver_eventide", "display_name": "Silver Eventide", "description": "Piercing counter."},
 		],
 	}]
 	return rows
@@ -107,7 +107,8 @@ func test_live_archetype_provider_is_the_only_operational_source() -> void:
 	var cfg := WeaponLabConfig.BuildConfig.new()
 	cfg.primary = &"rail"
 	cfg.archetype_id = &"mirror_engine"
-	cfg.evolution_ids = _names([&"mirror_store"])
+	cfg.weave_layers = _names([&"homing", &"explode"])
+	cfg.evolution_ids = _names([&"parallax_choir"])
 	assert_eq(WeaponLabConfig.validate_build(cfg).size(), 0)
 	cfg.evolution_ids = _names([&"not_an_evolution"])
 	var errors := WeaponLabConfig.validate_build(cfg)

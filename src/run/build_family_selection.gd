@@ -1,5 +1,7 @@
 class_name BuildFamilySelection
 extends RefCounted
+
+static var _catalog: ModifierCatalog
 ## Pure reconstruction for parked builds and Continue, through the same resolver
 ## as the live presenter. No process-wide WeaveMods banks are changed here.
 
@@ -58,7 +60,9 @@ static func families(build: WeaponBuild) -> Array[StringName]:
 
 
 static func with_modifier(build: WeaponBuild, id: StringName) -> Array[Dictionary]:
-	var catalog := ModifierCatalog.load_dir()
+	if _catalog == null:
+		_catalog = ModifierCatalog.load_dir()
+	var catalog := _catalog
 	var family := catalog.family_of(id)
 	if family == &"":
 		return []

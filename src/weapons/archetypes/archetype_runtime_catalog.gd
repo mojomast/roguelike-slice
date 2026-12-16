@@ -32,6 +32,7 @@ const DEFINITIONS := {
 		},
 	},
 	&"graviton_well": {
+		"admitted": true,
 		"snapshot_evolutions": "evolutions",
 		"live_projectiles": true,
 		"evolutions": &"set", "outputs": &"requests", "reserved": &"reserved_secondaries", "charge": false,
@@ -50,44 +51,53 @@ const DEFINITIONS := {
 		},
 	},
 	&"chrono_fracture": {
+		"admitted": true,
 		"snapshot_evolutions": "active_evolutions",
 		"evolutions": &"set", "outputs": &"events", "charge": true,
 		"events": {&"chrono_echo_spawn": {"op": &"echo_projectile", "release": 1}},
 		"requests": {&"echo_shot": {"op": &"projectile", "release": 1}},
 	},
 	&"thunder_cathedral": {
+		"admitted": true,
 		"evolutions": &"set", "outputs": &"events", "augment": true,
 		"events": {&"arc": {"op": &"damage"}, &"reprise": {"op": &"damage"}},
 	},
 	&"blood_bloom": {
+		"admitted": true,
 		"evolutions": &"set", "outputs": &"events", "augment": true,
 		"events": {&"bloom": {"op": &"damage"}, &"nectar": {"op": &"heal"}},
 	},
 	&"orbital_foundry": {
+		"admitted": true,
 		"live_projectiles": true,
 		"evolutions": &"set", "outputs": &"events", "augment": true,
 		"events": {&"orbit_strike": {"op": &"damage"}, &"intercept": {"op": &"intercept"}},
 	},
 	&"phase_guillotine": {
+		"admitted": true,
 		"evolutions": &"set", "outputs": &"events", "augment": true,
 		"events": {&"plane": {"op": &"region", "shape": &"segment"}},
 	},
 	&"singularity_driver": {
+		"admitted": true,
 		"augment": true, "release_only": true,
 		"evolutions": &"set", "outputs": &"events", "charge": true,
 		"events": {&"compression": {"op": &"region", "shape": &"ray"}},
 	},
 	&"storm_harvester": {
+		"admitted": true,
 		"graze_facts": true,
 		"evolutions": &"set", "outputs": &"events", "augment": true,
 		"events": {&"lightning": {"op": &"damage"}, &"shockwave": {"op": &"region", "shape": &"circle"}},
 	},
 	&"prismatic_choir": {
+		"admitted": true,
 		"primary": true, "context_action": &"deploy",
 		"evolutions": &"set", "outputs": &"events", "augment": true, "charge": true,
 		"events": {&"split_ray": {"op": &"region", "shape": &"ray"}},
 	},
 	&"void_anchors": {
+		"admitted": true,
 		"augment": true, "release_only": true, "context_action": &"network",
 		"evolutions": &"set", "outputs": &"events", "charge": true,
 		"events": {&"void_field": {"op": &"damage"}, &"collapse": {"op": &"region", "shape": &"circle"}},

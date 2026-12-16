@@ -7,11 +7,15 @@ const EVENT_OPS := [&"present", &"damage", &"region", &"heal", &"intercept", &"e
 const REQUEST_OPS := [&"projectile", &"view", &"construct", &"erase_construct",
 	&"target_impulse", &"projectile_impulse", &"capture", &"hold", &"release"]
 
+static var _library: ArchetypeLibrary
+
 
 static func permits(id: StringName) -> bool:
 	if not ArchetypeRuntimeCatalog.admitted(id):
 		return false
-	var definition := ArchetypeLibrary.load_dir().get_def(id)
+	if _library == null:
+		_library = ArchetypeLibrary.load_dir()
+	var definition := _library.get_def(id)
 	if definition == null or not definition.validate().is_empty():
 		return false
 	var spec := ArchetypeRuntimeCatalog.spec(id)

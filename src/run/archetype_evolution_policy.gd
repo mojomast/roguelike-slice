@@ -27,6 +27,7 @@ static func missing(build: WeaponBuild, archetype: StringName, evolution: String
 
 static func can_install(build: WeaponBuild, card: UpgradeDef) -> bool:
 	return card != null and card.evolution_id != &"" and build != null \
+		and build.archetype_id == card.archetype_id \
 		and ArchetypeAdmission.permits(card.archetype_id) \
 		and not build.upgrade_ids.has(card.id) \
 		and missing(build, card.archetype_id, card.evolution_id).is_empty()

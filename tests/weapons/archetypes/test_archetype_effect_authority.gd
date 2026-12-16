@@ -45,7 +45,7 @@ func _executor(id: StringName, space: Space) -> ArchetypeExecutor:
 	return executor
 
 
-func test_catalog_declares_all_twelve_but_admits_only_proven_pair() -> void:
+func test_catalog_declares_and_admits_all_twelve_with_explicit_routes() -> void:
 	assert_eq(ArchetypeRuntimeCatalog.DEFINITIONS.size(), 12)
 	for id: StringName in ArchetypeRuntimeCatalog.DEFINITIONS:
 		var definition := ArchetypeLibrary.load_dir().get_def(id)
@@ -53,7 +53,8 @@ func test_catalog_declares_all_twelve_but_admits_only_proven_pair() -> void:
 			definition = load("res://data/archetypes_pending/%s.tres" % id) as ArchetypeDef
 		var behaviour := ArchetypeRuntimeCatalog.instantiate(definition)
 		assert_not_null(behaviour, String(id))
-		assert_eq(ArchetypeRuntimeCatalog.admitted(id), id in [&"mirror_engine", &"solar_lance"])
+		assert_true(ArchetypeRuntimeCatalog.admitted(id), String(id))
+		assert_true(ArchetypeAdmission.permits(id), String(id))
 		var events := ArchetypeRuntimeCatalog.spec(id)["events"] as Dictionary
 		assert_false(events.is_empty(), String(id))
 		for effect: StringName in events:

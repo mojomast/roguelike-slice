@@ -154,7 +154,7 @@ func test_rejected_damage_and_replaced_identity_cannot_feed_hit_or_kill_consumer
 
 
 func test_real_blood_bloom_receives_death_position_and_damages_neighbour_on_next_tick() -> void:
-	var definition := load("res://data/archetypes_pending/blood_bloom.tres") as ArchetypeDef
+	var definition := load("res://data/archetypes/blood_bloom.tres") as ArchetypeDef
 	var blood := ArchetypeRuntimeCatalog.instantiate(definition) as BloodBloomBehaviour
 	executor._behaviours[0] = blood
 	_target(Vector2(65, 0), 0.25)
